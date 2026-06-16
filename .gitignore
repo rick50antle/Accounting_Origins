@@ -28,6 +28,9 @@ dist/
 build/
 *.min.js
 *.min.css
+# Exception: vendored libraries for standalone tutorials must be committed
+!lib/**/*.min.js
+!lib/**/*.min.css
 
 # Temporary files
 *.log
