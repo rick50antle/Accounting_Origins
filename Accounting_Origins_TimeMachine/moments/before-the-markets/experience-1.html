@@ -456,7 +456,7 @@
   function render(focus) {
     setProgress();
     var html = VIEWS[S.phase]();
-    app.innerHTML = '<div class="fade">' + html + '</div>';
+    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + html + '</div>'; // fade only when the screen changes
     if (AFTER[S.phase]) AFTER[S.phase]();
     if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
   }

@@ -74,7 +74,7 @@
                 id: 'what-youll-experience',
                 title: 'What You\'ll Experience',
                 content: `
-                    <p>This moment contains four experiences. Each takes 10–15 minutes.</p>
+                    <p>This moment contains five experiences. Each takes 10–15 minutes.</p>
                     <div class="experience-list">
                         <div class="experience-item">
                             <span class="experience-number">1</span>
@@ -102,6 +102,13 @@
                             <div class="experience-details">
                                 <span class="experience-title">The Common Standard</span>
                                 <span class="experience-subtitle">Why comparison requires a shared measure</span>
+                            </div>
+                        </div>
+                        <div class="experience-item">
+                            <span class="experience-number">5</span>
+                            <div class="experience-details">
+                                <span class="experience-title">The Bountiful Harvest</span>
+                                <span class="experience-subtitle">When the common standard itself moves</span>
                             </div>
                         </div>
                     </div>
@@ -174,6 +181,7 @@
             { num: 2, title: 'The Negotiation', href: 'experience-2.html' },
             { num: 3, title: 'The Marketplace', href: 'experience-3.html' },
             { num: 4, title: 'The Common Standard', href: 'experience-4.html' },
+            { num: 5, title: 'The Bountiful Harvest', href: 'experience-5.html' },
         ];
 
         function ArrivalPage() {
@@ -397,7 +405,7 @@
                                 ...styles.sectionContent,
                                 ...(section.isAccountingConnection ? styles.accountingConnectionContent : {})
                             }}>
-                                <p>This moment contains four experiences. Each takes 10–15 minutes.</p>
+                                <p>This moment contains five experiences. Each takes 10–15 minutes.</p>
                                 <div className="experience-list">
                                     {experienceLinks.map((exp) => (
                                         expLinksEnabled ? (
@@ -415,6 +423,7 @@
                                                         {exp.num === 2 && "Making a deal when no one knows what's fair"}
                                                         {exp.num === 3 && 'What changes when traders can see each other trade'}
                                                         {exp.num === 4 && 'Why comparison requires a shared measure'}
+                                                        {exp.num === 5 && 'When the common standard itself moves'}
                                                     </span>
                                                 </div>
                                                 {expLinksEnabled && (
@@ -431,6 +440,7 @@
                                                         {exp.num === 2 && "Making a deal when no one knows what's fair"}
                                                         {exp.num === 3 && 'What changes when traders can see each other trade'}
                                                         {exp.num === 4 && 'Why comparison requires a shared measure'}
+                                                        {exp.num === 5 && 'When the common standard itself moves'}
                                                     </span>
                                                 </div>
                                             </div>
