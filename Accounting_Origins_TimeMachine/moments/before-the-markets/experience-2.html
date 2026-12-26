@@ -1,649 +1,1452 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Experience 2: The Negotiation | The Accounting Time Machine</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<!--
-  Experience 2: The Negotiation (rebuilt)
-  Before the Markets, The Accounting Time Machine
-
-  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
-  The earlier version is kept beside this file as experience-2-original.html.
-
-  What the student does:
-    1. Confirms the family's walk-away point (2 mina of wool per sila of barley).
-    2. Bargains with Asha and Meren, whose limits are hidden. Offers are made
-       with a stepper, three rounds each. Their faces and words give tells.
-       There is one basket of barley, so only one deal. Stepping away and
-       coming back shows you found nothing better: they repeat their last number.
-    3. Sees what each was hiding, and what the bargaining cost.
-    4. Decides what the barley is "worth".
-  The shepherds' replies are the original scripted lines. Progress is saved in the browser.
--->
-<style>
-  :root {
-    --primary: #00356b; --primary-light: #1a4a7a;
-    --sand: #f5f1e8; --sand-light: #faf8f3;
-    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
-    --accent: #c9a227; --accent-dark: #8a6d0f;
-    --text: #2c2416; --muted: #6b5d4d;
-    --success: #15803d; --success-bg: #f0fdf4;
-    --warning: #b45309; --warning-bg: #fffbeb;
-    --error: #b91c1c; --error-bg: #fef2f2;
-    --info-bg: #eef5fb;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
-    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
-    min-height: 100vh; line-height: 1.5;
-  }
-  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
-  .skip { position: absolute; left: -9999px; }
-  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
-  .top-inner { max-width: 1100px; margin: 0 auto; }
-  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  .top h1 { font-size: 1.25rem; font-weight: 600; }
-  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
-  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
-  .icon-btn:hover { background: rgba(255,255,255,0.28); }
-  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
-  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
-  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
-  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
-  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
-
-  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
-  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-  .card + .card { margin-top: 16px; }
-  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
-  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
-  .narr p + p { margin-top: 10px; }
-  .narr em { font-style: italic; }
-  .body { padding: 20px; }
-  .body > * + * { margin-top: 14px; }
-  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
-  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
-  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
-  .note { font-size: 0.9rem; color: var(--muted); }
-  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
-  .box.ok { background: var(--success-bg); border-color: var(--success); }
-  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
-  .box.bad { background: var(--error-bg); border-color: var(--error); }
-  .box.info { background: var(--info-bg); border-color: var(--primary); }
-  .box strong.t { display: block; margin-bottom: 4px; }
-  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
-
-  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
-  .btn.primary { background: var(--primary); color: #fff; }
-  .btn.primary:hover { background: var(--primary-light); }
-  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
-  .btn.second:hover { background: #ece5d6; }
-  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
-  .row { display: flex; gap: 12px; flex-wrap: wrap; }
-  .row > .btn { flex: 1 1 160px; }
-  a.link { color: var(--primary); font-weight: 600; }
-
-  /* Prediction */
-  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
-  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
-
-  /* Report and sort */
-  .choices { display: grid; gap: 10px; }
-  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
-  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
-  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
-  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
-  .opt:hover { border-color: var(--primary); }
-  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
-  .opt b { display: block; }
-  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
-  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
-  .seg { display: flex; gap: 6px; }
-  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
-  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
-  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
-  .stat span { font-size: 0.85rem; color: var(--muted); }
-  ul.keys { list-style: none; display: grid; gap: 10px; }
-  ul.keys li { padding-left: 28px; position: relative; }
-  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
-  .cols ul { margin-left: 18px; }
-
-  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
-  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
-  footer.nav a:hover { text-decoration: underline; }
-
-  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
-  dialog::backdrop { background: rgba(0,0,0,0.5); }
-  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
-  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
-  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
-  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
-
-  .fade { animation: fade 0.35s ease-out; }
-  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    .fade { animation: none; }
-    .walker, .sunbar > div, .bar > div { transition: none; }
-    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
-  }
-
-  /* Negotiation */
-  .numrow.four { grid-template-columns: repeat(4, 1fr); }
-  .num:disabled { cursor: default; opacity: 0.75; }
-  .num[aria-pressed="true"]:disabled { opacity: 1; }
-  .goalbar { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; padding: 10px 16px; background: #fdf3cf; color: #5f4708; font-size: 0.92rem; border-bottom: 1px solid var(--earth-light); }
-  .tag { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--info-bg); color: var(--primary); }
-  .tag.ok { background: var(--success-bg); color: var(--success); }
-  .tag.warn { background: var(--warning-bg); color: var(--warning); }
-  .pick { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; text-align: left; width: 100%; font: inherit; color: var(--text); background: #fff; border: 2px solid var(--earth-light); border-radius: 12px; padding: 12px; cursor: pointer; }
-  .pick:hover:not(:disabled) { border-color: var(--primary); background: var(--sand-light); }
-  .pick:disabled { cursor: default; opacity: 0.85; }
-  .face { display: block; flex-shrink: 0; }
-  .facing { display: flex; gap: 16px; align-items: center; }
-  .talk { list-style: none; display: grid; gap: 8px; }
-  .talk li { padding: 10px 14px; border-radius: 12px; max-width: 92%; }
-  .talk .who { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-family: 'Source Sans 3', system-ui, sans-serif; }
-  .talk .you { background: var(--primary); color: #fff; justify-self: end; font-weight: 600; }
-  .talk .you .who { color: #cfdcec; }
-  .talk .them { background: var(--sand); border: 1px solid var(--earth-light); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.45; }
-  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
-  .stepbtn { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.8rem; font-weight: 700; line-height: 1; cursor: pointer; }
-  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
-  .asknum { min-width: 150px; text-align: center; color: var(--muted); }
-  .asknum b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 3rem; line-height: 1; color: var(--primary); }
-  .twoface { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; }
-  .twoface > div { background: var(--sand); border-radius: 12px; padding: 14px 8px; display: grid; justify-items: center; gap: 6px; }
-  .twoface strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; color: var(--primary); }
-  .scale { position: relative; height: 140px; margin: 8px 52px 0; border-bottom: 3px solid var(--earth); }
-  .scale .zone { position: absolute; bottom: 0; height: 22px; background: rgba(21,128,61,0.22); border-radius: 4px 4px 0 0; }
-  .scale .tick { position: absolute; bottom: -28px; transform: translateX(-50%); font-weight: 700; color: var(--earth-dark); }
-  .scale .tick::before { content: ""; position: absolute; left: 50%; bottom: 24px; width: 2px; height: 10px; background: var(--earth); }
-  .scale .mark { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 0.78rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #fff; border: 2px solid var(--earth); color: var(--earth-dark); }
-  .scale .mark::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; background: currentColor; opacity: 0.6; }
-  .scale .mark.r0 { bottom: 34px; } .scale .mark.r0::after { height: 12px; }
-  .scale .mark.r1 { bottom: 66px; } .scale .mark.r1::after { height: 44px; }
-  .scale .mark.r2 { bottom: 98px; } .scale .mark.r2::after { height: 76px; }
-  .scale .mark.you { border-color: var(--accent-dark); color: var(--accent-dark); }
-  .scale .mark.them { border-color: var(--primary); color: var(--primary); }
-  .scale .mark.deal { bottom: -66px; background: var(--success); border-color: var(--success); color: #fff; }
-  .scale .mark.deal::after { top: auto; bottom: 100%; height: 12px; background: var(--success); opacity: 1; }
-  .scale + .note { margin-top: 78px; }
-  @media (max-width: 480px) { .scale { margin: 8px 44px 0; } .scale .mark { font-size: 0.7rem; padding: 2px 5px; } }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 2: The Negotiation | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
 </head>
 <body>
-<a class="skip" href="#app">Skip to the experience</a>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
 
-<header class="top">
-  <div class="top-inner">
-    <div class="top-row">
-      <div>
-        <h1>Experience 2: The Negotiation</h1>
-        <p class="sub">Producing information about terms</p>
-      </div>
-      <div class="top-btns">
-        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
-        <button class="icon-btn" id="glossBtn" type="button">Glossary</button>
-        <button class="icon-btn" id="restartBtn" type="button">Restart</button>
-      </div>
-    </div>
-    <div class="bar-label"><span>Progress</span><span id="pct">0%</span></div>
-    <div class="bar" role="progressbar" aria-label="Progress through this experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div style="width:0%"></div></div>
-  </div>
-</header>
+        // Color palette
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            accentWarm: '#d4a84b',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            error: '#dc2626',
+            errorBg: '#fef2f2',
+        };
 
-<main id="app" tabindex="-1"></main>
-<div class="sr-only" aria-live="polite" id="live"></div>
+        // Sound functions
+        const createAudioContext = () => {
+            return new (window.AudioContext || window.webkitAudioContext)();
+        };
 
-<footer class="nav">
-  <a href="experience-1.html">← Back to Experience 1</a> |
-  <a href="../../index.html">Return to Time Machine</a>
-</footer>
+        const playSuccessTone = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [523.25, 659.25, 783.99];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.1);
+                    const noteEnd = noteStart + 0.15;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.3, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.1);
+                });
+                setTimeout(() => ctx.close(), 600);
+            } catch (e) { console.log('Audio not available'); }
+        };
 
-<dialog id="glossary" aria-labelledby="glossTitle">
-  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
-  <dl class="dlg-body">
-    <div><dt>Reservation price</dt><dd>The minimum acceptable terms for a trade. Below this, you walk away.</dd></div>
-    <div><dt>Information asymmetry</dt><dd>When one party knows something the other doesn’t. In negotiation, each side conceals their true minimum.</dd></div>
-    <div><dt>Counter-offer</dt><dd>A response to an offer that proposes different terms. Each counter-offer reveals information.</dd></div>
-    <div><dt>Exchange rate</dt><dd>The ratio at which one good trades for another. “4 mina wool per sila barley” means 4 units of wool for each unit of barley.</dd></div>
-  </dl>
-</dialog>
+        const playSoftNope = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [400, 300];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.12);
+                    const noteEnd = noteStart + 0.12;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.2, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.05);
+                });
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { console.log('Audio not available'); }
+        };
 
-<script>
-(function () {
-  'use strict';
+        const playBuzzer = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 150;
+                oscillator.type = 'sawtooth';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0.25, startTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.35);
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { console.log('Audio not available'); }
+        };
 
-  // ───────────────────────── Data ─────────────────────────
-  var FAMILY_MIN = 2;          // the least your father will accept (mina of wool per sila of barley)
-  var MAX_ASK = 9;
-  // Each shepherd has a hidden limit: the most wool they would give per sila.
-  // respond(ask, round) is the original scripted behaviour, kept as written.
-  var WHO = {
-    asha: {
-      name: 'Asha', where: 'the eastern slope', limit: 4, pronoun: 'She',
-      blurb: 'Older shepherd, weathered hands, watchful eyes. She has traded wool for decades.',
-      greet: 'You approach Asha on the eastern slope. \u201cAsha,\u201d you say, showing your basket. \u201cI have barley. I\u2019m looking for wool.\u201d',
-      back: function (n) { return 'She does not look surprised to see you again. \u201cNothing better down the hill, then? What I said stands. ' + n + ' mina per sila.\u201d'; },
-      respond: function (ask, round) {
-        var gap = ask - 4;
-        if (ask < 4) return { type: 'accept', mood: 'pleased', text: '\u201cDone.\u201d She reaches for the barley before you can reconsider.', rate: ask, eager: true };
-        if (ask === 4) return { type: 'accept', mood: 'think', text: 'Long silence. She looks at the barley, then at you. Finally, a slow nod. \u201c...That\u2019s acceptable.\u201d', rate: ask };
-        if (round === 3) return { type: 'final', mood: 'cold', text: '\u201c4 mina per sila. That\u2019s my final offer. Take it or leave it.\u201d Said flatly. She means it.', counter: 4 };
-        if (gap >= 5) return { type: 'counter', mood: 'cold', text: 'Doesn\u2019t blink. \u201cI\u2019ll give you 2 mina per sila.\u201d No emotion.', counter: 2 };
-        if (gap >= 3) return { type: 'counter', mood: 'cold', text: 'Slight shake of head. \u201cToo much. I could do 2, perhaps 3 mina per sila.\u201d', counter: round === 1 ? 2 : 3 };
-        if (gap === 2) return { type: 'counter', mood: 'think', text: 'Pauses. Studies you. \u201c3 mina per sila.\u201d', counter: 3 };
-        return { type: 'counter', mood: 'think', text: 'Long pause. Studies the barley. \u201cI might go as high as 3 mina per sila.\u201d', counter: 3 };
-      }
-    },
-    meren: {
-      name: 'Meren', where: 'the stone pens', limit: 3, pronoun: 'He',
-      blurb: 'Younger shepherd, eager to prove himself. More expressive.',
-      greet: 'You find Meren at the stone pens. \u201cMeren,\u201d you say, showing your basket. \u201cI have barley. I\u2019m looking for wool.\u201d',
-      back: function (n) { return 'He grins when he sees you coming. \u201cBack so soon? Then nobody offered you better. Same as I said: ' + n + ' mina per sila.\u201d'; },
-      respond: function (ask, round) {
-        var gap = ask - 3;
-        if (ask < 3) return { type: 'accept', mood: 'pleased', text: '\u201cDeal!\u201d He grabs your hand to shake before you finish speaking.', rate: ask, eager: true };
-        if (ask === 3) return { type: 'accept', mood: 'think', text: 'He runs his hand through the wool, not looking at you. A long exhale. \u201cFine. We have a deal.\u201d', rate: ask };
-        if (round === 3) return { type: 'final', mood: 'annoyed', text: '\u201c3 mina per sila. Take it or leave it.\u201d Voice tight. He\u2019s done negotiating.', counter: 3 };
-        if (gap >= 5) return { type: 'counter', mood: 'annoyed', text: 'Laughs, but not kindly. \u201cYou\u2019re joking. 1 mina per sila, if you\u2019re serious.\u201d', counter: 1 };
-        if (gap >= 3) return { type: 'counter', mood: 'annoyed', text: 'Frowns. \u201cThat\u2019s... no. I\u2019ll give you ' + (round === 1 ? '1, maybe 2' : '2') + ' mina per sila.\u201d', counter: round === 1 ? 1 : 2 };
-        if (gap === 2) return { type: 'counter', mood: 'annoyed', text: 'Crosses arms. \u201cI\u2019m not giving my wool away. 2 mina per sila.\u201d', counter: 2 };
-        return { type: 'counter', mood: 'think', text: 'Hesitates. You see him calculating. \u201c2 mina per sila. That\u2019s fair.\u201d', counter: 2 };
-      }
-    }
-  };
+        const playContinueClick = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 600;
+                oscillator.type = 'sine';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0, startTime);
+                gainNode.gain.linearRampToValueAtTime(0.15, startTime + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.1);
+                setTimeout(() => ctx.close(), 150);
+            } catch (e) { console.log('Audio not available'); }
+        };
 
-  var PHASES = ['intro', 'mandate', 'negotiate', 'reveal', 'value', 'complete'];
-  var KEY = 'timeMachine.beforeTheMarkets.negotiation.v2';
-  var SOUNDKEY = 'timeMachine.sound';
+        // SVG Icons
+        const ChevronRight = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 5l7 7-7 7" />
+            </svg>
+        );
 
-  var VALUE = [
-    { id: 'father', label: '2 mina per sila, because that is what your father said it must fetch',
-      fb: 'That was his walk-away point, not what the barley can command. He named the least he would accept, knowing no more than you did about what the shepherds would give.' },
-    { id: 'fixed', label: 'It has one true worth, whatever anyone offers for it',
-      fb: 'If that were so, you could have learned it by looking at the grain. Nothing about the barley changed between the eastern slope and the stone pens, yet it commanded different amounts of wool.' },
-    { id: 'meren', label: '3 mina per sila, the most Meren would give',
-      fb: 'Meren would go to 3. But someone else in the hills would give more for the same basket. Would you say your barley is worth 3 when you could get 4?' },
-    { id: 'best', label: '4 mina per sila, the best exchange available to you', best: true,
-      fb: 'Your barley is worth whatever gets you the most wool. That is Asha\u2019s rate: 4 mina per sila. The value of your barley is not a number attached to the grain itself. It is determined by the best exchange available to you.' }
-  ];
+        const BookIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+        );
 
-  // ───────────────────────── State ─────────────────────────
-  function freshP() { return { round: 1, log: [], status: 'new', standing: null, last: null }; }
-  function fresh() {
-    return { phase: 'intro', minTry: 0, minDone: false, minWrong: null,
-             p: { asha: freshP(), meren: freshP() }, cur: null, ask: 4, deal: null, noDeal: false,
-             leaving: false, valueTries: 0, valueSeen: [], valueDone: false };
-  }
-  var S = fresh();
-  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0 && saved.p) S = Object.assign(fresh(), saved); } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+        const RestartIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16" />
+            </svg>
+        );
 
-  var soundOn = true;
-  try { soundOn = localStorage.getItem(SOUNDKEY) !== 'off'; } catch (e) {}
+        const UserIcon = () => (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+            </svg>
+        );
 
-  // ───────────────────────── Helpers ─────────────────────────
-  var app = document.getElementById('app');
-  var live = document.getElementById('live');
-  function $(sel, root) { return (root || document).querySelector(sel); }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
-  function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 40); }
-  function rounds(id) { return S.p[id].log.length; }
-  function totalRounds() { return rounds('asha') + rounds('meren'); }
+        const MessageIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+        );
 
-  var actx = null;
-  function tone(freqs, dur, vol, type) {
-    if (!soundOn) return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
-      freqs.forEach(function (f, i) {
-        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * dur * 0.8;
-        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
-        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.01, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02);
-      });
-    } catch (e) {}
-  }
-  var snd = {
-    click: function () { tone([600], 0.08, 0.12); },
-    good: function () { tone([523, 659, 784], 0.16, 0.2); },
-    bad: function () { tone([220, 196], 0.2, 0.18, 'triangle'); },
-    counter: function () { tone([330, 294], 0.14, 0.1, 'triangle'); }
-  };
+        // Constants
+        const FAMILY_MINIMUM = 2; // Your minimum acceptable rate
+        const ASHA_FLOOR = 4;    // Asha's true maximum (hidden from player)
+        const MEREN_FLOOR = 3;   // Meren's true maximum (hidden from player)
 
-  // ───────────────────────── Portraits ─────────────────────────
-  // Simple drawn faces whose brows and mouth change with mood: the "tells" you read while bargaining.
-  function portrait(id, mood, size) {
-    var brows = { neutral: ['M38 50 L52 49', 'M68 49 L82 50'], pleased: ['M38 48 Q45 44 52 48', 'M68 48 Q75 44 82 48'],
-                  cold: ['M38 50 L52 51', 'M68 51 L82 50'], annoyed: ['M38 46 L52 52', 'M68 52 L82 46'], think: ['M38 49 L52 46', 'M68 50 L82 51'] }[mood];
-    var mouth = { neutral: 'M50 82 Q60 85 70 82', pleased: 'M47 79 Q60 92 73 79', cold: 'M50 83 L70 83', annoyed: 'M49 86 Q60 79 71 86', think: 'M52 84 Q58 82 68 85' }[mood];
-    var asha = id === 'asha';
-    var skin = asha ? '#c99a73' : '#b98560', line = '#4a3526';
-    var hair = asha
-      ? '<path d="M22 62 Q18 18 60 16 Q102 18 98 62 Q96 40 60 34 Q24 40 22 62 Z" fill="#b9a98f" stroke="#8b7355" stroke-width="2"/>' + // head cloth
-        '<path d="M22 60 Q14 92 30 108 L38 84 Z M98 60 Q106 92 90 108 L82 84 Z" fill="#b9a98f" stroke="#8b7355" stroke-width="2"/>' +
-        '<path d="M34 44 Q46 36 58 40" fill="none" stroke="#e9e4da" stroke-width="3" stroke-linecap="round"/>'
-      : '<path d="M26 56 Q22 20 60 18 Q98 20 94 56 Q90 34 60 32 Q30 34 26 56 Z" fill="#2f2118"/>' +
-        '<path d="M38 84 Q60 108 82 84 Q80 100 60 104 Q40 100 38 84 Z" fill="#2f2118" opacity="0.55"/>';
-    var lines = asha ? '<path d="M34 66 q4 3 8 1 M78 67 q4 2 8 -1 M44 96 q16 8 32 0" fill="none" stroke="' + line + '" stroke-width="1" opacity="0.5"/>' : '';
-    return '<svg class="face" width="' + (size || 96) + '" height="' + (size || 96) + '" viewBox="0 0 120 120" role="img" aria-label="' + WHO[id].name + ', looking ' + { neutral: 'watchful', pleased: 'pleased', cold: 'unmoved', annoyed: 'annoyed', think: 'thoughtful' }[mood] + '">' +
-      '<circle cx="60" cy="60" r="58" fill="#f5f1e8" stroke="#d4c4a8" stroke-width="2"/>' +
-      '<path d="M30 120 Q32 100 60 98 Q88 100 90 120 Z" fill="' + (asha ? '#7a5c46' : '#5c6b4a') + '"/>' +
-      '<ellipse cx="60" cy="64" rx="32" ry="38" fill="' + skin + '"/>' + hair + lines +
-      '<circle cx="46" cy="58" r="3" fill="' + line + '"/><circle cx="74" cy="58" r="3" fill="' + line + '"/>' +
-      '<path d="' + brows[0] + ' ' + brows[1] + '" fill="none" stroke="' + line + '" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M60 62 q-4 10 2 12" fill="none" stroke="' + line + '" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>' +
-      '<path d="' + mouth + '" fill="none" stroke="' + line + '" stroke-width="3" stroke-linecap="round"/>' +
-    '</svg>';
-  }
+        // Character profiles
+        const characterProfiles = {
+            asha: {
+                name: 'Asha',
+                location: 'eastern slope',
+                floor: ASHA_FLOOR,
+                description: 'Older shepherd, weathered hands, watchful eyes. She\'s traded wool for decades.',
+                getResponse: (offer, round) => {
+                    const gap = offer - ASHA_FLOOR;
+                    if (offer <= ASHA_FLOOR) {
+                        if (offer < ASHA_FLOOR) {
+                            return { type: 'eager_accept', text: '"Done." She reaches for the barley before you can reconsider.', rate: offer };
+                        } else {
+                            return { type: 'reluctant_accept', text: 'Long silence. She looks at the barley, then at you. Finally, a slow nod. "...That\'s acceptable."', rate: offer };
+                        }
+                    }
+                    if (round === 3) {
+                        return { type: 'final', text: '"4 mina per sila. That\'s my final offer—take it or leave it." Said flatly. She means it.', counter: ASHA_FLOOR };
+                    }
+                    if (gap >= 5) {
+                        return { type: 'counter', text: 'Doesn\'t blink. "I\'ll give you 2 mina per sila." No emotion.', counter: 2 };
+                    } else if (gap >= 3) {
+                        return { type: 'counter', text: 'Slight shake of head. "Too much. I could do 2, perhaps 3 mina per sila."', counter: round === 1 ? 2 : 3 };
+                    } else if (gap === 2) {
+                        return { type: 'counter', text: 'Pauses. Studies you. "3 mina per sila."', counter: 3 };
+                    } else {
+                        return { type: 'counter', text: 'Long pause. Studies the barley. "I might go as high as 3 mina per sila."', counter: 3 };
+                    }
+                }
+            },
+            meren: {
+                name: 'Meren',
+                location: 'stone pens',
+                floor: MEREN_FLOOR,
+                description: 'Younger shepherd, eager to prove himself. More expressive.',
+                getResponse: (offer, round) => {
+                    const gap = offer - MEREN_FLOOR;
+                    if (offer <= MEREN_FLOOR) {
+                        if (offer < MEREN_FLOOR) {
+                            return { type: 'eager_accept', text: '"Deal!" He grabs your hand to shake before you finish speaking.', rate: offer };
+                        } else {
+                            return { type: 'reluctant_accept', text: 'He runs his hand through the wool, not looking at you. A long exhale. "Fine. We have a deal."', rate: offer };
+                        }
+                    }
+                    if (round === 3) {
+                        return { type: 'final', text: '"3 mina per sila—take it or leave it." Voice tight. He\'s done negotiating.', counter: MEREN_FLOOR };
+                    }
+                    if (gap >= 5) {
+                        return { type: 'counter', text: 'Laughs, but not kindly. "You\'re joking. 1 mina per sila, if you\'re serious."', counter: 1 };
+                    } else if (gap >= 3) {
+                        return { type: 'counter', text: `Frowns. "That's... no. I'll give you ${round === 1 ? '1, maybe 2' : '2'} mina per sila."`, counter: round === 1 ? 1 : 2 };
+                    } else if (gap === 2) {
+                        return { type: 'counter', text: 'Crosses arms. "I\'m not giving my wool away. 2 mina per sila."', counter: 2 };
+                    } else {
+                        return { type: 'counter', text: 'Hesitates. You see him calculating. "2 mina per sila. That\'s fair."', counter: 2 };
+                    }
+                }
+            }
+        };
 
-  // ───────────────────────── Rendering ─────────────────────────
-  function setProgress() {
-    var i = PHASES.indexOf(S.phase), pct = Math.round(i / (PHASES.length - 1) * 100);
-    $('#pct').textContent = pct + '%'; $('#pbar').setAttribute('aria-valuenow', pct); $('#pbar > div').style.width = pct + '%';
-  }
-  function go(phase) { S.phase = phase; save(); render(true); window.scrollTo(0, 0); }
-  function render(focus) {
-    setProgress();
-    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + VIEWS[S.phase]() + '</div>'; // fade only when the screen changes
-    if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
-  }
-  var VIEWS = {};
+        // Main Component
+        function Experience2() {
+            // Phase management
+            const [phase, setPhase] = useState('intro');
+            const phases = ['intro', 'mandate', 'negotiation', 'reveal', 'value', 'complete'];
 
-  VIEWS.intro = function () {
-    return '<div class="card narrow"><div class="body">' +
-      '<h2>The Information You Don\u2019t Have</h2>' +
-      '<p>You found Asha and Meren in the hills. Both have wool. Both want barley. But you still don\u2019t know the most important thing: <strong>what terms will they accept?</strong></p>' +
-      '<p>They are not going to tell you. They have every reason to hide their true limit: the lower the rate you will accept, the better for them. And you have every reason to hide yours.</p>' +
-      '<div class="box info"><strong class="t">Negotiation is an information-extraction process.</strong>You don\u2019t know their limit. They don\u2019t know yours. Through offers and counter-offers, each side tries to discover what the other will accept, while revealing as little as possible about themselves.</div>' +
-      '<div class="row"><button class="btn primary" data-act="go" data-to="mandate">Begin</button></div>' +
-    '</div></div>';
-  };
+            // UI state
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [devMode, setDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+            const [fadeIn, setFadeIn] = useState(true);
 
-  VIEWS.mandate = function () {
-    var opts = '';
-    [1, 2, 3, 4].forEach(function (n) {
-      opts += '<button type="button" class="num" data-act="min" data-n="' + n + '" aria-pressed="' + (S.minDone && n === 2) + '"' + (S.minDone ? ' disabled' : '') + '>' + n + '</button>';
-    });
-    var fb = '';
-    if (S.minDone) fb = '<div class="box ok" role="status"><strong class="t">At least 2 mina of wool for each sila of barley.</strong>This is your reservation price: the minimum acceptable terms. But here is the thing: Asha and Meren don\u2019t know your minimum. And you don\u2019t know their maximum. This mutual uncertainty is the core of the negotiation problem.</div>';
-    else if (S.minWrong) fb = '<div class="box warn" role="alert"><strong class="t">Not quite.</strong>Your father was specific. What is the least wool he told you to bring back for each sila?</div>';
-    return '<div class="card narrow">' +
-      '<div class="narr"><p><em>Before you left this morning, your father pulled you aside.</em></p>' +
-      '<p>\u201cWe need wool for winter cloaks. But don\u2019t give away our barley for nothing.\u201d</p>' +
-      '<p>He hands you the basket. \u201cBring back at least 2 mina of wool for each sila of barley. Any less and we won\u2019t have enough grain for planting season.\u201d</p></div>' +
-      '<div class="body"><h2>Your walk-away point</h2>' +
-      '<p class="q" id="minq">What is the lowest rate you can accept, in mina of wool per sila of barley?</p>' +
-      '<div class="numrow four" role="group" aria-labelledby="minq">' + opts + '</div>' + fb +
-      '<div class="row"><button class="btn second" data-act="go" data-to="intro">← Back</button>' +
-      '<button class="btn primary" data-act="go" data-to="negotiate"' + (S.minDone ? '' : ' disabled') + '>Go to the hills</button></div>' +
-    '</div></div>';
-  };
+            // Question state
+            const [answer, setAnswer] = useState('');
+            const [attempts, setAttempts] = useState(0);
+            const [submitted, setSubmitted] = useState(false);
+            const [feedback, setFeedback] = useState('');
 
-  function statusLine(id) {
-    var p = S.p[id];
-    if (S.deal && S.deal.who === id) return '<span class="tag ok">Deal at ' + S.deal.rate + ' mina per sila</span>';
-    if (p.status === 'new') return '<span class="tag">Not yet approached</span>';
-    if (p.status === 'left') return '<span class="tag warn">You stepped away. ' + (p.standing ? 'Last offer: ' + p.standing + ' mina per sila' : 'No offer made') + '</span>';
-    return '<span class="tag">Talking</span>';
-  }
+            // Negotiation state
+            const [selectedPartner, setSelectedPartner] = useState(null);
+            const [currentOffer, setCurrentOffer] = useState('');
+            const [negotiationRound, setNegotiationRound] = useState(1);
+            const [negotiationPhase, setNegotiationPhase] = useState('select'); // select, offer, response, complete, failed
+            const [partnerResponse, setPartnerResponse] = useState(null);
+            const [showBelowMinWarning, setShowBelowMinWarning] = useState(false);
+            const [ashaState, setAshaState] = useState(null); // null, 'declined', {rate, rounds}
+            const [merenState, setMerenState] = useState(null);
+            const [totalRounds, setTotalRounds] = useState(0);
 
-  function transcript(id) {
-    var p = S.p[id], html = '';
-    if (!p.log.length) return '';
-    html += '<ol class="talk" aria-label="What has been said so far">';
-    p.log.forEach(function (e) {
-      if (e.ask) html += '<li class="you"><span class="who">You ask for</span> ' + e.ask + ' mina per sila</li>';
-      html += '<li class="them"><span class="who">' + esc(WHO[id].name) + '</span> ' + esc(e.text) + '</li>';
-    });
-    return html + '</ol>';
-  }
+            // Glossary
+            const glossaryTerms = [
+                { term: 'Reservation Price', definition: 'The minimum acceptable terms for a trade. Below this, you walk away.' },
+                { term: 'Information Asymmetry', definition: 'When one party knows something the other doesn\'t. In negotiation, each side conceals their true minimum.' },
+                { term: 'Counter-offer', definition: 'A response to an offer that proposes different terms. Each counter-offer reveals information.' },
+                { term: 'Exchange Rate', definition: 'The ratio at which one good trades for another. "4 mina wool per sila barley" means 4 units of wool for each unit of barley.' },
+            ];
 
-  VIEWS.negotiate = function () {
-    var goal = '<div class="goalbar"><span><strong>Goal:</strong> the most wool you can get for each sila of barley</span><span><strong>Your limit:</strong> at least ' + FAMILY_MIN + ' mina per sila</span><span><strong>Rounds so far:</strong> ' + totalRounds() + '</span></div>';
+            // Dev mode toggle
+            const handleTitleClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) {
+                    setDevMode(!devMode);
+                    setHeaderClickCount(0);
+                }
+            };
 
-    // Choosing who to approach
-    if (!S.cur) {
-      var cards = '';
-      ['asha', 'meren'].forEach(function (id) {
-        var w = WHO[id], p = S.p[id];
-        cards += '<button type="button" class="pick" data-act="approach" data-id="' + id + '"' + (S.deal || S.noDeal ? ' disabled' : '') + ' aria-label="' + (p.status === 'left' ? 'Go back to ' : 'Approach ') + w.name + ' at ' + w.where + '">' +
-          portrait(id, p.last || 'neutral', 84) + '<span><strong>' + w.name + '</strong><span class="note"> · ' + w.where + '</span><br><span class="note">' + esc(w.blurb) + '</span><br>' + statusLine(id) + '</span></button>';
-      });
-      var body;
-      if (S.deal) {
-        var d = WHO[S.deal.who], dl = S.p[S.deal.who].log, dlast = dl[dl.length - 1];
-        body = (dlast && dlast.type === 'accept' ? '<p class="serif" style="font-size:1.15rem">' + esc(dlast.text) + '</p>' +
-            (dlast.eager ? '<div class="box warn"><strong class="t">That was quick.</strong>' + d.name + ' agreed without a moment\u2019s thought. What might that tell you about how much more you could have asked for?</div>' : '') : '') +
-          '<div class="box ok" role="status"><strong class="t">' + d.name + ' accepts ' + S.deal.rate + ' mina per sila.</strong>Your barley is traded. You walk home with the wool, turning the day over in your mind.</div>' +
-          '<div class="row"><button class="btn primary" data-act="go" data-to="reveal">That evening</button></div>';
-      } else if (S.noDeal) {
-        body = '<div class="box bad" role="status"><strong class="t">You walk home with your barley and no wool.</strong>The gap was too wide, or so it seemed. Your father will not be pleased, and winter is no further away.</div>' +
-          '<div class="row"><button class="btn primary" data-act="go" data-to="reveal">That evening</button></div>';
-      } else {
-        var talked = totalRounds() > 0;
-        body = (talked ? '' : '<p>You have one basket of barley, so you can make only one deal. You may sound out both shepherds before you agree to anything.</p>') +
-          (talked ? (S.leaving
-            ? '<div class="box warn" role="alert"><strong class="t">Go home with no wool?</strong>You will have nothing to show for the day.<div class="row" style="margin-top:10px"><button class="btn second" data-act="stay">Keep bargaining</button><button class="btn primary" data-act="nodeal">Yes, go home</button></div></div>'
-            : '<div class="row"><button class="btn second" data-act="leaveask">Give up and go home without trading</button></div>') : '');
-      }
-      return '<div class="card narrow">' +
-        '<div class="narr"><p><em>You arrive at the hills. The morning sun warms the slopes where the shepherds tend their flocks.</em></p></div>' + goal +
-        '<div class="body"><h2>' + (S.deal ? 'A deal is struck' : (S.noDeal ? 'No deal' : 'Who do you want to bargain with?')) + '</h2>' +
-        '<div class="choices">' + cards + '</div>' + body +
-        (S.deal || S.noDeal ? '' : '<div class="row"><button class="btn second" data-act="go" data-to="mandate">← Back</button></div>') +
-      '</div></div>';
-    }
+            // Navigation
+            const goToPhase = (newPhase) => {
+                playContinueClick();
+                setFadeIn(false);
+                setTimeout(() => {
+                    setPhase(newPhase);
+                    setAnswer('');
+                    setAttempts(0);
+                    setSubmitted(false);
+                    setFeedback('');
+                    setFadeIn(true);
+                    window.scrollTo(0, 0);
+                }, 200);
+            };
 
-    // Bargaining with one shepherd
-    var id = S.cur, w = WHO[id], p = S.p[id], last = p.log[p.log.length - 1];
-    var mood = p.last || 'neutral', controls = '';
-    var canAccept = last && last.counter >= FAMILY_MIN;
+            // Restart
+            const handleRestart = () => {
+                playContinueClick();
+                setPhase('intro');
+                setAnswer('');
+                setAttempts(0);
+                setSubmitted(false);
+                setFeedback('');
+                setSelectedPartner(null);
+                setCurrentOffer('');
+                setNegotiationRound(1);
+                setNegotiationPhase('select');
+                setPartnerResponse(null);
+                setShowBelowMinWarning(false);
+                setAshaState(null);
+                setMerenState(null);
+                setTotalRounds(0);
+                setShowGlossary(false);
+                setDevMode(false);
+                window.scrollTo(0, 0);
+            };
 
-    if (!last || (last.type === 'counter' && p.asking)) {
-      // Make an offer with a stepper: no typing
-      controls = '<p class="q" id="askq">How many mina of wool will you ask for, per sila of barley?</p>' +
-        '<div class="stepper" role="group" aria-labelledby="askq">' +
-          '<button type="button" class="stepbtn" data-act="step" data-d="-1" aria-label="Ask for one mina less"' + (S.ask <= FAMILY_MIN ? ' disabled' : '') + '>\u2212</button>' +
-          '<output class="asknum" aria-live="polite"><b>' + S.ask + '</b> mina per sila</output>' +
-          '<button type="button" class="stepbtn" data-act="step" data-d="1" aria-label="Ask for one mina more"' + (S.ask >= MAX_ASK ? ' disabled' : '') + '>+</button>' +
-        '</div>' +
-        '<p class="note">Round ' + p.round + ' of 3. If ' + w.name + ' says yes, the deal is made at what you asked. You cannot ask for less than your father\u2019s minimum.</p>' +
-        '<div class="row"><button class="btn second" data-act="stepaway">' + (last ? 'Step away for now' : '← Not yet') + '</button><button class="btn primary" data-act="offer">Ask for ' + S.ask + ' mina</button></div>';
-    } else if (last.type === 'counter' || last.type === 'final' || last.type === 'back') {
-      var isFinal = last.type !== 'counter' || p.round >= 3;
-      controls = '<p class="q">' + w.name + (last.type === 'counter' ? ' counters with ' : ' will give ') + '<strong>' + last.counter + ' mina per sila</strong>' + (last.type === 'final' ? ', and says it is final.' : '.') + '</p>' +
-        (canAccept ? '' : '<p class="why">That is below your father\u2019s minimum of ' + FAMILY_MIN + '. You cannot accept it.</p>') +
-        '<div class="row">' +
-          '<button class="btn second" data-act="stepaway">Step away for now</button>' +
-          '<button class="btn second" data-act="accept"' + (canAccept ? '' : ' disabled') + '>Accept ' + last.counter + ' mina</button>' +
-          (last.type === 'counter' && p.round < 3 ? '<button class="btn primary" data-act="again">Ask again</button>' : '') +
-        '</div>' +
-        '<p class="note">' + (last.type === 'counter' && p.round < 3 ? 'You have ' + plural(3 - p.round, 'more round', 'more rounds') + ' with ' + w.name + '. ' : '') + 'If you step away and come back later, expect to hear the same number again.</p>';
-    }
+            // Progress calculation
+            const getProgress = () => {
+                const idx = phases.indexOf(phase);
+                return Math.round((idx / (phases.length - 1)) * 100);
+            };
 
-    return '<div class="card narrow">' + goal +
-      '<div class="body">' +
-        '<div class="facing">' + portrait(id, mood, 112) + '<div><h2>' + w.name + '</h2><p class="note">' + esc(w.blurb) + '</p></div></div>' +
-        '<p class="serif" style="font-size:1.15rem">' + esc(w.greet) + '</p>' +
-        transcript(id) + controls +
-      '</div></div>';
-  };
+            // Negotiation handlers
+            const handleSelectPartner = (partner) => {
+                setSelectedPartner(partner);
+                setNegotiationRound(1);
+                setCurrentOffer('');
+                setPartnerResponse(null);
+                setNegotiationPhase('offer');
+            };
 
-  VIEWS.reveal = function () {
-    var got = S.deal ? S.deal.rate : null, who = S.deal ? WHO[S.deal.who].name : null;
-    var marks = [
-      { v: FAMILY_MIN, label: 'Your father\u2019s minimum', cls: 'you' },
-      { v: 3, label: 'Meren\u2019s limit', cls: 'them' },
-      { v: 4, label: 'Asha\u2019s limit', cls: 'them' }
-    ];
-    var scale = '<div class="scale" role="img" aria-label="A scale from 1 to 5 mina per sila. Your father\u2019s minimum was 2. Meren\u2019s hidden limit was 3. Asha\u2019s hidden limit was 4.' + (got ? ' Your deal was ' + got + '.' : ' You made no deal.') + '">' +
-      '<div class="zone" style="left:' + ((FAMILY_MIN - 1) * 25) + '%;width:' + ((4 - FAMILY_MIN) * 25) + '%"></div>';
-    for (var n = 1; n <= 5; n++) scale += '<span class="tick" style="left:' + ((n - 1) * 25) + '%">' + n + '</span>';
-    marks.forEach(function (m, i) { scale += '<span class="mark ' + m.cls + ' r' + i + '" style="left:' + ((m.v - 1) * 25) + '%">' + m.label + '</span>'; });
-    if (got) scale += '<span class="mark deal" style="left:' + ((got - 1) * 25) + '%">Your deal</span>';
-    scale += '</div><p class="note" style="text-align:center">Mina of wool per sila of barley. Any rate between your father\u2019s minimum and a shepherd\u2019s limit would have suited you both.</p>';
+            const handleMakeOffer = () => {
+                const offer = parseInt(currentOffer);
+                if (isNaN(offer) || offer < 1) return;
 
-    var outcome;
-    if (!got) outcome = '<p>You made no trade. Yet a deal that suited everyone existed: Asha would have gone to 4, Meren to 3, and your family needed only 2. <strong>A trade that would have made both sides better off did not happen</strong>, because neither side could see the other\u2019s limit.</p>';
-    else if (got === 4) outcome = '<p>You got <strong>4 mina of wool per sila</strong> from ' + who + '. That was the best rate anyone in the hills would give. But notice: you could not have known that when you shook hands.</p>';
-    else outcome = '<p>You got <strong>' + got + ' mina of wool per sila</strong> from ' + who + '. The best possible was <strong>4</strong>, Asha\u2019s true limit. The gap is <strong>' + (4 - got) + ' mina of wool for every sila</strong> that your family will not have this winter.</p>';
-    var missed = [];
-    ['asha', 'meren'].forEach(function (id) { if (S.p[id].status === 'new') missed.push(WHO[id].name); });
+                const partner = characterProfiles[selectedPartner];
+                const response = partner.getResponse(offer, negotiationRound);
+                setPartnerResponse(response);
+                setNegotiationPhase('response');
+            };
 
-    return '<div class="card narrow">' +
-      '<div class="narr"><p><em>That evening, you sit by the fire, thinking about what happened in the hills.</em></p></div>' +
-      '<div class="body"><h2>What they were hiding</h2>' +
-      '<div class="twoface"><div>' + portrait('asha', 'neutral', 72) + '<p>Asha\u2019s true limit<br><strong>4 mina per sila</strong></p></div><div>' + portrait('meren', 'neutral', 72) + '<p>Meren\u2019s true limit<br><strong>3 mina per sila</strong></p></div></div>' +
-      '<p class="note" style="text-align:center">Neither would have told you these numbers.</p>' + scale +
-      '<h3>1. Outcome cost: the wool you didn\u2019t get</h3>' + outcome +
-      (missed.length ? '<p>You never spoke to ' + missed.join(' or ') + ' at all, so that limit stayed completely hidden from you.</p>' : '') +
-      '<h3>2. Effort cost: the work of finding out</h3>' +
-      '<p>It took <strong>' + plural(totalRounds(), 'round', 'rounds') + '</strong> of offers, counter-offers, reading reactions and second-guessing.</p>' +
-      '<h3>3. Uncertainty cost: you still don\u2019t know</h3>' +
-      '<p>Was their final offer really their limit? Or would they have gone higher? Standing on the hillside, you could never know for certain. You only know now because this page told you.</p>' +
-      '<div class="box info"><strong class="t">This is the cost of information asymmetry.</strong>Not just worse outcomes, but the exhausting process of extracting information that others are strategically concealing.</div>' +
-      '<div class="row"><button class="btn primary" data-act="go" data-to="value">Continue</button></div>' +
-    '</div></div>';
-  };
+            const handleAccept = (rate) => {
+                if (rate < FAMILY_MINIMUM) {
+                    setShowBelowMinWarning(true);
+                    return;
+                }
 
-  VIEWS.value = function () {
-    var opts = '';
-    VALUE.forEach(function (o) {
-      var open = S.valueSeen.indexOf(o.id) >= 0 || (S.valueDone && o.best);
-      opts += '<div><button type="button" class="opt" data-act="value" data-id="' + o.id + '" aria-expanded="' + open + '"' + (S.valueDone ? ' disabled' : '') + '><b>' + esc(o.label) + '</b></button>' +
-        (open ? '<div class="box ' + (o.best ? 'ok' : 'warn') + '" style="margin-top:8px"' + (o.best ? ' role="status"' : '') + '>' + esc(o.fb) + '</div>' : '') + '</div>';
-    });
-    return '<div class="card narrow">' +
-      '<div class="narr"><p><em>You have the information now: what each shepherd would really have given.</em></p><p><strong>But what does it mean?</strong></p></div>' +
-      '<div class="body"><h2>What is your barley worth?</h2>' +
-      '<p class="q">Knowing what you know now, what is a sila of your barley \u201cworth\u201d?</p>' +
-      '<div class="choices">' + opts + '</div>' +
-      (S.valueDone ? '<div class="box info">This is why search mattered in Experience 1. The more potential partners you find, the more likely you are to find the best terms. And the best terms determine the value of what you have.</div>' : '') +
-      '<div class="row"><button class="btn second" data-act="go" data-to="reveal">← Back</button><button class="btn primary" data-act="go" data-to="complete"' + (S.valueDone ? '' : ' disabled') + '>Continue</button></div>' +
-    '</div></div>';
-  };
+                playSuccessTone();
+                const result = { rate, rounds: negotiationRound };
+                if (selectedPartner === 'asha') {
+                    setAshaState(result);
+                } else {
+                    setMerenState(result);
+                }
+                setTotalRounds(totalRounds + negotiationRound);
+                setNegotiationPhase('complete');
+            };
 
-  VIEWS.complete = function () {
-    return '<div class="card narrow"><div class="body">' +
-      '<h2>Experience complete</h2>' +
-      '<ul class="keys">' +
-        '<li><strong>Negotiation extracts hidden information</strong> through offers and counter-offers.</li>' +
-        '<li><strong>Information asymmetry has costs:</strong> worse outcomes, wasted effort, lingering uncertainty.</li>' +
-        '<li><strong>Value depends on the best available exchange.</strong> It is not an intrinsic property of goods.</li>' +
-        '<li><strong>Better search means better options, and higher value.</strong> Finding more partners matters.</li>' +
-      '</ul>' +
-      '<h3>Next: Experience 3, The Marketplace</h3>' +
-      '<p>What if there was a place where everyone who wanted to trade gathered together? Where you could see all the available partners and terms at once?</p>' +
-      '<div class="row"><a class="btn primary" href="experience-3.html" style="text-decoration:none;text-align:center">Continue to Experience 3 →</a></div>' +
-    '</div></div>';
-  };
+            const handleWalkAway = () => {
+                if (selectedPartner === 'asha') {
+                    setAshaState('declined');
+                } else {
+                    setMerenState('declined');
+                }
+                setTotalRounds(totalRounds + negotiationRound);
+                setNegotiationPhase('failed');
+            };
 
-  // ───────────────────────── Actions ─────────────────────────
-  function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
-  function makeDeal(id, rate) {
-    S.deal = { who: id, rate: rate }; S.p[id].status = 'deal'; S.cur = null; snd.good(); save(); render(true);
-    say(WHO[id].name + ' accepts ' + rate + ' mina per sila. Your barley is traded.');
-  }
+            const handleMakeAnother = () => {
+                setNegotiationRound(negotiationRound + 1);
+                setCurrentOffer('');
+                setPartnerResponse(null);
+                setNegotiationPhase('offer');
+            };
 
-  var ACT = {
-    go: function (el) { snd.click(); go(el.dataset.to); },
-    min: function (el) {
-      if (+el.dataset.n === FAMILY_MIN) { S.minDone = true; S.minWrong = null; snd.good(); }
-      else { S.minTry += 1; S.minWrong = +el.dataset.n; snd.bad(); if (S.minTry >= 3) { S.minDone = true; } }
-      save(); render(false); focusFirst('.box[role]');
-      var b = $('.box[role]', app); if (b) say(b.textContent);
-    },
-    approach: function (el) {
-      var id = el.dataset.id, p = S.p[id]; snd.click(); S.cur = id; S.leaving = false;
-      if (p.status === 'left' && p.standing !== null) {
-        // Coming back tells them you found nothing better: they simply repeat their last number.
-        p.log.push({ type: 'back', text: WHO[id].back(p.standing), counter: p.standing }); p.last = id === 'asha' ? 'cold' : 'pleased';
-      }
-      if (p.status !== 'deal') p.status = 'open';
-      S.ask = Math.max(FAMILY_MIN, Math.min(MAX_ASK, S.ask));
-      save(); render(true);
-    },
-    step: function (el) {
-      S.ask = Math.max(FAMILY_MIN, Math.min(MAX_ASK, S.ask + (+el.dataset.d))); save(); render(false);
-      focusFirst('.stepbtn[data-d="' + el.dataset.d + '"]:not(:disabled)') || focusFirst('.stepbtn:not(:disabled)');
-    },
-    offer: function () {
-      var id = S.cur, p = S.p[id], r = WHO[id].respond(S.ask, p.round);
-      p.asking = false; p.last = r.mood;
-      p.log.push({ ask: S.ask, type: r.type, text: r.text, counter: r.counter === undefined ? null : r.counter, eager: !!r.eager });
-      if (r.type === 'accept') { save(); makeDeal(id, r.rate); return; }
-      p.standing = r.counter; snd.counter(); save(); render(false);
-      say(WHO[id].name + ': ' + r.text); focusFirst('.row .btn.primary') || focusFirst('.row .btn');
-    },
-    again: function () { var p = S.p[S.cur]; p.round += 1; p.asking = true; snd.click(); save(); render(false); focusFirst('.stepbtn:not(:disabled)'); },
-    accept: function () { var p = S.p[S.cur], last = p.log[p.log.length - 1]; if (!last || last.counter < FAMILY_MIN) return; makeDeal(S.cur, last.counter); },
-    stepaway: function () {
-      var p = S.p[S.cur]; snd.click();
-      p.status = p.log.length ? 'left' : 'new'; p.asking = false; S.cur = null; save(); render(true);
-    },
-    leaveask: function () { S.leaving = true; save(); render(false); focusFirst('.box.warn .btn'); },
-    stay: function () { S.leaving = false; save(); render(false); },
-    nodeal: function () { S.noDeal = true; S.leaving = false; snd.bad(); save(); render(true); },
-    value: function (el) {
-      var o = VALUE.filter(function (v) { return v.id === el.dataset.id; })[0];
-      if (S.valueSeen.indexOf(o.id) < 0) S.valueSeen.push(o.id);
-      if (o.best) { S.valueDone = true; snd.good(); }
-      else { S.valueTries += 1; snd.bad(); if (S.valueTries >= 3) S.valueDone = true; }
-      save(); render(false);
-      var b = $('.opt[data-id="' + o.id + '"]', app); if (b && !b.disabled) b.focus(); else focusFirst('.row .btn.primary');
-      say(o.fb);
-    }
-  };
+            const handleContinueFromNegotiation = () => {
+                // Check if we have at least one deal
+                const hasAshaDeal = ashaState && typeof ashaState === 'object';
+                const hasMerenDeal = merenState && typeof merenState === 'object';
+                if (hasAshaDeal || hasMerenDeal) {
+                    goToPhase('reveal');
+                } else {
+                    // Both failed - still continue
+                    goToPhase('reveal');
+                }
+            };
 
-  app.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-act]');
-    if (!el || el.disabled) return;
-    var fn = ACT[el.dataset.act]; if (fn) fn(el);
-  });
+            const handleTryOtherPartner = () => {
+                setSelectedPartner(null);
+                setNegotiationRound(1);
+                setCurrentOffer('');
+                setPartnerResponse(null);
+                setNegotiationPhase('select');
+            };
 
-  // Header controls
-  var soundBtn = $('#soundBtn');
-  function paintSound() { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); }
-  soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem(SOUNDKEY, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); snd.click(); });
-  paintSound();
-  var dlg = $('#glossary');
-  $('#glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
-  $('#glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
-  var restartBtn = $('#restartBtn'), restartArmed = null;
-  restartBtn.addEventListener('click', function () {
-    if (S.phase !== 'intro' && !restartArmed) { // ask once, in the page, before discarding progress
-      restartBtn.textContent = 'Really restart?';
-      say('Press again to start this experience from the beginning.');
-      restartArmed = setTimeout(function () { restartArmed = null; restartBtn.textContent = 'Restart'; }, 5000);
-      return;
-    }
-    clearTimeout(restartArmed); restartArmed = null; restartBtn.textContent = 'Restart';
-    S = fresh(); save(); render(true); window.scrollTo(0, 0);
-  });
+            const handleRestartAfterWarning = () => {
+                setShowBelowMinWarning(false);
+                setNegotiationRound(1);
+                setCurrentOffer('');
+                setPartnerResponse(null);
+                setNegotiationPhase('offer');
+            };
 
-  render(false);
-})();
-</script>
+            // Submit handler
+            const handleSubmit = (evaluator) => {
+                const result = evaluator(answer);
+                if (result.isCorrect || result === true) {
+                    playSuccessTone();
+                    setSubmitted(true);
+                    setFeedback('');
+                } else {
+                    const newAttempts = attempts + 1;
+                    setAttempts(newAttempts);
+                    if (newAttempts >= 3) {
+                        playBuzzer();
+                        setSubmitted(true);
+                    } else {
+                        playSoftNope();
+                        setFeedback(result.feedback || `Not quite. Try again! (${3 - newAttempts} attempts remaining)`);
+                    }
+                }
+            };
+
+            // Helper for Enter key submission
+            const handleKeyDown = (e, evaluator) => {
+                if (e.key === 'Enter' && !e.shiftKey && answer.trim()) {
+                    e.preventDefault();
+                    handleSubmit(evaluator);
+                }
+            };
+
+            // Get the deal result
+            const getDealResult = () => {
+                const hasAshaDeal = ashaState && typeof ashaState === 'object';
+                const hasMerenDeal = merenState && typeof merenState === 'object';
+                if (hasAshaDeal) return { partner: 'Asha', ...ashaState };
+                if (hasMerenDeal) return { partner: 'Meren', ...merenState };
+                return null;
+            };
+
+            // Styles
+            const styles = {
+                container: {
+                    minHeight: '100vh',
+                    background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)`,
+                },
+                header: {
+                    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                    color: 'white',
+                    padding: '16px',
+                },
+                headerContent: {
+                    maxWidth: '800px',
+                    margin: '0 auto',
+                },
+                headerTop: {
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    marginBottom: '12px',
+                },
+                headerTitle: {
+                    cursor: 'pointer',
+                },
+                headerTitleText: {
+                    fontSize: '1.25rem',
+                    fontWeight: 'bold',
+                    marginBottom: '4px',
+                },
+                headerSubtitle: {
+                    fontSize: '0.875rem',
+                    opacity: 0.85,
+                },
+                headerButtons: {
+                    display: 'flex',
+                    gap: '8px',
+                },
+                headerButton: {
+                    background: 'rgba(255,255,255,0.15)',
+                    border: 'none',
+                    borderRadius: '8px',
+                    padding: '8px',
+                    color: 'white',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                },
+                progressContainer: {
+                    marginTop: '12px',
+                },
+                progressLabel: {
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    fontSize: '0.75rem',
+                    opacity: 0.7,
+                    marginBottom: '4px',
+                },
+                progressBar: {
+                    height: '8px',
+                    background: 'rgba(255,255,255,0.2)',
+                    borderRadius: '4px',
+                    overflow: 'hidden',
+                },
+                progressFill: {
+                    height: '100%',
+                    background: colors.accent,
+                    borderRadius: '4px',
+                    transition: 'width 0.3s ease',
+                },
+                devPanel: {
+                    marginTop: '12px',
+                    paddingTop: '12px',
+                    borderTop: '1px solid rgba(255,255,255,0.2)',
+                },
+                devLabel: {
+                    fontSize: '0.75rem',
+                    opacity: 0.7,
+                    marginBottom: '8px',
+                },
+                devButtons: {
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '4px',
+                },
+                devButton: {
+                    padding: '4px 8px',
+                    fontSize: '0.75rem',
+                    borderRadius: '4px',
+                    border: 'none',
+                    cursor: 'pointer',
+                },
+                main: {
+                    maxWidth: '800px',
+                    margin: '0 auto',
+                    padding: '24px 16px',
+                },
+                card: {
+                    background: 'white',
+                    borderRadius: '12px',
+                    boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
+                    border: `1px solid ${colors.earthLight}`,
+                    overflow: 'hidden',
+                },
+                narrativeBlock: {
+                    padding: '20px',
+                    background: colors.sand,
+                    borderLeft: `4px solid ${colors.accent}`,
+                    fontFamily: "'Cormorant Garamond', serif",
+                    fontSize: '1.1rem',
+                    lineHeight: 1.7,
+                    color: colors.textDark,
+                    fontStyle: 'italic',
+                },
+                contentBlock: {
+                    padding: '24px',
+                },
+                question: {
+                    fontSize: '1rem',
+                    fontWeight: 500,
+                    color: colors.earthDark,
+                    marginBottom: '16px',
+                    lineHeight: 1.6,
+                },
+                input: {
+                    width: '100%',
+                    padding: '12px',
+                    border: `2px solid ${colors.earthLight}`,
+                    borderRadius: '8px',
+                    fontSize: '1rem',
+                    fontFamily: "'Source Sans 3', sans-serif",
+                    resize: 'none',
+                },
+                hintBox: {
+                    padding: '12px',
+                    background: colors.warningBg,
+                    borderLeft: `3px solid ${colors.warning}`,
+                    borderRadius: '0 8px 8px 0',
+                    fontSize: '0.875rem',
+                    color: '#92400e',
+                    marginTop: '12px',
+                },
+                feedbackBox: {
+                    padding: '12px',
+                    background: colors.warningBg,
+                    borderLeft: `3px solid ${colors.warning}`,
+                    borderRadius: '0 8px 8px 0',
+                    fontSize: '0.875rem',
+                    color: '#92400e',
+                    marginTop: '12px',
+                },
+                successBox: {
+                    padding: '16px',
+                    background: colors.successBg,
+                    borderLeft: `4px solid ${colors.success}`,
+                    borderRadius: '0 8px 8px 0',
+                    marginTop: '16px',
+                },
+                buttonRow: {
+                    display: 'flex',
+                    gap: '12px',
+                    marginTop: '20px',
+                },
+                buttonPrimary: {
+                    flex: 1,
+                    padding: '14px 20px',
+                    background: colors.primary,
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontSize: '1rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                },
+                buttonSecondary: {
+                    flex: 1,
+                    padding: '14px 20px',
+                    background: colors.sand,
+                    color: colors.earthDark,
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontSize: '1rem',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                },
+                partnerCard: {
+                    padding: '16px',
+                    borderRadius: '8px',
+                    border: `2px solid ${colors.earthLight}`,
+                    background: 'white',
+                    cursor: 'pointer',
+                    marginBottom: '12px',
+                    transition: 'all 0.2s',
+                },
+                mandateBanner: {
+                    padding: '12px 16px',
+                    background: '#fef3c7',
+                    borderRadius: '8px',
+                    textAlign: 'center',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    color: '#92400e',
+                    marginBottom: '16px',
+                },
+                dialogBox: {
+                    padding: '16px',
+                    background: colors.sand,
+                    borderRadius: '8px',
+                    marginBottom: '16px',
+                    fontFamily: "'Cormorant Garamond', serif",
+                    fontSize: '1.1rem',
+                    fontStyle: 'italic',
+                    color: colors.textDark,
+                },
+                offerInput: {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    marginBottom: '16px',
+                },
+                responseBox: {
+                    padding: '16px',
+                    background: '#f0f7ff',
+                    borderLeft: `4px solid ${colors.primary}`,
+                    borderRadius: '0 8px 8px 0',
+                    marginBottom: '16px',
+                },
+            };
+
+            // Glossary Modal
+            const GlossaryModal = () => (
+                <div style={{
+                    position: 'fixed',
+                    inset: 0,
+                    background: 'rgba(0,0,0,0.5)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    zIndex: 50,
+                    padding: '16px',
+                }}>
+                    <div style={{
+                        background: 'white',
+                        borderRadius: '12px',
+                        maxWidth: '500px',
+                        width: '100%',
+                        maxHeight: '80vh',
+                        overflow: 'auto',
+                    }}>
+                        <div style={{
+                            padding: '16px',
+                            borderBottom: `1px solid ${colors.earthLight}`,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                        }}>
+                            <h2 style={{ fontWeight: 'bold', fontSize: '1.125rem', color: colors.primary }}>Glossary</h2>
+                            <button onClick={() => setShowGlossary(false)} style={{
+                                background: 'none',
+                                border: 'none',
+                                fontSize: '1.5rem',
+                                cursor: 'pointer',
+                                color: colors.textMuted,
+                            }}>×</button>
+                        </div>
+                        <div style={{ padding: '16px' }}>
+                            {glossaryTerms.map((t, i) => (
+                                <div key={i} style={{ marginBottom: i < glossaryTerms.length - 1 ? '16px' : 0 }}>
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '0.875rem', color: colors.earthDark, marginBottom: '4px' }}>{t.term}</h3>
+                                    <p style={{ fontSize: '0.875rem', color: colors.textMuted }}>{t.definition}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+
+            // Below Minimum Warning Modal
+            const BelowMinWarning = () => (
+                <div style={{
+                    position: 'fixed',
+                    inset: 0,
+                    background: 'rgba(0,0,0,0.5)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    zIndex: 50,
+                    padding: '16px',
+                }}>
+                    <div style={{
+                        background: 'white',
+                        borderRadius: '12px',
+                        maxWidth: '400px',
+                        width: '100%',
+                        padding: '24px',
+                    }}>
+                        <h2 style={{ fontWeight: 'bold', fontSize: '1.25rem', color: colors.error, marginBottom: '12px' }}>
+                            ⚠️ Below Family Minimum!
+                        </h2>
+                        <p style={{ marginBottom: '16px', color: colors.textDark }}>
+                            Your father said to bring back at least <strong>2 mina of wool per sila of barley</strong>.
+                        </p>
+                        <p style={{ marginBottom: '20px', color: colors.textMuted, fontSize: '0.9rem' }}>
+                            This rate is below that minimum. You can't accept these terms.
+                        </p>
+                        <button onClick={handleRestartAfterWarning} style={styles.buttonPrimary}>
+                            Continue Negotiating
+                        </button>
+                    </div>
+                </div>
+            );
+
+            // Partner Selector Component
+            const PartnerSelector = () => {
+                const getPartnerStatus = (partner) => {
+                    const state = partner === 'asha' ? ashaState : merenState;
+                    if (state === 'declined') return { label: 'Walked away', disabled: true };
+                    if (state && typeof state === 'object') return { label: `Deal: ${state.rate} mina/sila`, disabled: true };
+                    return { label: 'Available', disabled: false };
+                };
+
+                const ashaStatus = getPartnerStatus('asha');
+                const merenStatus = getPartnerStatus('meren');
+
+                return (
+                    <div>
+                        <p style={{ fontSize: '0.9rem', color: colors.textMuted, marginBottom: '16px' }}>
+                            Who do you want to negotiate with?
+                        </p>
+
+                        <button
+                            onClick={() => !ashaStatus.disabled && handleSelectPartner('asha')}
+                            disabled={ashaStatus.disabled}
+                            style={{
+                                ...styles.partnerCard,
+                                opacity: ashaStatus.disabled ? 0.5 : 1,
+                                cursor: ashaStatus.disabled ? 'not-allowed' : 'pointer',
+                            }}
+                        >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <div style={{
+                                    width: '48px',
+                                    height: '48px',
+                                    borderRadius: '50%',
+                                    background: colors.sand,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}>
+                                    <UserIcon />
+                                </div>
+                                <div style={{ flex: 1, textAlign: 'left' }}>
+                                    <div style={{ fontWeight: 'bold', color: colors.earthDark }}>{characterProfiles.asha.name}</div>
+                                    <div style={{ fontSize: '0.75rem', color: colors.textMuted }}>{characterProfiles.asha.location}</div>
+                                    <div style={{ fontSize: '0.8rem', color: colors.textMuted, marginTop: '4px' }}>{characterProfiles.asha.description}</div>
+                                    <span style={{
+                                        display: 'inline-block',
+                                        marginTop: '8px',
+                                        fontSize: '0.75rem',
+                                        padding: '4px 8px',
+                                        borderRadius: '12px',
+                                        background: ashaStatus.disabled ? '#f0f0f0' : '#dbeafe',
+                                        color: ashaStatus.disabled ? '#666' : '#1e40af',
+                                    }}>
+                                        {ashaStatus.label}
+                                    </span>
+                                </div>
+                            </div>
+                        </button>
+
+                        <button
+                            onClick={() => !merenStatus.disabled && handleSelectPartner('meren')}
+                            disabled={merenStatus.disabled}
+                            style={{
+                                ...styles.partnerCard,
+                                opacity: merenStatus.disabled ? 0.5 : 1,
+                                cursor: merenStatus.disabled ? 'not-allowed' : 'pointer',
+                            }}
+                        >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <div style={{
+                                    width: '48px',
+                                    height: '48px',
+                                    borderRadius: '50%',
+                                    background: colors.sand,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}>
+                                    <UserIcon />
+                                </div>
+                                <div style={{ flex: 1, textAlign: 'left' }}>
+                                    <div style={{ fontWeight: 'bold', color: colors.earthDark }}>{characterProfiles.meren.name}</div>
+                                    <div style={{ fontSize: '0.75rem', color: colors.textMuted }}>{characterProfiles.meren.location}</div>
+                                    <div style={{ fontSize: '0.8rem', color: colors.textMuted, marginTop: '4px' }}>{characterProfiles.meren.description}</div>
+                                    <span style={{
+                                        display: 'inline-block',
+                                        marginTop: '8px',
+                                        fontSize: '0.75rem',
+                                        padding: '4px 8px',
+                                        borderRadius: '12px',
+                                        background: merenStatus.disabled ? '#f0f0f0' : '#dbeafe',
+                                        color: merenStatus.disabled ? '#666' : '#1e40af',
+                                    }}>
+                                        {merenStatus.label}
+                                    </span>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                );
+            };
+
+            // Header Component
+            const Header = () => (
+                <header style={styles.header}>
+                    <div style={styles.headerContent}>
+                        <div style={styles.headerTop}>
+                            <div style={styles.headerTitle} onClick={handleTitleClick}>
+                                <h1 style={styles.headerTitleText}>Experience 2: The Negotiation</h1>
+                                <p style={styles.headerSubtitle}>Producing information about terms</p>
+                            </div>
+                            <div style={styles.headerButtons}>
+                                <button onClick={() => setShowGlossary(true)} style={styles.headerButton} title="Glossary">
+                                    <BookIcon />
+                                </button>
+                                <button onClick={handleRestart} style={styles.headerButton} title="Restart">
+                                    <RestartIcon />
+                                </button>
+                            </div>
+                        </div>
+                        <div style={styles.progressContainer}>
+                            <div style={styles.progressLabel}>
+                                <span>Progress</span>
+                                <span>{getProgress()}%</span>
+                            </div>
+                            <div style={styles.progressBar}>
+                                <div style={{ ...styles.progressFill, width: `${getProgress()}%` }} />
+                            </div>
+                        </div>
+                        {devMode && (
+                            <div style={styles.devPanel}>
+                                <p style={styles.devLabel}>Dev Mode: Jump to phase</p>
+                                <div style={styles.devButtons}>
+                                    {phases.map(p => (
+                                        <button
+                                            key={p}
+                                            onClick={() => goToPhase(p)}
+                                            style={{
+                                                ...styles.devButton,
+                                                background: phase === p ? 'white' : 'rgba(255,255,255,0.2)',
+                                                color: phase === p ? colors.primary : 'white',
+                                            }}
+                                        >
+                                            {p}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </header>
+            );
+
+            // Render phases
+            const renderPhase = () => {
+                switch (phase) {
+                    case 'intro':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={{ padding: '24px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white' }}>
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '8px' }}>The Information Gap</h2>
+                                    <p style={{ opacity: 0.9 }}>Finding partners was just the beginning</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        You found Asha and Meren in the hills. Both have wool. Both want barley. But you still don't know the most important thing: <strong>what terms will they accept?</strong>
+                                    </p>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        They're not going to tell you. They have every reason to hide their true minimum—the lower the rate you'll accept, the better for them. And you have every reason to hide yours.
+                                    </p>
+                                    <div style={{
+                                        padding: '16px',
+                                        background: colors.sand,
+                                        borderLeft: `4px solid ${colors.primary}`,
+                                        borderRadius: '0 8px 8px 0',
+                                        marginBottom: '16px',
+                                    }}>
+                                        <p style={{ fontWeight: 600, color: colors.primary, marginBottom: '8px' }}>
+                                            Negotiation is an information-extraction process.
+                                        </p>
+                                        <p style={{ fontSize: '0.875rem', color: colors.textMuted }}>
+                                            You don't know their limit. They don't know yours. Through offers and counter-offers, each side tries to discover what the other will accept—while revealing as little as possible about themselves.
+                                        </p>
+                                    </div>
+                                    <button onClick={() => goToPhase('mandate')} style={styles.buttonPrimary}>
+                                        Begin <ChevronRight />
+                                    </button>
+                                </div>
+                            </div>
+                        );
+
+                    case 'mandate':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>Before you left this morning, your father pulled you aside.</p>
+                                    <p style={{ marginTop: '12px' }}>"We need wool for winter cloaks. But don't give away our barley for nothing."</p>
+                                    <p style={{ marginTop: '12px' }}>He hands you the basket. "Bring back at least 2 mina of wool for each sila of barley. Any less and we won't have enough grain for planting season."</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={styles.question}>
+                                        What is the minimum exchange rate your family will accept?
+                                    </p>
+                                    {!submitted ? (
+                                        <>
+                                            <input
+                                                type="text"
+                                                value={answer}
+                                                onChange={(e) => setAnswer(e.target.value)}
+                                                onKeyDown={(e) => handleKeyDown(e, (a) => {
+                                                    if (a.toLowerCase().includes('2') && (a.toLowerCase().includes('mina') || a.toLowerCase().includes('wool'))) {
+                                                        return { isCorrect: true };
+                                                    }
+                                                    return { isCorrect: false, feedback: 'Think about what your father said—the minimum wool per barley.' };
+                                                })}
+                                                placeholder="Your answer..."
+                                                style={styles.input}
+                                            />
+                                            {attempts > 0 && (
+                                                <div style={styles.hintBox}>
+                                                    <p>Your father was specific about the terms. This is your "walk away" point.</p>
+                                                </div>
+                                            )}
+                                            {feedback && <div style={styles.feedbackBox}>{feedback}</div>}
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('intro')} style={styles.buttonSecondary}>← Back</button>
+                                                <button
+                                                    onClick={() => handleSubmit((a) => {
+                                                        if (a.toLowerCase().includes('2') && (a.toLowerCase().includes('mina') || a.toLowerCase().includes('wool'))) {
+                                                            return { isCorrect: true };
+                                                        }
+                                                        return { isCorrect: false, feedback: 'Think about what your father said—the minimum wool per barley.' };
+                                                    })}
+                                                    disabled={!answer.trim()}
+                                                    style={{ ...styles.buttonPrimary, opacity: answer.trim() ? 1 : 0.5 }}
+                                                >
+                                                    Submit
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div style={styles.successBox}>
+                                            <p style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>✓ Correct!</p>
+                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                                Your family's mandate is clear: at least <strong>2 mina of wool for each sila of barley</strong>. This is your reservation price—the minimum acceptable terms.
+                                            </p>
+                                            <p style={{ color: colors.textMuted, fontSize: '0.875rem' }}>
+                                                But here's the thing: Asha and Meren don't know your minimum. And you don't know their maximum. This mutual uncertainty is the core of the negotiation problem.
+                                            </p>
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('mandate')} style={styles.buttonSecondary}>← Back</button>
+                                                <button onClick={() => goToPhase('negotiation')} style={styles.buttonPrimary}>
+                                                    Go to the Hills <ChevronRight />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+
+                    case 'negotiation':
+                        const partner = selectedPartner ? characterProfiles[selectedPartner] : null;
+
+                        // Check if we can continue
+                        const hasAnyDeal = (ashaState && typeof ashaState === 'object') || (merenState && typeof merenState === 'object');
+                        const bothResolved = (ashaState !== null) && (merenState !== null);
+
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>You arrive at the hills. The morning sun warms the slopes where the shepherds tend their flocks.</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={styles.mandateBanner}>
+                                        🎯 Goal: Get the most wool per sila of barley<br/>
+                                        ⚠️ Constraint: At least 2 mina per sila
+                                    </div>
+
+                                    {negotiationPhase === 'select' && (
+                                        <PartnerSelector />
+                                    )}
+
+                                    {negotiationPhase === 'offer' && partner && (
+                                        <div>
+                                            <div style={styles.dialogBox}>
+                                                <p>You approach {partner.name} near the {partner.location}. "{partner.name}," you say, showing your basket. "I have barley. I'm looking for wool."</p>
+                                            </div>
+
+                                            <p style={styles.question}>
+                                                Make an offer: How many mina of wool do you want per sila of barley?
+                                            </p>
+
+                                            <div style={styles.offerInput}>
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    value={currentOffer}
+                                                    onChange={(e) => setCurrentOffer(e.target.value)}
+                                                    placeholder="?"
+                                                    style={{ ...styles.input, width: '80px', textAlign: 'center' }}
+                                                />
+                                                <span style={{ color: colors.textMuted }}>mina wool per sila barley</span>
+                                            </div>
+
+                                            <p style={{ fontSize: '0.8rem', color: colors.textMuted, marginBottom: '16px' }}>
+                                                Round {negotiationRound} of 3. After round 3, they'll give their final offer.
+                                            </p>
+
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => setNegotiationPhase('select')} style={styles.buttonSecondary}>← Choose Different Partner</button>
+                                                <button
+                                                    onClick={handleMakeOffer}
+                                                    disabled={!currentOffer || parseInt(currentOffer) < 1}
+                                                    style={{ ...styles.buttonPrimary, opacity: currentOffer ? 1 : 0.5 }}
+                                                >
+                                                    Make Offer
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {negotiationPhase === 'response' && partner && partnerResponse && (
+                                        <div>
+                                            <div style={styles.responseBox}>
+                                                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', fontStyle: 'italic' }}>
+                                                    {partnerResponse.text}
+                                                </p>
+                                            </div>
+
+                                            {partnerResponse.type === 'eager_accept' || partnerResponse.type === 'reluctant_accept' ? (
+                                                <div>
+                                                    <p style={{ color: colors.success, fontWeight: 'bold', marginBottom: '16px' }}>
+                                                        ✓ {partner.name} accepts {partnerResponse.rate} mina per sila!
+                                                    </p>
+                                                    <button onClick={() => handleAccept(partnerResponse.rate)} style={styles.buttonPrimary}>
+                                                        Accept Deal
+                                                    </button>
+                                                </div>
+                                            ) : partnerResponse.type === 'final' ? (
+                                                <div>
+                                                    <p style={{ marginBottom: '16px', color: colors.textDark }}>
+                                                        Their final offer: <strong>{partnerResponse.counter} mina per sila</strong>
+                                                    </p>
+                                                    <div style={styles.buttonRow}>
+                                                        <button onClick={handleWalkAway} style={styles.buttonSecondary}>Walk Away</button>
+                                                        <button onClick={() => handleAccept(partnerResponse.counter)} style={styles.buttonPrimary}>
+                                                            Accept {partnerResponse.counter} mina
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div>
+                                                    <p style={{ marginBottom: '16px', color: colors.textDark }}>
+                                                        They counter with: <strong>{partnerResponse.counter} mina per sila</strong>
+                                                    </p>
+                                                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                                        <button onClick={handleWalkAway} style={{ ...styles.buttonSecondary, flex: 'none', padding: '12px 16px' }}>
+                                                            Walk Away
+                                                        </button>
+                                                        <button onClick={() => handleAccept(partnerResponse.counter)} style={{ ...styles.buttonSecondary, flex: 'none', padding: '12px 16px' }}>
+                                                            Accept {partnerResponse.counter} mina
+                                                        </button>
+                                                        <button onClick={handleMakeAnother} style={{ ...styles.buttonPrimary, flex: 1 }}>
+                                                            Counter-Offer
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {negotiationPhase === 'complete' && (
+                                        <div style={styles.successBox}>
+                                            <p style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>✓ Deal Made!</p>
+                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                                You agreed to {selectedPartner === 'asha' ? ashaState.rate : merenState.rate} mina wool per sila barley with {partner.name}.
+                                            </p>
+                                            <p style={{ color: colors.textMuted, fontSize: '0.875rem', marginBottom: '16px' }}>
+                                                But was this the best you could do? Would {selectedPartner === 'asha' ? 'Meren' : 'Asha'} offer better terms?
+                                            </p>
+                                            <div style={styles.buttonRow}>
+                                                {!bothResolved && (
+                                                    <button onClick={handleTryOtherPartner} style={styles.buttonSecondary}>
+                                                        Try {selectedPartner === 'asha' ? 'Meren' : 'Asha'}
+                                                    </button>
+                                                )}
+                                                <button onClick={handleContinueFromNegotiation} style={styles.buttonPrimary}>
+                                                    Continue <ChevronRight />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {negotiationPhase === 'failed' && (
+                                        <div style={{ padding: '16px', background: colors.errorBg, borderLeft: `4px solid ${colors.error}`, borderRadius: '0 8px 8px 0' }}>
+                                            <p style={{ fontWeight: 'bold', color: colors.error, marginBottom: '8px' }}>Negotiation Failed</p>
+                                            <p style={{ color: colors.textDark, marginBottom: '16px' }}>
+                                                You walked away from {partner.name}. The gap was too wide.
+                                            </p>
+                                            <div style={styles.buttonRow}>
+                                                {!bothResolved && (
+                                                    <button onClick={handleTryOtherPartner} style={styles.buttonSecondary}>
+                                                        Try {selectedPartner === 'asha' ? 'Meren' : 'Asha'}
+                                                    </button>
+                                                )}
+                                                <button onClick={handleContinueFromNegotiation} style={styles.buttonPrimary}>
+                                                    Continue <ChevronRight />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+
+                    case 'reveal':
+                        const dealResult = getDealResult();
+                        const yourWool = dealResult ? dealResult.rate : 0;
+                        const bestPossible = ASHA_FLOOR;
+
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>That evening, you sit by the fire, thinking about what happened in the hills.</p>
+                                    <p style={{ marginTop: '12px' }}>But here's something you couldn't have known during the negotiations:</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={{
+                                        padding: '20px',
+                                        background: '#fef3c7',
+                                        borderRadius: '8px',
+                                        marginBottom: '20px',
+                                    }}>
+                                        <h3 style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '12px' }}>The Hidden Information</h3>
+                                        <p style={{ marginBottom: '8px', color: colors.textDark }}>
+                                            <strong>Asha's true maximum:</strong> 4 mina per sila<br/>
+                                            <strong>Meren's true maximum:</strong> 3 mina per sila
+                                        </p>
+                                        <p style={{ fontSize: '0.875rem', color: colors.textMuted }}>
+                                            This is what they were hiding. Neither would have told you these numbers.
+                                        </p>
+                                    </div>
+
+                                    <h3 style={{ fontWeight: 'bold', color: colors.earthDark, marginBottom: '16px' }}>The Cost of Hidden Information</h3>
+
+                                    <div style={{ marginBottom: '16px' }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.earthDark, marginBottom: '8px' }}>1. Outcome Cost — the wool you didn't get</p>
+                                        <ul style={{ paddingLeft: '20px', color: colors.textDark, fontSize: '0.9rem' }}>
+                                            <li>You got: <strong>{yourWool} mina of wool per sila</strong></li>
+                                            <li>Best possible: <strong>{bestPossible} mina of wool per sila</strong> (Asha's true maximum)</li>
+                                            {yourWool >= bestPossible ? (
+                                                <li style={{ color: colors.success }}>You achieved the best possible outcome!</li>
+                                            ) : (
+                                                <li>Gap: {bestPossible - yourWool} mina of wool your family won't have</li>
+                                            )}
+                                        </ul>
+                                    </div>
+
+                                    <div style={{ marginBottom: '16px' }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.earthDark, marginBottom: '8px' }}>2. Process Cost — the time and energy spent</p>
+                                        <ul style={{ paddingLeft: '20px', color: colors.textDark, fontSize: '0.9rem' }}>
+                                            <li>Total rounds: <strong>{totalRounds}</strong></li>
+                                            <li>Each round: offers, counter-offers, reading reactions, second-guessing</li>
+                                        </ul>
+                                    </div>
+
+                                    <div style={{ marginBottom: '20px' }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.earthDark, marginBottom: '8px' }}>3. Uncertainty Cost — you still don't know</p>
+                                        <p style={{ color: colors.textDark, fontSize: '0.9rem' }}>
+                                            Was their final offer really their limit? Or would they have gone higher? You'll never know for certain.
+                                        </p>
+                                    </div>
+
+                                    <p style={{ color: colors.textMuted, fontSize: '0.9rem', fontStyle: 'italic' }}>
+                                        This is the cost of information asymmetry. Not just worse outcomes—but the exhausting process of extracting information that others are strategically concealing.
+                                    </p>
+
+                                    <div style={styles.buttonRow}>
+                                        <button onClick={() => goToPhase('negotiation')} style={styles.buttonSecondary}>← Back</button>
+                                        <button onClick={() => goToPhase('value')} style={styles.buttonPrimary}>
+                                            Continue <ChevronRight />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    case 'value':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>You have the information now—the actual exchange rates from your negotiations.</p>
+                                    <p style={{ marginTop: '12px' }}>You had the same basket of barley throughout. But Asha would give you 4 mina per sila. Meren would give you 3.</p>
+                                    <p style={{ marginTop: '12px', fontWeight: 500, fontStyle: 'normal' }}>Same barley. Different amounts of wool.</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={styles.question}>
+                                        Based on these negotiations, what is your barley "worth"?
+                                    </p>
+                                    {!submitted ? (
+                                        <>
+                                            <textarea
+                                                value={answer}
+                                                onChange={(e) => setAnswer(e.target.value)}
+                                                onKeyDown={(e) => handleKeyDown(e, (a) => {
+                                                    const lower = a.toLowerCase();
+                                                    if (lower.includes('4') || lower.includes('asha') || lower.includes('best') || lower.includes('most') || lower.includes('higher') || lower.includes('maximum')) {
+                                                        return { isCorrect: true };
+                                                    }
+                                                    return { isCorrect: false, feedback: 'Think about which rate gives you the most wool for your barley.' };
+                                                })}
+                                                placeholder="Your answer..."
+                                                rows={3}
+                                                style={styles.input}
+                                            />
+                                            {attempts > 0 && (
+                                                <div style={styles.hintBox}>
+                                                    <p>You could have traded with either partner. One gives more wool than the other. Which exchange rate determines the "value" of your barley?</p>
+                                                </div>
+                                            )}
+                                            {feedback && <div style={styles.feedbackBox}>{feedback}</div>}
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('reveal')} style={styles.buttonSecondary}>← Back</button>
+                                                <button
+                                                    onClick={() => handleSubmit((a) => {
+                                                        const lower = a.toLowerCase();
+                                                        if (lower.includes('4') || lower.includes('asha') || lower.includes('best') || lower.includes('most') || lower.includes('higher') || lower.includes('maximum')) {
+                                                            return { isCorrect: true };
+                                                        }
+                                                        return { isCorrect: false, feedback: 'Think about which rate gives you the most wool for your barley.' };
+                                                    })}
+                                                    disabled={!answer.trim()}
+                                                    style={{ ...styles.buttonPrimary, opacity: answer.trim() ? 1 : 0.5 }}
+                                                >
+                                                    Submit
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div style={styles.successBox}>
+                                            <p style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>✓ Excellent insight!</p>
+                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                                Your barley is worth whatever gets you the <strong>most wool</strong>. That's Asha's rate: 4 mina per sila.
+                                            </p>
+                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                                The "value" of your barley isn't some number attached to the grain itself. It's determined by the <strong>best exchange available to you</strong>.
+                                            </p>
+                                            <p style={{ color: colors.textMuted, fontSize: '0.875rem' }}>
+                                                This is why search mattered in Experience 1. The more potential partners you find, the more likely you are to find the best terms. And the best terms determine the value of what you have.
+                                            </p>
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('value')} style={styles.buttonSecondary}>← Back</button>
+                                                <button onClick={() => goToPhase('complete')} style={styles.buttonPrimary}>
+                                                    Complete Experience <ChevronRight />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+
+                    case 'complete':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={{
+                                    padding: '24px',
+                                    background: 'linear-gradient(135deg, #2d6a4f 0%, #40916c 100%)',
+                                    color: 'white',
+                                    textAlign: 'center',
+                                }}>
+                                    <div style={{ fontSize: '3rem', marginBottom: '8px' }}>🏆</div>
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '8px' }}>Experience Complete!</h2>
+                                    <p style={{ opacity: 0.9 }}>You've experienced the cost of hidden information</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={{
+                                        padding: '16px',
+                                        background: '#f0f7ff',
+                                        borderLeft: `4px solid ${colors.primary}`,
+                                        borderRadius: '0 8px 8px 0',
+                                        marginBottom: '20px',
+                                    }}>
+                                        <h3 style={{ fontWeight: 'bold', color: colors.primary, marginBottom: '12px' }}>What You Discovered</h3>
+                                        {[
+                                            ['Negotiation extracts hidden information', 'through offers and counter-offers'],
+                                            ['Information asymmetry has costs', 'worse outcomes, wasted effort, lingering uncertainty'],
+                                            ['Value depends on the best available exchange', 'not an intrinsic property of goods'],
+                                            ['Better search = better options = higher value', 'finding more partners matters'],
+                                        ].map(([title, desc], i) => (
+                                            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                                                <span style={{ color: colors.success }}>✓</span>
+                                                <div style={{ fontSize: '0.875rem' }}>
+                                                    <strong>{title}</strong>—{desc}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div style={{
+                                        padding: '16px',
+                                        background: 'white',
+                                        border: `1px solid ${colors.earthLight}`,
+                                        borderRadius: '8px',
+                                        marginBottom: '20px',
+                                    }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.earthDark, marginBottom: '4px', fontSize: '0.875rem' }}>
+                                            Next: Experience 3 — The Marketplace
+                                        </p>
+                                        <p style={{ fontSize: '0.875rem', color: colors.textMuted }}>
+                                            What if there was a place where everyone who wanted to trade gathered together? Where you could see all the available partners and terms at once?
+                                        </p>
+                                    </div>
+
+                                    <div style={{ display: 'flex', gap: '12px' }}>
+                                        <a href="experience-1.html" style={{
+                                            flex: 1,
+                                            padding: '14px 20px',
+                                            background: colors.sand,
+                                            color: colors.earthDark,
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            fontSize: '1rem',
+                                            fontWeight: 500,
+                                            cursor: 'pointer',
+                                            textDecoration: 'none',
+                                            textAlign: 'center',
+                                        }}>
+                                            ← Back to Experience 1
+                                        </a>
+                                        <a href="experience-3.html" style={{
+                                            flex: 1,
+                                            padding: '14px 20px',
+                                            background: colors.primary,
+                                            color: 'white',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            fontSize: '1rem',
+                                            fontWeight: 600,
+                                            cursor: 'pointer',
+                                            textDecoration: 'none',
+                                            textAlign: 'center',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: '8px',
+                                        }}>
+                                            Next Experience <ChevronRight />
+                                        </a>
+                                    </div>
+
+                                    <div style={{ marginTop: '16px', textAlign: 'center' }}>
+                                        <a href="../../index.html" style={{
+                                            color: colors.primary,
+                                            fontSize: '0.875rem',
+                                            textDecoration: 'none',
+                                        }}>
+                                            ← Return to Time Machine
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    default:
+                        return null;
+                }
+            };
+
+            return (
+                <div style={styles.container}>
+                    <Header />
+                    <main style={styles.main}>
+                        {renderPhase()}
+                    </main>
+                    {showGlossary && <GlossaryModal />}
+                    {showBelowMinWarning && <BelowMinWarning />}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Experience2 />);
+    </script>
 </body>
 </html>

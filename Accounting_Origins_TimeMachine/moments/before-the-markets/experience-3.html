@@ -1,651 +1,1298 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Experience 3: The Marketplace | The Accounting Time Machine</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<!--
-  Experience 3: The Marketplace (rebuilt)
-  Before the Markets, The Accounting Time Machine
-
-  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
-  The earlier version is kept beside this file as experience-3-original.html.
-
-  What the student does:
-    1. Predicts whether finding a seller will take more or less time than before.
-    2. Starts bargaining with Haran, and is interrupted by a rate called out in public.
-    3. Stands and listens. Each call appears on a drawn market scene and on a
-       number line, so the going rate takes shape in front of them.
-    4. Reads the pattern, chooses a seller, and sees what was left behind if
-       they did not take the best open offer.
-    5. Compares what the same information cost in Experiences 1 and 2
-       (using their own saved results when this browser has them).
-  The calls and rates are the original ones. Progress is saved in the browser.
--->
-<style>
-  :root {
-    --primary: #00356b; --primary-light: #1a4a7a;
-    --sand: #f5f1e8; --sand-light: #faf8f3;
-    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
-    --accent: #c9a227; --accent-dark: #8a6d0f;
-    --text: #2c2416; --muted: #6b5d4d;
-    --success: #15803d; --success-bg: #f0fdf4;
-    --warning: #b45309; --warning-bg: #fffbeb;
-    --error: #b91c1c; --error-bg: #fef2f2;
-    --info-bg: #eef5fb;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
-    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
-    min-height: 100vh; line-height: 1.5;
-  }
-  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
-  .skip { position: absolute; left: -9999px; }
-  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
-  .top-inner { max-width: 1100px; margin: 0 auto; }
-  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  .top h1 { font-size: 1.25rem; font-weight: 600; }
-  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
-  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
-  .icon-btn:hover { background: rgba(255,255,255,0.28); }
-  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
-  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
-  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
-  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
-  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
-
-  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
-  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-  .card + .card { margin-top: 16px; }
-  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
-  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
-  .narr p + p { margin-top: 10px; }
-  .narr em { font-style: italic; }
-  .body { padding: 20px; }
-  .body > * + * { margin-top: 14px; }
-  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
-  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
-  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
-  .note { font-size: 0.9rem; color: var(--muted); }
-  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
-  .box.ok { background: var(--success-bg); border-color: var(--success); }
-  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
-  .box.bad { background: var(--error-bg); border-color: var(--error); }
-  .box.info { background: var(--info-bg); border-color: var(--primary); }
-  .box strong.t { display: block; margin-bottom: 4px; }
-  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
-
-  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
-  .btn.primary { background: var(--primary); color: #fff; }
-  .btn.primary:hover { background: var(--primary-light); }
-  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
-  .btn.second:hover { background: #ece5d6; }
-  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
-  .row { display: flex; gap: 12px; flex-wrap: wrap; }
-  .row > .btn { flex: 1 1 160px; }
-  a.link { color: var(--primary); font-weight: 600; }
-
-  /* Prediction */
-  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
-  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
-
-  /* Report and sort */
-  .choices { display: grid; gap: 10px; }
-  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
-  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
-  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
-  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
-  .opt:hover { border-color: var(--primary); }
-  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
-  .opt b { display: block; }
-  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
-  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
-  .seg { display: flex; gap: 6px; }
-  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
-  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
-  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
-  .stat span { font-size: 0.85rem; color: var(--muted); }
-  ul.keys { list-style: none; display: grid; gap: 10px; }
-  ul.keys li { padding-left: 28px; position: relative; }
-  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
-  .cols ul { margin-left: 18px; }
-
-  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
-  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
-  footer.nav a:hover { text-decoration: underline; }
-
-  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
-  dialog::backdrop { background: rgba(0,0,0,0.5); }
-  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
-  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
-  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
-  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
-
-  .fade { animation: fade 0.35s ease-out; }
-  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    .fade { animation: none; }
-    .walker, .sunbar > div, .bar > div { transition: none; }
-    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
-  }
-
-  /* Negotiation */
-  .numrow.four { grid-template-columns: repeat(4, 1fr); }
-  .num:disabled { cursor: default; opacity: 0.75; }
-  .num[aria-pressed="true"]:disabled { opacity: 1; }
-  .goalbar { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; padding: 10px 16px; background: #fdf3cf; color: #5f4708; font-size: 0.92rem; border-bottom: 1px solid var(--earth-light); }
-  .tag { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--info-bg); color: var(--primary); }
-  .tag.ok { background: var(--success-bg); color: var(--success); }
-  .tag.warn { background: var(--warning-bg); color: var(--warning); }
-  .pick { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; text-align: left; width: 100%; font: inherit; color: var(--text); background: #fff; border: 2px solid var(--earth-light); border-radius: 12px; padding: 12px; cursor: pointer; }
-  .pick:hover:not(:disabled) { border-color: var(--primary); background: var(--sand-light); }
-  .pick:disabled { cursor: default; opacity: 0.85; }
-  .face { display: block; flex-shrink: 0; }
-  .facing { display: flex; gap: 16px; align-items: center; }
-  .talk { list-style: none; display: grid; gap: 8px; }
-  .talk li { padding: 10px 14px; border-radius: 12px; max-width: 92%; }
-  .talk .who { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-family: 'Source Sans 3', system-ui, sans-serif; }
-  .talk .you { background: var(--primary); color: #fff; justify-self: end; font-weight: 600; }
-  .talk .you .who { color: #cfdcec; }
-  .talk .them { background: var(--sand); border: 1px solid var(--earth-light); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.45; }
-  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
-  .stepbtn { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.8rem; font-weight: 700; line-height: 1; cursor: pointer; }
-  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
-  .asknum { min-width: 150px; text-align: center; color: var(--muted); }
-  .asknum b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 3rem; line-height: 1; color: var(--primary); }
-  .twoface { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; }
-  .twoface > div { background: var(--sand); border-radius: 12px; padding: 14px 8px; display: grid; justify-items: center; gap: 6px; }
-  .twoface strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; color: var(--primary); }
-  .scale { position: relative; height: 140px; margin: 8px 52px 0; border-bottom: 3px solid var(--earth); }
-  .scale .zone { position: absolute; bottom: 0; height: 22px; background: rgba(21,128,61,0.22); border-radius: 4px 4px 0 0; }
-  .scale .tick { position: absolute; bottom: -28px; transform: translateX(-50%); font-weight: 700; color: var(--earth-dark); }
-  .scale .tick::before { content: ""; position: absolute; left: 50%; bottom: 24px; width: 2px; height: 10px; background: var(--earth); }
-  .scale .mark { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 0.78rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #fff; border: 2px solid var(--earth); color: var(--earth-dark); }
-  .scale .mark::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; background: currentColor; opacity: 0.6; }
-  .scale .mark.r0 { bottom: 34px; } .scale .mark.r0::after { height: 12px; }
-  .scale .mark.r1 { bottom: 66px; } .scale .mark.r1::after { height: 44px; }
-  .scale .mark.r2 { bottom: 98px; } .scale .mark.r2::after { height: 76px; }
-  .scale .mark.you { border-color: var(--accent-dark); color: var(--accent-dark); }
-  .scale .mark.them { border-color: var(--primary); color: var(--primary); }
-  .scale .mark.deal { bottom: -66px; background: var(--success); border-color: var(--success); color: #fff; }
-  .scale .mark.deal::after { top: auto; bottom: 100%; height: 12px; background: var(--success); opacity: 1; }
-  .scale + .note { margin-top: 78px; }
-  @media (max-width: 480px) { .scale { margin: 8px 44px 0; } .scale .mark { font-size: 0.7rem; padding: 2px 5px; } }
-
-  /* Marketplace */
-  .pillrow { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pillrow.col { flex-direction: column; }
-  .pill { font: inherit; font-weight: 600; min-height: 48px; padding: 8px 16px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; text-align: left; flex: 1 1 140px; }
-  .pillrow.col .pill { flex: 0 0 auto; }
-  .pill:hover:not(:disabled) { border-color: var(--primary); }
-  .pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .pill:disabled { cursor: default; opacity: 0.6; }
-  .pill[aria-pressed="true"]:disabled { opacity: 1; }
-  .scene { position: relative; width: 100%; aspect-ratio: 600 / 320; background: #e6dcc0; border-bottom: 1px solid var(--earth-light); overflow: hidden; }
-  .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .bubble { position: absolute; transform: translate(-50%, -100%); background: #fff; border: 2px solid var(--primary); color: var(--primary); border-radius: 10px; padding: 3px 8px; text-align: center; line-height: 1.15; box-shadow: 0 2px 5px rgba(0,0,0,0.25); white-space: nowrap; }
-  .bubble::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--primary); }
-  .bubble b { display: block; font-size: 0.9rem; }
-  .bubble span { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
-  .bubble.other { border-color: var(--earth); color: var(--earth-dark); opacity: 0.85; }
-  .bubble.other::after { border-top-color: var(--earth); }
-  .bubble.open { background: var(--success); border-color: var(--success); color: #fff; }
-  .bubble.open span { color: #e3f6e9; }
-  .bubble.open::after { border-top-color: var(--success); }
-  .bubble.new { animation: pop 0.45s ease-out; }
-  @keyframes pop { from { transform: translate(-50%, -100%) scale(0.4); opacity: 0; } to { transform: translate(-50%, -100%) scale(1); opacity: 1; } }
-  .tallywrap { padding: 12px 16px; background: var(--sand-light); border-bottom: 1px solid var(--earth-light); }
-  .tallyline { display: grid; grid-template-columns: repeat(6, 1fr); max-width: 420px; margin: 0 auto; border-bottom: 3px solid var(--earth); }
-  .tcol { position: relative; text-align: center; }
-  .tcol > span { position: absolute; left: 0; right: 0; top: 100%; padding-top: 6px; font-weight: 700; color: var(--earth-dark); }
-  .tdots { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; min-height: 52px; padding-bottom: 4px; }
-  .tdots i, i.key { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); }
-  .tdots i.open, i.key.open { background: #fff; border: 4px solid var(--success); }
-  i.key { width: 12px; height: 12px; vertical-align: -1px; } i.key.open { border-width: 3px; }
-  .tallyline + .note { margin-top: 34px; }
-  .heard { list-style: none; display: grid; gap: 8px; }
-  .heard li { background: var(--sand); border: 1px solid var(--earth-light); border-radius: 10px; padding: 10px 14px; display: grid; gap: 2px; }
-  .heard li.open { border-color: var(--success); background: var(--success-bg); }
-  .heard .serif { font-size: 1.15rem; }
-  .shout { text-align: center; background: #fdf3cf; border: 2px solid var(--accent); border-radius: 12px; padding: 16px; }
-  .shout .serif { font-size: 1.45rem; font-weight: 700; color: #5f4708; }
-  .rate { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; font-weight: 600; color: var(--primary); }
-  .cmp { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
-  .cmp th, .cmp td { border: 1px solid var(--earth-light); padding: 8px 10px; text-align: left; vertical-align: top; }
-  .cmp thead th { background: var(--sand); color: var(--earth-dark); }
-  .cmp tbody th { font-weight: 600; }
-  .cmp td:last-child { background: var(--success-bg); font-weight: 600; color: var(--success); }
-  @media (max-width: 480px) { .bubble b { font-size: 0.72rem; } .bubble span { font-size: 0.6rem; } .bubble { padding: 2px 5px; } }
-  @media (prefers-reduced-motion: reduce) { .bubble.new { animation: none; } }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 3: The Marketplace | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .pulse { animation: pulse 1.5s ease-in-out infinite; }
+    </style>
 </head>
 <body>
-<a class="skip" href="#app">Skip to the experience</a>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
 
-<header class="top">
-  <div class="top-inner">
-    <div class="top-row">
-      <div>
-        <h1>Experience 3: The Marketplace</h1>
-        <p class="sub">When information becomes visible</p>
-      </div>
-      <div class="top-btns">
-        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
-        <button class="icon-btn" id="glossBtn" type="button">Glossary</button>
-        <button class="icon-btn" id="restartBtn" type="button">Restart</button>
-      </div>
-    </div>
-    <div class="bar-label"><span>Progress</span><span id="pct">0%</span></div>
-    <div class="bar" role="progressbar" aria-label="Progress through this experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div style="width:0%"></div></div>
-  </div>
-</header>
+        // Color palette
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            accentWarm: '#d4a84b',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            error: '#dc2626',
+            errorBg: '#fef2f2',
+        };
 
-<main id="app" tabindex="-1"></main>
-<div class="sr-only" aria-live="polite" id="live"></div>
+        // Sound functions
+        const createAudioContext = () => {
+            return new (window.AudioContext || window.webkitAudioContext)();
+        };
 
-<footer class="nav">
-  <a href="experience-2.html">← Back to Experience 2</a> |
-  <a href="../../index.html">Return to Time Machine</a>
-</footer>
+        const playSuccessTone = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [523.25, 659.25, 783.99];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.1);
+                    const noteEnd = noteStart + 0.15;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.3, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.1);
+                });
+                setTimeout(() => ctx.close(), 600);
+            } catch (e) { console.log('Audio not available'); }
+        };
 
-<dialog id="glossary" aria-labelledby="glossTitle">
-  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
-  <dl class="dlg-body">
-    <div><dt>Market</dt><dd>A gathering where traders meet, dramatically reducing the cost of finding partners and learning terms.</dd></div>
-    <div><dt>Price discovery</dt><dd>The process by which observable trades reveal what things are &quot;worth&quot;: rates cluster as information spreads.</dd></div>
-    <div><dt>Posted offer</dt><dd>A publicly announced willingness to trade at specific terms. Before writing, the original &quot;price.&quot;</dd></div>
-    <div><dt>Going rate</dt><dd>The typical exchange rate for a good, emerging from the clustering of observed trades.</dd></div>
-  </dl>
-</dialog>
+        const playSoftNope = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [400, 300];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.12);
+                    const noteEnd = noteStart + 0.12;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.2, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.05);
+                });
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { console.log('Audio not available'); }
+        };
 
-<script>
-(function () {
-  'use strict';
+        const playBuzzer = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 150;
+                oscillator.type = 'sawtooth';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0.25, startTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.35);
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { console.log('Audio not available'); }
+        };
 
-  // ───────────────────────── Data ─────────────────────────
-  var FAMILY_MIN = 2, MAX_ASK = 9;
-  // The calls you overhear, in order. x/y place each caller on the drawn scene (percent).
-  var CALLS = [
-    { id: 'trader', who: 'A wool seller you don\u2019t recognise', short: 'Stranger', text: 'Three mina wool for one sila barley!', rate: 3, wool: true, done: true, x: 16, y: 52 },
-    { id: 'asha',   who: 'Asha, the patient shepherd from the hills', short: 'Asha', text: 'Four mina wool for one sila! Good weight!', rate: 4, wool: true, done: true, x: 39, y: 34 },
-    { id: 'yara',   who: 'Yara, a fisher', short: 'Yara', text: 'Three fish for one pot! Fresh catch!', rate: null, wool: false, done: true, x: 63, y: 56 },
-    { id: 'haran',  who: 'Haran, beside you', short: 'Haran', text: 'Three mina per sila! Three mina!', rate: 3, wool: true, done: true, x: 47, y: 80 },
-    { id: 'suri',   who: 'Suri, a woman with thick bundles of wool', short: 'Suri', text: 'Five mina wool per sila! Five mina!', rate: 5, wool: true, done: false, x: 85, y: 38 }
-  ];
-  var SELLERS = [
-    { id: 'haran',  name: 'Haran', note: 'The man you first approached', rate: 3 },
-    { id: 'trader', name: 'The stranger', note: 'A wool seller you don\u2019t recognise', rate: 3 },
-    { id: 'asha',   name: 'Asha', note: 'The patient shepherd from the hills', rate: 4 },
-    { id: 'suri',   name: 'Suri', note: 'A woman with thick bundles of wool', rate: 5 }
-  ];
-  var PREDICT = [
-    { id: 'more', label: 'More time' }, { id: 'same', label: 'About the same' }, { id: 'less', label: 'Less time', best: true }
-  ];
-  var CLUSTER = [ { id: 'low', label: '1 to 2 mina' }, { id: 'mid', label: '3 to 4 mina', best: true }, { id: 'high', label: '5 to 6 mina' } ];
-  var WORTH = [ { id: '3', label: '3 mina per sila' }, { id: '4', label: '4 mina per sila' }, { id: '5', label: '5 mina per sila', best: true } ];
-  var HOW = [
-    { id: 'father', label: 'Your father told you' },
-    { id: 'haggle', label: 'You bargained with every seller in turn' },
-    { id: 'watch', label: 'You stood and listened while others traded in the open', best: true }
-  ];
+        const playContinueClick = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 600;
+                oscillator.type = 'sine';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0, startTime);
+                gainNode.gain.linearRampToValueAtTime(0.15, startTime + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.1);
+                setTimeout(() => ctx.close(), 150);
+            } catch (e) { console.log('Audio not available'); }
+        };
 
-  var PHASES = ['intro', 'predict', 'approach', 'listen', 'pattern', 'choose', 'insight', 'complete'];
-  var KEY = 'timeMachine.beforeTheMarkets.marketplace.v2';
-  var SOUNDKEY = 'timeMachine.sound';
+        // SVG Icons
+        const ChevronRight = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 5l7 7-7 7" />
+            </svg>
+        );
 
-  // ───────────────────────── State ─────────────────────────
-  function fresh() {
-    return { phase: 'intro', predict: null, ask: 4, shouted: false, heard: 0,
-             cluster: null, best: null, patternTries: 0, patternDone: false,
-             seller: null, traded: false, worth: null, how: null, insightTries: 0, insightDone: false };
-  }
-  var S = fresh();
-  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0) S = Object.assign(fresh(), saved); } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+        const BookIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+        );
 
-  // What the student did in Experiences 1 and 2, if this browser remembers it.
-  function earlier() {
-    var out = {};
-    try {
-      var a = JSON.parse(localStorage.getItem('timeMachine.beforeTheMarkets.search.v2'));
-      if (a && a.hours > 0 && a.spoken && a.spoken.length) out.search = { hours: a.hours, days: a.day, talks: a.spoken.length };
-      var b = JSON.parse(localStorage.getItem('timeMachine.beforeTheMarkets.negotiation.v2'));
-      if (b && b.p) { out.rounds = b.p.asha.log.length + b.p.meren.log.length; out.rate = b.deal ? b.deal.rate : null; }
-    } catch (e) {}
-    return out;
-  }
-  function hrsTxt(h) { var w = Math.floor(h), half = h - w >= 0.5; return (w === 0 && half ? 'half an hour' : w + (half ? '\u00bd' : '') + (w === 1 && !half ? ' hour' : ' hours')); }
+        const RestartIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16" />
+            </svg>
+        );
 
-  var soundOn = true;
-  try { soundOn = localStorage.getItem(SOUNDKEY) !== 'off'; } catch (e) {}
+        const StoreIcon = () => (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path d="M9 22V12h6v10" />
+            </svg>
+        );
 
-  // ───────────────────────── Helpers ─────────────────────────
-  var app = document.getElementById('app');
-  var live = document.getElementById('live');
-  function $(sel, root) { return (root || document).querySelector(sel); }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
-  function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 40); }
+        const UsersIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+        );
 
-  var actx = null;
-  function tone(freqs, dur, vol, type) {
-    if (!soundOn) return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
-      freqs.forEach(function (f, i) {
-        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * dur * 0.8;
-        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
-        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.01, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02);
-      });
-    } catch (e) {}
-  }
-  var snd = {
-    click: function () { tone([600], 0.08, 0.12); },
-    good: function () { tone([523, 659, 784], 0.16, 0.2); },
-    bad: function () { tone([220, 196], 0.2, 0.18, 'triangle'); },
-    counter: function () { tone([330, 294], 0.14, 0.1, 'triangle'); }
-  };
+        const EyeIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+            </svg>
+        );
 
-  snd.call = function () { tone([440, 554], 0.18, 0.14, 'triangle'); };
+        // Market Trades Data
+        const marketTrades = [
+            { id: 1, seller: 'Trader', text: 'Three mina wool for one sila barley!', rate: 3, good: 'wool', completed: true },
+            { id: 2, seller: 'Asha', text: 'Four mina wool for one sila! Good weight!', rate: 4, good: 'wool', completed: true },
+            { id: 3, seller: 'Yara', text: 'Three fish for one pot! Fresh catch!', rate: 3, good: 'fish', completed: true },
+            { id: 4, seller: 'Haran', text: 'Three mina per sila! Three mina!', rate: 3, good: 'wool', completed: true },
+            { id: 5, seller: 'Suri', text: 'Five mina wool per sila! Five mina!', rate: 5, good: 'wool', completed: false, available: true },
+        ];
 
-  // ───────────────────────── Rendering ─────────────────────────
-  function setProgress() {
-    var i = PHASES.indexOf(S.phase), pct = Math.round(i / (PHASES.length - 1) * 100);
-    $('#pct').textContent = pct + '%'; $('#pbar').setAttribute('aria-valuenow', pct); $('#pbar > div').style.width = pct + '%';
-  }
-  function go(phase) { S.phase = phase; save(); render(true); window.scrollTo(0, 0); }
-  function render(focus) {
-    setProgress();
-    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + VIEWS[S.phase]() + '</div>'; // fade only when the screen changes
-    if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
-  }
-  var VIEWS = {};
+        // Wool Sellers
+        const woolSellers = [
+            { id: 'asha', name: 'Asha', rate: 4, description: 'The patient shepherd from the hills' },
+            { id: 'meren', name: 'Meren', rate: 3, description: 'The younger shepherd' },
+            { id: 'haran', name: 'Haran', rate: 3, description: 'A wool seller you don\'t recognize' },
+            { id: 'suri', name: 'Suri', rate: 5, description: 'A woman with thick bundles of wool' },
+        ];
 
+        // Main Component
+        function Experience3() {
+            // Phase management
+            const [phase, setPhase] = useState('intro');
+            const phases = ['intro', 'prediction', 'negotiate', 'observe', 'pattern', 'choose', 'insight', 'complete'];
 
-  // ───────────────────────── Scene art ─────────────────────────
-  var SCENE = '' +
-  '<svg viewBox="0 0 600 320" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">' +
-    '<rect width="600" height="320" fill="#e6dcc0"/>' +
-    '<path d="M0 0 H600 V58 Q450 92 300 62 Q150 34 0 70 Z" fill="#7fb0cf"/>' +
-    '<path d="M0 18 Q150 -6 300 22 Q450 50 600 20" fill="none" stroke="#a9cfe4" stroke-width="8" stroke-linecap="round"/>' +
-    '<g fill="#b8ad93" stroke="#8b7355"><ellipse cx="250" cy="40" rx="16" ry="7"/><ellipse cx="290" cy="50" rx="18" ry="8"/><ellipse cx="335" cy="44" rx="15" ry="7"/><ellipse cx="372" cy="56" rx="17" ry="7"/></g>' +
-    '<path d="M250 80 Q300 180 280 320 M330 86 Q340 190 380 320" fill="none" stroke="#cdbf9c" stroke-width="26" stroke-linecap="round" opacity="0.7"/>' +
-    // stalls: awning, posts, goods
-    [[96,150,'#9a3412','w'],[234,96,'#00356b','w'],[378,164,'#0369a1','f'],[510,110,'#c9a227','w'],[282,238,'#5f7a4a','w']].map(function (s) {
-      var x = s[0], y = s[1];
-      var goods = s[3] === 'w'
-        ? '<g fill="#fbfaf5" stroke="#9a9689"><ellipse cx="' + (x - 14) + '" cy="' + (y + 22) + '" rx="11" ry="8"/><ellipse cx="' + (x + 6) + '" cy="' + (y + 24) + '" rx="12" ry="8"/><ellipse cx="' + (x - 4) + '" cy="' + (y + 13) + '" rx="10" ry="7"/></g>'
-        : '<g fill="#8fb4c9" stroke="#55778c"><path d="M' + (x - 20) + ' ' + (y + 22) + ' q10 -8 20 0 q-10 8 -20 0 z M' + (x - 2) + ' ' + (y + 20) + ' q10 -8 20 0 q-10 8 -20 0 z"/></g>';
-      return '<g><path d="M' + (x - 34) + ' ' + y + ' L' + x + ' ' + (y - 20) + ' L' + (x + 34) + ' ' + y + ' Z" fill="' + s[2] + '" stroke="#3d3226" stroke-width="1.5"/>' +
-        '<path d="M' + (x - 30) + ' ' + y + ' v32 M' + (x + 30) + ' ' + y + ' v32" stroke="#5c4d3d" stroke-width="3"/>' + goods + '</g>';
-    }).join('') +
-    // the crowd
-    [[150,210,'#8b7355'],[176,226,'#5c4d3d'],[206,196,'#a08050'],[330,128,'#5c4d3d'],[352,140,'#8b7355'],[440,214,'#a08050'],[466,228,'#5c4d3d'],[420,90,'#8b7355'],[540,200,'#8b7355'],[560,216,'#5c4d3d'],[60,240,'#a08050'],[84,254,'#5c4d3d'],[200,280,'#8b7355'],[400,280,'#a08050'],[500,270,'#5c4d3d'],[130,110,'#5c4d3d'],[170,120,'#a08050']].map(function (p) {
-      return '<g fill="' + p[2] + '"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="6"/><path d="M' + (p[0] - 8) + ' ' + (p[1] + 24) + ' q8 -22 16 0 z"/></g>';
-    }).join('') +
-    // you, with your basket
-    '<g><circle cx="322" cy="262" r="7" fill="#c9a227" stroke="#fff" stroke-width="2"/><path d="M312 290 q10 -26 20 0 z" fill="#c9a227" stroke="#fff" stroke-width="2"/><path d="M336 282 h14 l-2 10 h-10 z" fill="#dcc46a" stroke="#8a6d0f"/></g>' +
-  '</svg>';
+            // UI state
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [devMode, setDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+            const [fadeIn, setFadeIn] = useState(true);
 
-  function sceneHTML(n, label) {
-    var b = '';
-    CALLS.slice(0, n).forEach(function (c, i) {
-      var newest = i === n - 1;
-      b += '<div class="bubble' + (c.wool ? '' : ' other') + (c.done ? '' : ' open') + (newest ? ' new' : '') + '" style="left:' + c.x + '%;top:' + c.y + '%"><b>' + (c.wool ? c.rate + ' mina' : 'fish for pots') + '</b><span>' + esc(c.short) + '</span></div>';
-    });
-    return '<div class="scene" role="img" aria-label="' + esc(label) + '">' + SCENE + b + '</div>';
-  }
-  function tally(n) {
-    // A number line that fills in as wool calls are heard: the going rate becomes visible.
-    var html = '<div class="tallywrap"><p class="note" style="text-align:center;margin-bottom:6px">Wool offered for one sila of barley, as you hear it</p><div class="tallyline" role="img" aria-label="' + esc(tallyLabel(n)) + '">';
-    for (var v = 1; v <= 6; v++) {
-      var dots = '';
-      CALLS.slice(0, n).forEach(function (c) { if (c.wool && c.rate === v) dots += '<i class="' + (c.done ? '' : 'open') + '" title="' + esc(c.short) + '"></i>'; });
-      html += '<div class="tcol"><div class="tdots">' + dots + '</div><span>' + v + '</span></div>';
-    }
-    return html + '</div><p class="note" style="text-align:center"><i class="key"></i> trade made &nbsp; <i class="key open"></i> offer still open</p></div>';
-  }
-  function tallyLabel(n) {
-    var parts = []; CALLS.slice(0, n).forEach(function (c) { if (c.wool) parts.push(c.short + ' ' + c.rate + ' mina' + (c.done ? '' : ', still open')); });
-    return parts.length ? 'Wool calls heard so far: ' + parts.join('; ') + '.' : 'No wool calls heard yet.';
-  }
-  function pills(list, key, group, done) {
-    return list.map(function (o) {
-      var sel = S[key] === o.id;
-      return '<button type="button" class="pill" data-act="set" data-key="' + key + '" data-id="' + o.id + '" aria-pressed="' + sel + '"' + (done ? ' disabled' : '') + '>' + esc(o.label) + '</button>';
-    }).join('');
-  }
-  function isBest(list, id) { return list.some(function (o) { return o.id === id && o.best; }); }
+            // Question state
+            const [answer, setAnswer] = useState('');
+            const [attempts, setAttempts] = useState(0);
+            const [submitted, setSubmitted] = useState(false);
+            const [feedback, setFeedback] = useState('');
 
-  // ───────────────────────── Views ─────────────────────────
-  VIEWS.intro = function () {
-    return '<div class="card narrow"><div class="body">' +
-      '<h2>A New Way to Trade</h2>' +
-      '<p>Word has spread: every month, when the moon is full, traders gather at the river crossing. Anyone who wants to trade knows to come.</p>' +
-      '<p>In Experience 1, you walked the valley searching for partners. In Experience 2, you bargained blind, guessing at terms through offers and counter-offers.</p>' +
-      '<p><strong>Today, you go to the gathering.</strong></p>' +
-      '<div class="box info"><strong class="t">Markets don\u2019t just reduce search costs.</strong>They make information visible. When trades happen in public, everyone can see the terms, and that changes everything.</div>' +
-      '<div class="row"><button class="btn primary" data-act="go" data-to="predict">Begin</button></div>' +
-    '</div></div>';
-  };
+            // Observation state
+            const [observationIndex, setObservationIndex] = useState(-1);
+            const [observedTrades, setObservedTrades] = useState([]);
+            const [isObserving, setIsObserving] = useState(false);
 
-  VIEWS.predict = function () {
-    var e = earlier(), mem = e.search ? '<p class="note">Last time, finding a partner took you ' + hrsTxt(e.search.hours) + ' of walking and talking over ' + plural(e.search.days, 'day', 'days') + '.</p>' : '';
-    var fb = '';
-    if (S.predict) fb = '<div class="box ' + (S.predict === 'less' ? 'ok' : 'info') + '" role="status">' + (S.predict === 'less' ? '' : '<strong class="t">Let\u2019s find out.</strong>') +
-      'When traders gather, you don\u2019t have to walk the valley to find them. The information about who is willing to trade is concentrated in one place. <strong>Search costs drop dramatically</strong> when everyone shows up. But that is just the beginning.</div>';
-    return '<div class="card narrow">' +
-      '<div class="narr"><p><em>You have walked this valley before. You know what it takes to find a trading partner: hours of travel, conversation after conversation, piecing together who has what and who wants what.</em></p></div>' +
-      '<div class="body"><h2>Before you set out</h2>' +
-      '<p class="q" id="pq">Compared with your search in Experience 1, how long do you expect it to take to find a wool seller at the gathering?</p>' + mem +
-      '<div class="pillrow" role="group" aria-labelledby="pq">' + pills(PREDICT, 'predict', 'pq', false) + '</div>' + fb +
-      '<div class="row"><button class="btn second" data-act="go" data-to="intro">← Back</button><button class="btn primary" data-act="go" data-to="approach"' + (S.predict ? '' : ' disabled') + '>Go to the gathering</button></div>' +
-    '</div></div>';
-  };
+            // Negotiation interruption
+            const [initialOffer, setInitialOffer] = useState('');
+            const [showInterruption, setShowInterruption] = useState(false);
 
-  VIEWS.approach = function () {
-    var inner;
-    if (!S.shouted) {
-      inner = '<p class="serif" style="font-size:1.15rem">You spot a man with bundles of wool and approach, just as you did with Asha and Meren in the hills.</p>' +
-        '<p class="serif" style="font-size:1.15rem">\u201cI have barley,\u201d you say. \u201cGood grain, dry and clean.\u201d<br>Haran looks at your basket. \u201cHow much wool do you want for it?\u201d</p>' +
-        '<p class="q" id="askq">Make your opening offer, in mina of wool per sila of barley.</p>' +
-        '<div class="stepper" role="group" aria-labelledby="askq">' +
-          '<button type="button" class="stepbtn" data-act="step" data-d="-1" aria-label="Ask for one mina less"' + (S.ask <= FAMILY_MIN ? ' disabled' : '') + '>\u2212</button>' +
-          '<output class="asknum" aria-live="polite"><b>' + S.ask + '</b> mina per sila</output>' +
-          '<button type="button" class="stepbtn" data-act="step" data-d="1" aria-label="Ask for one mina more"' + (S.ask >= MAX_ASK ? ' disabled' : '') + '>+</button>' +
-        '</div>' +
-        '<div class="row"><button class="btn second" data-act="go" data-to="predict">← Back</button><button class="btn primary" data-act="shout">Ask for ' + S.ask + ' mina</button></div>';
-    } else {
-      var react = S.ask < 3 ? 'A moment ago you asked for ' + S.ask + '. You were about to settle for less than someone a few steps away is getting, and you had no way to know it.'
-        : (S.ask === 3 ? 'You asked for 3, and a stranger\u2019s voice has just told you that is what wool is fetching here today.'
-        : 'You asked for ' + S.ask + '. Haran has just heard what others are getting, and so have you.');
-      inner = '<div class="shout" role="status"><p class="serif">\u201cTHREE MINA WOOL FOR ONE SILA BARLEY!\u201d</p><p class="note">A voice cuts through the crowd. Another trader, calling out their terms.</p></div>' +
-        '<p>You both turn toward the voice. Someone else is trading wool for barley, and they have just announced their rate.</p>' +
-        '<p>Haran shifts uncomfortably. You can see him recalculating. ' + esc(react) + '</p>' +
-        '<div class="box info"><strong class="t">Something has changed. Information that was hidden is now public.</strong>Before, negotiations were private. You had to guess at terms, reveal your preferences, and extract information one counter-offer at a time. Now you can hear what others are offering, and so can everyone else.</div>' +
-        '<div class="row"><button class="btn primary" data-act="go" data-to="listen">Step back and listen</button></div>';
-    }
-    return '<div class="card narrow">' +
-      '<div class="narr"><p><em>You arrive at the river crossing. The sight stops you cold.</em></p><p>Dozens of people. More than you have ever seen trading at once. Wool sellers, potters, fishers, tool-makers: all here, all looking for trades.</p></div>' +
-      sceneHTML(S.shouted ? 1 : 0, S.shouted ? 'The gathering at the river crossing. A stranger near the first stall has just called out three mina of wool per sila.' : 'The gathering at the river crossing: stalls with coloured awnings, bundles of wool, and a crowd of traders.') +
-      '<div class="body"><h2>' + (S.shouted ? 'A voice in the crowd' : 'Haran, a wool seller') + '</h2>' + inner + '</div></div>';
-  };
+            // Selection
+            const [selectedTrader, setSelectedTrader] = useState(null);
 
-  VIEWS.listen = function () {
-    var n = Math.max(1, S.heard), last = CALLS[n - 1], all = n >= CALLS.length;
-    var heardList = '<ol class="heard" aria-label="What you have heard">';
-    CALLS.slice(0, n).reverse().forEach(function (c) { // newest first, so it sits beside the button
-      heardList += '<li' + (c.done ? '' : ' class="open"') + '><span class="serif">\u201c' + esc(c.text) + '\u201d</span><span class="note">' + esc(c.who) + (c.wool ? (c.done ? '. Trade made.' : '. <strong>Still open.</strong>') : '. Not your trade, but you hear it all the same.') + '</span></li>';
-    });
-    heardList += '</ol>';
-    return '<div class="card narrow">' +
-      '<div class="narr"><p><em>You step back and watch. Traders call out their offers. Others respond. Deals happen in the open.</em></p></div>' +
-      sceneHTML(n, 'The gathering, with the calls you have heard marked where each trader stands. ' + tallyLabel(n)) + tally(n) +
-      '<div class="body"><h2>Listening to the market</h2>' +
-      (all ? '<div class="box ok" role="status"><strong class="t">You have been standing here for perhaps an hour.</strong>You have not walked anywhere. You have not made a single offer since Haran. Look at what you already know.</div>'
-           : '<p class="note">Each time you keep listening, a little more of the morning passes and another call reaches you.</p>') +
-      '<div class="row"><button class="btn second" data-act="go" data-to="approach">← Back</button>' +
-      (all ? '<button class="btn primary" data-act="go" data-to="pattern">Make sense of it</button>' : '<button class="btn primary" data-act="hear">Keep listening</button>') + '</div>' +
-      heardList +
-    '</div></div>';
-  };
+            const observationTimerRef = useRef(null);
 
-  VIEWS.pattern = function () {
-    var done = S.patternDone, msg = '';
-    var bestOpts = CALLS.filter(function (c) { return c.wool; }).map(function (c) { return { id: c.id, label: c.short + ', ' + c.rate + ' mina', best: c.id === 'suri' }; });
-    if (done) msg = '<div class="box ok" role="status"><strong class="t">' + (S.patternRight ? 'That is right.' : 'Here is what the market showed.') + '</strong>The trades clustered around <strong>3 to 4 mina per sila</strong>. That is emerging as the going rate for wool in this market. But Suri is offering <strong>5 mina per sila</strong>, better than anything else you have seen, and better than Asha\u2019s 4 from the hills. And you learned this <strong>by watching</strong>, not by bargaining with every seller one by one.</div>';
-    else if (S.patternTries) msg = '<div class="box warn" role="alert"><strong class="t">Not quite. ' + plural(3 - S.patternTries, 'try', 'tries') + ' left.</strong>Look at the trades that happened: 3, 4, 3. One offer is still open, and it is higher than the others.</div>';
-    return '<div class="card narrow">' +
-      '<div class="narr"><p><em>In Experience 2, you bargained blind. You had no idea what Asha or Meren would accept until you made offers and watched their reactions.</em></p><p><strong>Here, you can see the information before you commit.</strong></p></div>' +
-      tally(CALLS.length) +
-      '<div class="body"><h2>What the market is telling you</h2>' +
-      '<p class="q" id="cq">Where did most of the wool trades land?</p><div class="pillrow" role="group" aria-labelledby="cq">' + pills(CLUSTER, 'cluster', 'cq', done) + '</div>' +
-      '<p class="q" id="bq">Which offer is the best one still open to you?</p><div class="pillrow" role="group" aria-labelledby="bq">' + pills(bestOpts, 'best', 'bq', done) + '</div>' + msg +
-      '<div class="row"><button class="btn second" data-act="go" data-to="listen">← Back</button>' +
-      (done ? '<button class="btn primary" data-act="go" data-to="choose">Choose who to trade with</button>' : '<button class="btn primary" data-act="checkpattern"' + (S.cluster && S.best ? '' : ' disabled') + '>Check</button>') + '</div>' +
-    '</div></div>';
-  };
+            // Glossary
+            const glossaryTerms = [
+                { term: 'Market', definition: 'A gathering where traders meet, dramatically reducing the cost of finding partners and learning terms.' },
+                { term: 'Price Discovery', definition: 'The process by which observable trades reveal what things are "worth"—rates cluster as information spreads.' },
+                { term: 'Called Offer', definition: 'A publicly announced willingness to trade at specific terms—before writing, the original "price."' },
+                { term: 'Going Rate', definition: 'The typical exchange rate for a good, emerging from the clustering of observed trades.' },
+            ];
 
-  VIEWS.choose = function () {
-    var cards = '';
-    SELLERS.forEach(function (s) {
-      cards += '<label class="choice"><input type="radio" name="seller" value="' + s.id + '"' + (S.seller === s.id ? ' checked' : '') + (S.traded ? ' disabled' : '') + ' data-act="seller"><span><strong>' + esc(s.name) + '</strong> <span class="note">· ' + esc(s.note) + '</span><br><span class="rate">' + s.rate + ' mina of wool per sila</span></span></label>';
-    });
-    var after = '';
-    if (S.traded) {
-      var s = SELLERS.filter(function (x) { return x.id === S.seller; })[0];
-      after = '<div class="box ' + (s.rate === 5 ? 'ok' : 'warn') + '" role="status"><strong class="t">You trade with ' + esc(s.name) + ' at ' + s.rate + ' mina per sila.</strong>' +
-        (s.rate === 5 ? 'The best rate at the gathering, and you knew it was the best before you opened your mouth.' : 'A fair trade. But Suri was offering 5, and you knew it. For every sila, ' + (5 - s.rate) + ' mina of wool stayed behind. This time it was a choice, not a guess.') + '</div>';
-    }
-    return '<div class="card narrow">' +
-      '<div class="narr"><p><em>You know the options now. You have seen the rates. You can compare before committing, something that was impossible when you bargained alone in the hills.</em></p></div>' +
-      '<div class="body"><h2>Who do you want to trade with?</h2>' +
-      '<div class="choices" role="radiogroup" aria-label="Wool sellers">' + cards + '</div>' + after +
-      '<div class="row"><button class="btn second" data-act="go" data-to="pattern">← Back</button>' +
-      (S.traded ? '<button class="btn primary" data-act="go" data-to="insight">Walk home</button>' : '<button class="btn primary" data-act="trade"' + (S.seller ? '' : ' disabled') + '>Make the trade</button>') + '</div>' +
-    '</div></div>';
-  };
+            // Dev mode toggle
+            const handleTitleClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) {
+                    setDevMode(!devMode);
+                    setHeaderClickCount(0);
+                }
+            };
 
-  VIEWS.insight = function () {
-    var e = earlier(), done = S.insightDone, msg = '';
-    var s = SELLERS.filter(function (x) { return x.id === S.seller; })[0] || SELLERS[3];
-    var rows = '<table class="cmp"><caption class="sr-only">What it cost to learn each thing</caption><thead><tr><th scope="col">Question</th><th scope="col">Before</th><th scope="col">Today</th></tr></thead><tbody>' +
-      '<tr><th scope="row">Who has wool, and where?</th><td>' + (e.search ? hrsTxt(e.search.hours) + ' of walking and ' + plural(e.search.talks, 'conversation', 'conversations') : 'Hours of walking, one conversation at a time') + '</td><td>You showed up</td></tr>' +
-      '<tr><th scope="row">What terms will they accept?</th><td>' + (e.rounds ? plural(e.rounds, 'round', 'rounds') + ' of offers and counter-offers' + (e.rate ? ', ending at ' + e.rate + ' mina' : ', and no deal') : 'Rounds of offers and counter-offers') + '</td><td>You listened for an hour</td></tr></tbody></table>';
-    if (done) msg = '<div class="box ok" role="status"><strong class="t">' + (S.insightRight ? 'Exactly.' : 'Here is the answer.') + '</strong>Your barley is worth <strong>5 mina of wool per sila</strong>, because that is the best exchange rate available to you. In Experience 2, you thought your barley was worth 4. That was the best you could find through costly negotiation. But the market revealed something better. It did not create value that wasn\u2019t there. It made information about existing options <strong>cheaper to gather</strong>.</div>' +
-      '<div class="box info"><strong class="t">The core insight</strong>Value isn\u2019t something your goods have. It is something that emerges when people trade, and becomes visible when those trades are observable.</div>';
-    else if (S.insightTries) msg = '<div class="box warn" role="alert"><strong class="t">Not quite. ' + plural(3 - S.insightTries, 'try', 'tries') + ' left.</strong>What was the best rate available to you? And how did you learn that rate existed?</div>';
-    return '<div class="card narrow">' +
-      '<div class="narr"><p><em>You walk home with your wool' + (s.rate === 5 ? ', more than you expected to get.' : ', a fair trade.') + '</em></p><p>In Experience 1, you asked: who has wool? Where are they? In Experience 2, you asked: what terms will they accept? Both required costly information production. Today, you got answers to both by showing up and watching.</p></div>' +
-      '<div class="body"><h2>What is your barley worth now?</h2>' + rows +
-      '<p class="q" id="wq">What is a sila of your barley \u201cworth\u201d?</p><div class="pillrow" role="group" aria-labelledby="wq">' + pills(WORTH, 'worth', 'wq', done) + '</div>' +
-      '<p class="q" id="hq">How do you know?</p><div class="pillrow col" role="group" aria-labelledby="hq">' + pills(HOW, 'how', 'hq', done) + '</div>' + msg +
-      '<div class="row"><button class="btn second" data-act="go" data-to="choose">← Back</button>' +
-      (done ? '<button class="btn primary" data-act="go" data-to="complete">Continue</button>' : '<button class="btn primary" data-act="checkinsight"' + (S.worth && S.how ? '' : ' disabled') + '>Check</button>') + '</div>' +
-    '</div></div>';
-  };
+            // Navigation
+            const goToPhase = (newPhase) => {
+                playContinueClick();
+                setFadeIn(false);
+                setTimeout(() => {
+                    setPhase(newPhase);
+                    setAnswer('');
+                    setAttempts(0);
+                    setSubmitted(false);
+                    setFeedback('');
+                    setFadeIn(true);
+                    window.scrollTo(0, 0);
+                }, 200);
+            };
 
-  VIEWS.complete = function () {
-    return '<div class="card narrow"><div class="body">' +
-      '<h2>Experience complete</h2>' +
-      '<ul class="keys">' +
-        '<li><strong>Markets concentrate traders,</strong> reducing search costs dramatically.</li>' +
-        '<li><strong>Public trades reveal information.</strong> You can see terms before committing.</li>' +
-        '<li><strong>Observable prices emerge.</strong> The going rate becomes visible to all.</li>' +
-        '<li><strong>Value discovery becomes cheap.</strong> Watching costs less than negotiating.</li>' +
-      '</ul>' +
-      '<h3>Next: Experience 4, The Common Standard</h3>' +
-      '<p>What if there was a way to compare wool and pottery and fish and tools, all at once? What if one good became the lens through which all exchange relationships become visible?</p>' +
-      '<div class="row"><a class="btn primary" href="experience-4.html" style="text-decoration:none;text-align:center">Continue to Experience 4 →</a></div>' +
-    '</div></div>';
-  };
+            // Restart
+            const handleRestart = () => {
+                playContinueClick();
+                setPhase('intro');
+                setAnswer('');
+                setAttempts(0);
+                setSubmitted(false);
+                setFeedback('');
+                setObservationIndex(-1);
+                setObservedTrades([]);
+                setIsObserving(false);
+                setInitialOffer('');
+                setShowInterruption(false);
+                setSelectedTrader(null);
+                if (observationTimerRef.current) {
+                    clearTimeout(observationTimerRef.current);
+                }
+                setShowGlossary(false);
+                setDevMode(false);
+                window.scrollTo(0, 0);
+            };
 
-  // ───────────────────────── Actions ─────────────────────────
-  function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
-  var ACT = {
-    go: function (el) { snd.click(); if (el.dataset.to === 'listen' && S.heard < 1) S.heard = 1; go(el.dataset.to); },
-    set: function (el) {
-      snd.click(); S[el.dataset.key] = el.dataset.id; save(); render(false);
-      focusFirst('.pill[data-key="' + el.dataset.key + '"][data-id="' + el.dataset.id + '"]');
-      if (el.dataset.key === 'predict') { var b = $('.box[role]', app); if (b) say(b.textContent); }
-    },
-    step: function (el) {
-      S.ask = Math.max(FAMILY_MIN, Math.min(MAX_ASK, S.ask + (+el.dataset.d))); save(); render(false);
-      focusFirst('.stepbtn[data-d="' + el.dataset.d + '"]:not(:disabled)') || focusFirst('.stepbtn:not(:disabled)');
-    },
-    shout: function () { S.shouted = true; snd.call(); save(); render(false); focusFirst('.row .btn.primary'); say('A voice cuts through the crowd: Three mina wool for one sila barley!'); },
-    hear: function () {
-      if (S.heard < CALLS.length) S.heard += 1;
-      var c = CALLS[S.heard - 1]; if (c.done) snd.call(); else snd.good();
-      save(); render(false); focusFirst('.row .btn.primary'); say(c.who + ' calls: ' + c.text);
-    },
-    checkpattern: function () {
-      var right = isBest(CLUSTER, S.cluster) && S.best === 'suri'; S.patternTries += 1;
-      if (right) { S.patternDone = true; S.patternRight = true; snd.good(); }
-      else if (S.patternTries >= 3) { S.patternDone = true; S.patternRight = false; S.cluster = 'mid'; S.best = 'suri'; snd.bad(); }
-      else snd.bad();
-      save(); render(false); var b = $('.box[role]', app); if (b) b.scrollIntoView({ block: 'center' });
-    },
-    trade: function () { if (!S.seller) return; S.traded = true; snd.good(); save(); render(false); focusFirst('.row .btn.primary'); },
-    checkinsight: function () {
-      var right = S.worth === '5' && S.how === 'watch'; S.insightTries += 1;
-      if (right) { S.insightDone = true; S.insightRight = true; snd.good(); }
-      else if (S.insightTries >= 3) { S.insightDone = true; S.insightRight = false; S.worth = '5'; S.how = 'watch'; snd.bad(); }
-      else snd.bad();
-      save(); render(false); var b = $('.box[role]', app); if (b) b.scrollIntoView({ block: 'center' });
-    }
-  };
+            // Progress calculation
+            const getProgress = () => {
+                const idx = phases.indexOf(phase);
+                return Math.round((idx / (phases.length - 1)) * 100);
+            };
 
-  app.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-act]');
-    if (!el || el.disabled || el.tagName === 'INPUT') return;
-    var fn = ACT[el.dataset.act]; if (fn) fn(el);
-  });
-  app.addEventListener('change', function (e) {
-    if (e.target.name === 'seller') { S.seller = e.target.value; save(); snd.click(); var b = $('[data-act="trade"]', app); if (b) b.disabled = false; }
-  });
+            // Run observation sequence
+            const runObservation = async () => {
+                setIsObserving(true);
+                setObservedTrades([]);
+                setObservationIndex(-1);
 
+                for (let i = 0; i < marketTrades.length; i++) {
+                    setObservationIndex(i);
+                    await new Promise(resolve => {
+                        observationTimerRef.current = setTimeout(resolve, 2500);
+                    });
+                    setObservedTrades(prev => [...prev, marketTrades[i]]);
+                    await new Promise(resolve => {
+                        observationTimerRef.current = setTimeout(resolve, 500);
+                    });
+                }
 
-  // Header controls
-  var soundBtn = $('#soundBtn');
-  function paintSound() { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); }
-  soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem(SOUNDKEY, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); snd.click(); });
-  paintSound();
-  var dlg = $('#glossary');
-  $('#glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
-  $('#glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
-  var restartBtn = $('#restartBtn'), restartArmed = null;
-  restartBtn.addEventListener('click', function () {
-    if (S.phase !== 'intro' && !restartArmed) { // ask once, in the page, before discarding progress
-      restartBtn.textContent = 'Really restart?';
-      say('Press again to start this experience from the beginning.');
-      restartArmed = setTimeout(function () { restartArmed = null; restartBtn.textContent = 'Restart'; }, 5000);
-      return;
-    }
-    clearTimeout(restartArmed); restartArmed = null; restartBtn.textContent = 'Restart';
-    S = fresh(); save(); render(true); window.scrollTo(0, 0);
-  });
+                setObservationIndex(-1);
+                setIsObserving(false);
+            };
 
-  render(false);
-})();
-</script>
+            // Submit handler
+            const handleSubmit = (evaluator) => {
+                const result = evaluator(answer);
+                if (result.isCorrect || result === true) {
+                    playSuccessTone();
+                    setSubmitted(true);
+                    setFeedback('');
+                } else {
+                    const newAttempts = attempts + 1;
+                    setAttempts(newAttempts);
+                    if (newAttempts >= 3) {
+                        playBuzzer();
+                        setSubmitted(true);
+                    } else {
+                        playSoftNope();
+                        setFeedback(result.feedback || `Not quite. Try again! (${3 - newAttempts} attempts remaining)`);
+                    }
+                }
+            };
+
+            // Helper for Enter key submission
+            const handleKeyDown = (e, evaluator) => {
+                if (e.key === 'Enter' && !e.shiftKey && answer.trim()) {
+                    e.preventDefault();
+                    handleSubmit(evaluator);
+                }
+            };
+
+            // Styles
+            const styles = {
+                container: {
+                    minHeight: '100vh',
+                    background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)`,
+                },
+                header: {
+                    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                    color: 'white',
+                    padding: '16px',
+                },
+                headerContent: {
+                    maxWidth: '800px',
+                    margin: '0 auto',
+                },
+                headerTop: {
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    marginBottom: '12px',
+                },
+                headerTitle: {
+                    cursor: 'pointer',
+                },
+                headerTitleText: {
+                    fontSize: '1.25rem',
+                    fontWeight: 'bold',
+                    marginBottom: '4px',
+                },
+                headerSubtitle: {
+                    fontSize: '0.875rem',
+                    opacity: 0.85,
+                },
+                headerButtons: {
+                    display: 'flex',
+                    gap: '8px',
+                },
+                headerButton: {
+                    background: 'rgba(255,255,255,0.15)',
+                    border: 'none',
+                    borderRadius: '8px',
+                    padding: '8px',
+                    color: 'white',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                },
+                progressContainer: {
+                    marginTop: '12px',
+                },
+                progressLabel: {
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    fontSize: '0.75rem',
+                    opacity: 0.7,
+                    marginBottom: '4px',
+                },
+                progressBar: {
+                    height: '8px',
+                    background: 'rgba(255,255,255,0.2)',
+                    borderRadius: '4px',
+                    overflow: 'hidden',
+                },
+                progressFill: {
+                    height: '100%',
+                    background: colors.accent,
+                    borderRadius: '4px',
+                    transition: 'width 0.3s ease',
+                },
+                devPanel: {
+                    marginTop: '12px',
+                    paddingTop: '12px',
+                    borderTop: '1px solid rgba(255,255,255,0.2)',
+                },
+                devLabel: {
+                    fontSize: '0.75rem',
+                    opacity: 0.7,
+                    marginBottom: '8px',
+                },
+                devButtons: {
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '4px',
+                },
+                devButton: {
+                    padding: '4px 8px',
+                    fontSize: '0.75rem',
+                    borderRadius: '4px',
+                    border: 'none',
+                    cursor: 'pointer',
+                },
+                main: {
+                    maxWidth: '800px',
+                    margin: '0 auto',
+                    padding: '24px 16px',
+                },
+                card: {
+                    background: 'white',
+                    borderRadius: '12px',
+                    boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
+                    border: `1px solid ${colors.earthLight}`,
+                    overflow: 'hidden',
+                },
+                narrativeBlock: {
+                    padding: '20px',
+                    background: colors.sand,
+                    borderLeft: `4px solid ${colors.accent}`,
+                    fontFamily: "'Cormorant Garamond', serif",
+                    fontSize: '1.1rem',
+                    lineHeight: 1.7,
+                    color: colors.textDark,
+                    fontStyle: 'italic',
+                },
+                contentBlock: {
+                    padding: '24px',
+                },
+                question: {
+                    fontSize: '1rem',
+                    fontWeight: 500,
+                    color: colors.earthDark,
+                    marginBottom: '16px',
+                    lineHeight: 1.6,
+                },
+                input: {
+                    width: '100%',
+                    padding: '12px',
+                    border: `2px solid ${colors.earthLight}`,
+                    borderRadius: '8px',
+                    fontSize: '1rem',
+                    fontFamily: "'Source Sans 3', sans-serif",
+                    resize: 'none',
+                },
+                hintBox: {
+                    padding: '12px',
+                    background: colors.warningBg,
+                    borderLeft: `3px solid ${colors.warning}`,
+                    borderRadius: '0 8px 8px 0',
+                    fontSize: '0.875rem',
+                    color: '#92400e',
+                    marginTop: '12px',
+                },
+                feedbackBox: {
+                    padding: '12px',
+                    background: colors.warningBg,
+                    borderLeft: `3px solid ${colors.warning}`,
+                    borderRadius: '0 8px 8px 0',
+                    fontSize: '0.875rem',
+                    color: '#92400e',
+                    marginTop: '12px',
+                },
+                successBox: {
+                    padding: '16px',
+                    background: colors.successBg,
+                    borderLeft: `4px solid ${colors.success}`,
+                    borderRadius: '0 8px 8px 0',
+                    marginTop: '16px',
+                },
+                buttonRow: {
+                    display: 'flex',
+                    gap: '12px',
+                    marginTop: '20px',
+                },
+                buttonPrimary: {
+                    flex: 1,
+                    padding: '14px 20px',
+                    background: colors.primary,
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontSize: '1rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                },
+                buttonSecondary: {
+                    flex: 1,
+                    padding: '14px 20px',
+                    background: colors.sand,
+                    color: colors.earthDark,
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontSize: '1rem',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                },
+                tradeCard: {
+                    padding: '12px',
+                    borderRadius: '8px',
+                    border: `1px solid ${colors.earthLight}`,
+                    background: 'white',
+                    marginBottom: '8px',
+                },
+                tradeCardActive: {
+                    border: `2px solid ${colors.accent}`,
+                    background: '#fffbeb',
+                },
+                sellerCard: {
+                    padding: '16px',
+                    borderRadius: '8px',
+                    border: `2px solid ${colors.earthLight}`,
+                    background: 'white',
+                    cursor: 'pointer',
+                    marginBottom: '12px',
+                    transition: 'all 0.2s',
+                },
+                sellerCardSelected: {
+                    border: `2px solid ${colors.success}`,
+                    background: colors.successBg,
+                },
+            };
+
+            // Glossary Modal
+            const GlossaryModal = () => (
+                <div style={{
+                    position: 'fixed',
+                    inset: 0,
+                    background: 'rgba(0,0,0,0.5)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    zIndex: 50,
+                    padding: '16px',
+                }}>
+                    <div style={{
+                        background: 'white',
+                        borderRadius: '12px',
+                        maxWidth: '500px',
+                        width: '100%',
+                        maxHeight: '80vh',
+                        overflow: 'auto',
+                    }}>
+                        <div style={{
+                            padding: '16px',
+                            borderBottom: `1px solid ${colors.earthLight}`,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                        }}>
+                            <h2 style={{ fontWeight: 'bold', fontSize: '1.125rem', color: colors.primary }}>Glossary</h2>
+                            <button onClick={() => setShowGlossary(false)} style={{
+                                background: 'none',
+                                border: 'none',
+                                fontSize: '1.5rem',
+                                cursor: 'pointer',
+                                color: colors.textMuted,
+                            }}>×</button>
+                        </div>
+                        <div style={{ padding: '16px' }}>
+                            {glossaryTerms.map((t, i) => (
+                                <div key={i} style={{ marginBottom: i < glossaryTerms.length - 1 ? '16px' : 0 }}>
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '0.875rem', color: colors.earthDark, marginBottom: '4px' }}>{t.term}</h3>
+                                    <p style={{ fontSize: '0.875rem', color: colors.textMuted }}>{t.definition}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+
+            // Header Component
+            const Header = () => (
+                <header style={styles.header}>
+                    <div style={styles.headerContent}>
+                        <div style={styles.headerTop}>
+                            <div style={styles.headerTitle} onClick={handleTitleClick}>
+                                <h1 style={styles.headerTitleText}>Experience 3: The Marketplace</h1>
+                                <p style={styles.headerSubtitle}>When information becomes visible</p>
+                            </div>
+                            <div style={styles.headerButtons}>
+                                <button onClick={() => setShowGlossary(true)} style={styles.headerButton} title="Glossary">
+                                    <BookIcon />
+                                </button>
+                                <button onClick={handleRestart} style={styles.headerButton} title="Restart">
+                                    <RestartIcon />
+                                </button>
+                            </div>
+                        </div>
+                        <div style={styles.progressContainer}>
+                            <div style={styles.progressLabel}>
+                                <span>Progress</span>
+                                <span>{getProgress()}%</span>
+                            </div>
+                            <div style={styles.progressBar}>
+                                <div style={{ ...styles.progressFill, width: `${getProgress()}%` }} />
+                            </div>
+                        </div>
+                        {devMode && (
+                            <div style={styles.devPanel}>
+                                <p style={styles.devLabel}>Dev Mode: Jump to phase</p>
+                                <div style={styles.devButtons}>
+                                    {phases.map(p => (
+                                        <button
+                                            key={p}
+                                            onClick={() => goToPhase(p)}
+                                            style={{
+                                                ...styles.devButton,
+                                                background: phase === p ? 'white' : 'rgba(255,255,255,0.2)',
+                                                color: phase === p ? colors.primary : 'white',
+                                            }}
+                                        >
+                                            {p}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </header>
+            );
+
+            // Render phases
+            const renderPhase = () => {
+                switch (phase) {
+                    case 'intro':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={{ padding: '24px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white' }}>
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '8px' }}>The Gathering</h2>
+                                    <p style={{ opacity: 0.9 }}>A place where traders meet</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        Word has spread: every month, when the moon is full, traders gather at the river crossing. Anyone who wants to trade knows to come.
+                                    </p>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        In Experience 1, you traveled the valley searching for partners. In Experience 2, you negotiated blind—guessing at terms through offers and counter-offers.
+                                    </p>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        Today, you go to the gathering.
+                                    </p>
+                                    <div style={{
+                                        padding: '16px',
+                                        background: colors.sand,
+                                        borderLeft: `4px solid ${colors.primary}`,
+                                        borderRadius: '0 8px 8px 0',
+                                        marginBottom: '16px',
+                                    }}>
+                                        <p style={{ fontWeight: 600, color: colors.primary, marginBottom: '8px' }}>
+                                            Markets don't just reduce search costs.
+                                        </p>
+                                        <p style={{ fontSize: '0.875rem', color: colors.textMuted }}>
+                                            They make information visible. When trades happen in public, everyone can see the terms—and that changes everything.
+                                        </p>
+                                    </div>
+                                    <button onClick={() => goToPhase('prediction')} style={styles.buttonPrimary}>
+                                        Begin <ChevronRight />
+                                    </button>
+                                </div>
+                            </div>
+                        );
+
+                    case 'prediction':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>You've walked this valley before. You know what it takes to find a trading partner: hours of travel, conversation after conversation, piecing together who has what and wants what.</p>
+                                    <p style={{ marginTop: '12px' }}>Today, the traders come to you.</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={styles.question}>
+                                        How do you expect finding a wool seller at the gathering to compare with your search in Experience 1? Will it take more time, less time, or about the same?
+                                    </p>
+                                    {!submitted ? (
+                                        <>
+                                            <textarea
+                                                value={answer}
+                                                onChange={(e) => setAnswer(e.target.value)}
+                                                onKeyDown={(e) => handleKeyDown(e, (a) => {
+                                                    const lower = a.toLowerCase();
+                                                    if (lower.includes('less') || lower.includes('faster') || lower.includes('easier') || lower.includes('quicker')) {
+                                                        return { isCorrect: true };
+                                                    }
+                                                    return { isCorrect: false, feedback: 'Think about the time spent traveling versus having everyone in one place.' };
+                                                })}
+                                                placeholder="Your answer..."
+                                                rows={2}
+                                                style={styles.input}
+                                            />
+                                            {attempts > 0 && (
+                                                <div style={styles.hintBox}>
+                                                    <p>Think about why you had to travel so much before. If everyone who wants to trade is in one place...</p>
+                                                </div>
+                                            )}
+                                            {feedback && <div style={styles.feedbackBox}>{feedback}</div>}
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('intro')} style={styles.buttonSecondary}>← Back</button>
+                                                <button
+                                                    onClick={() => handleSubmit((a) => {
+                                                        const lower = a.toLowerCase();
+                                                        if (lower.includes('less') || lower.includes('faster') || lower.includes('easier') || lower.includes('quicker')) {
+                                                            return { isCorrect: true };
+                                                        }
+                                                        return { isCorrect: false, feedback: 'Think about the time spent traveling versus having everyone in one place.' };
+                                                    })}
+                                                    disabled={!answer.trim()}
+                                                    style={{ ...styles.buttonPrimary, opacity: answer.trim() ? 1 : 0.5 }}
+                                                >
+                                                    Submit
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div style={styles.successBox}>
+                                            <p style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>✓ Correct!</p>
+                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                                When traders gather, you don't have to walk the valley to find them. The information about "who is willing to trade" is concentrated in one place. <strong>Search costs drop dramatically</strong> when everyone shows up.
+                                            </p>
+                                            <p style={{ color: colors.textMuted, fontSize: '0.875rem' }}>
+                                                But that's just the beginning. Let's see what else changes.
+                                            </p>
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('prediction')} style={styles.buttonSecondary}>← Back</button>
+                                                <button onClick={() => goToPhase('negotiate')} style={styles.buttonPrimary}>
+                                                    Go to the Gathering <ChevronRight />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+
+                    case 'negotiate':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>You arrive at the river crossing. The sight stops you cold.</p>
+                                    <p style={{ marginTop: '12px' }}>Dozens of people. More than you've ever seen trading at once. Wool sellers, potters, fishers, tool-makers—all here, all looking for trades.</p>
+                                    <p style={{ marginTop: '12px' }}>You spot a man with bundles of wool. You approach, just like you did with Asha and Meren in the hills.</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    {!showInterruption ? (
+                                        <>
+                                            <p style={styles.question}>
+                                                You approach Haran, a wool seller.<br/><br/>
+                                                "I have barley," you say. "Good grain, dry and clean."<br/>
+                                                He looks at your basket. "How much wool do you want for it?"<br/><br/>
+                                                Make your opening offer (mina of wool per sila of barley):
+                                            </p>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    value={initialOffer}
+                                                    onChange={(e) => setInitialOffer(e.target.value)}
+                                                    placeholder="?"
+                                                    style={{ ...styles.input, width: '80px', textAlign: 'center' }}
+                                                />
+                                                <span style={{ color: colors.textMuted }}>mina wool per sila barley</span>
+                                            </div>
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('prediction')} style={styles.buttonSecondary}>← Back</button>
+                                                <button
+                                                    onClick={() => {
+                                                        if (initialOffer && parseInt(initialOffer) >= 1) {
+                                                            setShowInterruption(true);
+                                                        }
+                                                    }}
+                                                    disabled={!initialOffer || parseInt(initialOffer) < 1}
+                                                    style={{ ...styles.buttonPrimary, opacity: initialOffer ? 1 : 0.5 }}
+                                                >
+                                                    Make Offer
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <div style={{
+                                                padding: '16px',
+                                                background: '#fef3c7',
+                                                borderRadius: '8px',
+                                                marginBottom: '16px',
+                                                textAlign: 'center',
+                                            }}>
+                                                <p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>🔔 INTERRUPTION</p>
+                                                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.2rem', fontStyle: 'italic', color: colors.textDark }}>
+                                                    "THREE MINA WOOL FOR ONE SILA BARLEY!"
+                                                </p>
+                                                <p style={{ fontSize: '0.875rem', color: colors.textMuted, marginTop: '8px' }}>
+                                                    A voice cuts through the crowd. Another trader, calling out their terms.
+                                                </p>
+                                            </div>
+
+                                            <div style={styles.narrativeBlock}>
+                                                <p>You both turn toward the voice. Someone else is trading wool for barley—and they just announced their rate.</p>
+                                                <p style={{ marginTop: '12px' }}>Haran shifts uncomfortably. You can see him recalculating.</p>
+                                                <p style={{ marginTop: '12px', fontWeight: 500, fontStyle: 'normal' }}>Something has changed. Information that was hidden is now public.</p>
+                                            </div>
+
+                                            <div style={{ marginTop: '16px' }}>
+                                                <p style={{ color: colors.textMuted, fontSize: '0.9rem', marginBottom: '16px' }}>
+                                                    Before, negotiations were private. You had to guess at terms, reveal your preferences, extract information one counter-offer at a time. Now you can hear what others are offering—and so can everyone else.
+                                                </p>
+                                                <button onClick={() => goToPhase('observe')} style={styles.buttonPrimary}>
+                                                    Watch the Market <ChevronRight />
+                                                </button>
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        );
+
+                    case 'observe':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>You step back and watch. Traders call out their offers. Others respond. Deals happen in the open.</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        marginBottom: '16px',
+                                        color: colors.primary,
+                                    }}>
+                                        <EyeIcon />
+                                        <span style={{ fontWeight: 'bold' }}>Observable Trades</span>
+                                    </div>
+
+                                    {!isObserving && observedTrades.length === 0 && (
+                                        <div style={{ textAlign: 'center', padding: '40px 20px' }}>
+                                            <p style={{ color: colors.textMuted, marginBottom: '20px' }}>
+                                                Click below to observe the market activity
+                                            </p>
+                                            <button onClick={runObservation} style={styles.buttonPrimary}>
+                                                <EyeIcon /> Watch the Market
+                                            </button>
+                                        </div>
+                                    )}
+
+                                    {isObserving && observationIndex >= 0 && (
+                                        <div style={{
+                                            ...styles.tradeCard,
+                                            ...styles.tradeCardActive,
+                                        }} className="pulse">
+                                            <p style={{ fontWeight: 'bold', color: colors.accent, marginBottom: '4px' }}>
+                                                {marketTrades[observationIndex].seller}:
+                                            </p>
+                                            <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', fontStyle: 'italic' }}>
+                                                "{marketTrades[observationIndex].text}"
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {observedTrades.length > 0 && (
+                                        <div style={{ marginTop: '16px' }}>
+                                            <p style={{ fontSize: '0.875rem', color: colors.textMuted, marginBottom: '12px' }}>
+                                                Observed Trades:
+                                            </p>
+                                            {observedTrades.map((trade, i) => (
+                                                <div key={i} style={{
+                                                    ...styles.tradeCard,
+                                                    ...(trade.available ? { border: `2px solid ${colors.success}`, background: colors.successBg } : {}),
+                                                }}>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                        <div>
+                                                            <span style={{ fontWeight: 'bold', color: colors.earthDark }}>{trade.seller}</span>
+                                                            <span style={{ color: colors.textMuted }}> — {trade.good}</span>
+                                                        </div>
+                                                        <div style={{ textAlign: 'right' }}>
+                                                            <span style={{ fontWeight: 'bold', color: colors.primary }}>{trade.rate} mina/sila</span>
+                                                            {trade.available && (
+                                                                <span style={{ display: 'block', fontSize: '0.75rem', color: colors.success }}>Still available!</span>
+                                                            )}
+                                                            {trade.completed && !trade.available && (
+                                                                <span style={{ display: 'block', fontSize: '0.75rem', color: colors.textMuted }}>Completed</span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {!isObserving && observedTrades.length === marketTrades.length && (
+                                        <div style={styles.buttonRow}>
+                                            <button onClick={() => goToPhase('negotiate')} style={styles.buttonSecondary}>← Back</button>
+                                            <button onClick={() => goToPhase('pattern')} style={styles.buttonPrimary}>
+                                                Continue <ChevronRight />
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+
+                    case 'pattern':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>You've been watching for perhaps an hour. Trades happening around you, offers being called.</p>
+                                    <p style={{ marginTop: '12px' }}>In Experience 2, you negotiated blind—you had no idea what Asha or Meren would accept until you made offers and watched their reactions.</p>
+                                    <p style={{ marginTop: '12px' }}>Here, you can see the information before you commit.</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={{
+                                        padding: '12px',
+                                        background: colors.sand,
+                                        borderRadius: '8px',
+                                        marginBottom: '16px',
+                                    }}>
+                                        <p style={{ fontSize: '0.875rem', fontWeight: 'bold', color: colors.earthDark, marginBottom: '8px' }}>
+                                            Wool trades observed:
+                                        </p>
+                                        <p style={{ fontSize: '0.9rem', color: colors.textMuted }}>
+                                            3 mina/sila (Trader) • 4 mina/sila (Asha) • 3 mina/sila (Haran) • <span style={{ color: colors.success, fontWeight: 'bold' }}>5 mina/sila (Suri - still available!)</span>
+                                        </p>
+                                    </div>
+
+                                    <p style={styles.question}>
+                                        Based on what you observed, what is the typical exchange rate for wool? And what is the best rate currently available?
+                                    </p>
+                                    {!submitted ? (
+                                        <>
+                                            <textarea
+                                                value={answer}
+                                                onChange={(e) => setAnswer(e.target.value)}
+                                                onKeyDown={(e) => handleKeyDown(e, (a) => {
+                                                    const lower = a.toLowerCase();
+                                                    const hasTypical = lower.includes('3') || lower.includes('4') || lower.includes('three') || lower.includes('four');
+                                                    const hasBest = lower.includes('5') || lower.includes('five') || lower.includes('suri');
+                                                    if (hasTypical && hasBest) return { isCorrect: true };
+                                                    return { isCorrect: false, feedback: 'Mention both the typical rate (3-4) and the best available (5 from Suri).' };
+                                                })}
+                                                placeholder="Your answer..."
+                                                rows={2}
+                                                style={styles.input}
+                                            />
+                                            {attempts > 0 && (
+                                                <div style={styles.hintBox}>
+                                                    <p>Look at the trades that happened: 3, 4, 3... One offer is still open—and it's higher than the others.</p>
+                                                </div>
+                                            )}
+                                            {feedback && <div style={styles.feedbackBox}>{feedback}</div>}
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('observe')} style={styles.buttonSecondary}>← Back</button>
+                                                <button
+                                                    onClick={() => handleSubmit((a) => {
+                                                        const lower = a.toLowerCase();
+                                                        const hasTypical = lower.includes('3') || lower.includes('4') || lower.includes('three') || lower.includes('four');
+                                                        const hasBest = lower.includes('5') || lower.includes('five') || lower.includes('suri');
+                                                        if (hasTypical && hasBest) return { isCorrect: true };
+                                                        return { isCorrect: false, feedback: 'Mention both the typical rate (3-4) and the best available (5 from Suri).' };
+                                                    })}
+                                                    disabled={!answer.trim()}
+                                                    style={{ ...styles.buttonPrimary, opacity: answer.trim() ? 1 : 0.5 }}
+                                                >
+                                                    Submit
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div style={styles.successBox}>
+                                            <p style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>✓ Correct!</p>
+                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                                The trades clustered around <strong>3-4 mina per sila</strong>. That's emerging as the "going rate" for wool in this market.
+                                            </p>
+                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                                But Suri is offering <strong>5 mina per sila</strong>—better than anything else you've seen. Better than Asha's 4 from the hills. And you learned this <strong>by watching</strong>, not by negotiating with every seller one by one.
+                                            </p>
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('pattern')} style={styles.buttonSecondary}>← Back</button>
+                                                <button onClick={() => goToPhase('choose')} style={styles.buttonPrimary}>
+                                                    Continue <ChevronRight />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+
+                    case 'choose':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>You know the options now. You've seen the rates. You can compare before committing—something that was impossible when you negotiated alone in the hills.</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={styles.question}>Who do you want to trade with?</p>
+
+                                    {woolSellers.map(seller => (
+                                        <button
+                                            key={seller.id}
+                                            onClick={() => setSelectedTrader(seller.id)}
+                                            style={{
+                                                ...styles.sellerCard,
+                                                ...(selectedTrader === seller.id ? styles.sellerCardSelected : {}),
+                                            }}
+                                        >
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                <div style={{ textAlign: 'left' }}>
+                                                    <div style={{ fontWeight: 'bold', color: colors.earthDark }}>{seller.name}</div>
+                                                    <div style={{ fontSize: '0.8rem', color: colors.textMuted }}>{seller.description}</div>
+                                                </div>
+                                                <div style={{
+                                                    fontWeight: 'bold',
+                                                    fontSize: '1.1rem',
+                                                    color: seller.rate === 5 ? colors.success : colors.primary,
+                                                }}>
+                                                    {seller.rate} mina/sila
+                                                    {seller.rate === 5 && <span style={{ display: 'block', fontSize: '0.75rem' }}>Best rate!</span>}
+                                                </div>
+                                            </div>
+                                        </button>
+                                    ))}
+
+                                    {selectedTrader && (
+                                        <div style={styles.successBox}>
+                                            <p style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>
+                                                ✓ You chose {woolSellers.find(s => s.id === selectedTrader)?.name}!
+                                            </p>
+                                            <p style={{ color: colors.textDark }}>
+                                                Rate: {woolSellers.find(s => s.id === selectedTrader)?.rate} mina wool per sila barley
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    <div style={styles.buttonRow}>
+                                        <button onClick={() => goToPhase('pattern')} style={styles.buttonSecondary}>← Back</button>
+                                        <button
+                                            onClick={() => goToPhase('insight')}
+                                            disabled={!selectedTrader}
+                                            style={{ ...styles.buttonPrimary, opacity: selectedTrader ? 1 : 0.5 }}
+                                        >
+                                            Continue <ChevronRight />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    case 'insight':
+                        const selectedRate = woolSellers.find(s => s.id === selectedTrader)?.rate || 5;
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>You walk home with your wool—{selectedRate === 5 ? 'more than you expected to get' : 'a fair trade'}.</p>
+                                    <p style={{ marginTop: '12px' }}>In Experience 1, you asked: who has wool? Where are they?</p>
+                                    <p style={{ marginTop: '12px' }}>In Experience 2, you asked: what terms will they accept?</p>
+                                    <p style={{ marginTop: '12px' }}>Both required costly information production. Today, you got answers to both questions by showing up and watching.</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={styles.question}>
+                                        What is your barley "worth"? How do you know?
+                                    </p>
+                                    {!submitted ? (
+                                        <>
+                                            <textarea
+                                                value={answer}
+                                                onChange={(e) => setAnswer(e.target.value)}
+                                                onKeyDown={(e) => handleKeyDown(e, (a) => {
+                                                    const lower = a.toLowerCase();
+                                                    if ((lower.includes('5') || lower.includes('five') || lower.includes('suri')) &&
+                                                        (lower.includes('watch') || lower.includes('market') || lower.includes('observ') || lower.includes('saw') || lower.includes('heard'))) {
+                                                        return { isCorrect: true };
+                                                    }
+                                                    return { isCorrect: false, feedback: 'Mention both the value (5 mina/sila) and how you learned it (watching the market).' };
+                                                })}
+                                                placeholder="Your answer..."
+                                                rows={3}
+                                                style={styles.input}
+                                            />
+                                            {attempts > 0 && (
+                                                <div style={styles.hintBox}>
+                                                    <p>What was the best rate available to you? How did you learn that rate existed?</p>
+                                                </div>
+                                            )}
+                                            {feedback && <div style={styles.feedbackBox}>{feedback}</div>}
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('choose')} style={styles.buttonSecondary}>← Back</button>
+                                                <button
+                                                    onClick={() => handleSubmit((a) => {
+                                                        const lower = a.toLowerCase();
+                                                        if ((lower.includes('5') || lower.includes('five') || lower.includes('suri')) &&
+                                                            (lower.includes('watch') || lower.includes('market') || lower.includes('observ') || lower.includes('saw') || lower.includes('heard'))) {
+                                                            return { isCorrect: true };
+                                                        }
+                                                        return { isCorrect: false, feedback: 'Mention both the value (5 mina/sila) and how you learned it (watching the market).' };
+                                                    })}
+                                                    disabled={!answer.trim()}
+                                                    style={{ ...styles.buttonPrimary, opacity: answer.trim() ? 1 : 0.5 }}
+                                                >
+                                                    Submit
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div style={styles.successBox}>
+                                            <p style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>✓ Excellent insight!</p>
+                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                                Your barley is worth <strong>5 mina of wool per sila</strong>—because that's the best exchange rate available to you.
+                                            </p>
+                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                                In Experience 2, you thought your barley was worth 4 mina/sila. That was the best you could find through costly negotiation. But the market revealed something better—not because it created value that didn't exist, but because it made information about existing options <strong>cheaper to gather</strong>.
+                                            </p>
+                                            <div style={{
+                                                padding: '12px',
+                                                background: '#f0f7ff',
+                                                borderRadius: '8px',
+                                                marginTop: '12px',
+                                            }}>
+                                                <p style={{ fontWeight: 'bold', color: colors.primary, fontSize: '0.9rem' }}>
+                                                    Value isn't something your goods have. It's something that emerges when people trade—and becomes visible when those trades are observable.
+                                                </p>
+                                            </div>
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('insight')} style={styles.buttonSecondary}>← Back</button>
+                                                <button onClick={() => goToPhase('complete')} style={styles.buttonPrimary}>
+                                                    Complete Experience <ChevronRight />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+
+                    case 'complete':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={{
+                                    padding: '24px',
+                                    background: 'linear-gradient(135deg, #2d6a4f 0%, #40916c 100%)',
+                                    color: 'white',
+                                    textAlign: 'center',
+                                }}>
+                                    <div style={{ fontSize: '3rem', marginBottom: '8px' }}>🏆</div>
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '8px' }}>Experience Complete!</h2>
+                                    <p style={{ opacity: 0.9 }}>You've discovered how markets reveal information</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={{
+                                        padding: '16px',
+                                        background: '#f0f7ff',
+                                        borderLeft: `4px solid ${colors.primary}`,
+                                        borderRadius: '0 8px 8px 0',
+                                        marginBottom: '20px',
+                                    }}>
+                                        <h3 style={{ fontWeight: 'bold', color: colors.primary, marginBottom: '12px' }}>What You Discovered</h3>
+                                        {[
+                                            ['Markets concentrate traders', 'reducing search costs dramatically'],
+                                            ['Public trades reveal information', 'you can see terms before committing'],
+                                            ['Observable prices emerge', 'the "going rate" becomes visible to all'],
+                                            ['Value discovery becomes cheap', 'watching costs less than negotiating'],
+                                        ].map(([title, desc], i) => (
+                                            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                                                <span style={{ color: colors.success }}>✓</span>
+                                                <div style={{ fontSize: '0.875rem' }}>
+                                                    <strong>{title}</strong>—{desc}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div style={{
+                                        padding: '16px',
+                                        background: 'white',
+                                        border: `1px solid ${colors.earthLight}`,
+                                        borderRadius: '8px',
+                                        marginBottom: '20px',
+                                    }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.earthDark, marginBottom: '4px', fontSize: '0.875rem' }}>
+                                            Next: Experience 4 — The Common Standard
+                                        </p>
+                                        <p style={{ fontSize: '0.875rem', color: colors.textMuted }}>
+                                            What if there was a way to compare wool and pottery and fish and tools—all at once? What if one good became the lens through which all exchange relationships become visible?
+                                        </p>
+                                    </div>
+
+                                    <div style={{ display: 'flex', gap: '12px' }}>
+                                        <a href="experience-2.html" style={{
+                                            flex: 1,
+                                            padding: '14px 20px',
+                                            background: colors.sand,
+                                            color: colors.earthDark,
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            fontSize: '1rem',
+                                            fontWeight: 500,
+                                            cursor: 'pointer',
+                                            textDecoration: 'none',
+                                            textAlign: 'center',
+                                        }}>
+                                            ← Back to Experience 2
+                                        </a>
+                                        <a href="experience-4.html" style={{
+                                            flex: 1,
+                                            padding: '14px 20px',
+                                            background: colors.primary,
+                                            color: 'white',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            fontSize: '1rem',
+                                            fontWeight: 600,
+                                            cursor: 'pointer',
+                                            textDecoration: 'none',
+                                            textAlign: 'center',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: '8px',
+                                        }}>
+                                            Next Experience <ChevronRight />
+                                        </a>
+                                    </div>
+
+                                    <div style={{ marginTop: '16px', textAlign: 'center' }}>
+                                        <a href="../../index.html" style={{
+                                            color: colors.primary,
+                                            fontSize: '0.875rem',
+                                            textDecoration: 'none',
+                                        }}>
+                                            ← Return to Time Machine
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    default:
+                        return null;
+                }
+            };
+
+            return (
+                <div style={styles.container}>
+                    <Header />
+                    <main style={styles.main}>
+                        {renderPhase()}
+                    </main>
+                    {showGlossary && <GlossaryModal />}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Experience3 />);
+    </script>
 </body>
 </html>
