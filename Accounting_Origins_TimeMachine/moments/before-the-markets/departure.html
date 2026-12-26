@@ -1,269 +1,267 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Departure - Before the Markets</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Departure: Before the Markets | The Accounting Time Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Departure (rebuilt)
+  Before the Markets, The Accounting Time Machine
 
-    <!-- React 18 -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  Plain HTML and CSS. The earlier version is kept beside this file as
+  departure-original.html. The synthesis wording is the original. The list of
+  other moments now links to moments that exist, in place of three "coming soon"
+  placeholders.
+-->
+<style>
+  :root {
+    --primary: #00356b; --primary-light: #1a4a7a;
+    --sand: #f5f1e8; --sand-light: #faf8f3;
+    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
+    --accent: #c9a227; --accent-dark: #8a6d0f;
+    --text: #2c2416; --muted: #6b5d4d;
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warning: #b45309; --warning-bg: #fffbeb;
+    --error: #b91c1c; --error-bg: #fef2f2;
+    --info-bg: #eef5fb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+    min-height: 100vh; line-height: 1.5;
+  }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    <!-- Babel Standalone -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
+  .top-inner { max-width: 1100px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .top h1 { font-size: 1.25rem; font-weight: 600; }
+  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
+  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.28); }
+  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .card + .card { margin-top: 16px; }
+  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
+  .narr p + p { margin-top: 10px; }
+  .narr em { font-style: italic; }
+  .body { padding: 20px; }
+  .body > * + * { margin-top: 14px; }
+  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
+  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
+  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
+  .box.ok { background: var(--success-bg); border-color: var(--success); }
+  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
+  .box.bad { background: var(--error-bg); border-color: var(--error); }
+  .box.info { background: var(--info-bg); border-color: var(--primary); }
+  .box strong.t { display: block; margin-bottom: 4px; }
+  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
 
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-    </style>
+  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-light); }
+  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
+  .btn.second:hover { background: #ece5d6; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 160px; }
+  a.link { color: var(--primary); font-weight: 600; }
+
+  /* Prediction */
+  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Report and sort */
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover { border-color: var(--primary); }
+  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
+  .opt b { display: block; }
+  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
+  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
+  .stat span { font-size: 0.85rem; color: var(--muted); }
+  ul.keys { list-style: none; display: grid; gap: 10px; }
+  ul.keys li { padding-left: 28px; position: relative; }
+  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .cols ul { margin-left: 18px; }
+
+  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
+  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
+  footer.nav a:hover { text-decoration: underline; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
+  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
+  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
+
+  .fade { animation: fade 0.35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    .walker, .sunbar > div, .bar > div { transition: none; }
+    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
+  }
+
+  /* Negotiation */
+  .numrow.four { grid-template-columns: repeat(4, 1fr); }
+  .num:disabled { cursor: default; opacity: 0.75; }
+  .num[aria-pressed="true"]:disabled { opacity: 1; }
+  .goalbar { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; padding: 10px 16px; background: #fdf3cf; color: #5f4708; font-size: 0.92rem; border-bottom: 1px solid var(--earth-light); }
+  .tag { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--info-bg); color: var(--primary); }
+  .tag.ok { background: var(--success-bg); color: var(--success); }
+  .tag.warn { background: var(--warning-bg); color: var(--warning); }
+  .pick { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; text-align: left; width: 100%; font: inherit; color: var(--text); background: #fff; border: 2px solid var(--earth-light); border-radius: 12px; padding: 12px; cursor: pointer; }
+  .pick:hover:not(:disabled) { border-color: var(--primary); background: var(--sand-light); }
+  .pick:disabled { cursor: default; opacity: 0.85; }
+  .face { display: block; flex-shrink: 0; }
+  .facing { display: flex; gap: 16px; align-items: center; }
+  .talk { list-style: none; display: grid; gap: 8px; }
+  .talk li { padding: 10px 14px; border-radius: 12px; max-width: 92%; }
+  .talk .who { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-family: 'Source Sans 3', system-ui, sans-serif; }
+  .talk .you { background: var(--primary); color: #fff; justify-self: end; font-weight: 600; }
+  .talk .you .who { color: #cfdcec; }
+  .talk .them { background: var(--sand); border: 1px solid var(--earth-light); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.45; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .stepbtn { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.8rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .asknum { min-width: 150px; text-align: center; color: var(--muted); }
+  .asknum b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 3rem; line-height: 1; color: var(--primary); }
+  .twoface { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; }
+  .twoface > div { background: var(--sand); border-radius: 12px; padding: 14px 8px; display: grid; justify-items: center; gap: 6px; }
+  .twoface strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; color: var(--primary); }
+  .scale { position: relative; height: 140px; margin: 8px 52px 0; border-bottom: 3px solid var(--earth); }
+  .scale .zone { position: absolute; bottom: 0; height: 22px; background: rgba(21,128,61,0.22); border-radius: 4px 4px 0 0; }
+  .scale .tick { position: absolute; bottom: -28px; transform: translateX(-50%); font-weight: 700; color: var(--earth-dark); }
+  .scale .tick::before { content: ""; position: absolute; left: 50%; bottom: 24px; width: 2px; height: 10px; background: var(--earth); }
+  .scale .mark { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 0.78rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #fff; border: 2px solid var(--earth); color: var(--earth-dark); }
+  .scale .mark::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; background: currentColor; opacity: 0.6; }
+  .scale .mark.r0 { bottom: 34px; } .scale .mark.r0::after { height: 12px; }
+  .scale .mark.r1 { bottom: 66px; } .scale .mark.r1::after { height: 44px; }
+  .scale .mark.r2 { bottom: 98px; } .scale .mark.r2::after { height: 76px; }
+  .scale .mark.you { border-color: var(--accent-dark); color: var(--accent-dark); }
+  .scale .mark.them { border-color: var(--primary); color: var(--primary); }
+  .scale .mark.deal { bottom: -66px; background: var(--success); border-color: var(--success); color: #fff; }
+  .scale .mark.deal::after { top: auto; bottom: 100%; height: 12px; background: var(--success); opacity: 1; }
+  .scale + .note { margin-top: 78px; }
+  @media (max-width: 480px) { .scale { margin: 8px 44px 0; } .scale .mark { font-size: 0.7rem; padding: 2px 5px; } }
+
+  /* Arrival and departure */
+  .hero { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 20px 16px 36px; text-align: center; }
+  .hero-top { max-width: 860px; margin: 0 auto 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .hero-top a { color: #fff; text-decoration: none; font-weight: 600; padding: 10px 0; }
+  .hero-top a:hover { text-decoration: underline; }
+  .era { display: inline-block; background: rgba(255,255,255,0.16); border-radius: 999px; padding: 4px 16px; font-size: 0.9rem; }
+  .era b { color: #f1d671; }
+  .hero h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2.6rem; font-weight: 600; margin-top: 10px; line-height: 1.15; }
+  .hero .place { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.2rem; opacity: 0.92; position: static; transform: none; background: none; border: 0; box-shadow: none; color: #fff; padding: 0; min-height: 0; cursor: default; font-weight: 400; }
+  main.page { max-width: 860px; margin: -20px auto 0; padding: 0 16px 48px; display: grid; gap: 16px; }
+  .valley { border-radius: 12px; overflow: hidden; border: 1px solid var(--earth-light); box-shadow: 0 4px 10px rgba(0,0,0,0.12); background: #e9dfc6; aspect-ratio: 600 / 300; position: relative; }
+  .valley svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .card.blue { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; border: 0; }
+  .card.blue h2 { color: #fff; }
+  .card.note-card { background: var(--warning-bg); border-color: #e7c98a; }
+  .story p { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; line-height: 1.7; }
+  .explist { list-style: none; display: grid; gap: 8px; }
+  .explist a { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; background: var(--sand-light); border: 1px solid var(--earth-light); border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; text-decoration: none; color: inherit; min-height: 60px; }
+  .explist a:hover { border-left-color: var(--primary); background: #fff; }
+  .explist .n { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .explist strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; color: var(--primary); }
+  .explist small { display: block; color: var(--muted); font-size: 0.9rem; }
+  .explist a.minor { border-left-color: var(--earth-light); }
+  .explist a.minor .n { background: var(--earth); }
+  .chip { font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--sand); color: var(--muted); white-space: nowrap; }
+  .chip.done { background: var(--success-bg); color: var(--success); }
+  .chip.going { background: var(--info-bg); color: var(--primary); }
+  @media (max-width: 480px) { .hero h1 { font-size: 2rem; } .explist a { grid-template-columns: 40px 1fr; } .chip { grid-column: 2; justify-self: start; } }
+  .moments { display: grid; gap: 10px; }
+  .moments a { display: block; background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; padding: 16px; text-decoration: none; color: inherit; }
+  .moments a:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(0,53,107,0.1); }
+  .moments .when { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; font-weight: 600; color: var(--earth); }
+  .moments strong { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; color: var(--primary); margin: 4px 0; }
+  ul.plain { margin-left: 20px; display: grid; gap: 4px; }
+</style>
 </head>
 <body>
-    <div id="root"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero">
+  <div class="hero-top"><a href="../../index.html">← Return to Time Machine</a><a href="arrival.html">Back to this moment</a></div>
+  <span class="era"><b>Before the Markets</b> · Complete</span>
+  <h1>Departure</h1>
+  <p class="place">You’ve experienced the foundations of exchange in the pre-urban valley.</p>
+</header>
 
-    <script type="text/babel">
-        const { useState } = React;
+<main class="page" id="main">
+  <section class="card"><div class="body">
+    <h2>What you take with you</h2>
+    <ul class="keys">
+      <li>Exchange requires information, and information is costly to produce</li>
+      <li>Markets emerged to reduce search costs and make terms visible</li>
+      <li>A common standard enables comparison across different goods</li>
+      <li>Commodity standards have an inherent flaw: their supply fluctuates</li>
+    </ul>
+  </div></section>
 
-        // =============================================================================
-        // INLINE SVG ICON COMPONENTS
-        // =============================================================================
-        const ChevronRight = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-        );
+  <section class="card"><div class="body">
+    <h2>Questions That Echo Forward</h2>
+    <p>The valley’s solutions (markets, and barley as a common standard) worked for small communities meeting face to face. But what happens when:</p>
+    <ul class="plain">
+      <li>Trade spans hundreds of miles?</li>
+      <li>You need to trust someone you’ll never see?</li>
+      <li>Transactions must be remembered for years?</li>
+      <li>The common standard needs to be more stable?</li>
+    </ul>
+    <p>Other moments in history will explore these questions.</p>
+  </div></section>
 
-        const Clock = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-        );
+  <section class="card"><div class="body">
+    <h2>The Time Machine Awaits</h2>
+    <p>Each moment in the Time Machine is a self-contained experience. You can explore them in any order. The patterns you discover will connect across time.</p>
+    <p class="q">Where will you travel next?</p>
+    <div class="moments">
+      <a href="../scribes-of-babylon/arrival.html"><span class="when"><span>TRANSACTIONS MUST BE REMEMBERED</span><span>Babylon, ~1800 BCE</span></span><strong>Scribes of Babylon</strong>When a society grows beyond what memory can hold, it needs records, and a way to trust them.</a>
+      <a href="../standard-of-worth/arrival.html"><span class="when"><span>A MORE STABLE STANDARD</span><span>Sardis, ~550 BCE</span></span><strong>A Standard of Worth</strong>Quantities don’t capture worth. See why merchants turned from barley to silver, and then to coins.</a>
+      <a href="../nature-of-money/arrival.html"><span class="when"><span>WHAT MAKES A GOOD STANDARD</span><span>Across the ages</span></span><strong>The Nature of Money</strong>Follow money from grain to metal to paper to ledger entries.</a>
+    </div>
+  </div></section>
 
-        const CheckCircle = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-        );
-
-        const MapPin = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-            </svg>
-        );
-
-        const ArrowRight = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-            </svg>
-        );
-
-        const Home = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-            </svg>
-        );
-
-        const Sparkles = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
-            </svg>
-        );
-
-        // =============================================================================
-        // COLOR PALETTE
-        // =============================================================================
-        const colors = {
-            primary: '#00356b',
-            sand: '#f5f1e8',
-            earth: '#8b7355',
-            earthLight: '#d4c4a8',
-            earthDark: '#5c4d3d',
-            accent: '#c9a227',
-            clay: '#c4a574',
-            clayLight: '#e8dcc8',
-            clayDark: '#a08050',
-            success: '#22c55e',
-            successBg: '#f0fdf4',
-        };
-
-        // =============================================================================
-        // MAIN COMPONENT
-        // =============================================================================
-        const Departure = () => {
-            const [showingTimeline, setShowingTimeline] = useState(false);
-
-            return (
-                <div className="min-h-screen" style={{ background: `linear-gradient(to bottom, ${colors.sand}, #e8e4d9)` }}>
-                    <div className="p-4 max-w-2xl mx-auto">
-                        {/* Header */}
-                        <div
-                            className="rounded-lg p-4 mb-4"
-                            style={{ backgroundColor: colors.primary }}
-                        >
-                            <div className="flex items-center gap-2">
-                                <Sparkles className="w-5 h-5 text-white" />
-                                <h1 className="text-lg font-bold text-white">Departure</h1>
-                            </div>
-                            <p className="text-sm mt-1" style={{ color: colors.earthLight }}>
-                                Before the Markets • Complete
-                            </p>
-                        </div>
-
-                        {/* Completion Badge */}
-                        <div
-                            className="text-center p-6 rounded-lg mb-4"
-                            style={{ background: `linear-gradient(135deg, ${colors.success}22, ${colors.primary}22)` }}
-                        >
-                            <CheckCircle className="w-12 h-12 mx-auto mb-3" style={{ color: colors.success }} />
-                            <h2 className="text-xl font-bold mb-2" style={{ color: colors.primary }}>
-                                Moment Complete
-                            </h2>
-                            <p className="text-sm" style={{ color: colors.earthDark }}>
-                                You've experienced the foundations of exchange in the pre-urban valley.
-                            </p>
-                        </div>
-
-                        {/* What You Learned */}
-                        <div className="bg-white rounded-lg p-4 mb-4 shadow-sm">
-                            <h3 className="font-bold mb-3" style={{ color: colors.primary }}>What You Carry Forward</h3>
-                            <div className="space-y-2 text-sm" style={{ color: colors.earthDark }}>
-                                <div className="flex items-start gap-2 p-2 rounded" style={{ backgroundColor: colors.sand }}>
-                                    <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: colors.success }} />
-                                    <p>Exchange requires information, and information is costly to produce</p>
-                                </div>
-                                <div className="flex items-start gap-2 p-2 rounded" style={{ backgroundColor: colors.sand }}>
-                                    <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: colors.success }} />
-                                    <p>Markets emerged to reduce search costs and make terms visible</p>
-                                </div>
-                                <div className="flex items-start gap-2 p-2 rounded" style={{ backgroundColor: colors.sand }}>
-                                    <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: colors.success }} />
-                                    <p>A common standard enables comparison across different goods</p>
-                                </div>
-                                <div className="flex items-start gap-2 p-2 rounded" style={{ backgroundColor: colors.sand }}>
-                                    <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: colors.success }} />
-                                    <p>Commodity standards have an inherent flaw - their supply fluctuates</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Questions That Remain */}
-                        <div
-                            className="p-4 rounded-lg border-l-4 mb-4"
-                            style={{ backgroundColor: colors.clayLight, borderColor: colors.accent }}
-                        >
-                            <h3 className="font-bold mb-2" style={{ color: colors.primary }}>
-                                Questions That Echo Forward
-                            </h3>
-                            <p className="text-sm mb-3" style={{ color: colors.earthDark }}>
-                                The valley's solutions - markets, barley as a common standard - worked for small communities
-                                meeting face to face. But what happens when:
-                            </p>
-                            <ul className="text-sm space-y-1 ml-4" style={{ color: colors.earthDark }}>
-                                <li>• Trade spans hundreds of miles?</li>
-                                <li>• You need to trust someone you'll never see?</li>
-                                <li>• Transactions must be remembered for years?</li>
-                                <li>• The common standard needs to be more stable?</li>
-                            </ul>
-                            <p className="text-sm mt-3 italic" style={{ color: colors.earth }}>
-                                Other moments in history will explore these questions.
-                            </p>
-                        </div>
-
-                        {/* Time Machine Hint */}
-                        <div
-                            className="p-4 rounded-lg border-2 mb-4"
-                            style={{ backgroundColor: colors.sand, borderColor: colors.primary }}
-                        >
-                            <div className="flex items-start gap-3">
-                                <Clock className="w-6 h-6 flex-shrink-0" style={{ color: colors.primary }} />
-                                <div>
-                                    <h3 className="font-bold mb-1" style={{ color: colors.primary }}>
-                                        The Time Machine Awaits
-                                    </h3>
-                                    <p className="text-sm mb-2" style={{ color: colors.earthDark }}>
-                                        Each moment in the Time Machine is a self-contained experience.
-                                        You can explore them in any order - the patterns you discover will
-                                        connect across time.
-                                    </p>
-                                    <p className="text-sm italic" style={{ color: colors.earth }}>
-                                        Where will you travel next?
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Other Moments Teaser */}
-                        <div className="bg-white rounded-lg p-4 mb-4 shadow-sm">
-                            <h3 className="font-bold mb-3" style={{ color: colors.primary }}>Other Moments to Explore</h3>
-                            <div className="space-y-3">
-                                <div className="p-3 rounded-lg border flex items-start gap-3 opacity-75" style={{ borderColor: colors.earthLight }}>
-                                    <MapPin className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: colors.earth }} />
-                                    <div>
-                                        <p className="font-medium text-sm" style={{ color: colors.earthDark }}>The First Records</p>
-                                        <p className="text-xs" style={{ color: colors.earth }}>Uruk, ~3200 BCE • Coming soon</p>
-                                    </div>
-                                </div>
-                                <div className="p-3 rounded-lg border flex items-start gap-3 opacity-75" style={{ borderColor: colors.earthLight }}>
-                                    <MapPin className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: colors.earth }} />
-                                    <div>
-                                        <p className="font-medium text-sm" style={{ color: colors.earthDark }}>The Merchant's Problem</p>
-                                        <p className="text-xs" style={{ color: colors.earth }}>Babylon, ~1800 BCE • Coming soon</p>
-                                    </div>
-                                </div>
-                                <div className="p-3 rounded-lg border flex items-start gap-3 opacity-75" style={{ borderColor: colors.earthLight }}>
-                                    <MapPin className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: colors.earth }} />
-                                    <div>
-                                        <p className="font-medium text-sm" style={{ color: colors.earthDark }}>The Birth of Double-Entry</p>
-                                        <p className="text-xs" style={{ color: colors.earth }}>Venice, ~1494 CE • Coming soon</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Navigation */}
-                        <div className="flex gap-3">
-                            <a
-                                href="arrival.html"
-                                className="flex-1 py-3 rounded-lg font-bold flex items-center justify-center gap-2 no-underline"
-                                style={{ backgroundColor: colors.clayLight, color: colors.earthDark }}
-                            >
-                                <ArrowRight className="w-4 h-4 rotate-180" />
-                                Return to Moment
-                            </a>
-                            <a
-                                href="../../index.html"
-                                className="flex-1 py-3 rounded-lg font-bold text-white flex items-center justify-center gap-2 no-underline"
-                                style={{ backgroundColor: colors.primary }}
-                            >
-                                <Home className="w-4 h-4" />
-                                Time Machine
-                            </a>
-                        </div>
-
-                        {/* Thank you note */}
-                        <div className="text-center mt-6 mb-4">
-                            <p className="text-xs italic" style={{ color: colors.earth }}>
-                                Thank you for exploring this moment in time.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            );
-        };
-
-        // Render to DOM
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<Departure />);
-    </script>
-
+  <section class="card"><div class="body" style="text-align:center">
+    <p class="serif" style="font-size:1.25rem"><em>Thank you for exploring this moment in time.</em></p>
+    <div class="row"><a class="btn second" href="arrival.html" style="text-decoration:none">Return to this moment</a><a class="btn primary" href="../../index.html" style="text-decoration:none">Time Machine</a></div>
+  </div></section>
+</main>
 </body>
 </html>

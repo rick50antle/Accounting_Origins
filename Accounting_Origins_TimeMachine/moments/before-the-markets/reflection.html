@@ -1,1080 +1,474 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reflection - Before the Markets</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reflection: Before the Markets | The Accounting Time Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Reflection (rebuilt)
+  Before the Markets, The Accounting Time Machine
 
-    <!-- React 18 -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
+  The earlier version is kept beside this file as reflection-original.html.
 
-    <!-- Babel Standalone -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  The student looks back over the five experiences (with their own results
+  shown when this browser remembers them), sees the information thread that
+  runs under all of them, and answers three questions by choosing, not typing.
+  Progress is saved in the browser.
+-->
+<style>
+  :root {
+    --primary: #00356b; --primary-light: #1a4a7a;
+    --sand: #f5f1e8; --sand-light: #faf8f3;
+    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
+    --accent: #c9a227; --accent-dark: #8a6d0f;
+    --text: #2c2416; --muted: #6b5d4d;
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warning: #b45309; --warning-bg: #fffbeb;
+    --error: #b91c1c; --error-bg: #fef2f2;
+    --info-bg: #eef5fb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+    min-height: 100vh; line-height: 1.5;
+  }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
+  .top-inner { max-width: 1100px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .top h1 { font-size: 1.25rem; font-weight: 600; }
+  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
+  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.28); }
+  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
 
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-    </style>
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .card + .card { margin-top: 16px; }
+  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
+  .narr p + p { margin-top: 10px; }
+  .narr em { font-style: italic; }
+  .body { padding: 20px; }
+  .body > * + * { margin-top: 14px; }
+  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
+  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
+  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
+  .box.ok { background: var(--success-bg); border-color: var(--success); }
+  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
+  .box.bad { background: var(--error-bg); border-color: var(--error); }
+  .box.info { background: var(--info-bg); border-color: var(--primary); }
+  .box strong.t { display: block; margin-bottom: 4px; }
+  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
+
+  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-light); }
+  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
+  .btn.second:hover { background: #ece5d6; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 160px; }
+  a.link { color: var(--primary); font-weight: 600; }
+
+  /* Prediction */
+  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Report and sort */
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover { border-color: var(--primary); }
+  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
+  .opt b { display: block; }
+  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
+  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
+  .stat span { font-size: 0.85rem; color: var(--muted); }
+  ul.keys { list-style: none; display: grid; gap: 10px; }
+  ul.keys li { padding-left: 28px; position: relative; }
+  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .cols ul { margin-left: 18px; }
+
+  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
+  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
+  footer.nav a:hover { text-decoration: underline; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
+  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
+  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
+
+  .fade { animation: fade 0.35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    .walker, .sunbar > div, .bar > div { transition: none; }
+    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
+  }
+
+  /* Negotiation */
+  .numrow.four { grid-template-columns: repeat(4, 1fr); }
+  .num:disabled { cursor: default; opacity: 0.75; }
+  .num[aria-pressed="true"]:disabled { opacity: 1; }
+  .goalbar { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; padding: 10px 16px; background: #fdf3cf; color: #5f4708; font-size: 0.92rem; border-bottom: 1px solid var(--earth-light); }
+  .tag { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--info-bg); color: var(--primary); }
+  .tag.ok { background: var(--success-bg); color: var(--success); }
+  .tag.warn { background: var(--warning-bg); color: var(--warning); }
+  .pick { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; text-align: left; width: 100%; font: inherit; color: var(--text); background: #fff; border: 2px solid var(--earth-light); border-radius: 12px; padding: 12px; cursor: pointer; }
+  .pick:hover:not(:disabled) { border-color: var(--primary); background: var(--sand-light); }
+  .pick:disabled { cursor: default; opacity: 0.85; }
+  .face { display: block; flex-shrink: 0; }
+  .facing { display: flex; gap: 16px; align-items: center; }
+  .talk { list-style: none; display: grid; gap: 8px; }
+  .talk li { padding: 10px 14px; border-radius: 12px; max-width: 92%; }
+  .talk .who { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-family: 'Source Sans 3', system-ui, sans-serif; }
+  .talk .you { background: var(--primary); color: #fff; justify-self: end; font-weight: 600; }
+  .talk .you .who { color: #cfdcec; }
+  .talk .them { background: var(--sand); border: 1px solid var(--earth-light); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.45; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .stepbtn { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.8rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .asknum { min-width: 150px; text-align: center; color: var(--muted); }
+  .asknum b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 3rem; line-height: 1; color: var(--primary); }
+  .twoface { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; }
+  .twoface > div { background: var(--sand); border-radius: 12px; padding: 14px 8px; display: grid; justify-items: center; gap: 6px; }
+  .twoface strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; color: var(--primary); }
+  .scale { position: relative; height: 140px; margin: 8px 52px 0; border-bottom: 3px solid var(--earth); }
+  .scale .zone { position: absolute; bottom: 0; height: 22px; background: rgba(21,128,61,0.22); border-radius: 4px 4px 0 0; }
+  .scale .tick { position: absolute; bottom: -28px; transform: translateX(-50%); font-weight: 700; color: var(--earth-dark); }
+  .scale .tick::before { content: ""; position: absolute; left: 50%; bottom: 24px; width: 2px; height: 10px; background: var(--earth); }
+  .scale .mark { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 0.78rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #fff; border: 2px solid var(--earth); color: var(--earth-dark); }
+  .scale .mark::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; background: currentColor; opacity: 0.6; }
+  .scale .mark.r0 { bottom: 34px; } .scale .mark.r0::after { height: 12px; }
+  .scale .mark.r1 { bottom: 66px; } .scale .mark.r1::after { height: 44px; }
+  .scale .mark.r2 { bottom: 98px; } .scale .mark.r2::after { height: 76px; }
+  .scale .mark.you { border-color: var(--accent-dark); color: var(--accent-dark); }
+  .scale .mark.them { border-color: var(--primary); color: var(--primary); }
+  .scale .mark.deal { bottom: -66px; background: var(--success); border-color: var(--success); color: #fff; }
+  .scale .mark.deal::after { top: auto; bottom: 100%; height: 12px; background: var(--success); opacity: 1; }
+  .scale + .note { margin-top: 78px; }
+  @media (max-width: 480px) { .scale { margin: 8px 44px 0; } .scale .mark { font-size: 0.7rem; padding: 2px 5px; } }
+
+  /* Reflection */
+  .pillrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pillrow.col { flex-direction: column; }
+  .pill { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 16px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; text-align: left; }
+  .pill:hover:not(:disabled) { border-color: var(--primary); }
+  .pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .pill:disabled { cursor: default; opacity: 0.55; }
+  .pill.best:disabled { opacity: 1; background: var(--success); border-color: var(--success); color: #fff; }
+  .acc { border: 1px solid var(--earth-light); border-radius: 10px; overflow: hidden; }
+  .acc + .acc { margin-top: 8px; }
+  .acchead { width: 100%; display: grid; grid-template-columns: 36px 1fr 24px; gap: 12px; align-items: center; text-align: left; font: inherit; font-weight: 700; color: var(--earth-dark); background: #e8dcc8; border: 0; padding: 10px 14px; min-height: 52px; cursor: pointer; }
+  .acchead .n { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; }
+  .acchead .chev { font-size: 1.4rem; text-align: center; }
+  .accbody { padding: 14px 16px; display: grid; gap: 8px; background: #fff; }
+  .mine { background: var(--info-bg); border-left: 4px solid var(--primary); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.95rem; }
+  .under { background: var(--sand); border-radius: 10px; padding: 12px 14px; }
+  .under h3 { margin-bottom: 2px; }
+</style>
 </head>
 <body>
-    <div id="root"></div>
-
-    <script type="text/babel">
-        const { useState } = React;
-
-        // =============================================================================
-        // INLINE SVG ICON COMPONENTS
-        // =============================================================================
-        const ChevronRight = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-        );
-
-        const ChevronDown = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-        );
-
-        const ChevronUp = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
-            </svg>
-        );
-
-        const Book = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-        );
-
-        const CheckCircle = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-        );
-
-        const AlertCircle = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-            </svg>
-        );
-
-        const Trophy = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0" />
-            </svg>
-        );
-
-        const RefreshCw = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-            </svg>
-        );
-
-        const Lightbulb = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
-            </svg>
-        );
-
-        const Clock = ({ className = "w-6 h-6", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-        );
-
-        // =============================================================================
-        // COLOR PALETTE
-        // =============================================================================
-        const colors = {
-            primary: '#00356b',
-            sand: '#f5f1e8',
-            earth: '#8b7355',
-            earthLight: '#d4c4a8',
-            earthDark: '#5c4d3d',
-            accent: '#c9a227',
-            clay: '#c4a574',
-            clayLight: '#e8dcc8',
-            clayDark: '#a08050',
-            success: '#22c55e',
-            successBg: '#f0fdf4',
-            warning: '#f59e0b',
-            warningBg: '#fffbeb',
-            error: '#dc2626',
-            errorBg: '#fef2f2'
-        };
-
-        // =============================================================================
-        // SOUND FUNCTIONS
-        // =============================================================================
-        const createAudioContext = () => {
-            return new (window.AudioContext || window.webkitAudioContext)();
-        };
-
-        const playSuccessTone = () => {
-            try {
-                const ctx = createAudioContext();
-                const notes = [523.25, 659.25, 783.99];
-                const startTime = ctx.currentTime;
-
-                notes.forEach((freq, i) => {
-                    const oscillator = ctx.createOscillator();
-                    const gainNode = ctx.createGain();
-
-                    oscillator.connect(gainNode);
-                    gainNode.connect(ctx.destination);
-
-                    oscillator.frequency.value = freq;
-                    oscillator.type = 'sine';
-
-                    const noteStart = startTime + (i * 0.1);
-                    const noteEnd = noteStart + 0.15;
-
-                    gainNode.gain.setValueAtTime(0, noteStart);
-                    gainNode.gain.linearRampToValueAtTime(0.3, noteStart + 0.02);
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
-
-                    oscillator.start(noteStart);
-                    oscillator.stop(noteEnd + 0.1);
-                });
-
-                setTimeout(() => ctx.close(), 600);
-            } catch (e) {
-                console.log('Audio not available');
-            }
-        };
-
-        const playSoftNope = () => {
-            try {
-                const ctx = createAudioContext();
-                const notes = [400, 300];
-                const startTime = ctx.currentTime;
-
-                notes.forEach((freq, i) => {
-                    const oscillator = ctx.createOscillator();
-                    const gainNode = ctx.createGain();
-
-                    oscillator.connect(gainNode);
-                    gainNode.connect(ctx.destination);
-
-                    oscillator.frequency.value = freq;
-                    oscillator.type = 'sine';
-
-                    const noteStart = startTime + (i * 0.12);
-                    const noteEnd = noteStart + 0.12;
-
-                    gainNode.gain.setValueAtTime(0, noteStart);
-                    gainNode.gain.linearRampToValueAtTime(0.2, noteStart + 0.02);
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
-
-                    oscillator.start(noteStart);
-                    oscillator.stop(noteEnd + 0.05);
-                });
-
-                setTimeout(() => ctx.close(), 400);
-            } catch (e) {
-                console.log('Audio not available');
-            }
-        };
-
-        const playBuzzer = () => {
-            try {
-                const ctx = createAudioContext();
-                const oscillator = ctx.createOscillator();
-                const gainNode = ctx.createGain();
-
-                oscillator.connect(gainNode);
-                gainNode.connect(ctx.destination);
-
-                oscillator.frequency.value = 150;
-                oscillator.type = 'sawtooth';
-
-                const startTime = ctx.currentTime;
-                gainNode.gain.setValueAtTime(0.25, startTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
-
-                oscillator.start(startTime);
-                oscillator.stop(startTime + 0.35);
-
-                setTimeout(() => ctx.close(), 400);
-            } catch (e) {
-                console.log('Audio not available');
-            }
-        };
-
-        const playContinueClick = () => {
-            try {
-                const ctx = createAudioContext();
-                const oscillator = ctx.createOscillator();
-                const gainNode = ctx.createGain();
-
-                oscillator.connect(gainNode);
-                gainNode.connect(ctx.destination);
-
-                oscillator.frequency.value = 600;
-                oscillator.type = 'sine';
-
-                const startTime = ctx.currentTime;
-                gainNode.gain.setValueAtTime(0.15, startTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08);
-
-                oscillator.start(startTime);
-                oscillator.stop(startTime + 0.1);
-
-                setTimeout(() => ctx.close(), 150);
-            } catch (e) {
-                console.log('Audio not available');
-            }
-        };
-
-        // =============================================================================
-        // GLOSSARY TERMS
-        // =============================================================================
-        const glossaryTerms = [
-            { term: 'Search Costs', definition: 'The time, effort, and travel required to find potential trading partners. Before markets, you had to walk the valley hoping to find someone with what you needed.' },
-            { term: 'Negotiation Costs', definition: 'The effort of discovering terms through offer and counter-offer. Each party hides their true limits, making agreement costly to reach.' },
-            { term: 'Price Discovery', definition: 'The process by which observable trades reveal what goods can command from others.' },
-            { term: 'Common Standard', definition: 'A good used as a shared unit to express all values, making different goods comparable. Barley served this role in the valley.' },
-            { term: 'Arbitrage', definition: 'Profiting from inconsistent rates by trading in a cycle. Competition eliminates these opportunities over time.' },
-            { term: 'Nominal vs. Real', definition: 'Nominal amounts are the barley-numbers. Real amounts are what those numbers can actually get you. The harvest showed these can diverge.' }
-        ];
-
-        // =============================================================================
-        // PHASE ORDER
-        // =============================================================================
-        const phaseOrder = [
-            'intro',
-            'thread',
-            'question1',
-            'question2',
-            'question3',
-            'synthesis',
-            'complete'
-        ];
-
-        // =============================================================================
-        // MAIN COMPONENT
-        // =============================================================================
-        const Reflection = () => {
-            // State
-            const [phase, setPhase] = useState('intro');
-            const [step, setStep] = useState(0);
-
-            // Question answers
-            const [q1Answer, setQ1Answer] = useState('');
-            const [q1Attempts, setQ1Attempts] = useState(0);
-            const [q1Submitted, setQ1Submitted] = useState(false);
-
-            const [q2Answer, setQ2Answer] = useState('');
-            const [q2Attempts, setQ2Attempts] = useState(0);
-            const [q2Submitted, setQ2Submitted] = useState(false);
-
-            const [q3Answer, setQ3Answer] = useState('');
-            const [q3Attempts, setQ3Attempts] = useState(0);
-            const [q3Submitted, setQ3Submitted] = useState(false);
-
-            // UI state
-            const [showGlossary, setShowGlossary] = useState(false);
-            const [devMode, setDevMode] = useState(false);
-            const [headerClickCount, setHeaderClickCount] = useState(0);
-            const [expandedSection, setExpandedSection] = useState(null);
-
-            // Progress calculation
-            const currentPhaseIndex = phaseOrder.indexOf(phase);
-            const progress = Math.round((currentPhaseIndex / (phaseOrder.length - 1)) * 100);
-
-            // Handlers
-            const handleTitleClick = () => {
-                const newCount = headerClickCount + 1;
-                setHeaderClickCount(newCount);
-                setTimeout(() => setHeaderClickCount(0), 500);
-                if (newCount >= 3) {
-                    setDevMode(!devMode);
-                    setHeaderClickCount(0);
-                }
-            };
-
-            const handleRestart = () => {
-                setPhase('intro');
-                setStep(0);
-                setQ1Answer('');
-                setQ1Attempts(0);
-                setQ1Submitted(false);
-                setQ2Answer('');
-                setQ2Attempts(0);
-                setQ2Submitted(false);
-                setQ3Answer('');
-                setQ3Attempts(0);
-                setQ3Submitted(false);
-                setExpandedSection(null);
-                window.scrollTo(0, 0);
-            };
-
-            const advancePhase = (nextPhase) => {
-                playContinueClick();
-                setStep(0);
-                setPhase(nextPhase);
-                window.scrollTo(0, 0);
-            };
-
-            // Q1: What's the thread? (Information)
-            const evaluateQ1 = (text) => {
-                const lower = text.toLowerCase();
-                const passKeywords = ['information', 'knowledge', 'knowing', 'finding out', 'learning', 'seeing', 'discover', 'understand', 'figure out', 'data', 'finding', 'learn'];
-                return passKeywords.some(k => lower.includes(k)) && text.length >= 20;
-            };
-
-            const handleQ1Submit = () => {
-                if (evaluateQ1(q1Answer)) {
-                    playSuccessTone();
-                    setQ1Submitted(true);
-                } else {
-                    const newAttempts = q1Attempts + 1;
-                    setQ1Attempts(newAttempts);
-                    if (newAttempts < 3) {
-                        playSoftNope();
-                    } else {
-                        playBuzzer();
-                        setQ1Submitted(true);
-                    }
-                }
-            };
-
-            // Q2: Why do markets help? (Concentration + Visibility)
-            const evaluateQ2 = (text) => {
-                const lower = text.toLowerCase();
-                const concentrationWords = ['concentrat', 'gather', 'together', 'one place', 'same place', 'central', 'meet'];
-                const visibilityWords = ['see', 'watch', 'observ', 'visible', 'compare', 'learn', 'hear', 'public', 'open'];
-                const hasConcentration = concentrationWords.some(k => lower.includes(k));
-                const hasVisibility = visibilityWords.some(k => lower.includes(k));
-                return (hasConcentration || hasVisibility) && text.length >= 20;
-            };
-
-            const handleQ2Submit = () => {
-                if (evaluateQ2(q2Answer)) {
-                    playSuccessTone();
-                    setQ2Submitted(true);
-                } else {
-                    const newAttempts = q2Attempts + 1;
-                    setQ2Attempts(newAttempts);
-                    if (newAttempts < 3) {
-                        playSoftNope();
-                    } else {
-                        playBuzzer();
-                        setQ2Submitted(true);
-                    }
-                }
-            };
-
-            // Q3: What problem did the harvest reveal?
-            const evaluateQ3 = (text) => {
-                const lower = text.toLowerCase();
-                const passKeywords = ['supply', 'fluctuat', 'chang', 'harvest', 'unstable', 'move', 'shift', 'not stable', 'varies', 'commodity'];
-                return passKeywords.some(k => lower.includes(k)) && text.length >= 20;
-            };
-
-            const handleQ3Submit = () => {
-                if (evaluateQ3(q3Answer)) {
-                    playSuccessTone();
-                    setQ3Submitted(true);
-                } else {
-                    const newAttempts = q3Attempts + 1;
-                    setQ3Attempts(newAttempts);
-                    if (newAttempts < 3) {
-                        playSoftNope();
-                    } else {
-                        playBuzzer();
-                        setQ3Submitted(true);
-                    }
-                }
-            };
-
-            // ---------------------------------------------------------------------------
-            // SUB-COMPONENTS
-            // ---------------------------------------------------------------------------
-
-            // Header with Progress Bar
-            const HeaderWithControls = () => (
-                <div
-                    className="rounded-lg p-4 mb-4"
-                    style={{ backgroundColor: colors.primary }}
-                >
-                    <div className="flex justify-between items-start">
-                        <div onClick={handleTitleClick} style={{ cursor: 'pointer' }}>
-                            <div className="flex items-center gap-2">
-                                <Lightbulb className="w-4 h-4 text-white" />
-                                <h1 className="text-lg font-bold text-white">Reflection</h1>
-                            </div>
-                            <p className="text-sm mt-1" style={{ color: colors.earthLight }}>
-                                Before the Markets • ~8 min
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={() => setShowGlossary(true)}
-                                className="p-2 rounded-lg hover:bg-white/10"
-                                title="Glossary"
-                            >
-                                <Book className="w-5 h-5 text-white" />
-                            </button>
-                            <button
-                                onClick={handleRestart}
-                                className="p-2 rounded-lg hover:bg-white/10"
-                                title="Restart"
-                            >
-                                <RefreshCw className="w-5 h-5 text-white" />
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Progress bar */}
-                    <div className="mt-4">
-                        <div className="flex justify-between text-xs text-white/70 mb-1">
-                            <span>Progress</span>
-                            <span>{progress}%</span>
-                        </div>
-                        <div className="h-2 rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.2)' }}>
-                            <div
-                                className="h-full rounded-full transition-all duration-500"
-                                style={{ width: `${progress}%`, backgroundColor: colors.accent }}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Dev mode controls */}
-                    {devMode && (
-                        <div className="mt-3 pt-3 border-t border-white/20">
-                            <p className="text-xs text-white/70 mb-2">Dev Mode: Skip to phase</p>
-                            <div className="flex flex-wrap gap-1">
-                                {phaseOrder.map(p => (
-                                    <button
-                                        key={p}
-                                        onClick={() => { setStep(0); setPhase(p); window.scrollTo(0, 0); }}
-                                        className={`px-2 py-1 rounded text-xs ${phase === p ? 'bg-white text-blue-900' : 'bg-white/20 text-white'}`}
-                                    >
-                                        {p}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </div>
-            );
-
-            // Glossary Modal
-            const GlossaryModal = () => (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-xl max-w-md w-full max-h-[80vh] overflow-y-auto">
-                        <div className="p-4 border-b sticky top-0 bg-white flex justify-between items-center">
-                            <h3 className="font-bold" style={{ color: colors.primary }}>Glossary</h3>
-                            <button
-                                onClick={() => setShowGlossary(false)}
-                                className="text-gray-500 hover:text-gray-700 text-xl leading-none"
-                            >
-                                ×
-                            </button>
-                        </div>
-                        <div className="p-4 space-y-3 text-sm">
-                            {glossaryTerms.map((item, i) => (
-                                <div key={i}>
-                                    <p className="font-medium" style={{ color: colors.primary }}>{item.term}</p>
-                                    <p className="text-gray-600 text-xs">{item.definition}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            );
-
-            // Narrative Block
-            const NarrativeBlock = ({ children }) => (
-                <div
-                    className="p-4 rounded-lg border-l-4 italic mb-4"
-                    style={{ backgroundColor: colors.sand, borderColor: colors.accent }}
-                >
-                    <div style={{ color: colors.earthDark }}>{children}</div>
-                </div>
-            );
-
-            // Insight Panel
-            const InsightPanel = ({ title, children }) => (
-                <div
-                    className="p-4 rounded-lg border-2 mb-4"
-                    style={{ backgroundColor: colors.successBg, borderColor: colors.success }}
-                >
-                    <div className="flex items-start gap-2">
-                        <CheckCircle className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: colors.success }} />
-                        <div>
-                            {title && <p className="font-bold mb-2" style={{ color: colors.success }}>{title}</p>}
-                            <div style={{ color: '#166534' }}>{children}</div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            // Continue Button
-            const ContinueButton = ({ onClick, children = "Continue" }) => (
-                <button
-                    onClick={() => { playContinueClick(); onClick(); }}
-                    className="w-full py-3 rounded-lg font-bold text-white flex items-center justify-center gap-2"
-                    style={{ backgroundColor: colors.primary }}
-                >
-                    {children} <ChevronRight className="w-5 h-5" />
-                </button>
-            );
-
-            // Expandable Section
-            const ExpandableSection = ({ title, experienceNum, children }) => {
-                const isExpanded = expandedSection === experienceNum;
-                return (
-                    <div className="mb-3">
-                        <button
-                            onClick={() => setExpandedSection(isExpanded ? null : experienceNum)}
-                            className="w-full flex items-center justify-between p-3 rounded-lg text-sm font-medium"
-                            style={{ backgroundColor: colors.clayLight, color: colors.earthDark }}
-                        >
-                            <span>{title}</span>
-                            {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                        </button>
-                        {isExpanded && (
-                            <div className="mt-2 p-4 rounded-lg text-sm" style={{ backgroundColor: colors.sand, color: colors.earthDark }}>
-                                {children}
-                            </div>
-                        )}
-                    </div>
-                );
-            };
-
-            // ---------------------------------------------------------------------------
-            // RENDER FUNCTIONS FOR EACH PHASE
-            // ---------------------------------------------------------------------------
-
-            // INTRO PHASE
-            const renderIntro = () => (
-                <div className="min-h-screen" style={{ background: `linear-gradient(to bottom, ${colors.sand}, #e8e4d9)` }}>
-                    <div className="p-4 max-w-2xl mx-auto">
-                        <HeaderWithControls />
-
-                        <div
-                            className="p-4 rounded-lg border-2 mb-4 text-center"
-                            style={{ backgroundColor: colors.clayLight, borderColor: colors.accent }}
-                        >
-                            <Lightbulb className="w-8 h-8 mx-auto mb-2" style={{ color: colors.accent }} />
-                            <h2 className="text-lg font-bold mb-2" style={{ color: colors.primary }}>
-                                Looking Back
-                            </h2>
-                            <p className="text-sm" style={{ color: colors.earthDark }}>
-                                Before we leave the valley, let's make sure the lessons stay with you.
-                            </p>
-                        </div>
-
-                        <NarrativeBlock>
-                            <p className="mb-3">
-                                You walked the valley. You negotiated in the hills. You watched a market emerge
-                                at the river crossing. You learned to see what others couldn't.
-                            </p>
-                            <p>
-                                What did all these experiences have in common? What patterns connect them?
-                            </p>
-                        </NarrativeBlock>
-
-                        <div className="bg-white rounded-lg p-4 mb-4 shadow-sm">
-                            <h3 className="font-bold mb-3" style={{ color: colors.primary }}>Your Journey</h3>
-                            <ExpandableSection title="Experience 1: The Search" experienceNum={1}>
-                                <p className="mb-2">You needed wool but didn't know where to find it. You traveled across the valley, talking to people, asking questions.</p>
-                                <p><strong>The cost:</strong> Hours of walking, hoping someone had what you needed.</p>
-                            </ExpandableSection>
-                            <ExpandableSection title="Experience 2: The Negotiation" experienceNum={2}>
-                                <p className="mb-2">You found a trading partner but didn't know their true limits. Each offer revealed something - but never enough.</p>
-                                <p><strong>The cost:</strong> Rounds of back-and-forth, strategic concealment on both sides.</p>
-                            </ExpandableSection>
-                            <ExpandableSection title="Experience 3: The Marketplace" experienceNum={3}>
-                                <p className="mb-2">Traders began gathering at the river crossing. You could watch others trade, see what things commanded.</p>
-                                <p><strong>The change:</strong> Information became visible that was previously hidden.</p>
-                            </ExpandableSection>
-                            <ExpandableSection title="Experience 4: The Common Standard" experienceNum={4}>
-                                <p className="mb-2">Thinking in barley let you compare things that were previously incomparable. You could spot mispricings.</p>
-                                <p><strong>The change:</strong> Different goods became commensurable - expressible in the same unit.</p>
-                            </ExpandableSection>
-                            <ExpandableSection title="Experience 5: The Bountiful Harvest" experienceNum={5}>
-                                <p className="mb-2">After a bountiful harvest, every barley-rate doubled. Your wool fetched twice the barley, yet bought exactly the same pots.</p>
-                                <p><strong>The catch:</strong> The standard itself moved, while the real rates between goods stayed the same.</p>
-                            </ExpandableSection>
-                        </div>
-
-                        <ContinueButton onClick={() => advancePhase('thread')}>
-                            Find the Pattern
-                        </ContinueButton>
-                    </div>
-                </div>
-            );
-
-            // THREAD PHASE - The information thread
-            const renderThread = () => (
-                <div className="min-h-screen" style={{ background: `linear-gradient(to bottom, ${colors.sand}, #e8e4d9)` }}>
-                    <div className="p-4 max-w-2xl mx-auto">
-                        <HeaderWithControls />
-
-                        <NarrativeBlock>
-                            <p>
-                                Look at each experience again. Not the surface - the activities, the trades,
-                                the goods changing hands. Look underneath. What was actually happening?
-                            </p>
-                        </NarrativeBlock>
-
-                        <div className="bg-white rounded-lg p-4 mb-4 shadow-sm">
-                            <h3 className="font-bold mb-3" style={{ color: colors.primary }}>Underneath Each Experience</h3>
-                            <div className="space-y-3 text-sm" style={{ color: colors.earthDark }}>
-                                <div className="p-3 rounded-lg" style={{ backgroundColor: colors.sand }}>
-                                    <p className="font-medium">The Search</p>
-                                    <p className="text-xs mt-1">You were producing information - learning who had what, where they were, what they might want.</p>
-                                </div>
-                                <div className="p-3 rounded-lg" style={{ backgroundColor: colors.sand }}>
-                                    <p className="font-medium">The Negotiation</p>
-                                    <p className="text-xs mt-1">Each round was information extraction - probing the other party's limits without revealing your own.</p>
-                                </div>
-                                <div className="p-3 rounded-lg" style={{ backgroundColor: colors.sand }}>
-                                    <p className="font-medium">The Marketplace</p>
-                                    <p className="text-xs mt-1">The gathering made information cheaper to produce. Visible trades revealed what you'd otherwise have to discover yourself.</p>
-                                </div>
-                                <div className="p-3 rounded-lg" style={{ backgroundColor: colors.sand }}>
-                                    <p className="font-medium">The Common Standard</p>
-                                    <p className="text-xs mt-1">Barley made information easier to process. Different goods became comparable in a single unit.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <InsightPanel title="The Thread">
-                            <p>
-                                Every problem you faced was, at its core, an <strong>information problem</strong>.
-                                And every solution - markets, common standards, arbitrage - exists to make
-                                information cheaper or clearer.
-                            </p>
-                        </InsightPanel>
-
-                        <ContinueButton onClick={() => advancePhase('question1')}>
-                            Test Your Understanding
-                        </ContinueButton>
-                    </div>
-                </div>
-            );
-
-            // QUESTION 1 - What's the thread?
-            const renderQuestion1 = () => (
-                <div className="min-h-screen" style={{ background: `linear-gradient(to bottom, ${colors.sand}, #e8e4d9)` }}>
-                    <div className="p-4 max-w-2xl mx-auto">
-                        <HeaderWithControls />
-
-                        <div className="bg-white rounded-lg p-4 mb-4 shadow-sm">
-                            <p className="text-sm mb-4 font-medium" style={{ color: colors.earthDark }}>
-                                What connects all four experiences? What was the underlying problem in each case?
-                            </p>
-
-                            <textarea
-                                value={q1Answer}
-                                onChange={(e) => setQ1Answer(e.target.value)}
-                                disabled={q1Submitted}
-                                placeholder="Explain the common thread..."
-                                rows={3}
-                                className="w-full p-3 border-2 rounded text-sm resize-none mb-3"
-                                style={{ borderColor: colors.earthLight }}
-                            />
-
-                            {!q1Submitted && (
-                                <button
-                                    onClick={handleQ1Submit}
-                                    disabled={q1Answer.trim().length < 10}
-                                    className="w-full py-3 rounded-lg font-bold text-white disabled:opacity-50"
-                                    style={{ backgroundColor: colors.primary }}
-                                >
-                                    Submit Answer
-                                </button>
-                            )}
-
-                            {/* Hints */}
-                            {q1Attempts > 0 && q1Attempts < 3 && !q1Submitted && (
-                                <div className="mt-3 p-3 rounded-lg" style={{ backgroundColor: colors.warningBg }}>
-                                    <p className="text-sm" style={{ color: '#92400e' }}>
-                                        <strong>Hint {q1Attempts}/2:</strong>{' '}
-                                        {q1Attempts === 1
-                                            ? "Think about what you were always trying to find out, learn, or discover."
-                                            : "The thread isn't 'trading' - that's the activity. What did trading always require?"
-                                        }
-                                    </p>
-                                </div>
-                            )}
-
-                            {/* Success */}
-                            {q1Submitted && evaluateQ1(q1Answer) && (
-                                <InsightPanel title="Exactly right!">
-                                    <p className="mb-2">
-                                        Every problem was fundamentally an <strong>information problem</strong>:
-                                    </p>
-                                    <p className="text-sm">
-                                        Search = learning who has what. Negotiation = learning terms.
-                                        Markets = making information cheaper. Common standards = making information comparable.
-                                    </p>
-                                </InsightPanel>
-                            )}
-
-                            {/* Third strike */}
-                            {q1Submitted && q1Attempts >= 3 && (
-                                <div className="mt-3 p-3 rounded-lg" style={{ backgroundColor: colors.warningBg }}>
-                                    <p className="text-sm font-medium" style={{ color: '#92400e' }}>
-                                        The thread is <strong>information</strong>.
-                                    </p>
-                                    <p className="text-sm mt-1" style={{ color: '#92400e' }}>
-                                        Search costs = the cost of learning who has what. Negotiation costs = the cost
-                                        of learning terms. Markets and common standards exist to make information cheaper
-                                        and clearer.
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-
-                        {q1Submitted && (
-                            <ContinueButton onClick={() => advancePhase('question2')}>
-                                Continue
-                            </ContinueButton>
-                        )}
-                    </div>
-                </div>
-            );
-
-            // QUESTION 2 - Why do markets help?
-            const renderQuestion2 = () => (
-                <div className="min-h-screen" style={{ background: `linear-gradient(to bottom, ${colors.sand}, #e8e4d9)` }}>
-                    <div className="p-4 max-w-2xl mx-auto">
-                        <HeaderWithControls />
-
-                        <div className="bg-white rounded-lg p-4 mb-4 shadow-sm">
-                            <p className="text-sm mb-4 font-medium" style={{ color: colors.earthDark }}>
-                                Before the market, you spent hours searching. After the market emerged,
-                                information was suddenly easier to get. What changed?
-                            </p>
-
-                            <textarea
-                                value={q2Answer}
-                                onChange={(e) => setQ2Answer(e.target.value)}
-                                disabled={q2Submitted}
-                                placeholder="Explain what the market did differently..."
-                                rows={3}
-                                className="w-full p-3 border-2 rounded text-sm resize-none mb-3"
-                                style={{ borderColor: colors.earthLight }}
-                            />
-
-                            {!q2Submitted && (
-                                <button
-                                    onClick={handleQ2Submit}
-                                    disabled={q2Answer.trim().length < 10}
-                                    className="w-full py-3 rounded-lg font-bold text-white disabled:opacity-50"
-                                    style={{ backgroundColor: colors.primary }}
-                                >
-                                    Submit Answer
-                                </button>
-                            )}
-
-                            {/* Hints */}
-                            {q2Attempts > 0 && q2Attempts < 3 && !q2Submitted && (
-                                <div className="mt-3 p-3 rounded-lg" style={{ backgroundColor: colors.warningBg }}>
-                                    <p className="text-sm" style={{ color: '#92400e' }}>
-                                        <strong>Hint {q2Attempts}/2:</strong>{' '}
-                                        {q2Attempts === 1
-                                            ? "Think about two things: where people were, and what you could see."
-                                            : "Concentration puts everyone in one place. Visibility lets you watch trades happen."
-                                        }
-                                    </p>
-                                </div>
-                            )}
-
-                            {/* Success */}
-                            {q2Submitted && evaluateQ2(q2Answer) && (
-                                <InsightPanel title="You've got it!">
-                                    <p className="mb-2">Markets help through two mechanisms:</p>
-                                    <p className="text-sm">
-                                        <strong>Concentration</strong> - traders gather in one place, eliminating search costs.
-                                        <strong> Visibility</strong> - trades happen in public, revealing what things can command.
-                                    </p>
-                                </InsightPanel>
-                            )}
-
-                            {/* Third strike */}
-                            {q2Submitted && q2Attempts >= 3 && (
-                                <div className="mt-3 p-3 rounded-lg" style={{ backgroundColor: colors.warningBg }}>
-                                    <p className="text-sm font-medium" style={{ color: '#92400e' }}>
-                                        Markets help in two ways:
-                                    </p>
-                                    <p className="text-sm mt-1" style={{ color: '#92400e' }}>
-                                        <strong>Concentration</strong> - Instead of walking the valley, partners are already gathered
-                                        in one place. <strong>Visibility</strong> - You can watch trades happen, learning what things
-                                        are worth without having to negotiate yourself.
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-
-                        {q2Submitted && (
-                            <ContinueButton onClick={() => advancePhase('question3')}>
-                                Continue
-                            </ContinueButton>
-                        )}
-                    </div>
-                </div>
-            );
-
-            // QUESTION 3 - What did the harvest reveal?
-            const renderQuestion3 = () => (
-                <div className="min-h-screen" style={{ background: `linear-gradient(to bottom, ${colors.sand}, #e8e4d9)` }}>
-                    <div className="p-4 max-w-2xl mx-auto">
-                        <HeaderWithControls />
-
-                        <div className="bg-white rounded-lg p-4 mb-4 shadow-sm">
-                            <p className="text-sm mb-4 font-medium" style={{ color: colors.earthDark }}>
-                                The bountiful harvest doubled all barley-rates, but your purchasing power stayed
-                                the same. What problem does this reveal about using barley as a common standard?
-                            </p>
-
-                            <textarea
-                                value={q3Answer}
-                                onChange={(e) => setQ3Answer(e.target.value)}
-                                disabled={q3Submitted}
-                                placeholder="Explain the problem with barley..."
-                                rows={3}
-                                className="w-full p-3 border-2 rounded text-sm resize-none mb-3"
-                                style={{ borderColor: colors.earthLight }}
-                            />
-
-                            {!q3Submitted && (
-                                <button
-                                    onClick={handleQ3Submit}
-                                    disabled={q3Answer.trim().length < 10}
-                                    className="w-full py-3 rounded-lg font-bold text-white disabled:opacity-50"
-                                    style={{ backgroundColor: colors.primary }}
-                                >
-                                    Submit Answer
-                                </button>
-                            )}
-
-                            {/* Hints */}
-                            {q3Attempts > 0 && q3Attempts < 3 && !q3Submitted && (
-                                <div className="mt-3 p-3 rounded-lg" style={{ backgroundColor: colors.warningBg }}>
-                                    <p className="text-sm" style={{ color: '#92400e' }}>
-                                        <strong>Hint {q3Attempts}/2:</strong>{' '}
-                                        {q3Attempts === 1
-                                            ? "A good standard should be stable. What happens to barley's supply?"
-                                            : "Barley is a commodity - it grows in fields. Good harvests mean more barley. Bad harvests mean less."
-                                        }
-                                    </p>
-                                </div>
-                            )}
-
-                            {/* Success */}
-                            {q3Submitted && evaluateQ3(q3Answer) && (
-                                <InsightPanel title="Exactly!">
-                                    <p className="mb-2">
-                                        Barley's supply fluctuates with harvests.
-                                    </p>
-                                    <p className="text-sm">
-                                        When barley is abundant, each unit commands less. All barley-rates shift - but the
-                                        real relationships between goods haven't changed. The standard itself moves, making
-                                        it unreliable for comparison over time.
-                                    </p>
-                                </InsightPanel>
-                            )}
-
-                            {/* Third strike */}
-                            {q3Submitted && q3Attempts >= 3 && (
-                                <div className="mt-3 p-3 rounded-lg" style={{ backgroundColor: colors.warningBg }}>
-                                    <p className="text-sm font-medium" style={{ color: '#92400e' }}>
-                                        The problem is that barley's <strong>supply fluctuates</strong>.
-                                    </p>
-                                    <p className="text-sm mt-1" style={{ color: '#92400e' }}>
-                                        Barley is a commodity - it grows in fields. Good harvests flood the market,
-                                        bad harvests create scarcity. When the standard itself changes, all the
-                                        barley-numbers shift, even though the real relationships between goods
-                                        haven't changed.
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-
-                        {q3Submitted && (
-                            <ContinueButton onClick={() => advancePhase('synthesis')}>
-                                Continue
-                            </ContinueButton>
-                        )}
-                    </div>
-                </div>
-            );
-
-            // SYNTHESIS PHASE
-            const renderSynthesis = () => (
-                <div className="min-h-screen" style={{ background: `linear-gradient(to bottom, ${colors.sand}, #e8e4d9)` }}>
-                    <div className="p-4 max-w-2xl mx-auto">
-                        <HeaderWithControls />
-
-                        <div className="bg-white rounded-lg p-4 mb-4 shadow-sm">
-                            <h3 className="font-bold mb-3" style={{ color: colors.primary }}>The Foundation</h3>
-                            <div className="space-y-3 text-sm" style={{ color: colors.earthDark }}>
-                                <div className="flex items-start gap-2">
-                                    <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: colors.success }} />
-                                    <p><strong>Information is costly</strong> - finding partners, learning terms, comparing values all take effort.</p>
-                                </div>
-                                <div className="flex items-start gap-2">
-                                    <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: colors.success }} />
-                                    <p><strong>Markets reduce these costs</strong> - concentration eliminates search, visibility reveals terms.</p>
-                                </div>
-                                <div className="flex items-start gap-2">
-                                    <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: colors.success }} />
-                                    <p><strong>Common standards enable comparison</strong> - different goods become commensurable.</p>
-                                </div>
-                                <div className="flex items-start gap-2">
-                                    <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: colors.success }} />
-                                    <p><strong>Competition corrects mispricings</strong> - arbitrage opportunities attract traders until rates align.</p>
-                                </div>
-                                <div className="flex items-start gap-2">
-                                    <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: colors.warning }} />
-                                    <p><strong>But commodity standards are unstable</strong> - their supply fluctuates, distorting the very comparisons they enable.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div
-                            className="p-4 rounded-lg border-l-4 mb-4"
-                            style={{ backgroundColor: colors.sand, borderColor: colors.accent }}
-                        >
-                            <h3 className="font-bold mb-2" style={{ color: colors.primary }}>Why This Matters</h3>
-                            <p className="text-sm mb-2" style={{ color: colors.earthDark }}>
-                                This isn't just history. These same information problems - search, comparison,
-                                verification, stability - echo through every economic system ever built.
-                            </p>
-                            <p className="text-sm italic" style={{ color: colors.earth }}>
-                                The solutions keep evolving. But the underlying problems remain.
-                            </p>
-                        </div>
-
-                        <ContinueButton onClick={() => advancePhase('complete')}>
-                            Complete Reflection
-                        </ContinueButton>
-                    </div>
-                </div>
-            );
-
-            // COMPLETE PHASE
-            const renderComplete = () => (
-                <div className="min-h-screen" style={{ background: `linear-gradient(to bottom, ${colors.sand}, #e8e4d9)` }}>
-                    <div className="p-4 max-w-2xl mx-auto">
-                        <HeaderWithControls />
-
-                        <div
-                            className="text-center p-6 rounded-lg mb-4"
-                            style={{ background: `linear-gradient(135deg, ${colors.success}22, ${colors.primary}22)` }}
-                        >
-                            <Trophy className="w-12 h-12 mx-auto mb-3" style={{ color: colors.accent }} />
-                            <h2 className="text-xl font-bold" style={{ color: colors.primary }}>
-                                Moment Complete!
-                            </h2>
-                            <p className="text-sm mt-2" style={{ color: colors.earthDark }}>
-                                You've experienced the foundations of exchange.
-                            </p>
-                        </div>
-
-                        <div className="bg-white rounded-lg p-4 mb-4 shadow-sm">
-                            <h3 className="font-bold mb-3" style={{ color: colors.primary }}>What You Discovered</h3>
-                            <div className="space-y-2 text-sm" style={{ color: colors.earthDark }}>
-                                <p>In this moment, you experienced a world without markets, without writing,
-                                without formal institutions - and discovered why they were needed.</p>
-                                <p className="mt-2">You learned that:</p>
-                                <ul className="ml-4 mt-2 space-y-1">
-                                    <li>• Exchange requires information, and information is costly</li>
-                                    <li>• Markets emerged to reduce search and reveal terms</li>
-                                    <li>• Common standards enabled comparison across different goods</li>
-                                    <li>• But commodity standards have an inherent limitation - their supply fluctuates</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div
-                            className="p-4 rounded-lg border-2 mb-4"
-                            style={{ backgroundColor: colors.clayLight, borderColor: colors.accent }}
-                        >
-                            <h3 className="font-bold mb-2" style={{ color: colors.primary }}>
-                                Questions That Remain
-                            </h3>
-                            <p className="text-sm" style={{ color: colors.earthDark }}>
-                                What would make a better common standard? Something that doesn't grow in fields,
-                                doesn't rot, doesn't fluctuate with harvests?
-                            </p>
-                            <p className="text-sm mt-2 italic" style={{ color: colors.earth }}>
-                                Other moments in time will explore these questions...
-                            </p>
-                        </div>
-
-                        <div className="flex gap-3">
-                            <button
-                                onClick={handleRestart}
-                                className="flex-1 py-3 rounded-lg font-bold flex items-center justify-center gap-2"
-                                style={{ backgroundColor: colors.sand, color: colors.earthDark, border: `2px solid ${colors.earthLight}` }}
-                            >
-                                <RefreshCw className="w-4 h-4" />
-                                Restart
-                            </button>
-                            <a
-                                href="departure.html"
-                                className="flex-1 py-3 rounded-lg font-bold text-white flex items-center justify-center gap-2 no-underline"
-                                style={{ backgroundColor: colors.primary }}
-                            >
-                                Depart <ChevronRight className="w-5 h-5" />
-                            </a>
-                        </div>
-
-                        <div className="mt-4 text-center">
-                            <a
-                                href="../../index.html"
-                                className="no-underline text-sm"
-                                style={{ color: colors.primary }}
-                            >
-                                ← Return to Time Machine
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            // ---------------------------------------------------------------------------
-            // MAIN RENDER
-            // ---------------------------------------------------------------------------
-            return (
-                <>
-                    {showGlossary && <GlossaryModal />}
-
-                    {phase === 'intro' && renderIntro()}
-                    {phase === 'thread' && renderThread()}
-                    {phase === 'question1' && renderQuestion1()}
-                    {phase === 'question2' && renderQuestion2()}
-                    {phase === 'question3' && renderQuestion3()}
-                    {phase === 'synthesis' && renderSynthesis()}
-                    {phase === 'complete' && renderComplete()}
-                </>
-            );
-        };
-
-        // Render to DOM
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<Reflection />);
-    </script>
-
+<a class="skip" href="#app">Skip to the experience</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="top-row">
+      <div>
+        <h1>Reflection</h1>
+        <p class="sub">Before the Markets</p>
+      </div>
+      <div class="top-btns">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        <button class="icon-btn" id="glossBtn" type="button">Glossary</button>
+        <button class="icon-btn" id="restartBtn" type="button">Restart</button>
+      </div>
+    </div>
+    <div class="bar-label"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="bar" role="progressbar" aria-label="Progress through this experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div style="width:0%"></div></div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<footer class="nav">
+  <a href="experience-5.html">← Back to Experience 5</a> |
+  <a href="../../index.html">Return to Time Machine</a>
+</footer>
+
+<dialog id="glossary" aria-labelledby="glossTitle">
+  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
+  <dl class="dlg-body">
+    <div><dt>Search costs</dt><dd>The time, effort, and travel required to find potential trading partners. Before markets, you had to walk the valley hoping to find someone with what you needed.</dd></div>
+    <div><dt>Negotiation costs</dt><dd>The effort of discovering terms through offer and counter-offer. Each party hides their true limits, making agreement costly to reach.</dd></div>
+    <div><dt>Price discovery</dt><dd>The process by which observable trades reveal what goods can command from others.</dd></div>
+    <div><dt>Common standard</dt><dd>A good used as a shared unit to express all values, making different goods comparable. Barley served this role in the valley.</dd></div>
+    <div><dt>Arbitrage</dt><dd>Profiting from inconsistent rates by trading in a cycle. Competition eliminates these opportunities over time.</dd></div>
+    <div><dt>Nominal vs. real</dt><dd>Nominal amounts are the barley-numbers. Real amounts are what those numbers can actually get you. The harvest showed these can diverge.</dd></div>
+  </dl>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  // ───────────────────────── Data ─────────────────────────
+  var RECAP = [
+    { n: 1, title: 'The Search', key: 'search', text: 'You needed wool but didn\u2019t know where to find it. You travelled across the valley, talking to people, asking questions.',
+      tag: 'The cost', point: 'Hours of walking, hoping someone had what you needed.', under: 'You were producing information: learning who had what, where they were, what they might want.' },
+    { n: 2, title: 'The Negotiation', key: 'negotiation', text: 'You found a trading partner but didn\u2019t know their true limits. Each offer revealed something, but never enough.',
+      tag: 'The cost', point: 'Rounds of back-and-forth, strategic concealment on both sides.', under: 'Each round was information extraction: probing the other party\u2019s limits without revealing your own.' },
+    { n: 3, title: 'The Marketplace', key: 'marketplace', text: 'Traders began gathering at the river crossing. You could watch others trade, and see what things commanded.',
+      tag: 'The change', point: 'Information became visible that was previously hidden.', under: 'The gathering made information cheaper to produce. Visible trades revealed what you would otherwise have to discover yourself.' },
+    { n: 4, title: 'The Common Standard', key: 'standard', text: 'Thinking in barley let you compare things that were previously incomparable. You could spot mispricings.',
+      tag: 'The change', point: 'Different goods became commensurable: expressible in the same unit.', under: 'Barley made information easier to process. Different goods became comparable in a single unit.' },
+    { n: 5, title: 'The Bountiful Harvest', key: 'harvest', text: 'After a bountiful harvest, every barley-rate doubled. Your wool fetched twice the barley, yet bought exactly the same pots.',
+      tag: 'The catch', point: 'The standard itself moved, while the real rates between goods stayed the same.', under: 'The barley-numbers stopped carrying reliable information, because the measuring stick had changed length.' }
+  ];
+  var Q1 = { id: 'q1', title: 'The thread', q: 'What connects the experiences? What was the underlying problem each time?',
+    opts: [
+      { id: 'trade', label: 'Trading', fb: 'Trading is the activity, not the problem. What did trading always require before it could happen?' },
+      { id: 'distance', label: 'Distance', fb: 'Distance made the Search costly. But the Negotiation happened face to face, and it was still hard. Why?' },
+      { id: 'info', label: 'Information', best: true },
+      { id: 'greed', label: 'Greed', fb: 'Asha and Meren were not being wicked. They simply had no reason to tell you their limits. What were you missing?' } ],
+    answer: 'Every problem was fundamentally an <strong>information problem</strong>. Search costs are the cost of learning who has what. Negotiation costs are the cost of learning terms. Markets and common standards exist to make information cheaper and clearer.' };
+  var Q2 = { id: 'q2', title: 'Why markets help', multi: 2, q: 'Before the market, you spent hours searching. After the market emerged, information was suddenly easier to get. Choose the two things that changed.',
+    opts: [
+      { id: 'conc', label: 'Traders gathered in one place', best: true },
+      { id: 'cheap', label: 'Sellers lowered what they asked', fb: 'Nobody lowered anything out of kindness. You simply found out what was already on offer.' },
+      { id: 'vis', label: 'Trades happened in the open, where you could watch', best: true },
+      { id: 'more', label: 'There were more goods than before', fb: 'The valley produced the same things as before. What changed was how cheaply you could learn about them.' } ],
+    answer: 'Markets help in two ways. <strong>Concentration:</strong> instead of walking the valley, partners are already gathered in one place. <strong>Visibility:</strong> you can watch trades happen, learning what things command without having to negotiate yourself.' };
+  var Q3 = { id: 'q3', title: 'What the harvest revealed', q: 'The bountiful harvest doubled all barley-rates, but your purchasing power stayed the same. What problem does this reveal about using barley as a common standard?',
+    opts: [
+      { id: 'heavy', label: 'Barley is heavy to carry', fb: 'True, but carrying it was not what went wrong at the Crossing. Think about what happened to the numbers.' },
+      { id: 'supply', label: 'Barley\u2019s supply changes with every harvest, so the standard itself moves', best: true },
+      { id: 'want', label: 'People stopped wanting barley', fb: 'Everyone still took barley gladly. They just wanted more of it for the same goods. Why?' },
+      { id: 'count', label: 'Barley is hard to count', fb: 'You counted it without trouble: thirty last year, sixty this year. The trouble is what those counts meant.' } ],
+    answer: 'The problem is that barley\u2019s <strong>supply fluctuates</strong>. Barley is a commodity. It grows in fields. Good harvests flood the market, bad harvests create scarcity. When the standard itself changes, all the barley-numbers shift, even though the real relationships between goods have not. That makes it unreliable for comparison over time.' };
+  var QS = { q1: Q1, q2: Q2, q3: Q3 };
+
+  var PHASES = ['recap', 'thread', 'q1', 'q2', 'q3', 'summary'];
+  var KEY = 'timeMachine.beforeTheMarkets.reflection.v2';
+  var SOUNDKEY = 'timeMachine.sound';
+
+  // ───────────────────────── State ─────────────────────────
+  function fresh() { return { phase: 'recap', open: null, q1: { pick: [], tries: 0, done: false }, q2: { pick: [], tries: 0, done: false }, q3: { pick: [], tries: 0, done: false } }; }
+  var S = fresh();
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0) S = Object.assign(fresh(), saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  // What the student actually did, when this browser remembers it.
+  function mine(key) {
+    try {
+      var d = JSON.parse(localStorage.getItem('timeMachine.beforeTheMarkets.' + key + '.v2')); if (!d) return '';
+      if (key === 'search' && d.hours > 0) return 'Your search took ' + hnum(d.hours) + ' hours of daylight, ' + plural((d.visited || []).length, 'place', 'places') + ' and ' + plural((d.spoken || []).length, 'conversation', 'conversations') + '.';
+      if (key === 'negotiation' && d.p) { var r = d.p.asha.log.length + d.p.meren.log.length; if (!r) return ''; return 'You bargained for ' + plural(r, 'round', 'rounds') + (d.deal ? ' and settled at ' + d.deal.rate + ' mina per sila.' : ' and went home without a deal.'); }
+      if (key === 'marketplace' && d.traded) return 'You stood and listened for an hour, then traded at ' + ({ haran: 3, trader: 3, asha: 4, suri: 5 }[d.seller]) + ' mina per sila.';
+      if (key === 'standard' && d.arbDone) return 'You turned 72 barley into 81 by trading in a circle.';
+      if (key === 'harvest' && d.bought) return 'You planned ' + plural(d.planPots, 'pot', 'pots') + ' and ' + plural(d.planOil, 'jar', 'jars') + ' of oil, and carried home ' + plural(d.pots, 'pot', 'pots') + ' and ' + plural(d.oil, 'jar', 'jars') + '.';
+    } catch (e) {}
+    return '';
+  }
+  function hnum(h) { var w = Math.floor(h), half = h - w >= 0.5; return (w === 0 && half) ? '\u00bd' : w + (half ? '\u00bd' : ''); }
+
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUNDKEY) !== 'off'; } catch (e) {}
+
+  // ───────────────────────── Helpers ─────────────────────────
+  var app = document.getElementById('app');
+  var live = document.getElementById('live');
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 40); }
+
+  var actx = null;
+  function tone(freqs, dur, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * dur * 0.8;
+        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.01, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02);
+      });
+    } catch (e) {}
+  }
+  var snd = {
+    click: function () { tone([600], 0.08, 0.12); },
+    good: function () { tone([523, 659, 784], 0.16, 0.2); },
+    bad: function () { tone([220, 196], 0.2, 0.18, 'triangle'); },
+    counter: function () { tone([330, 294], 0.14, 0.1, 'triangle'); }
+  };
+
+
+  // ───────────────────────── Rendering ─────────────────────────
+  function setProgress() {
+    var i = PHASES.indexOf(S.phase), pct = Math.round(i / (PHASES.length - 1) * 100);
+    $('#pct').textContent = pct + '%'; $('#pbar').setAttribute('aria-valuenow', pct); $('#pbar > div').style.width = pct + '%';
+  }
+  function go(phase) { S.phase = phase; save(); render(true); window.scrollTo(0, 0); }
+  function render(focus) {
+    setProgress();
+    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + VIEWS[S.phase]() + '</div>'; // fade only when the screen changes
+    if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  }
+  var VIEWS = {};
+
+
+  // ───────────────────────── Views ─────────────────────────
+  VIEWS.recap = function () {
+    var list = '';
+    RECAP.forEach(function (r) {
+      var open = S.open === r.n, m = mine(r.key);
+      list += '<div class="acc"><button type="button" class="acchead" data-act="open" data-n="' + r.n + '" aria-expanded="' + open + '"><span class="n">' + r.n + '</span><span>' + r.title + '</span><span class="chev" aria-hidden="true">' + (open ? '\u2212' : '+') + '</span></button>' +
+        (open ? '<div class="accbody"><p>' + r.text + '</p><p><strong>' + r.tag + ':</strong> ' + r.point + '</p>' + (m ? '<p class="mine">' + esc(m) + '</p>' : '') + '</div>' : '') + '</div>';
+    });
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>You walked the valley. You negotiated in the hills. You watched a market emerge at the river crossing. You learned to see what others couldn\u2019t.</em></p><p>What did all these experiences have in common? What patterns connect them?</p></div>' +
+      '<div class="body"><h2>Looking back</h2><p>Before we leave the valley, let\u2019s make sure the lessons stay with you. Open any experience to recall it.</p>' + list +
+      '<div class="row"><button class="btn primary" data-act="go" data-to="thread">Find the pattern</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.thread = function () {
+    var cards = RECAP.map(function (r) { return '<div class="under"><h3>' + r.title + '</h3><p>' + r.under + '</p></div>'; }).join('');
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>Look at each experience again. Not the surface: the activities, the trades, the goods changing hands. Look underneath. What was actually happening?</em></p></div>' +
+      '<div class="body"><h2>Underneath each experience</h2>' + cards +
+      '<div class="row"><button class="btn second" data-act="go" data-to="recap">← Back</button><button class="btn primary" data-act="go" data-to="q1">Three questions</button></div>' +
+    '</div></div>';
+  };
+
+  function question(Q, prev, next, nextLabel) {
+    var st = S[Q.id], opts = '', multi = !!Q.multi, msg = '';
+    Q.opts.forEach(function (o) {
+      var sel = st.pick.indexOf(o.id) >= 0, shown = st.done ? !!o.best : sel;
+      opts += '<button type="button" class="pill' + (st.done && o.best ? ' best' : '') + '" data-act="pick" data-q="' + Q.id + '" data-id="' + o.id + '" aria-pressed="' + shown + '"' + (st.done ? ' disabled' : '') + '>' + esc(o.label) + '</button>';
+    });
+    if (st.done) msg = '<div class="box ok" role="status"><strong class="t">' + (st.right ? 'That is right.' : 'Here is the answer.') + '</strong>' + Q.answer + '</div>';
+    else if (st.hint) msg = '<div class="box warn" role="alert"><strong class="t">Not quite. ' + plural(3 - st.tries, 'try', 'tries') + ' left.</strong>' + esc(st.hint) + '</div>';
+    var ready = multi ? st.pick.length === Q.multi : st.pick.length === 1;
+    return '<div class="card narrow"><div class="body"><h2>' + Q.title + '</h2>' +
+      '<p class="q" id="qq">' + Q.q + '</p><div class="pillrow col" role="group" aria-labelledby="qq">' + opts + '</div>' + msg +
+      '<div class="row"><button class="btn second" data-act="go" data-to="' + prev + '">← Back</button>' +
+      (st.done ? '<button class="btn primary" data-act="go" data-to="' + next + '">' + nextLabel + '</button>' : '<button class="btn primary" data-act="check" data-q="' + Q.id + '"' + (ready ? '' : ' disabled') + '>Check</button>') + '</div>' +
+    '</div></div>';
+  }
+  VIEWS.q1 = function () { return question(Q1, 'thread', 'q2', 'Next question'); };
+  VIEWS.q2 = function () { return question(Q2, 'q1', 'q3', 'Next question'); };
+  VIEWS.q3 = function () { return question(Q3, 'q2', 'summary', 'See the summary'); };
+
+  VIEWS.summary = function () {
+    return '<div class="card narrow"><div class="body">' +
+      '<h2>What the valley taught you</h2>' +
+      '<ul class="keys">' +
+        '<li><strong>Information is costly.</strong> Finding partners, learning terms and comparing values all take effort.</li>' +
+        '<li><strong>Markets reduce these costs.</strong> Concentration eliminates search, visibility reveals terms.</li>' +
+        '<li><strong>Common standards enable comparison.</strong> Different goods become commensurable.</li>' +
+        '<li><strong>Competition corrects mispricings.</strong> Arbitrage opportunities attract traders until rates align.</li>' +
+        '<li><strong>But commodity standards are unstable.</strong> Their supply fluctuates, distorting the very comparisons they enable.</li>' +
+      '</ul>' +
+      '<div class="box info">This isn\u2019t just history. These same information problems (search, comparison, verification, stability) echo through every economic system ever built. The solutions keep evolving. But the underlying problems remain.</div>' +
+      '<p>In this moment, you experienced a world without markets, without writing, without formal institutions, and discovered why they were needed.</p>' +
+      '<div class="box warn"><strong class="t">A question to carry with you</strong>What would make a better common standard? Something that doesn\u2019t grow in fields, doesn\u2019t rot, doesn\u2019t fluctuate with harvests? Other moments in time will explore these questions.</div>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="q3">← Back</button><a class="btn primary" href="departure.html" style="text-decoration:none;text-align:center">Continue to Departure →</a></div>' +
+    '</div></div>';
+  };
+
+  // ───────────────────────── Actions ─────────────────────────
+  function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
+  var ACT = {
+    go: function (el) { snd.click(); go(el.dataset.to); },
+    open: function (el) { var n = +el.dataset.n; S.open = S.open === n ? null : n; snd.click(); save(); render(false); focusFirst('.acchead[data-n="' + n + '"]'); },
+    pick: function (el) {
+      var Q = QS[el.dataset.q], st = S[Q.id], id = el.dataset.id, i = st.pick.indexOf(id);
+      if (Q.multi) { if (i >= 0) st.pick.splice(i, 1); else { if (st.pick.length >= Q.multi) st.pick.shift(); st.pick.push(id); } }
+      else st.pick = [id];
+      st.hint = null; snd.click(); save(); render(false); focusFirst('.pill[data-id="' + id + '"]');
+    },
+    check: function (el) {
+      var Q = QS[el.dataset.q], st = S[Q.id];
+      var best = Q.opts.filter(function (o) { return o.best; }).map(function (o) { return o.id; });
+      var right = st.pick.length === best.length && st.pick.every(function (p) { return best.indexOf(p) >= 0; });
+      st.tries += 1;
+      if (right) { st.done = true; st.right = true; snd.good(); }
+      else if (st.tries >= 3) { st.done = true; st.right = false; snd.bad(); }
+      else {
+        var wrong = Q.opts.filter(function (o) { return st.pick.indexOf(o.id) >= 0 && !o.best; })[0];
+        st.hint = wrong ? wrong.fb : 'One of your choices is right. Look for the other.'; snd.bad();
+      }
+      save(); render(false); var b = $('.box[role]', app); if (b) { say(b.textContent); b.scrollIntoView({ block: 'center' }); }
+      if (st.done) focusFirst('.row .btn.primary');
+    }
+  };
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    var fn = ACT[el.dataset.act]; if (fn) fn(el);
+  });
+
+
+  // Header controls
+  var soundBtn = $('#soundBtn');
+  function paintSound() { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+  soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem(SOUNDKEY, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); snd.click(); });
+  paintSound();
+  var dlg = $('#glossary');
+  $('#glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  $('#glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+  var restartBtn = $('#restartBtn'), restartArmed = null;
+  restartBtn.addEventListener('click', function () {
+    if (S.phase !== 'intro' && !restartArmed) { // ask once, in the page, before discarding progress
+      restartBtn.textContent = 'Really restart?';
+      say('Press again to start this experience from the beginning.');
+      restartArmed = setTimeout(function () { restartArmed = null; restartBtn.textContent = 'Restart'; }, 5000);
+      return;
+    }
+    clearTimeout(restartArmed); restartArmed = null; restartBtn.textContent = 'Restart';
+    S = fresh(); save(); render(true); window.scrollTo(0, 0);
+  });
+
+  render(false);
+})();
+</script>
 </body>
 </html>

@@ -1,930 +1,365 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arrival: Before the Markets | The Accounting Time Machine</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <style>
-        :root {
-            --primary: #00356b;
-            --primary-light: #1a4a7a;
-            --sand: #f5f1e8;
-            --sand-light: #faf8f3;
-            --earth: #8b7355;
-            --earth-light: #d4c4a8;
-            --earth-dark: #5c4d3d;
-            --accent: #c9a227;
-            --accent-warm: #d4a84b;
-            --text-dark: #2c2416;
-            --text-muted: #6b5d4d;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrival: Before the Markets | The Accounting Time Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Arrival (rebuilt)
+  Before the Markets, The Accounting Time Machine
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
+  The earlier version is kept beside this file as arrival-original.html.
 
-        body {
-            font-family: 'Source Sans 3', sans-serif;
-            background: var(--sand-light);
-            color: var(--text-dark);
-            line-height: 1.7;
-            min-height: 100vh;
-        }
+  One scrolling page in the layered order: why this matters, what you will
+  experience, the historical note, the story, and the way in. The list of
+  experiences shows which ones this browser has finished or started, and the
+  main button continues from the first unfinished one. The wording is the original.
+-->
+<style>
+  :root {
+    --primary: #00356b; --primary-light: #1a4a7a;
+    --sand: #f5f1e8; --sand-light: #faf8f3;
+    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
+    --accent: #c9a227; --accent-dark: #8a6d0f;
+    --text: #2c2416; --muted: #6b5d4d;
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warning: #b45309; --warning-bg: #fffbeb;
+    --error: #b91c1c; --error-bg: #fef2f2;
+    --info-bg: #eef5fb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+    min-height: 100vh; line-height: 1.5;
+  }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-        #root {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-    </style>
+  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
+  .top-inner { max-width: 1100px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .top h1 { font-size: 1.25rem; font-weight: 600; }
+  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
+  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.28); }
+  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .card + .card { margin-top: 16px; }
+  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
+  .narr p + p { margin-top: 10px; }
+  .narr em { font-style: italic; }
+  .body { padding: 20px; }
+  .body > * + * { margin-top: 14px; }
+  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
+  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
+  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
+  .box.ok { background: var(--success-bg); border-color: var(--success); }
+  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
+  .box.bad { background: var(--error-bg); border-color: var(--error); }
+  .box.info { background: var(--info-bg); border-color: var(--primary); }
+  .box strong.t { display: block; margin-bottom: 4px; }
+  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
+
+  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-light); }
+  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
+  .btn.second:hover { background: #ece5d6; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 160px; }
+  a.link { color: var(--primary); font-weight: 600; }
+
+  /* Prediction */
+  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Report and sort */
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover { border-color: var(--primary); }
+  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
+  .opt b { display: block; }
+  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
+  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
+  .stat span { font-size: 0.85rem; color: var(--muted); }
+  ul.keys { list-style: none; display: grid; gap: 10px; }
+  ul.keys li { padding-left: 28px; position: relative; }
+  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .cols ul { margin-left: 18px; }
+
+  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
+  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
+  footer.nav a:hover { text-decoration: underline; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
+  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
+  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
+
+  .fade { animation: fade 0.35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    .walker, .sunbar > div, .bar > div { transition: none; }
+    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
+  }
+
+  /* Negotiation */
+  .numrow.four { grid-template-columns: repeat(4, 1fr); }
+  .num:disabled { cursor: default; opacity: 0.75; }
+  .num[aria-pressed="true"]:disabled { opacity: 1; }
+  .goalbar { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; padding: 10px 16px; background: #fdf3cf; color: #5f4708; font-size: 0.92rem; border-bottom: 1px solid var(--earth-light); }
+  .tag { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--info-bg); color: var(--primary); }
+  .tag.ok { background: var(--success-bg); color: var(--success); }
+  .tag.warn { background: var(--warning-bg); color: var(--warning); }
+  .pick { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; text-align: left; width: 100%; font: inherit; color: var(--text); background: #fff; border: 2px solid var(--earth-light); border-radius: 12px; padding: 12px; cursor: pointer; }
+  .pick:hover:not(:disabled) { border-color: var(--primary); background: var(--sand-light); }
+  .pick:disabled { cursor: default; opacity: 0.85; }
+  .face { display: block; flex-shrink: 0; }
+  .facing { display: flex; gap: 16px; align-items: center; }
+  .talk { list-style: none; display: grid; gap: 8px; }
+  .talk li { padding: 10px 14px; border-radius: 12px; max-width: 92%; }
+  .talk .who { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-family: 'Source Sans 3', system-ui, sans-serif; }
+  .talk .you { background: var(--primary); color: #fff; justify-self: end; font-weight: 600; }
+  .talk .you .who { color: #cfdcec; }
+  .talk .them { background: var(--sand); border: 1px solid var(--earth-light); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.45; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .stepbtn { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.8rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .asknum { min-width: 150px; text-align: center; color: var(--muted); }
+  .asknum b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 3rem; line-height: 1; color: var(--primary); }
+  .twoface { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; }
+  .twoface > div { background: var(--sand); border-radius: 12px; padding: 14px 8px; display: grid; justify-items: center; gap: 6px; }
+  .twoface strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; color: var(--primary); }
+  .scale { position: relative; height: 140px; margin: 8px 52px 0; border-bottom: 3px solid var(--earth); }
+  .scale .zone { position: absolute; bottom: 0; height: 22px; background: rgba(21,128,61,0.22); border-radius: 4px 4px 0 0; }
+  .scale .tick { position: absolute; bottom: -28px; transform: translateX(-50%); font-weight: 700; color: var(--earth-dark); }
+  .scale .tick::before { content: ""; position: absolute; left: 50%; bottom: 24px; width: 2px; height: 10px; background: var(--earth); }
+  .scale .mark { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 0.78rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #fff; border: 2px solid var(--earth); color: var(--earth-dark); }
+  .scale .mark::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; background: currentColor; opacity: 0.6; }
+  .scale .mark.r0 { bottom: 34px; } .scale .mark.r0::after { height: 12px; }
+  .scale .mark.r1 { bottom: 66px; } .scale .mark.r1::after { height: 44px; }
+  .scale .mark.r2 { bottom: 98px; } .scale .mark.r2::after { height: 76px; }
+  .scale .mark.you { border-color: var(--accent-dark); color: var(--accent-dark); }
+  .scale .mark.them { border-color: var(--primary); color: var(--primary); }
+  .scale .mark.deal { bottom: -66px; background: var(--success); border-color: var(--success); color: #fff; }
+  .scale .mark.deal::after { top: auto; bottom: 100%; height: 12px; background: var(--success); opacity: 1; }
+  .scale + .note { margin-top: 78px; }
+  @media (max-width: 480px) { .scale { margin: 8px 44px 0; } .scale .mark { font-size: 0.7rem; padding: 2px 5px; } }
+
+  /* Arrival and departure */
+  .hero { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 20px 16px 36px; text-align: center; }
+  .hero-top { max-width: 860px; margin: 0 auto 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .hero-top a { color: #fff; text-decoration: none; font-weight: 600; padding: 10px 0; }
+  .hero-top a:hover { text-decoration: underline; }
+  .era { display: inline-block; background: rgba(255,255,255,0.16); border-radius: 999px; padding: 4px 16px; font-size: 0.9rem; }
+  .era b { color: #f1d671; }
+  .hero h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2.6rem; font-weight: 600; margin-top: 10px; line-height: 1.15; }
+  .hero .place { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.2rem; opacity: 0.92; position: static; transform: none; background: none; border: 0; box-shadow: none; color: #fff; padding: 0; min-height: 0; cursor: default; font-weight: 400; }
+  main.page { max-width: 860px; margin: -20px auto 0; padding: 0 16px 48px; display: grid; gap: 16px; }
+  .valley { border-radius: 12px; overflow: hidden; border: 1px solid var(--earth-light); box-shadow: 0 4px 10px rgba(0,0,0,0.12); background: #e9dfc6; aspect-ratio: 600 / 300; position: relative; }
+  .valley svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .card.blue { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; border: 0; }
+  .card.blue h2 { color: #fff; }
+  .card.note-card { background: var(--warning-bg); border-color: #e7c98a; }
+  .story p { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; line-height: 1.7; }
+  .explist { list-style: none; display: grid; gap: 8px; }
+  .explist a { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; background: var(--sand-light); border: 1px solid var(--earth-light); border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; text-decoration: none; color: inherit; min-height: 60px; }
+  .explist a:hover { border-left-color: var(--primary); background: #fff; }
+  .explist .n { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .explist strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; color: var(--primary); }
+  .explist small { display: block; color: var(--muted); font-size: 0.9rem; }
+  .explist a.minor { border-left-color: var(--earth-light); }
+  .explist a.minor .n { background: var(--earth); }
+  .chip { font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--sand); color: var(--muted); white-space: nowrap; }
+  .chip.done { background: var(--success-bg); color: var(--success); }
+  .chip.going { background: var(--info-bg); color: var(--primary); }
+  @media (max-width: 480px) { .hero h1 { font-size: 2rem; } .explist a { grid-template-columns: 40px 1fr; } .chip { grid-column: 2; justify-self: start; } }
+  .moments { display: grid; gap: 10px; }
+  .moments a { display: block; background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; padding: 16px; text-decoration: none; color: inherit; }
+  .moments a:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(0,53,107,0.1); }
+  .moments .when { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; font-weight: 600; color: var(--earth); }
+  .moments strong { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; color: var(--primary); margin: 4px 0; }
+  ul.plain { margin-left: 20px; display: grid; gap: 4px; }
+</style>
 </head>
 <body>
-    <div id="root"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero">
+  <div class="hero-top"><a href="../../index.html">← Return to Time Machine</a><button class="icon-btn" id="glossBtn" type="button">Glossary</button></div>
+  <span class="era"><b>~3500 BCE</b> · The Dawn of Trade</span>
+  <h1>Before the Markets</h1>
+  <p class="place">A River Valley in Ancient Mesopotamia</p>
+</header>
 
-    <script type="text/babel">
-        const { useState, useEffect } = React;
+<main class="page" id="main">
+  <div class="valley" id="valley" role="img" aria-label="A drawing of the valley: a river running down the east side, hills with sheep in the west, forest to the south-west, clay beds to the south, salt flats to the north, and barley fields with two huts in the middle."></div>
 
-        // NEW LAYERED STRUCTURE:
-        // 1. Accounting Connection - Why this matters
-        // 2. What You'll Experience - Preview of experiences
-        // 3. Historical Note - What's known vs imagined
-        // 4. Full Narrative - The immersive scene-setting
-        // 5. Ready - Transition to first experience
+  <section class="card blue"><div class="body">
+    <h2>Why This Matters</h2>
+    <p><strong>Accounting exists because exchange is hard.</strong></p>
+    <p>Before you can understand why records matter, it helps to experience a world without them, where every transaction requires finding partners, negotiating terms, and somehow agreeing on what things are worth.</p>
+    <p>The frictions you’ll encounter here are the problems that accounting was invented to solve.</p>
+  </div></section>
 
-        const arrivalSections = [
-            {
-                id: 'accounting-connection',
-                title: 'Why This Matters',
-                isAccountingConnection: true,
-                content: `
-                    <p><strong>Accounting exists because exchange is hard.</strong></p>
-                    <p>Before you can understand why records matter, it helps to experience a world without them—where every transaction requires finding partners, negotiating terms, and somehow agreeing on what things are worth.</p>
-                    <p>The frictions you'll encounter here are the problems that accounting was invented to solve.</p>
-                `
-            },
-            {
-                id: 'what-youll-experience',
-                title: 'What You\'ll Experience',
-                content: `
-                    <p>This moment contains five experiences. Each takes 10–15 minutes.</p>
-                    <div class="experience-list">
-                        <div class="experience-item">
-                            <span class="experience-number">1</span>
-                            <div class="experience-details">
-                                <span class="experience-title">The Search</span>
-                                <span class="experience-subtitle">Finding someone who has what you need</span>
-                            </div>
-                        </div>
-                        <div class="experience-item">
-                            <span class="experience-number">2</span>
-                            <div class="experience-details">
-                                <span class="experience-title">The Negotiation</span>
-                                <span class="experience-subtitle">Making a deal when no one knows what's fair</span>
-                            </div>
-                        </div>
-                        <div class="experience-item">
-                            <span class="experience-number">3</span>
-                            <div class="experience-details">
-                                <span class="experience-title">The Marketplace</span>
-                                <span class="experience-subtitle">What changes when traders can see each other trade</span>
-                            </div>
-                        </div>
-                        <div class="experience-item">
-                            <span class="experience-number">4</span>
-                            <div class="experience-details">
-                                <span class="experience-title">The Common Standard</span>
-                                <span class="experience-subtitle">Why comparison requires a shared measure</span>
-                            </div>
-                        </div>
-                        <div class="experience-item">
-                            <span class="experience-number">5</span>
-                            <div class="experience-details">
-                                <span class="experience-title">The Bountiful Harvest</span>
-                                <span class="experience-subtitle">When the common standard itself moves</span>
-                            </div>
-                        </div>
-                    </div>
-                    <p class="experience-note">You can pause and return anytime. Your progress is yours.</p>
-                `
-            },
-            {
-                id: 'historical-note',
-                title: 'A Note on Historical Fiction',
-                isHistoricalNote: true,
-                content: `
-                    <p><strong>This scenario is imagined.</strong> We have no written records from this period—writing itself hadn't been invented yet. The specific characters, conversations, and settings are fictional.</p>
-                    <p>In fact, anthropologists have found no evidence that "pure barter economies" ever existed. Pre-monetary exchange appears to have relied more on gift-giving, reciprocity within kin groups, and informal credit than on the spot trades we'll depict here.</p>
-                    <p>So why use this scenario? Because the <em>problems</em> are real. Search costs, the double coincidence of wants, information asymmetry—these frictions exist in any exchange system. By stripping away the institutions that normally help (markets, money, shared price information), we can see these problems clearly.</p>
-                    <p>Think of this as a thought experiment in historical costume, not a documentary.</p>
-                `
-            },
-            {
-                id: 'narrative',
-                title: 'The Valley',
-                isNarrative: true,
-                content: `
-                    <p>The light shifts. The air changes.</p>
-                    <p>You find yourself standing at the edge of a river valley, the water glinting in the afternoon sun. Around you, fields of barley stretch toward distant hills where sheep graze in scattered flocks. Smoke rises from a cluster of mud-brick homes downstream.</p>
-                    <p>It is roughly 3500 BCE—though no one here would understand that date. Writing hasn't been invented yet. Neither have markets, money, or merchants.</p>
-                `
-            },
-            {
-                id: 'your-situation',
-                title: 'Your Situation',
-                isNarrative: true,
-                content: `
-                    <p>You are a farmer in this valley. Your harvest has been good—better than good. Your storage jars overflow with barley, more than your family can possibly eat before it spoils.</p>
-                    <p>But winter is coming, and you have a problem: you need wool for clothing and blankets. Your neighbors the shepherds have wool in abundance. In fact, you know one family—the Bakers—who mentioned they'd had twins this spring and their flock has grown beyond what they need.</p>
-                    <p>Surely you could work out an arrangement?</p>
-                `
-            },
-            {
-                id: 'the-challenge',
-                title: 'The Challenge',
-                isNarrative: true,
-                content: `
-                    <p>Here's what you'll discover: trading should be simple—you have something they want, they have something you want. But it's not simple at all.</p>
-                    <p>There's no marketplace where you can see what things cost. There's no currency to make comparisons easy. Every exchange must be negotiated from scratch, one-on-one, with no reference point except your own judgment and whatever you can learn from scattered conversations.</p>
-                    <p>The difficulties you'll encounter aren't accidents or bad luck. They're built into the structure of exchange itself—problems that will persist for millennia until people invent institutions to solve them.</p>
-                `
-            },
-            {
-                id: 'ready',
-                title: 'Ready?',
-                content: `
-                    <p>You can return to the Time Machine at any point. But for now, step forward into the valley.</p>
-                    <p>Your barley won't store itself, and winter is coming.</p>
-                `
-            }
-        ];
+  <section class="card"><div class="body">
+    <h2>What You’ll Experience</h2>
+    <p>This moment contains five experiences. Each takes 10–15 minutes.</p>
+    <ul class="explist"><li><a href="experience-1.html" data-key="search"><span class="n">1</span><span><strong>The Search</strong><small>Finding someone who has what you need</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-2.html" data-key="negotiation"><span class="n">2</span><span><strong>The Negotiation</strong><small>Making a deal when no one knows what&#x27;s fair</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-3.html" data-key="marketplace"><span class="n">3</span><span><strong>The Marketplace</strong><small>What changes when traders can see each other trade</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-4.html" data-key="standard"><span class="n">4</span><span><strong>The Common Standard</strong><small>Why comparison requires a shared measure</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-5.html" data-key="harvest"><span class="n">5</span><span><strong>The Bountiful Harvest</strong><small>When the common standard itself moves</small></span><span class="chip" data-chip>Not started</span></a></li><li><a class="minor" href="reflection.html" data-key="reflection"><span class="n" aria-hidden="true">R</span><span><strong>Reflection</strong><small>Gather what the valley taught you</small></span><span class="chip" data-chip>Not started</span></a></li></ul>
+    <p class="note">You can pause and return anytime. Your progress is kept in this browser.</p>
+  </div></section>
 
-        // Glossary terms for this moment
-        const glossaryTerms = [
-            { term: 'Barter', definition: 'Direct exchange of goods or services without using money. You trade your barley for their wool—no coins, no currency, just goods for goods.' },
-            { term: 'Search costs', definition: 'The time and effort spent finding someone to trade with. In a world without markets, this can be enormous.' },
-            { term: 'Double coincidence of wants', definition: 'The requirement that, for barter to work, each party must want exactly what the other has to offer—at the same time, in the same place.' },
-            { term: 'Transaction costs', definition: 'All the costs of making an exchange beyond the goods themselves: finding partners, negotiating terms, verifying quality, enforcing agreements.' },
-            { term: 'Information asymmetry', definition: 'When one party to an exchange knows something relevant that the other doesn\'t—a persistent feature of markets.' }
-        ];
+  <section class="card note-card"><div class="body">
+    <h2>A Note on Historical Fiction</h2>
+    <p><strong>This scenario is imagined.</strong> We have no written records from this period. Writing itself hadn’t been invented yet. The specific characters, conversations, and settings are fictional.</p>
+    <p>In fact, anthropologists have found no evidence that “pure barter economies” ever existed. Pre-monetary exchange appears to have relied more on gift-giving, reciprocity within kin groups, and informal credit than on the spot trades we’ll depict here.</p>
+    <p>So why use this scenario? Because the <em>problems</em> are real. Search costs, the double coincidence of wants, information asymmetry: these frictions exist in any exchange system. By stripping away the institutions that normally help (markets, money, shared price information), we can see these problems clearly.</p>
+    <p>Think of this as a thought experiment in historical costume, not a documentary.</p>
+  </div></section>
 
-        // Experience links for dev mode navigation
-        const experienceLinks = [
-            { num: 1, title: 'The Search', href: 'experience-1.html' },
-            { num: 2, title: 'The Negotiation', href: 'experience-2.html' },
-            { num: 3, title: 'The Marketplace', href: 'experience-3.html' },
-            { num: 4, title: 'The Common Standard', href: 'experience-4.html' },
-            { num: 5, title: 'The Bountiful Harvest', href: 'experience-5.html' },
-        ];
+  <section class="card"><div class="body story">
+    <h2>The Valley</h2>
+    <p>The light shifts. The air changes.</p>
+    <p>You find yourself standing at the edge of a river valley, the water glinting in the afternoon sun. Around you, fields of barley stretch toward distant hills where sheep graze in scattered flocks. Smoke rises from a cluster of mud-brick homes downstream.</p>
+    <p>It is roughly 3500 BCE, though no one here would understand that date. Writing hasn’t been invented yet. Neither have markets, money, or merchants.</p>
+    <h2>Your Situation</h2>
+    <p>You are a farmer in this valley. Your harvest has been good. Better than good. Your storage jars overflow with barley, more than your family can possibly eat before it spoils.</p>
+    <p>But winter is coming, and you have a problem: you need wool for clothing and blankets. Your neighbors the shepherds have wool in abundance. In fact, you know one family, the Bakers, who mentioned they’d had twins this spring and their flock has grown beyond what they need.</p>
+    <p>Surely you could work out an arrangement?</p>
+    <h2>The Challenge</h2>
+    <p>Here’s what you’ll discover: trading should be simple. You have something they want, they have something you want. But it’s not simple at all.</p>
+    <p>There’s no marketplace where you can see what things cost. There’s no currency to make comparisons easy. Every exchange must be negotiated from scratch, one-on-one, with no reference point except your own judgment and whatever you can learn from scattered conversations.</p>
+    <p>The difficulties you’ll encounter aren’t accidents or bad luck. They’re built into the structure of exchange itself: problems that will persist for millennia until people invent institutions to solve them.</p>
+  </div></section>
 
-        function ArrivalPage() {
-            const [currentSection, setCurrentSection] = useState(0);
-            const [showGlossary, setShowGlossary] = useState(false);
-            const [fadeIn, setFadeIn] = useState(true);
-            const [devMode, setDevMode] = useState(false);
-            const [headerClickCount, setHeaderClickCount] = useState(0);
-            const [expListClickCount, setExpListClickCount] = useState(0);
-            const [expLinksEnabled, setExpLinksEnabled] = useState(false);
+  <section class="card"><div class="body" style="text-align:center">
+    <h2>Ready?</h2>
+    <p>You can return to the Time Machine at any point. But for now, step forward into the valley.</p>
+    <p class="serif" style="font-size:1.25rem"><em>Your barley won’t store itself, and winter is coming.</em></p>
+    <div class="row"><a class="btn primary" id="beginBtn" href="experience-1.html" style="text-decoration:none">Begin Experience 1: The Search →</a></div>
+  </div></section>
+</main>
 
-            // Dev mode toggle via triple-click on title
-            const handleTitleClick = () => {
-                const newCount = headerClickCount + 1;
-                setHeaderClickCount(newCount);
-                setTimeout(() => setHeaderClickCount(0), 500);
-                if (newCount >= 3) {
-                    setDevMode(!devMode);
-                    setHeaderClickCount(0);
-                }
-            };
+<footer class="nav"><p class="note">Part of The Accounting Time Machine</p></footer>
 
-            // Experience links toggle via triple-click on "What You'll Experience"
-            const handleExpListTitleClick = () => {
-                const newCount = expListClickCount + 1;
-                setExpListClickCount(newCount);
-                setTimeout(() => setExpListClickCount(0), 500);
-                if (newCount >= 3) {
-                    setExpLinksEnabled(!expLinksEnabled);
-                    setExpListClickCount(0);
-                }
-            };
+<dialog id="glossary" aria-labelledby="glossTitle">
+  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
+  <dl class="dlg-body"><div><dt>Barter</dt><dd>Direct exchange of goods or services without using money. You trade your barley for their wool: no coins, no currency, just goods for goods.</dd></div><div><dt>Search costs</dt><dd>The time and effort spent finding someone to trade with. In a world without markets, this can be enormous.</dd></div><div><dt>Double coincidence of wants</dt><dd>The requirement that, for barter to work, each party must want exactly what the other has to offer, at the same time, in the same place.</dd></div><div><dt>Transaction costs</dt><dd>All the costs of making an exchange beyond the goods themselves: finding partners, negotiating terms, verifying quality, enforcing agreements.</dd></div><div><dt>Information asymmetry</dt><dd>When one party to an exchange knows something relevant that the other doesn’t. A persistent feature of markets.</dd></div></dl>
+</dialog>
+<script>
+(function () {
+  'use strict';
+  var MAP_SVG = '' +
+  '<svg viewBox="0 0 600 420" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">' +
+    '<defs>' +
+      '<linearGradient id="gnd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6dcc0"/><stop offset="1" stop-color="#d9cfae"/></linearGradient>' +
+      '<pattern id="fld" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><rect width="8" height="8" fill="#dcc46a"/><line x1="0" y1="0" x2="0" y2="8" stroke="#b99a2e" stroke-width="2"/></pattern>' +
+    '</defs>' +
+    '<rect width="600" height="420" fill="url(#gnd)"/>' +
+    // salt flats
+    '<path d="M255 0 L470 0 L455 70 L395 96 L300 88 L262 52 Z" fill="#f3efe4" stroke="#d8d1bd"/>' +
+    '<g fill="#ffffff"><ellipse cx="318" cy="30" rx="26" ry="9"/><ellipse cx="392" cy="56" rx="30" ry="10"/><ellipse cx="412" cy="22" rx="20" ry="7"/></g>' +
+    // hills
+    '<g stroke="#7d7f55" stroke-width="1.5">' +
+      '<path d="M-10 210 Q30 70 95 150 Q120 60 190 190 Q150 215 95 208 Q40 222 -10 210 Z" fill="#a9ab7a"/>' +
+      '<path d="M-10 190 Q20 110 60 170 Q80 120 120 185 Q60 200 -10 190 Z" fill="#bcbe8e"/>' +
+      '<path d="M70 60 Q100 10 135 70 Q160 35 185 95 Q130 105 70 60 Z" fill="#b3b585"/>' +
+    '</g>' +
+    '<g fill="#fbfaf5" stroke="#8a8a80" stroke-width="0.8">' +
+      '<ellipse cx="40" cy="150" rx="6" ry="4"/><ellipse cx="54" cy="160" rx="6" ry="4"/><ellipse cx="124" cy="150" rx="6" ry="4"/><ellipse cx="140" cy="162" rx="6" ry="4"/><ellipse cx="112" cy="72" rx="5" ry="3.5"/><ellipse cx="150" cy="80" rx="5" ry="3.5"/>' +
+    '</g>' +
+    // forest
+    '<g fill="#5f7a4a" stroke="#40552f" stroke-width="1">' +
+      [[60,300],[84,280],[98,318],[72,338],[110,348],[48,352],[124,268],[36,322],[90,372],[130,376],[58,392],[20,378]].map(function (p) {
+        return '<path d="M' + p[0] + ' ' + (p[1] - 18) + ' l12 26 h-24 z"/>';
+      }).join('') +
+    '</g>' +
+    // clay beds
+    '<path d="M230 372 Q300 336 372 372 Q384 410 300 420 Q222 414 230 372 Z" fill="#c98f66" stroke="#a36c45"/>' +
+    '<g fill="#a9643c"><ellipse cx="262" cy="392" rx="10" ry="5"/><ellipse cx="338" cy="396" rx="12" ry="5"/><path d="M290 404 q10 -18 20 0 z"/></g>' +
+    // barley fields at home
+    '<path d="M218 196 L352 186 L366 262 L232 280 Z" fill="url(#fld)" stroke="#a88a2a"/>' +
+    // river
+    '<path d="M520 -10 C470 60 500 120 460 170 C430 210 470 250 500 290 C530 330 520 370 600 400" fill="none" stroke="#7fb0cf" stroke-width="26" stroke-linecap="round"/>' +
+    '<path d="M520 -10 C470 60 500 120 460 170 C430 210 470 250 500 290 C530 330 520 370 600 400" fill="none" stroke="#a9cfe4" stroke-width="10" stroke-linecap="round"/>' +
+    // reeds at the bend
+    '<g stroke="#6f8a3c" stroke-width="2" stroke-linecap="round"><path d="M520 318 v-16M527 322 v-18M534 326 v-14M540 352 v-16M546 356 v-12"/></g>' +
+    // footpaths from home
+    '<g fill="none" stroke="#8b7355" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round" opacity="0.8">' +
+      '<path d="M290 235 Q190 150 82 112"/><path d="M290 235 Q330 130 352 48"/><path d="M290 235 Q360 200 432 196"/>' +
+      '<path d="M290 235 Q210 260 146 304"/><path d="M290 235 Q300 290 300 350"/><path d="M290 235 Q400 280 488 334"/>' +
+    '</g>' +
+    // huts
+    '<g stroke="#5c4d3d" stroke-width="1.2">' +
+      '<g fill="#c4a574"><rect x="268" y="214" width="18" height="12"/><rect x="296" y="220" width="16" height="11"/></g>' +
+      '<g fill="#8b7355"><path d="M264 214 l13 -10 l13 10 z"/><path d="M292 220 l12 -9 l12 9 z"/></g>' +
+      '<g fill="#c4a574"><rect x="444" y="168" width="12" height="9"/><rect x="408" y="176" width="12" height="9"/></g>' +
+      '<g fill="#8b7355"><path d="M441 168 l9 -8 l9 8 z"/><path d="M405 176 l9 -8 l9 8 z"/></g>' +
+    '</g>' +
+    // compass
+    '<g transform="translate(560 44)" fill="#5c4d3d" font-family="Georgia, serif" font-size="13" text-anchor="middle"><path d="M0 -4 l5 20 l-5 -5 l-5 5 z"/><text y="-9">N</text></g>' +
+  '</svg>';
+  var v = document.getElementById('valley'); if (v) v.innerHTML = MAP_SVG;
+  var dlg = document.getElementById('glossary');
+  document.getElementById('glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  document.getElementById('glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
 
-            // Restart handler
-            const handleRestart = () => {
-                setCurrentSection(0);
-                setFadeIn(true);
-                setDevMode(false);
-                window.scrollTo(0, 0);
-            };
+  // Show how far the student has got, from what each experience saved in this browser.
+  var END = { search: 'complete', negotiation: 'complete', marketplace: 'complete', standard: 'complete', harvest: 'complete', reflection: 'summary' };
+  var next = null;
+  Array.prototype.forEach.call(document.querySelectorAll('.explist a[data-key]'), function (a) {
+    var key = a.getAttribute('data-key'), chip = a.querySelector('[data-chip]'), state = 'none';
+    try { var d = JSON.parse(localStorage.getItem('timeMachine.beforeTheMarkets.' + key + '.v2')); if (d && d.phase) state = d.phase === END[key] ? 'done' : (d.phase === 'intro' || d.phase === 'recap' ? 'none' : 'going'); } catch (e) {}
+    if (state === 'done') { chip.textContent = 'Finished'; chip.className = 'chip done'; }
+    else if (state === 'going') { chip.textContent = 'In progress'; chip.className = 'chip going'; }
+    if (state !== 'done' && !next) next = a;
+  });
+  var begin = document.getElementById('beginBtn');
+  if (next && next.getAttribute('href') !== 'experience-1.html') {
+    begin.setAttribute('href', next.getAttribute('href'));
+    begin.textContent = 'Continue: ' + next.querySelector('strong').textContent + ' \u2192';
+  } else if (next && next.querySelector('.chip.going')) {
+    begin.textContent = 'Continue Experience 1: The Search \u2192';
+  } else if (!next) {
+    begin.setAttribute('href', 'departure.html'); begin.textContent = 'Go to the Departure \u2192';
+  }
 
-            const handleNext = () => {
-                if (currentSection < arrivalSections.length - 1) {
-                    setFadeIn(false);
-                    setTimeout(() => {
-                        setCurrentSection(prev => prev + 1);
-                        setFadeIn(true);
-                    }, 300);
-                }
-            };
-
-            const handlePrev = () => {
-                if (currentSection > 0) {
-                    setFadeIn(false);
-                    setTimeout(() => {
-                        setCurrentSection(prev => prev - 1);
-                        setFadeIn(true);
-                    }, 300);
-                }
-            };
-
-            const section = arrivalSections[currentSection];
-            const isLastSection = currentSection === arrivalSections.length - 1;
-            const isFirstSection = currentSection === 0;
-
-            // Determine card styling based on section type
-            const getCardStyle = () => {
-                if (section.isAccountingConnection) {
-                    return styles.accountingConnectionCard;
-                }
-                if (section.isHistoricalNote) {
-                    return styles.historicalNoteCard;
-                }
-                if (section.isNarrative) {
-                    return styles.narrativeCard;
-                }
-                return {};
-            };
-
-            return (
-                <div style={styles.container}>
-                    {/* Header */}
-                    <header style={styles.header}>
-                        <a href="../../index.html" style={styles.backLink}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M15 18l-6-6 6-6"/>
-                            </svg>
-                            Return to Time Machine
-                        </a>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                            <button
-                                onClick={() => setShowGlossary(true)}
-                                style={styles.headerButton}
-                                title="Glossary"
-                            >
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                                </svg>
-                            </button>
-                            <button
-                                onClick={handleRestart}
-                                style={styles.headerButton}
-                                title="Restart"
-                            >
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                                    <path d="M3 3v5h5"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </header>
-
-                    {/* Era Badge */}
-                    <div style={styles.eraBadge}>
-                        <span style={styles.eraYear}>~3500 BCE</span>
-                        <span style={styles.eraSeparator}>•</span>
-                        <span style={styles.eraName}>The Dawn of Trade</span>
-                    </div>
-
-                    {/* Main Title */}
-                    <h1 style={styles.title} onClick={handleTitleClick}>Before the Markets</h1>
-                    <p style={styles.subtitle}>A River Valley in Ancient Mesopotamia</p>
-
-                    {/* Dev Mode Panel */}
-                    {devMode && (
-                        <div style={styles.devModePanel}>
-                            <p style={styles.devModeLabel}>Dev Mode: Jump to section</p>
-                            <div style={styles.devModeButtons}>
-                                {arrivalSections.map((s, index) => (
-                                    <button
-                                        key={s.id}
-                                        onClick={() => {
-                                            setFadeIn(false);
-                                            setTimeout(() => {
-                                                setCurrentSection(index);
-                                                setFadeIn(true);
-                                            }, 100);
-                                        }}
-                                        style={{
-                                            ...styles.devModeButton,
-                                            ...(index === currentSection ? styles.devModeButtonActive : {})
-                                        }}
-                                    >
-                                        {index + 1}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Progress Indicator */}
-                    <div style={styles.progress}>
-                        {arrivalSections.map((_, index) => (
-                            <div
-                                key={index}
-                                style={{
-                                    ...styles.progressDot,
-                                    ...(index === currentSection ? styles.progressDotActive : {}),
-                                    ...(index < currentSection ? styles.progressDotComplete : {})
-                                }}
-                                onClick={() => {
-                                    setFadeIn(false);
-                                    setTimeout(() => {
-                                        setCurrentSection(index);
-                                        setFadeIn(true);
-                                    }, 300);
-                                }}
-                            />
-                        ))}
-                    </div>
-
-                    {/* Content Card */}
-                    <div style={{
-                        ...styles.contentCard,
-                        ...getCardStyle(),
-                        opacity: fadeIn ? 1 : 0,
-                        transform: fadeIn ? 'translateY(0)' : 'translateY(10px)',
-                        transition: 'opacity 0.3s ease, transform 0.3s ease'
-                    }}>
-                        {section.isAccountingConnection && (
-                            <div style={styles.accountingConnectionIcon}>
-                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
-                                    <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
-                                    <path d="M7 21h10" />
-                                    <path d="M12 3v18" />
-                                    <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
-                                </svg>
-                            </div>
-                        )}
-                        {section.isHistoricalNote && (
-                            <div style={styles.historicalNoteIcon}>
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <circle cx="12" cy="12" r="10"/>
-                                    <path d="M12 16v-4"/>
-                                    <path d="M12 8h.01"/>
-                                </svg>
-                            </div>
-                        )}
-                        <h2
-                            style={{
-                                ...styles.sectionTitle,
-                                ...(section.isAccountingConnection ? styles.accountingConnectionTitle : {}),
-                                ...(section.isHistoricalNote ? styles.historicalNoteTitle : {}),
-                                ...(section.isNarrative ? styles.narrativeTitle : {}),
-                                ...(section.id === 'what-youll-experience' ? { cursor: 'pointer' } : {})
-                            }}
-                            onClick={section.id === 'what-youll-experience' ? handleExpListTitleClick : undefined}
-                        >
-                            {section.title}
-                            {section.id === 'what-youll-experience' && expLinksEnabled && (
-                                <span style={{ marginLeft: '8px', fontSize: '0.75rem', color: '#c9a227', fontWeight: 'normal' }}>
-                                    (dev links on)
-                                </span>
-                            )}
-                        </h2>
-
-                        {/* Special rendering for "What You'll Experience" with clickable links */}
-                        {section.id === 'what-youll-experience' ? (
-                            <div style={{
-                                ...styles.sectionContent,
-                                ...(section.isAccountingConnection ? styles.accountingConnectionContent : {})
-                            }}>
-                                <p>This moment contains five experiences. Each takes 10–15 minutes.</p>
-                                <div className="experience-list">
-                                    {experienceLinks.map((exp) => (
-                                        expLinksEnabled ? (
-                                            <a
-                                                key={exp.num}
-                                                href={exp.href}
-                                                className="experience-item"
-                                                style={{ textDecoration: 'none', cursor: 'pointer' }}
-                                            >
-                                                <span className="experience-number">{exp.num}</span>
-                                                <div className="experience-details">
-                                                    <span className="experience-title">{exp.title}</span>
-                                                    <span className="experience-subtitle">
-                                                        {exp.num === 1 && 'Finding someone who has what you need'}
-                                                        {exp.num === 2 && "Making a deal when no one knows what's fair"}
-                                                        {exp.num === 3 && 'What changes when traders can see each other trade'}
-                                                        {exp.num === 4 && 'Why comparison requires a shared measure'}
-                                                        {exp.num === 5 && 'When the common standard itself moves'}
-                                                    </span>
-                                                </div>
-                                                {expLinksEnabled && (
-                                                    <span style={{ marginLeft: 'auto', color: '#c9a227', fontWeight: 'bold' }}>→</span>
-                                                )}
-                                            </a>
-                                        ) : (
-                                            <div key={exp.num} className="experience-item">
-                                                <span className="experience-number">{exp.num}</span>
-                                                <div className="experience-details">
-                                                    <span className="experience-title">{exp.title}</span>
-                                                    <span className="experience-subtitle">
-                                                        {exp.num === 1 && 'Finding someone who has what you need'}
-                                                        {exp.num === 2 && "Making a deal when no one knows what's fair"}
-                                                        {exp.num === 3 && 'What changes when traders can see each other trade'}
-                                                        {exp.num === 4 && 'Why comparison requires a shared measure'}
-                                                        {exp.num === 5 && 'When the common standard itself moves'}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        )
-                                    ))}
-                                </div>
-                                <p className="experience-note">You can pause and return anytime. Your progress is yours.</p>
-                            </div>
-                        ) : (
-                            <div
-                                style={{
-                                    ...styles.sectionContent,
-                                    ...(section.isAccountingConnection ? styles.accountingConnectionContent : {})
-                                }}
-                                dangerouslySetInnerHTML={{ __html: section.content }}
-                            />
-                        )}
-                    </div>
-
-                    {/* Navigation Buttons */}
-                    <div style={styles.navigation}>
-                        <button
-                            onClick={handlePrev}
-                            disabled={isFirstSection}
-                            style={{
-                                ...styles.navButton,
-                                ...(isFirstSection ? styles.navButtonDisabled : {})
-                            }}
-                        >
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M15 18l-6-6 6-6"/>
-                            </svg>
-                            Previous
-                        </button>
-
-                        {isLastSection ? (
-                            <a href="experience-1.html" style={styles.beginButton}>
-                                Begin Experience 1
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M9 18l6-6-6-6"/>
-                                </svg>
-                            </a>
-                        ) : (
-                            <button onClick={handleNext} style={styles.navButton}>
-                                Next
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M9 18l6-6-6-6"/>
-                                </svg>
-                            </button>
-                        )}
-                    </div>
-
-                    {/* Glossary Modal */}
-                    {showGlossary && (
-                        <div style={styles.modalOverlay} onClick={() => setShowGlossary(false)}>
-                            <div style={styles.modal} onClick={e => e.stopPropagation()}>
-                                <div style={styles.modalHeader}>
-                                    <h3 style={styles.modalTitle}>Glossary</h3>
-                                    <button
-                                        onClick={() => setShowGlossary(false)}
-                                        style={styles.modalClose}
-                                    >
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <path d="M18 6L6 18M6 6l12 12"/>
-                                        </svg>
-                                    </button>
-                                </div>
-                                <div style={styles.modalContent}>
-                                    {glossaryTerms.map((item, index) => (
-                                        <div key={index} style={styles.glossaryItem}>
-                                            <dt style={styles.glossaryTerm}>{item.term}</dt>
-                                            <dd style={styles.glossaryDef}>{item.definition}</dd>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Footer */}
-                    <footer style={styles.footer}>
-                        <p>Part of <a href="../../index.html" style={styles.footerLink}>The Accounting Time Machine</a></p>
-                    </footer>
-                </div>
-            );
-        }
-
-        const styles = {
-            container: {
-                minHeight: '100vh',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                padding: '2rem 1.5rem',
-                background: 'linear-gradient(180deg, #00356b 0%, #1a4a7a 30%, #f5f1e8 30%)',
-            },
-            header: {
-                width: '100%',
-                maxWidth: '700px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '2rem',
-            },
-            backLink: {
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                color: 'rgba(255,255,255,0.9)',
-                textDecoration: 'none',
-                fontSize: '0.95rem',
-                fontWeight: '500',
-                transition: 'color 0.2s ease',
-            },
-            headerButton: {
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '0.5rem',
-                background: 'rgba(255,255,255,0.15)',
-                border: '1px solid rgba(255,255,255,0.3)',
-                borderRadius: '8px',
-                color: 'white',
-                cursor: 'pointer',
-                transition: 'background 0.2s ease',
-            },
-            eraBadge: {
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.5rem 1.25rem',
-                background: 'rgba(255,255,255,0.15)',
-                borderRadius: '20px',
-                marginBottom: '1rem',
-            },
-            eraYear: {
-                color: '#c9a227',
-                fontWeight: '600',
-                fontSize: '0.95rem',
-            },
-            eraSeparator: {
-                color: 'rgba(255,255,255,0.5)',
-            },
-            eraName: {
-                color: 'white',
-                fontSize: '0.95rem',
-            },
-            title: {
-                fontFamily: "'Cormorant Garamond', serif",
-                fontSize: 'clamp(2.5rem, 6vw, 3.5rem)',
-                fontWeight: '600',
-                color: 'white',
-                textAlign: 'center',
-                marginBottom: '0.25rem',
-                cursor: 'pointer',
-            },
-            devModePanel: {
-                background: 'rgba(0,0,0,0.3)',
-                borderRadius: '8px',
-                padding: '0.75rem 1rem',
-                marginBottom: '1rem',
-            },
-            devModeLabel: {
-                color: 'rgba(255,255,255,0.7)',
-                fontSize: '0.75rem',
-                marginBottom: '0.5rem',
-                textAlign: 'center',
-            },
-            devModeButtons: {
-                display: 'flex',
-                gap: '4px',
-                justifyContent: 'center',
-                flexWrap: 'wrap',
-            },
-            devModeButton: {
-                padding: '4px 10px',
-                fontSize: '0.75rem',
-                borderRadius: '4px',
-                border: 'none',
-                background: 'rgba(255,255,255,0.2)',
-                color: 'white',
-                cursor: 'pointer',
-            },
-            devModeButtonActive: {
-                background: 'white',
-                color: '#00356b',
-            },
-            subtitle: {
-                fontFamily: "'Cormorant Garamond', serif",
-                fontSize: '1.25rem',
-                fontStyle: 'italic',
-                color: 'rgba(255,255,255,0.85)',
-                marginBottom: '2rem',
-            },
-            progress: {
-                display: 'flex',
-                gap: '0.5rem',
-                marginBottom: '2rem',
-            },
-            progressDot: {
-                width: '10px',
-                height: '10px',
-                borderRadius: '50%',
-                background: 'rgba(255,255,255,0.3)',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-            },
-            progressDotActive: {
-                background: '#c9a227',
-                transform: 'scale(1.3)',
-            },
-            progressDotComplete: {
-                background: 'rgba(201, 162, 39, 0.6)',
-            },
-            contentCard: {
-                width: '100%',
-                maxWidth: '700px',
-                background: 'white',
-                borderRadius: '16px',
-                padding: '2.5rem',
-                boxShadow: '0 4px 24px rgba(0,0,0,0.1)',
-                marginBottom: '2rem',
-                flex: '1 0 auto',
-            },
-            sectionTitle: {
-                fontFamily: "'Cormorant Garamond', serif",
-                fontSize: '1.75rem',
-                fontWeight: '600',
-                color: '#00356b',
-                marginBottom: '1.5rem',
-                paddingBottom: '0.75rem',
-                borderBottom: '2px solid #d4c4a8',
-            },
-            sectionContent: {
-                fontSize: '1.1rem',
-                lineHeight: '1.8',
-                color: '#2c2416',
-            },
-            navigation: {
-                display: 'flex',
-                gap: '1rem',
-                width: '100%',
-                maxWidth: '700px',
-                justifyContent: 'space-between',
-            },
-            navButton: {
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                padding: '0.875rem 1.5rem',
-                background: 'white',
-                border: '2px solid #d4c4a8',
-                borderRadius: '10px',
-                color: '#5c4d3d',
-                fontSize: '1rem',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-            },
-            navButtonDisabled: {
-                opacity: '0.4',
-                cursor: 'not-allowed',
-            },
-            beginButton: {
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                padding: '0.875rem 1.5rem',
-                background: '#00356b',
-                border: '2px solid #00356b',
-                borderRadius: '10px',
-                color: 'white',
-                fontSize: '1rem',
-                fontWeight: '600',
-                textDecoration: 'none',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-            },
-            modalOverlay: {
-                position: 'fixed',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                background: 'rgba(0,0,0,0.6)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '1rem',
-                zIndex: 1000,
-            },
-            modal: {
-                background: 'white',
-                borderRadius: '16px',
-                width: '100%',
-                maxWidth: '500px',
-                maxHeight: '80vh',
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column',
-            },
-            modalHeader: {
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '1.25rem 1.5rem',
-                borderBottom: '1px solid #d4c4a8',
-                background: '#f5f1e8',
-            },
-            modalTitle: {
-                fontFamily: "'Cormorant Garamond', serif",
-                fontSize: '1.5rem',
-                fontWeight: '600',
-                color: '#00356b',
-            },
-            modalClose: {
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                color: '#6b5d4d',
-                padding: '0.25rem',
-            },
-            modalContent: {
-                padding: '1.5rem',
-                overflowY: 'auto',
-            },
-            glossaryItem: {
-                marginBottom: '1.25rem',
-            },
-            glossaryTerm: {
-                fontWeight: '600',
-                color: '#00356b',
-                marginBottom: '0.25rem',
-                fontSize: '1.05rem',
-            },
-            glossaryDef: {
-                color: '#2c2416',
-                fontSize: '0.95rem',
-                lineHeight: '1.6',
-                marginLeft: 0,
-            },
-            footer: {
-                marginTop: 'auto',
-                paddingTop: '2rem',
-                color: '#6b5d4d',
-                fontSize: '0.9rem',
-            },
-            footerLink: {
-                color: '#00356b',
-                textDecoration: 'none',
-                fontWeight: '500',
-            },
-            // Accounting Connection styling
-            accountingConnectionCard: {
-                background: 'linear-gradient(135deg, #00356b 0%, #1a4a7a 100%)',
-                color: 'white',
-            },
-            accountingConnectionIcon: {
-                display: 'flex',
-                justifyContent: 'center',
-                marginBottom: '1rem',
-                color: '#c9a227',
-            },
-            accountingConnectionTitle: {
-                color: 'white',
-                borderBottomColor: 'rgba(255,255,255,0.3)',
-                textAlign: 'center',
-            },
-            accountingConnectionContent: {
-                color: 'rgba(255,255,255,0.95)',
-            },
-            // Historical Note styling
-            historicalNoteCard: {
-                background: 'linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%)',
-                borderLeft: '4px solid #c9a227',
-            },
-            historicalNoteIcon: {
-                display: 'flex',
-                justifyContent: 'center',
-                marginBottom: '1rem',
-                color: '#c9a227',
-            },
-            historicalNoteTitle: {
-                textAlign: 'center',
-                borderBottom: 'none',
-                paddingBottom: '0',
-            },
-            // Narrative styling
-            narrativeCard: {
-                background: 'linear-gradient(135deg, #fffbf5 0%, #fff9f0 100%)',
-                borderLeft: '4px solid #8b7355',
-            },
-            narrativeTitle: {
-                fontStyle: 'italic',
-                borderBottomColor: '#d4c4a8',
-            },
-        };
-
-        // Add global styles for content
-        const styleSheet = document.createElement('style');
-        styleSheet.textContent = `
-            #root p {
-                margin-bottom: 1rem;
-            }
-            #root p:last-child {
-                margin-bottom: 0;
-            }
-            #root ul {
-                margin: 1rem 0 1rem 1.5rem;
-            }
-            #root li {
-                margin-bottom: 0.5rem;
-            }
-            #root strong {
-                color: inherit;
-            }
-
-            /* Accounting connection card text */
-            [style*="linear-gradient(135deg, #00356b"] p,
-            [style*="linear-gradient(135deg, #00356b"] strong {
-                color: rgba(255,255,255,0.95);
-            }
-            [style*="linear-gradient(135deg, #00356b"] strong {
-                color: #c9a227;
-            }
-
-            /* Experience list styling */
-            .experience-list {
-                margin: 1.5rem 0;
-            }
-            .experience-item {
-                display: flex;
-                align-items: flex-start;
-                gap: 1rem;
-                padding: 1rem;
-                margin-bottom: 0.75rem;
-                background: rgba(0, 53, 107, 0.04);
-                border-radius: 10px;
-                border-left: 3px solid #c9a227;
-                transition: all 0.2s ease;
-            }
-            a.experience-item:hover {
-                background: rgba(0, 53, 107, 0.08);
-                border-left-color: #00356b;
-                transform: translateX(4px);
-            }
-            .experience-number {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                width: 28px;
-                height: 28px;
-                background: #00356b;
-                color: white;
-                border-radius: 50%;
-                font-weight: 600;
-                font-size: 0.9rem;
-                flex-shrink: 0;
-            }
-            .experience-details {
-                display: flex;
-                flex-direction: column;
-                gap: 0.25rem;
-            }
-            .experience-title {
-                font-weight: 600;
-                color: #00356b;
-                font-size: 1.05rem;
-            }
-            .experience-subtitle {
-                color: #6b5d4d;
-                font-size: 0.95rem;
-            }
-            .experience-note {
-                font-size: 0.95rem;
-                color: #6b5d4d;
-                font-style: italic;
-                text-align: center;
-                margin-top: 1.5rem;
-            }
-        `;
-        document.head.appendChild(styleSheet);
-
-        ReactDOM.createRoot(document.getElementById('root')).render(<ArrivalPage />);
-    </script>
+})();
+</script>
 </body>
 </html>
