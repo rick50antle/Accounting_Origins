@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experience 4: The Count | The Accounting Time Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Experience 4: The Count
+  Scribes of Babylon, The Accounting Time Machine, version 3
+
+  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
+
+  What the student does:
+    1. Compares what the tablet says should remain (585) with a count (577).
+    2. Chooses: quietly adjust the record, or record the loss.
+       Adjusting plays out over four months of growing, invisible losses and
+       ends with four questions from the king that cannot be answered. The
+       student is then sent back to choose again.
+    3. Records the loss with the two-mark rule, to a new tablet called Losses.
+    4. Searches the granary by lamp and finds the cause.
+  Fixed points from the author: tablets that agree with one another can still
+  disagree with reality; the response is a named entry, never a silent change;
+  Losses is an abstract account with entries on one side only.
+  Progress is saved in the browser.
+-->
+<style>
+  :root {
+    --primary: #00356b; --primary-light: #1a4a7a;
+    --sand: #f5f1e8; --sand-light: #faf8f3;
+    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
+    --accent: #c9a227; --accent-dark: #8a6d0f;
+    --text: #2c2416; --muted: #6b5d4d;
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warning: #b45309; --warning-bg: #fffbeb;
+    --error: #b91c1c; --error-bg: #fef2f2;
+    --info-bg: #eef5fb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+    min-height: 100vh; line-height: 1.5;
+  }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
+  .top-inner { max-width: 1100px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .top h1 { font-size: 1.25rem; font-weight: 600; }
+  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
+  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.28); }
+  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .card + .card { margin-top: 16px; }
+  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
+  .narr p + p { margin-top: 10px; }
+  .narr em { font-style: italic; }
+  .body { padding: 20px; }
+  .body > * + * { margin-top: 14px; }
+  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
+  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
+  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
+  .box.ok { background: var(--success-bg); border-color: var(--success); }
+  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
+  .box.bad { background: var(--error-bg); border-color: var(--error); }
+  .box.info { background: var(--info-bg); border-color: var(--primary); }
+  .box strong.t { display: block; margin-bottom: 4px; }
+  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
+
+  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-light); }
+  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
+  .btn.second:hover { background: #ece5d6; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 160px; }
+  a.link { color: var(--primary); font-weight: 600; }
+
+  /* Prediction */
+  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Report and sort */
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover { border-color: var(--primary); }
+  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
+  .opt b { display: block; }
+  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
+  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
+  .stat span { font-size: 0.85rem; color: var(--muted); }
+  ul.keys { list-style: none; display: grid; gap: 10px; }
+  ul.keys li { padding-left: 28px; position: relative; }
+  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .cols ul { margin-left: 18px; }
+
+  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
+  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
+  footer.nav a:hover { text-decoration: underline; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
+  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
+  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
+
+  .fade { animation: fade 0.35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    .walker, .sunbar > div, .bar > div { transition: none; }
+    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
+  }
+
+
+  .pillrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pillrow.col { flex-direction: column; }
+  .pill { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 16px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; text-align: left; flex: 1 1 140px; }
+  .pillrow.col .pill { flex: 0 0 auto; }
+  .pill:hover:not(:disabled) { border-color: var(--primary); }
+  .pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .pill:disabled { cursor: default; opacity: 0.55; }
+  .pill.best:disabled { opacity: 1; background: var(--success); border-color: var(--success); color: #fff; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .stepbtn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.6rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Babylon: clay tablets */
+  .tablet { background: linear-gradient(160deg, #cbb083 0%, #c4a574 45%, #b8975f 100%); border: 3px solid #8b6d3f; border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px; box-shadow: inset 0 2px 6px rgba(255,255,255,0.35), inset 0 -4px 10px rgba(92,60,20,0.25), 0 4px 10px rgba(0,0,0,0.18); overflow: hidden; color: #3d2914; }
+  .tablet .ttitle { background: rgba(232,220,200,0.75); border-bottom: 2px solid #8b6d3f; padding: 8px 12px; text-align: center; font-weight: 700; letter-spacing: 0.06em; font-size: 0.85rem; text-transform: uppercase; }
+  .tablet .tcols { display: grid; grid-template-columns: 1fr 1fr; }
+  .tablet .tside { padding: 8px 10px 10px; min-height: 84px; }
+  .tablet .tside + .tside { border-left: 3px solid #8b6d3f; }
+  .tablet .tside h4 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px dashed rgba(92,60,20,0.5); }
+  .tablet .tside.in h4 { color: #0b4f7a; } .tablet .tside.out h4 { color: #8a2f0e; }
+  .tablet .trow { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: baseline; padding: 3px 0; font-size: 0.9rem; line-height: 1.25; }
+  .tablet .trow b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; white-space: nowrap; }
+  .tablet .trow.new { animation: press 0.5s ease-out; }
+  .tablet .trow.bad { color: #8a1c1c; text-decoration: line-through; }
+  .tablet .trow.fixed { background: rgba(21,128,61,0.18); border-radius: 4px; padding-left: 4px; padding-right: 4px; }
+  .tablet .trow.hi { background: rgba(201,162,39,0.4); border-radius: 4px; padding-left: 4px; padding-right: 4px; }
+  .tablet .tempty { font-style: italic; opacity: 0.6; font-size: 0.85rem; }
+  .tablet .tfoot { border-top: 2px solid #8b6d3f; background: rgba(232,220,200,0.55); padding: 8px 12px; text-align: center; font-weight: 700; }
+  .tablet .ttot { border-top: 2px solid rgba(92,60,20,0.6); margin-top: 6px; padding-top: 4px; font-weight: 700; }
+  .cune { display: inline-block; vertical-align: middle; margin-left: 4px; opacity: 0.75; }
+  @keyframes press { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
+  .tabletgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .speaker { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
+  .speaker .face { display: block; }
+  .speaker p { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.5; }
+  .speaker .who { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); display: block; }
+  details.aside { border: 2px dashed #a78bfa; border-radius: 10px; background: #f5f3ff; }
+  details.aside summary { cursor: pointer; padding: 12px 14px; font-weight: 700; color: #5b21b6; min-height: 48px; display: flex; align-items: center; gap: 8px; }
+  details.aside summary::before { content: "+"; font-size: 1.2rem; width: 1em; }
+  details.aside[open] summary::before { content: "\2212"; }
+  details.aside .in { padding: 0 14px 14px; display: grid; gap: 8px; }
+  figure.artifact { text-align: center; }
+  figure.artifact img { max-width: min(320px, 100%); height: auto; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+  figure.artifact figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+  .numin { font: inherit; font-size: 1.3rem; font-weight: 700; width: 110px; padding: 8px 10px; border: 2px solid var(--earth-light); border-radius: 8px; text-align: center; color: var(--primary); background: #fff; }
+  .numin:focus { border-color: var(--primary); outline: 3px solid var(--accent); outline-offset: 1px; }
+  .numrow3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .numrow3 label { display: grid; gap: 4px; font-weight: 600; color: var(--earth-dark); justify-items: start; }
+  .report { background: #fdf3cf; border: 2px solid var(--accent); border-radius: 12px; padding: 12px 16px; }
+  .report .who { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5f4708; }
+  .report .serif { font-size: 1.3rem; line-height: 1.4; }
+  .report.stick { position: sticky; top: 8px; z-index: 4; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .tablet.small .ttitle { padding: 6px 10px; }
+  .tablet.small .tside { min-height: 96px; }
+  button.tside { font: inherit; color: inherit; text-align: left; background: transparent; border: 0; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; border-radius: 0; }
+  .tablet .tcols > button.tside:nth-child(2) { border-left: 3px solid #8b6d3f; }
+  button.tside:hover { background: rgba(255,255,255,0.28); }
+  button.tside.picked { background: rgba(201,162,39,0.35); box-shadow: inset 0 0 0 3px var(--accent); }
+  button.tside:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+  @media (prefers-reduced-motion: reduce) { .tablet .trow.new { animation: none; } }
+
+  .countbox { display: grid; justify-items: center; gap: 2px; background: var(--info-bg); border: 2px solid var(--primary); border-radius: 12px; padding: 12px; color: var(--primary); font-weight: 600; }
+  .countbox b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 3rem; line-height: 1; }
+  .months { list-style: none; display: grid; gap: 6px; }
+  .months li { display: grid; grid-template-columns: 90px 1fr; gap: 10px; background: var(--success-bg); border: 1px solid #b9e3c6; border-radius: 8px; padding: 8px 12px; }
+  .months li span:first-child { font-weight: 700; color: var(--earth-dark); }
+  .plan { position: relative; width: 100%; aspect-ratio: 400 / 260; }
+  .plan svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .area { position: absolute; transform: translate(-50%, -50%); font: inherit; font-size: 0.85rem; font-weight: 700; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--primary); background: rgba(255,255,255,0.94); color: var(--primary); cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+  .area.seen { border-style: dashed; color: var(--muted); border-color: var(--earth); }
+  .area.on { background: var(--primary); color: #fff; border-style: solid; border-color: var(--primary); }
+  .area.cause.seen { border-color: var(--success); color: var(--success); border-style: solid; }
+  .area.cause.on { background: var(--success); color: #fff; }
+  @media (max-width: 480px) { .area { font-size: 0.72rem; padding: 4px 6px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to the experience</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="top-row">
+      <div>
+        <h1>Experience 4: The Count</h1>
+        <p class="sub">When the tablets agree but the grain does not</p>
+      </div>
+      <div class="top-btns">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        <button class="icon-btn" id="glossBtn" type="button">Glossary</button>
+        <button class="icon-btn" id="restartBtn" type="button">Restart</button>
+      </div>
+    </div>
+    <div class="bar-label"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="bar" role="progressbar" aria-label="Progress through this experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div style="width:0%"></div></div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<footer class="nav">
+  <a href="experience-3.html">← Back to Experience 3</a> |
+  <a href="../../index.html">Return to Time Machine</a>
+</footer>
+
+<dialog id="glossary" aria-labelledby="glossTitle">
+  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
+  <dl class="dlg-body">
+    <div><dt>Physical count</dt><dd>Counting the actual goods in storage: the final check on whether records match reality.</dd></div>
+    <div><dt>Losses tablet</dt><dd>A record that treats unexplained disappearances as real flows to a named destination, instead of silently erasing them.</dd></div>
+    <div><dt>Adjustment</dt><dd>Changing a record to match reality. A silent adjustment erases information; a recorded adjustment preserves it.</dd></div>
+    <div><dt>Conservation principle</dt><dd>Every outflow from one account must be an inflow to another. Grain does not appear from nothing or vanish into nothing.</dd></div>
+    <div><dt>Discipline of balance</dt><dd>The practice of refusing unexplained adjustments. Every change to a record must be a named entry with a source and a destination.</dd></div>
+    <div><dt>Abstract account</dt><dd>An account that stands for a category, not a physical place or person. &quot;Losses&quot; is not a storeroom.</dd></div>
+  </dl>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  // ───────────────────────── Data ─────────────────────────
+  var EXPECT = 585, COUNTED = 577, GAP = 8;
+  var GAPS = [ { id: '6', label: '6 measures' }, { id: '8', label: '8 measures', best: true }, { id: '18', label: '18 measures' } ];
+  // If the student quietly adjusts, the losses go on, unseen.
+  var MONTHS = [ { lost: 8, shows: 577 }, { lost: 12, shows: 640 }, { lost: 20, shows: 598 }, { lost: 35, shows: 612 } ];
+  var KINGQ = [
+    { id: 'total', q: 'How much grain have we lost in all?', a: 'You do not know. Each month the tablet was changed to match the count, and the old number was smoothed away.' },
+    { id: 'when', q: 'When did the losses start?', a: 'You cannot say. Nothing on any tablet marks the first evening the count came up short.' },
+    { id: 'where', q: 'Where in the granary is it happening?', a: 'Nobody looked. There was never a record that said anything was missing.' },
+    { id: 'worse', q: 'Is it getting worse?', a: 'It is: 8, then 12, then 20, then 35. But you know that only because this page told you. The tablets show four tidy balances.' }
+  ];
+  var AREAS = [
+    { id: 'main', name: 'Main storage', x: 34, y: 88, what: 'The central chamber where most grain is kept in large clay jars.', find: 'The jars are sealed and full. Nothing unusual. The grain here matches the jar labels.' },
+    { id: 'dock', name: 'Loading dock', x: 73, y: 72, what: 'Where grain is measured and loaded onto carts for distribution.', find: 'The measuring vessels are clean and true. The loading records match the distribution tablets. No spillage to speak of.' },
+    { id: 'nw', name: 'Northwest corner', x: 17, y: 16, what: 'A darker section of the granary, furthest from the main entrance.', find: 'You notice small holes at the base of the wall. Dark droppings on the floor. A trail of scattered grain leads from a cracked jar to the holes. Rats.', cause: true },
+    { id: 'desk', name: 'Scribe\u2019s station', x: 74, y: 24, what: 'Where the granary scribe keeps his tablets and counting board.', find: 'The tablets are orderly. The stylus marks are clean. The scribe\u2019s arithmetic is correct. No errors here.' }
+  ];
+
+  var PHASES = ['intro', 'count', 'choice', 'path', 'search', 'insight', 'complete'];
+  var KEY = 'timeMachine.babylon.count.v1';
+  var SOUNDKEY = 'timeMachine.sound';
+
+  // ───────────────────────── State ─────────────────────────
+  function fresh() { return { phase: 'intro', started: false, finished: false, gap: null, gapDone: false, gapTries: 0, choice: null, triedAdjust: false, month: 0, asked: [], picks: [], entryDone: false, entryMsg: null, entryTries: 0, searched: [], area: null }; }
+  var S = fresh();
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0) S = Object.assign(fresh(), saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUNDKEY) !== 'off'; } catch (e) {}
+
+  // ───────────────────────── Helpers ─────────────────────────
+  var app = document.getElementById('app');
+  var live = document.getElementById('live');
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 40); }
+
+  var actx = null;
+  function tone(freqs, dur, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * dur * 0.8;
+        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.01, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02);
+      });
+    } catch (e) {}
+  }
+  var snd = {
+    click: function () { tone([600], 0.08, 0.12); },
+    good: function () { tone([523, 659, 784], 0.16, 0.2); },
+    bad: function () { tone([220, 196], 0.2, 0.18, 'triangle'); },
+    counter: function () { tone([330, 294], 0.14, 0.1, 'triangle'); }
+  };
+
+  snd.press = function () { tone([180, 140], 0.09, 0.14, 'triangle'); };
+  snd.step = function () { tone([300, 340], 0.12, 0.08, 'triangle'); };
+
+  // ───────────────────────── Babylon drawings ─────────────────────────
+  // A number as a scribe would press it: upright wedges for ones, corner wedges for tens,
+  // and a new group for each sixty (there was no sign for zero).
+  function cune(n) {
+    var groups = [], x = n; if (x <= 0) return '';
+    while (x > 0) { groups.unshift(x % 60); x = Math.floor(x / 60); }
+    var svg = '', cx = 0;
+    groups.forEach(function (g, gi) {
+      var tens = Math.floor(g / 10), ones = g % 10;
+      if (g === 0) { cx += 10; return; }
+      for (var t = 0; t < tens; t++) { svg += '<path d="M' + (cx + 6) + ' 2 L' + cx + ' 8 L' + (cx + 6) + ' 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'; cx += 6; }
+      if (tens) cx += 3;
+      for (var o = 0; o < ones; o++) { var row = o < 5 ? 0 : 1, col = o % 5; svg += '<path d="M' + (cx + col * 5) + ' ' + (1 + row * 8) + ' h4 l-2 3 v4 z" fill="currentColor"/>'; }
+      if (ones) cx += Math.min(ones, 5) * 5 + 1;
+      cx += 6;
+    });
+    return '<svg class="cune" width="' + cx + '" height="16" viewBox="0 0 ' + cx + ' 16" aria-hidden="true" focusable="false">' + svg + '</svg>';
+  }
+  // A clay tablet with a RECEIVED side and a DISTRIBUTED side.
+  // rows: { label, n, cls }. opts: lh, rh (column headings), foot (html), totals (bool), name (for screen readers)
+  function tablet(title, left, right, opts) {
+    opts = opts || {};
+    function side(rows, cls, head) {
+      var h = '<div class="tside ' + cls + '"><h4>' + head + '</h4>', tot = 0;
+      if (!rows.length) h += '<div class="tempty">(empty)</div>';
+      rows.forEach(function (r) { if (r.cls !== 'bad') tot += r.n; h += '<div class="trow ' + (r.cls || '') + '"><span>' + esc(r.label) + '</span><b>' + r.n + cune(r.n) + '</b></div>'; });
+      if (opts.totals && rows.length) h += '<div class="trow ttot"><span>Total</span><b>' + tot + '</b></div>';
+      return h + '</div>';
+    }
+    function words(rows) { return rows.length ? rows.map(function (r) { return r.label + ' ' + r.n; }).join(', ') : 'nothing'; }
+    var lh = opts.lh || 'Received', rh = opts.rh || 'Distributed';
+    return '<div class="tablet" role="group" aria-label="' + esc((opts.name || title) + ' tablet. ' + lh + ': ' + words(left) + '. ' + rh + ': ' + words(right) + '.') + '">' +
+      '<div class="ttitle">' + esc(title) + '</div><div class="tcols">' + side(left, 'in', lh) + side(right, 'out', rh) + '</div>' +
+      (opts.foot ? '<div class="tfoot">' + opts.foot + '</div>' : '') + '</div>';
+  }
+  // Master Nabu, the king's head scribe.
+  function nabu(mood, size) {
+    var brows = { calm: 'M40 50 L54 49 M66 49 L80 50', stern: 'M40 47 L54 52 M66 52 L80 47', pleased: 'M40 48 Q47 44 54 48 M66 48 Q73 44 80 48', think: 'M40 49 L54 46 M66 50 L80 51' }[mood || 'calm'];
+    var mouth = { calm: 'M52 80 Q60 82 68 80', stern: 'M52 82 L68 82', pleased: 'M50 78 Q60 86 70 78', think: 'M54 81 Q59 79 67 82' }[mood || 'calm'];
+    return '<svg class="face" width="' + (size || 72) + '" height="' + (size || 72) + '" viewBox="0 0 120 120" role="img" aria-label="Master Nabu">' +
+      '<circle cx="60" cy="60" r="58" fill="#f5f1e8" stroke="#d4c4a8" stroke-width="2"/>' +
+      '<path d="M28 120 Q30 98 60 96 Q90 98 92 120 Z" fill="#00356b"/><path d="M52 98 h16 v22 h-16 z" fill="#c9a227"/>' +
+      '<ellipse cx="60" cy="60" rx="30" ry="36" fill="#b98560"/>' +
+      '<path d="M30 46 Q32 20 60 18 Q88 20 90 46 Q76 34 60 34 Q44 34 30 46 Z" fill="#e8dcc8" stroke="#8b7355" stroke-width="2"/><path d="M30 44 Q60 30 90 44" fill="none" stroke="#c9a227" stroke-width="4"/>' +
+      '<path d="M34 70 Q36 110 60 114 Q84 110 86 70 Q80 92 60 92 Q40 92 34 70 Z" fill="#6b6257"/>' +
+      '<path d="M44 84 v22 M52 88 v24 M60 90 v24 M68 88 v24 M76 84 v22" stroke="#4a443c" stroke-width="2" opacity="0.6"/>' +
+      '<circle cx="47" cy="58" r="3" fill="#3d2914"/><circle cx="73" cy="58" r="3" fill="#3d2914"/>' +
+      '<path d="' + brows + '" fill="none" stroke="#3d2914" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M60 60 q-4 10 2 12" fill="none" stroke="#3d2914" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>' +
+      '<path d="' + mouth + '" fill="none" stroke="#f5e9da" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
+  function nabuSays(text, mood) { return '<div class="speaker">' + nabu(mood, 72) + '<p><span class="who">Master Nabu</span>' + text + '</p></div>'; }
+  function aside(title, paras) { return '<details class="aside"><summary>' + esc(title) + '</summary><div class="in">' + paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div></details>'; }
+  function hnum(h) { var w = Math.floor(h), half = h - w >= 0.5; return (w === 0 && half) ? '\u00bd' : w + (half ? '\u00bd' : ''); }
+
+  // ───────────────────────── Rendering ─────────────────────────
+  function setProgress() {
+    var i = PHASES.indexOf(S.phase), pct = Math.round(i / (PHASES.length - 1) * 100);
+    $('#pct').textContent = pct + '%'; $('#pbar').setAttribute('aria-valuenow', pct); $('#pbar > div').style.width = pct + '%';
+  }
+  function go(phase) { S.phase = phase; save(); render(true); window.scrollTo(0, 0); }
+  function render(focus) {
+    setProgress();
+    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + VIEWS[S.phase]() + '</div>'; // fade only when the screen changes
+    if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  }
+  var VIEWS = {};
+
+
+  function foundCause() { return S.searched.indexOf('nw') >= 0; }
+  function granaryTablet(withLoss) {
+    return tablet('The Granary, this month', [{ label: 'Brought forward', n: 520 }, { label: 'From the Royal Fields', n: 150 }, { label: 'From the Villages', n: 80 }],
+      [{ label: 'To the Army', n: 90 }, { label: 'To Construction', n: 45 }, { label: 'To the Royal Fields (seed)', n: 30 }].concat(withLoss ? [{ label: 'To Losses', n: 8, cls: 'hi' }] : []),
+      { totals: true, foot: withLoss ? 'Should remain: 750 \u2212 173 = 577 measures' : 'Should remain: 750 \u2212 165 = 585 measures' });
+  }
+  function lossesTablet(cause) { return tablet('Losses', [{ label: 'From the Granary: ' + cause, n: 8, cls: 'hi' }], [], { name: 'Losses' }); }
+
+  // ───────────────────────── Views ─────────────────────────
+  VIEWS.intro = function () {
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>Weeks pass. The coordinated system you helped build is working beautifully. Every shipment is recorded on two tablets. Every evening, the records are compared. Every morning, the reports to the King match.</em></p>' +
+      '<p>The officials are calm. No angry summons. No surrendered seals. Master Nabu is proud of your work, and you can feel it.</p></div>' +
+      '<div class="body"><h2>A runner at dusk</h2>' +
+      '<p class="serif" style="font-size:1.2rem">Then one evening, the Granary Chief sends a runner to Master Nabu. \u201cThe records all agree,\u201d the message says. \u201cBut the grain does not.\u201d</p>' +
+      '<div class="row"><button class="btn primary" data-act="go" data-to="count">Go to the granary</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.count = function () {
+    var msg = '';
+    if (S.gapDone) msg = '<div class="box ' + (S.gap === '8' ? 'ok' : 'info') + '" role="status"><strong class="t">585 expected. 577 counted. 8 measures are gone.</strong>Every department\u2019s records agree. Every shipment was marked on two tablets. Yet 8 measures have left the granary, and no tablet records their departure.</div>';
+    else if (S.gapTries) msg = '<div class="box warn" role="alert">Take what was counted from what the tablet says should remain.</div>';
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>The Granary Chief is pacing. \u201cLook at the tablets,\u201d he says. \u201cEverything matches. Every shipment in, every shipment out, every department agrees. But when we counted the grain this evening...\u201d</em></p></div>' +
+      '<div class="body"><h2>The count</h2>' + granaryTablet(false) +
+      '<div class="countbox"><span>Counted in the storage chambers this evening</span><b>577</b><span>measures</span></div>' +
+      '<p class="q" id="gq">How much grain is missing?</p>' +
+      '<div class="pillrow" role="group" aria-labelledby="gq">' + GAPS.map(function (o) { return '<button type="button" class="pill' + (S.gapDone && o.best ? ' best' : '') + '" data-act="gap" data-id="' + o.id + '" aria-pressed="' + (S.gapDone ? !!o.best : S.gap === o.id) + '"' + (S.gapDone ? ' disabled' : '') + '>' + o.label + '</button>'; }).join('') + '</div>' + msg +
+      '<div class="row"><button class="btn second" data-act="go" data-to="intro">← Back</button><button class="btn primary" data-act="go" data-to="choice"' + (S.gapDone ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.choice = function () {
+    return '<div class="card narrow"><div class="body"><h2>What do you do about it?</h2>' +
+      nabuSays('He stares at the tablets, then turns to you. \u201cWhat do you think? Should we simply adjust the number? Or should we record the loss and investigate?\u201d', 'think') +
+      (S.triedAdjust ? '<div class="box info">You have seen where quiet adjustment leads. Choose again.</div>' : '') +
+      '<div class="choices">' +
+        '<button type="button" class="opt" data-act="pick" data-id="adjust"><b>Adjust the record.</b><span class="note" style="display:block;font-weight:400">Change 585 to 577. The tablet will match the grain, and nobody need be troubled.</span></button>' +
+        '<button type="button" class="opt" data-act="pick" data-id="record"><b>Record the loss and investigate.</b><span class="note" style="display:block;font-weight:400">Write the 8 measures to a Losses tablet, then find out why.</span></button>' +
+      '</div>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="count">← Back</button></div>' +
+    '</div></div>';
+  };
+
+  function adjustPath() {
+    var m = S.month, done = m >= MONTHS.length, rows = '';
+    MONTHS.slice(0, m).forEach(function (x, i) { rows += '<li><span>Month ' + (i + 1) + '</span><span class="tidy">Tablet says <b>' + x.shows + '</b>. Count says <b>' + x.shows + '</b>. They match.</span></li>'; });
+    var inner;
+    if (!done) {
+      inner = '<p>You smooth the clay and press a new number. The tablet now agrees with the grain.</p>' + (rows ? '<ul class="months">' + rows + '</ul>' : '') +
+        '<div class="row"><button class="btn primary" data-act="month">' + (m ? 'Another month passes. Adjust again' : 'Adjust the tablet') + '</button></div>';
+    } else {
+      var qs = '';
+      KINGQ.forEach(function (k) { var open = S.asked.indexOf(k.id) >= 0; qs += '<div><button type="button" class="opt" data-act="ask" data-id="' + k.id + '" aria-expanded="' + open + '"><b>\u201c' + esc(k.q) + '\u201d</b></button>' + (open ? '<div class="box bad" style="margin-top:8px">' + esc(k.a) + '</div>' : '') + '</div>'; });
+      var allAsked = S.asked.length === KINGQ.length;
+      inner = '<ul class="months">' + rows + '</ul>' +
+        '<div class="box bad" role="status"><strong class="t">Four months later, the King notices.</strong>The granary\u2019s stores are far lower than he expected. He demands an explanation, and Master Nabu turns to you with the King\u2019s questions. Try to answer them from your tablets.</div>' +
+        '<div class="choices">' + qs + '</div>' +
+        (allAsked ? nabuSays('\u201cYou see the problem,\u201d he says quietly. \u201cEach time we changed the number, we erased a piece of the story. Now the story is gone, and so are seventy-five measures of the King\u2019s grain.\u201d', 'stern') +
+          '<div class="row"><button class="btn primary" data-act="reconsider">Go back to that first evening and choose again</button></div>' : '<p class="note">Open each question.</p>');
+    }
+    return '<div class="card narrow"><div class="body"><h2>' + (done ? 'The King\u2019s questions' : 'A tidy tablet') + '</h2>' + inner + '</div></div>';
+  }
+
+  function recordPath() {
+    var inner;
+    if (!S.entryDone) {
+      function half(acct, side, label) {
+        var picked = S.picks.some(function (p) { return p.acct === acct && p.side === side; });
+        return '<button type="button" class="tside ' + side + ' press' + (picked ? ' picked' : '') + '" data-act="press" data-acct="' + acct + '" data-side="' + side + '" aria-pressed="' + picked + '" aria-label="' + label + (picked ? ', marked 8' : '') + '"><h4>' + (side === 'in' ? 'Received' : 'Distributed') + '</h4>' + (picked ? '<div class="trow new hi"><span>' + (side === 'out' ? 'Leaving' : 'Arriving') + '</span><b>8</b></div>' : '') + '</button>';
+      }
+      inner = nabuSays('He nods. \u201cThe grain left the granary. It may have gone nowhere in particular, but it went <em>somewhere</em>. So record it. Take a fresh tablet and call it Losses.\u201d', 'calm') +
+        '<p class="q">Make the entry the way you learned: two marks of 8, one where the grain leaves and one where it arrives.</p>' +
+        (S.entryMsg ? '<div class="box warn" role="alert">' + S.entryMsg + '</div>' : '') +
+        '<div class="board"><div class="tablet small"><div class="ttitle">Granary</div><div class="tcols">' + half('granary', 'in', 'Granary, left side, received') + half('granary', 'out', 'Granary, right side, distributed') + '</div></div>' +
+        '<div class="tablet small"><div class="ttitle">Losses</div><div class="tcols">' + half('losses', 'in', 'Losses, left side, received') + half('losses', 'out', 'Losses, right side, distributed') + '</div></div></div>' +
+        '<div class="row"><button class="btn primary" data-act="seal"' + (S.picks.length === 2 ? '' : ' disabled') + '>Seal the entry</button></div>';
+    } else {
+      inner = '<div class="tabletgrid">' + granaryTablet(true) + lossesTablet('cause unknown') + '</div>' +
+        '<div class="box ok" role="status"><strong class="t">The tablet now matches the count, and nothing has been erased.</strong>The Granary\u2019s balance drops by 8, to 577. But the discrepancy is still there to be read, on two tablets, by anyone who asks. Now you must find out <em>why</em>.</div>' +
+        nabuSays('He hands you a lamp. \u201cSearch the granary. The tablets cannot tell us where the grain went. Only the granary itself can.\u201d', 'calm') +
+        '<div class="row"><button class="btn primary" data-act="go" data-to="search">Take the lamp</button></div>';
+    }
+    return '<div class="card narrow"><div class="body"><h2>' + (S.entryDone ? 'A tablet called Losses' : 'Record the loss') + '</h2>' + inner + '</div></div>';
+  }
+  VIEWS.path = function () { return S.choice === 'adjust' ? adjustPath() : recordPath(); };
+
+  VIEWS.search = function () {
+    var plan = '<div class="plan"><svg viewBox="0 0 400 260" aria-hidden="true" focusable="false"><rect x="4" y="4" width="392" height="252" rx="8" fill="#e8dcc8" stroke="#8b6d3f" stroke-width="4"/>' +
+      '<path d="M4 110 H150 M250 4 V110 H396 M150 150 V256" stroke="#8b6d3f" stroke-width="3" stroke-dasharray="8 6" fill="none"/>' +
+      '<g fill="#b5653b" stroke="#7d4022">' + [[60,150],[100,150],[60,200],[100,200],[140,200],[190,180],[230,150]].map(function (p) { return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="14" ry="18"/>'; }).join('') + '</g>' +
+      '<rect x="180" y="250" width="50" height="8" fill="#5c4d3d"/></svg>';
+    AREAS.forEach(function (a) {
+      var seen = S.searched.indexOf(a.id) >= 0;
+      plan += '<button type="button" class="area' + (seen ? ' seen' : '') + (S.area === a.id ? ' on' : '') + (seen && a.cause ? ' cause' : '') + '" style="left:' + a.x + '%;top:' + a.y + '%" data-act="area" data-id="' + a.id + '" aria-label="Search the ' + esc(a.name) + (seen ? ', already searched' : '') + '">' + esc(a.name) + '</button>';
+    });
+    plan += '</div>';
+    var cur = AREAS.filter(function (a) { return a.id === S.area; })[0], found = foundCause();
+    var detail = cur ? '<div class="box ' + (cur.cause ? 'ok' : 'info') + '" role="status"><strong class="t">' + esc(cur.name) + '</strong><span class="note" style="display:block">' + esc(cur.what) + '</span>' + esc(cur.find) + '</div>' : '<p class="note">Choose a part of the granary to search with your lamp.</p>';
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>You search the granary with your lamp. Your Losses tablet, marked \u201ccause unknown,\u201d sits waiting to be updated.</em></p></div>' +
+      '<div class="body"><h2>Searching the granary</h2>' + plan + detail +
+      '<p class="note">Searched: ' + S.searched.length + ' of 4 places.</p>' +
+      (found ? nabuSays('You report to Master Nabu: rats, in the northwest corner. \u201cThe grain left the granary,\u201d he says, \u201cbut not through any door a scribe could see.\u201d', 'think') + lossesTablet('rats, northwest corner') +
+        '<p>You strike out \u201ccause unknown\u201d and write \u201crats, northwest corner.\u201d Now the record tells the full story.</p>' : '') +
+      '<div class="row"><button class="btn primary" data-act="go" data-to="insight"' + (found ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.insight = function () {
+    return '<div class="card narrow"><div class="body"><h2>The discipline of balance</h2>' +
+      nabuSays('\u201cThe Granary says 8 measures went to Losses. The Losses tablet says where and why. The tablets speak with one voice, and we have not erased a single mark.\u201d', 'pleased') +
+      '<div class="box info"><strong class="t">The rule</strong>We refuse unexplained adjustments. Every change to a record must be a named entry, with a source, a destination and a reason. If grain left the granary, it went <em>somewhere</em>, even if that somewhere is \u201cLosses.\u201d</div>' +
+      '<div class="cols">' +
+        '<div class="box ok"><strong class="t">First</strong>Every outflow is still an inflow somewhere, even to a Losses tablet. The two-mark rule holds, so the tablets stay consistent with one another.</div>' +
+        '<div class="box ok"><strong class="t">Second, and deeper</strong>Recording a loss turns a mystery into data. What would have vanished into a smoothed patch of clay can now be seen, traced and acted on.</div>' +
+      '</div>' +
+      '<p><strong>Losses is a new kind of tablet.</strong> The Granary is a building. The Army is a body of men. Losses is neither a place nor a person. It is a category: a destination for grain that left without a witness. Notice, too, that it has entries on its left side only. Whether anything ever leaves the Losses tablet is a question for a more complete system.</p>' +
+      (S.triedAdjust ? '<div class="box warn"><strong class="t">You saw the other road.</strong>Four quiet adjustments, 75 measures gone, and not one of the King\u2019s questions could be answered.</div>' : '<div class="box warn"><strong class="t">The other road</strong>Had you simply changed 585 to 577, the tablet would have matched the grain tonight. And next month, and the month after, each time with a little more missing and nothing to show it.</div>') +
+      aside('Shrinkage in modern retail', [
+        'Modern retailers call this exact problem \u201cshrinkage\u201d: the difference between what inventory records say should be on the shelves and what is actually there.',
+        'The causes are the ones you met in the granary: theft, damage, administrative error and spoilage. And the remedy is the one Master Nabu taught you. Don\u2019t silently adjust. Record the loss, give it a category, and look for patterns.' ]) +
+      aside('Why auditors count inventory', [
+        'One of the oldest audit procedures is the physical inventory count: sending people to warehouses and stores to count what is actually there and compare it with what the records say.',
+        'Auditors know that records can agree with each other and still be wrong. The count is the point where the recorded world meets the real one.' ]) +
+      '<figure class="artifact"><img src="../../assets/images/tablet-promissory-note-met-me86-11-386.jpg" alt="A small rectangular clay tablet densely covered with fine cuneiform writing" loading="lazy"><figcaption>Promissory note for barley and wheat, from the Esagilaya archive. The Metropolitan Museum of Art, public domain (CC0).</figcaption></figure>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="search">← Back</button><button class="btn primary" data-act="go" data-to="complete">Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.complete = function () {
+    return '<div class="card narrow"><div class="body">' +
+      '<h2>Experience complete</h2>' +
+      '<ul class="keys">' +
+        '<li><strong>Tablets can agree with each other and still disagree with the grain.</strong> Only a count shows it.</li>' +
+        '<li><strong>A gap means something happened that nobody recorded.</strong> Grain does not vanish. It goes somewhere.</li>' +
+        '<li><strong>Quiet adjustment erases information.</strong> The tablet looks right and the question is gone.</li>' +
+        '<li><strong>Recording the loss keeps the question alive.</strong> Losses is a category, not a place: a new kind of tablet.</li>' +
+      '</ul>' +
+      '<h3>Next: Experience 5, What Losses Teach</h3>' +
+      '<p>Months pass. You record a loss at every count, in every granary. The Losses tablets pile up. One evening, Master Nabu spreads them out on a table.</p>' +
+      '<div class="row"><a class="btn primary" href="experience-5.html" style="text-decoration:none;text-align:center">Continue to Experience 5 →</a></div>' +
+    '</div></div>';
+  };
+
+  // ───────────────────────── Actions ─────────────────────────
+  function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
+  var ACT = {
+    go: function (el) { snd.click(); S.started = true; if (el.dataset.to === 'complete') S.finished = true; go(el.dataset.to); },
+    gap: function (el) { S.gap = el.dataset.id; S.gapTries += 1; if (S.gap === '8' || S.gapTries >= 2) { S.gapDone = true; if (S.gap === '8') snd.good(); else snd.bad(); } else snd.bad(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent); focusFirst('.pill:not(:disabled)') || focusFirst('.row .btn.primary'); },
+    pick: function (el) { S.choice = el.dataset.id; snd.click(); if (S.choice === 'adjust') { S.triedAdjust = true; S.month = 0; S.asked = []; } S.phase = 'path'; save(); render(true); window.scrollTo(0, 0); },
+    month: function () { if (S.month < MONTHS.length) S.month += 1; snd.press(); save(); render(false); var x = MONTHS[S.month - 1]; say('Month ' + S.month + '. The tablet is changed to ' + x.shows + ' and matches the count.'); focusFirst('[data-act="month"]') || focusFirst('.opt'); },
+    ask: function (el) { var id = el.dataset.id; if (S.asked.indexOf(id) < 0) S.asked.push(id); snd.bad(); save(); render(false); var b = $('.opt[data-id="' + id + '"]', app); if (b) { b.focus(); var bx = b.parentNode.querySelector('.box'); if (bx) say(bx.textContent); } },
+    reconsider: function () { S.choice = null; S.phase = 'choice'; snd.click(); save(); render(true); window.scrollTo(0, 0); },
+    press: function (el) {
+      var a = el.dataset.acct, side = el.dataset.side, i = -1;
+      S.picks.forEach(function (p, k) { if (p.acct === a && p.side === side) i = k; });
+      if (i >= 0) S.picks.splice(i, 1); else { if (S.picks.length >= 2) S.picks.shift(); S.picks.push({ acct: a, side: side }); }
+      S.entryMsg = null; snd.press(); save(); render(false); focusFirst('.press[data-acct="' + a + '"][data-side="' + side + '"]');
+    },
+    seal: function () {
+      var ok = S.picks.length === 2 && S.picks.some(function (p) { return p.acct === 'granary' && p.side === 'out'; }) && S.picks.some(function (p) { return p.acct === 'losses' && p.side === 'in'; });
+      if (ok) { S.entryDone = true; S.picks = []; snd.good(); save(); render(true); return; }
+      S.entryTries += 1;
+      S.entryMsg = S.entryTries >= 2 ? 'The grain <strong>left</strong> the Granary, so the Granary takes the mark on its right. It <strong>arrived</strong> at Losses, so Losses takes the mark on its left.' : 'Think of it as a shipment like any other. Which tablet did the grain leave? Which did it arrive at?';
+      if (S.entryTries >= 3) S.picks = [{ acct: 'granary', side: 'out' }, { acct: 'losses', side: 'in' }];
+      snd.bad(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent);
+    },
+    area: function (el) {
+      var id = el.dataset.id; S.area = id; if (S.searched.indexOf(id) < 0) S.searched.push(id);
+      var a = AREAS.filter(function (x) { return x.id === id; })[0]; if (a.cause) snd.good(); else snd.step();
+      save(); render(false); say(a.name + '. ' + a.find); focusFirst('.area[data-id="' + id + '"]');
+    }
+  };
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    var fn = ACT[el.dataset.act]; if (fn) fn(el);
+  });
+
+
+  // Header controls
+  var soundBtn = $('#soundBtn');
+  function paintSound() { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+  soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem(SOUNDKEY, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); snd.click(); });
+  paintSound();
+  var dlg = $('#glossary');
+  $('#glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  $('#glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+  var restartBtn = $('#restartBtn'), restartArmed = null;
+  restartBtn.addEventListener('click', function () {
+    if (S.phase !== 'intro' && !restartArmed) { // ask once, in the page, before discarding progress
+      restartBtn.textContent = 'Really restart?';
+      say('Press again to start this experience from the beginning.');
+      restartArmed = setTimeout(function () { restartArmed = null; restartBtn.textContent = 'Restart'; }, 5000);
+      return;
+    }
+    clearTimeout(restartArmed); restartArmed = null; restartBtn.textContent = 'Restart';
+    S = fresh(); save(); render(true); window.scrollTo(0, 0);
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>
