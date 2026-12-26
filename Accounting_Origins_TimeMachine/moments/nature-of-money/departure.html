@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departure | The Nature of Money</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            color: #2c2416;
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        a { color: #00356b; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        function Departure() {
+            return (
+                <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%)' }}>
+                    <nav style={{
+                        background: 'linear-gradient(135deg, #00356b 0%, #1a4a7a 100%)',
+                        color: 'white',
+                        padding: '16px 24px',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                    }}>
+                        <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>Departure: The Nature of Money</h1>
+                            <a href="../../index.html" style={{ color: 'white', fontSize: '0.875rem', opacity: 0.9 }}>Return to Time Machine</a>
+                        </div>
+                    </nav>
+
+                    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '32px 24px' }}>
+                        {/* What You Witnessed */}
+                        <section style={{ marginBottom: '48px' }}>
+                            <h2 className="narrative-font" style={{ fontSize: '2rem', color: '#00356b', marginBottom: '24px', fontWeight: '600' }}>What You Witnessed</h2>
+
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: '1px solid #d4c4a8', marginBottom: '24px' }}>
+                                <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>You've watched money evolve across six thousand years. From barley—a substance that decayed and whose supply fluctuated wildly—to digital tokens verified by cryptographic algorithms.</p>
+
+                                <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>At each stage, humanity solved a different information problem. When barley failed, metals succeeded because they had the right properties. When metals became unwieldy, paper solved the portability problem. When centralized authority became fragile, mathematics replaced trust.</p>
+
+                                <p style={{ lineHeight: 1.8 }}>The journey had one constant: money must encode information about economic value, be transferable between parties, and be accepted in exchange. Everything else—the material, the issuer, the mechanism—is just how those requirements are satisfied.</p>
+                            </div>
+                        </section>
+
+                        {/* Why It Matters */}
+                        <section style={{ marginBottom: '48px' }}>
+                            <h2 className="narrative-font" style={{ fontSize: '2rem', color: '#00356b', marginBottom: '24px', fontWeight: '600' }}>Why It Matters for Accounting</h2>
+
+                            <div style={{ background: '#f5f1e8', padding: '24px', borderRadius: '8px', border: '2px solid #c9a227', marginBottom: '24px' }}>
+                                <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>You now understand why accounting and money evolved together. They're not separate systems—they're complementary solutions to the same challenge: making economic information reliable, transferable, and trustworthy.</p>
+
+                                <p style={{ marginBottom: '12px', lineHeight: 1.8 }}><strong>Money:</strong> "Here's how we communicate value across the system."</p>
+
+                                <p style={{ marginBottom: '12px', lineHeight: 1.8 }}><strong>Accounting:</strong> "Here's how we verify that value is real and track where it flows."</p>
+
+                                <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>Every innovation in accounting (double-entry bookkeeping, standardized practices, automated verification) is solving the same problem money solved: how do we reduce friction in economic information?</p>
+
+                                <p style={{ lineHeight: 1.8 }}>The accountants of tomorrow won't be record-keepers. They'll be engineers of information systems. And they'll understand that accounting's role is the same as money's role: to encode, verify, and communicate economic truth.</p>
+                            </div>
+                        </section>
+
+                        {/* Related Moments */}
+                        <section style={{ marginBottom: '48px' }}>
+                            <h2 className="narrative-font" style={{ fontSize: '2rem', color: '#00356b', marginBottom: '24px', fontWeight: '600' }}>Related Moments</h2>
+
+                            <p style={{ marginBottom: '20px', color: '#6b5d4d', fontSize: '0.95rem' }}>Other moments in the Time Machine that explore the themes you've encountered:</p>
+
+                            <div style={{ display: 'grid', gap: '16px' }}>
+                                <a href="../before-the-markets/arrival.html" style={{
+                                    display: 'block',
+                                    background: 'white',
+                                    padding: '20px',
+                                    borderRadius: '8px',
+                                    border: `2px solid #d4c4a8`,
+                                    textDecoration: 'none',
+                                    color: 'inherit',
+                                    transition: 'all 0.2s'
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.borderColor = '#c9a227';
+                                    e.currentTarget.style.background = '#faf8f3';
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.borderColor = '#d4c4a8';
+                                    e.currentTarget.style.background = 'white';
+                                }}>
+                                    <h3 style={{ color: '#00356b', marginBottom: '8px', fontWeight: '600' }}>Before the Markets</h3>
+                                    <p style={{ color: '#6b5d4d', fontSize: '0.95rem' }}>Experience the search costs, double coincidence of wants, and information asymmetry that made barter fail—the problems money was invented to solve.</p>
+                                </a>
+
+                                <a href="../scribes-of-babylon/arrival.html" style={{
+                                    display: 'block',
+                                    background: 'white',
+                                    padding: '20px',
+                                    borderRadius: '8px',
+                                    border: `2px solid #d4c4a8`,
+                                    textDecoration: 'none',
+                                    color: 'inherit',
+                                    transition: 'all 0.2s'
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.borderColor = '#c9a227';
+                                    e.currentTarget.style.background = '#faf8f3';
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.borderColor = '#d4c4a8';
+                                    e.currentTarget.style.background = 'white';
+                                }}>
+                                    <h3 style={{ color: '#00356b', marginBottom: '8px', fontWeight: '600' }}>Scribes of Babylon</h3>
+                                    <p style={{ color: '#6b5d4d', fontSize: '0.95rem' }}>Discover how accountants on clay tablets invented double-entry record-keeping. See the twin technology in action: money and accounting verifying each other.</p>
+                                </a>
+                            </div>
+                        </section>
+
+                        {/* Final Thought */}
+                        <section style={{ marginBottom: '32px' }}>
+                            <div style={{ background: '#f0fdf4', padding: '24px', borderRadius: '8px', border: '2px solid #22c55e' }}>
+                                <h3 style={{ color: '#00356b', marginBottom: '12px', fontWeight: '600' }}>The Deeper Pattern</h3>
+                                <p style={{ color: '#5c4d3d', lineHeight: 1.8, marginBottom: '0' }}>Accounting exists because exchange is hard. Every time humans invented a better exchange system (money), they had to invent a better record system (accounting) to make the exchange trustworthy. This pattern repeats. It will repeat again. Every new technology that changes how value flows will require new accounting to verify the flow is real.</p>
+                            </div>
+                        </section>
+
+                        {/* Navigation */}
+                        <section style={{ textAlign: 'center', paddingTop: '24px', borderTop: '1px solid #d4c4a8' }}>
+                            <a href="../../index.html" style={{
+                                display: 'inline-block',
+                                background: 'linear-gradient(135deg, #00356b 0%, #1a4a7a 100%)',
+                                color: 'white',
+                                padding: '12px 24px',
+                                borderRadius: '8px',
+                                fontWeight: '500',
+                                textDecoration: 'none'
+                            }}>
+                                Return to Time Machine
+                            </a>
+                        </section>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Departure />);
+    </script>
+</body>
+</html>

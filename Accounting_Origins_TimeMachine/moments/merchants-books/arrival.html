@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arrival | The Merchant's Books | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            accentWarm: '#d4a84b',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            clay: '#c4a574',
+            clayLight: '#e8dcc8',
+            clayDark: '#a08050',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            error: '#dc2626',
+            errorBg: '#fef2f2',
+            // Renaissance parchment tones
+            parchment: '#f4e4c1',
+            parchmentDark: '#d4c4a1',
+            inkBrown: '#3d2914',
+        };
+
+        const ScaleIcon = () => (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 3v18" />
+                <path d="M5 6l7-3 7 3" />
+                <path d="M3 10c0 3 2 5 2 5s2-2 2-5-2-5-2-5-2 2-2 5z" />
+                <path d="M17 10c0 3 2 5 2 5s2-2 2-5-2-5-2-5-2 2-2 5z" />
+            </svg>
+        );
+
+        const ChevronRight = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        const BookIcon = () => (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+        );
+
+        function Arrival() {
+            const [showNote, setShowNote] = useState(false);
+
+            const experiences = [
+                { num: 1, title: "A Merchant's Memory", subtitle: "What happens when you try to keep records in your head", time: '~12 min' },
+                { num: 2, title: 'The Journal', subtitle: 'Writing it down in order', time: '~15 min' },
+                { num: 3, title: 'The Ledger', subtitle: 'Organizing by account', time: '~12 min' },
+                { num: 4, title: 'The Trial Balance', subtitle: 'Checking your work', time: '~12 min' },
+                { num: 5, title: 'Adjusting & Closing', subtitle: 'Preparing the books for a new period', time: '~15 min' }
+            ];
+
+            return (
+                <div style={{ maxWidth: '800px', margin: '0 auto', padding: '24px' }}>
+                    {/* Header */}
+                    <header style={{
+                        background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                        color: 'white',
+                        padding: '32px',
+                        borderRadius: '12px',
+                        marginBottom: '32px',
+                        textAlign: 'center'
+                    }}>
+                        <div style={{ marginBottom: '12px', opacity: 0.8, fontSize: '0.9rem' }}>
+                            Venice, 1494 CE
+                        </div>
+                        <h1 style={{
+                            fontSize: '2rem',
+                            fontWeight: 'bold',
+                            marginBottom: '8px',
+                            fontFamily: "'Cormorant Garamond', serif"
+                        }}>
+                            The Merchant's Books
+                        </h1>
+                        <p style={{ fontSize: '1.1rem', opacity: 0.9 }}>
+                            How journals, ledgers, and trial balances work together
+                        </p>
+                        <div style={{
+                            marginTop: '16px',
+                            display: 'inline-block',
+                            padding: '4px 12px',
+                            background: 'rgba(255,255,255,0.2)',
+                            borderRadius: '12px',
+                            fontSize: '0.85rem'
+                        }}>
+                            documented
+                        </div>
+                    </header>
+
+                    {/* Accounting Connection */}
+                    <section style={{
+                        background: colors.primary,
+                        color: 'white',
+                        padding: '24px',
+                        borderRadius: '12px',
+                        marginBottom: '24px',
+                        display: 'flex',
+                        gap: '16px'
+                    }}>
+                        <div style={{ fontSize: '1.5rem', flexShrink: 0 }}>
+                            <ScaleIcon />
+                        </div>
+                        <div>
+                            <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold', marginBottom: '12px' }}>
+                                Accounting Connection
+                            </h2>
+                            <p style={{ lineHeight: 1.6, opacity: 0.95 }}>
+                                Journals, ledgers, trial balances, adjusting entries, closing entries—modern accounting courses teach procedures that can feel arbitrary. Why this particular sequence? Why separate journals from ledgers? What would go wrong if you skipped a step? The answer isn't historical accident. Each procedure solves a real problem that emerges when businesses grow beyond what any one person can hold in memory.
+                            </p>
+                        </div>
+                    </section>
+
+                    {/* What You'll Experience */}
+                    <section style={{ marginBottom: '32px' }}>
+                        <h2 style={{
+                            fontSize: '1.25rem',
+                            fontWeight: 'bold',
+                            color: colors.primary,
+                            marginBottom: '16px',
+                            fontFamily: "'Cormorant Garamond', serif"
+                        }}>
+                            What You'll Experience
+                        </h2>
+                        <div style={{ display: 'grid', gap: '12px' }}>
+                            {experiences.map((item, idx) => (
+                                <div key={idx} style={{
+                                    background: 'white',
+                                    border: `1px solid ${colors.earthLight}`,
+                                    borderRadius: '8px',
+                                    padding: '16px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '16px'
+                                }}>
+                                    <div style={{
+                                        width: '40px',
+                                        height: '40px',
+                                        borderRadius: '50%',
+                                        background: colors.accent,
+                                        color: 'white',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        fontWeight: 'bold',
+                                        flexShrink: 0
+                                    }}>
+                                        {item.num}
+                                    </div>
+                                    <div style={{ flex: 1 }}>
+                                        <h3 style={{ fontWeight: 'bold', color: colors.textDark, marginBottom: '4px' }}>
+                                            {item.title}
+                                        </h3>
+                                        <p style={{ fontSize: '0.9rem', color: colors.textMuted }}>
+                                            {item.subtitle}
+                                        </p>
+                                    </div>
+                                    <div style={{
+                                        fontSize: '0.85rem',
+                                        color: colors.textMuted,
+                                        whiteSpace: 'nowrap',
+                                        fontWeight: '500'
+                                    }}>
+                                        {item.time}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <p style={{
+                            marginTop: '12px',
+                            fontSize: '0.9rem',
+                            color: colors.textMuted,
+                            textAlign: 'center'
+                        }}>
+                            Total: approximately 60–75 minutes
+                        </p>
+                    </section>
+
+                    {/* Historical Note */}
+                    <section style={{
+                        background: colors.warningBg,
+                        border: `2px solid ${colors.warning}`,
+                        borderRadius: '8px',
+                        overflow: 'hidden',
+                        marginBottom: '32px'
+                    }}>
+                        <button
+                            onClick={() => setShowNote(!showNote)}
+                            style={{
+                                width: '100%',
+                                padding: '16px',
+                                background: 'none',
+                                border: 'none',
+                                textAlign: 'left',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                fontWeight: 'bold',
+                                color: colors.textDark
+                            }}
+                        >
+                            <span>Historical Note</span>
+                            <span style={{ fontSize: '1.2rem' }}>
+                                {showNote ? '−' : '+'}
+                            </span>
+                        </button>
+                        {showNote && (
+                            <div style={{ padding: '16px', borderTop: `1px solid ${colors.warning}`, lineHeight: 1.7 }}>
+                                <p style={{ marginBottom: '12px' }}>
+                                    <strong>Luca Pacioli's <em>Summa de Arithmetica</em> (1494)</strong> is the first published description of double-entry bookkeeping in Europe—though the system was already in use among Italian merchants for at least 200 years prior. Evidence in Venetian and Florentine records dates to around 1250 CE.
+                                </p>
+                                <p style={{ marginBottom: '12px' }}>
+                                    <strong>What's documented:</strong> The journal-ledger-trial balance structure, the specific accounting terminology (<em>giornale</em>, <em>libro maestro</em>), merchants employing bookkeepers and factors, and the Mediterranean trade networks we'll explore.
+                                </p>
+                                <p>
+                                    <strong>What's imagined:</strong> The specific merchant house, characters, and their conversations. But the <em>problems</em> are real—and the solutions you'll learn are the ones Venetian merchants actually used.
+                                </p>
+                            </div>
+                        )}
+                    </section>
+
+                    {/* Narrative */}
+                    <section style={{
+                        background: colors.parchment,
+                        padding: '28px',
+                        borderRadius: '8px',
+                        marginBottom: '32px',
+                        border: `2px solid ${colors.parchmentDark}`,
+                        boxShadow: 'inset 0 0 20px rgba(0,0,0,0.05)'
+                    }}>
+                        <div style={{ display: 'flex', gap: '12px', marginBottom: '16px', alignItems: 'center' }}>
+                            <BookIcon />
+                            <span style={{
+                                fontFamily: "'Cormorant Garamond', serif",
+                                fontSize: '1.1rem',
+                                fontWeight: '600',
+                                color: colors.inkBrown
+                            }}>
+                                Venice, 1494
+                            </span>
+                        </div>
+                        <p style={{
+                            fontFamily: "'Cormorant Garamond', serif",
+                            fontSize: '1.15rem',
+                            lineHeight: 1.8,
+                            color: colors.inkBrown,
+                            marginBottom: '16px'
+                        }}>
+                            The Rialto hums with commerce. Ships arrive daily from Constantinople, Alexandria, and the Levantine coast, their holds heavy with spices, silk, and precious goods. Venice is the crossroads of the world—and its merchants are the richest in Europe.
+                        </p>
+                        <p style={{
+                            fontFamily: "'Cormorant Garamond', serif",
+                            fontSize: '1.15rem',
+                            lineHeight: 1.8,
+                            color: colors.inkBrown,
+                            marginBottom: '16px'
+                        }}>
+                            You've recently joined the house of a successful merchant. The business is growing: multiple voyages happening at once, goods in warehouses across the city, customers who buy on credit, suppliers who extend terms. Your patron tracks it all in his head—but lately, the questions are getting harder to answer.
+                        </p>
+                        <p style={{
+                            fontFamily: "'Cormorant Garamond', serif",
+                            fontSize: '1.15rem',
+                            lineHeight: 1.8,
+                            color: colors.inkBrown,
+                            fontStyle: 'italic'
+                        }}>
+                            "How much do we owe the cloth supplier?"
+                        </p>
+                        <p style={{
+                            fontFamily: "'Cormorant Garamond', serif",
+                            fontSize: '1.15rem',
+                            lineHeight: 1.8,
+                            color: colors.inkBrown,
+                            fontStyle: 'italic',
+                            marginBottom: '16px'
+                        }}>
+                            "Did we ever collect that payment from the spice buyer in Padua?"
+                        </p>
+                        <p style={{
+                            fontFamily: "'Cormorant Garamond', serif",
+                            fontSize: '1.15rem',
+                            lineHeight: 1.8,
+                            color: colors.inkBrown
+                        }}>
+                            Your patron's bookkeeper, Signor Contarini, has agreed to teach you the system he uses—the same system that every serious merchant house in Venice has adopted. It seems elaborate at first. But as you'll discover, every step exists for a reason.
+                        </p>
+                    </section>
+
+                    {/* Ready Button */}
+                    <div style={{ textAlign: 'center', marginBottom: '16px' }}>
+                        <a
+                            href="./experience-1.html"
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '12px',
+                                padding: '16px 32px',
+                                background: colors.primary,
+                                color: 'white',
+                                textDecoration: 'none',
+                                borderRadius: '8px',
+                                fontWeight: 'bold',
+                                fontSize: '1.05rem',
+                                transition: 'all 0.3s ease',
+                                cursor: 'pointer',
+                                border: 'none'
+                            }}
+                            onMouseEnter={(e) => e.target.style.background = colors.primaryLight}
+                            onMouseLeave={(e) => e.target.style.background = colors.primary}
+                        >
+                            Begin <ChevronRight />
+                        </a>
+                    </div>
+
+                    {/* Return to Time Machine */}
+                    <div style={{ textAlign: 'center', marginTop: '24px' }}>
+                        <a
+                            href="../../index.html"
+                            style={{
+                                color: colors.primary,
+                                textDecoration: 'none',
+                                fontSize: '0.95rem',
+                                fontWeight: '500'
+                            }}
+                        >
+                            ← Return to Time Machine
+                        </a>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Arrival />);
+    </script>
+</body>
+</html>

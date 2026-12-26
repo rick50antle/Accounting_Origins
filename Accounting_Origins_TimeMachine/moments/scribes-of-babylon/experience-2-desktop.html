@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 2: Tablets That Speak with One Voice | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', sans-serif; background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%); min-height: 100vh; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(201,162,39,0); } 50% { box-shadow: 0 0 16px 6px rgba(201,162,39,0.3); } }
+        @keyframes amountDrop { from { opacity: 0; transform: translateY(-12px) scale(0.8); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .amount-drop { animation: amountDrop 0.35s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+/**
+ * Experience 2: Tablets That Speak with One Voice — DESKTOP VERSION
+ * Scribes of Babylon — The Accounting Time Machine
+ *
+ * Desktop layout features:
+ *   - Wide workspace with large T-accounts
+ *   - Multi-party workspace: Granary at center, departments around it
+ *   - Amounts accumulate in T-accounts across transactions
+ *   - Animated flow arrows between involved parties
+ */
+
+const { useState, useEffect, useRef } = React;
+
+const colors = {
+    primary: '#00356b', primaryLight: '#1a4a7a',
+    sand: '#f5f1e8', sandLight: '#faf8f3',
+    earth: '#8b7355', earthLight: '#d4c4a8', earthDark: '#5c4d3d',
+    accent: '#c9a227', accentWarm: '#d4a84b',
+    textDark: '#2c2416', textMuted: '#6b5d4d',
+    clay: '#c4a574', clayLight: '#e8dcc8', clayDark: '#a08050',
+    success: '#22c55e', successBg: '#f0fdf4',
+    warning: '#f59e0b', warningBg: '#fffbeb',
+    error: '#dc2626', errorBg: '#fef2f2',
+    received: '#0369a1', receivedBg: '#e0f2fe',
+    distributed: '#9a3412', distributedBg: '#fff7ed',
+};
+
+// ─── Sound Functions ────────────────────────────────────────
+const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+const playSuccessTone = () => { try { const ctx = createAudioContext(); [523.25,659.25,783.99].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.1; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.15); o.start(t);o.stop(t+0.25); }); setTimeout(()=>ctx.close(),600); } catch(e){} };
+const playSoftNope = () => { try { const ctx = createAudioContext(); [400,300].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.12; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.12); o.start(t);o.stop(t+0.17); }); setTimeout(()=>ctx.close(),400); } catch(e){} };
+const playBuzzer = () => { try { const ctx = createAudioContext(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=150;o.type='sawtooth'; const t=ctx.currentTime; g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.3); o.start(t);o.stop(t+0.35); setTimeout(()=>ctx.close(),400); } catch(e){} };
+const playContinueClick = () => { try { const ctx = createAudioContext(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=600;o.type='sine'; const t=ctx.currentTime; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.01);g.gain.exponentialRampToValueAtTime(0.01,t+0.08); o.start(t);o.stop(t+0.1); setTimeout(()=>ctx.close(),150); } catch(e){} };
+const playRabbitHoleSound = () => { try { const ctx = createAudioContext(); [392,494,588].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.08; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.2); o.start(t);o.stop(t+0.3); }); setTimeout(()=>ctx.close(),500); } catch(e){} };
+const playLinkSound = () => { try { const ctx = createAudioContext(); [440,554,659].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='triangle'; const t=ctx.currentTime+i*0.06; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.25,t+0.01);g.gain.exponentialRampToValueAtTime(0.01,t+0.18); o.start(t);o.stop(t+0.25); }); setTimeout(()=>ctx.close(),500); } catch(e){} };
+
+// ─── SVG Icons ──────────────────────────────────────────────
+const ChevronRight = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 5l7 7-7 7"/></svg>);
+const BookIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>);
+const RestartIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>);
+const VolumeIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>);
+const VolumeOffIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>);
+const CheckCircleIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>);
+const RabbitIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2 1 2 1"/><path d="M10 3c-.5 2.5-2.5 4-2.5 6 0 1.5 1.5 2 2.5 2s2.5-.5 2.5-2c0-2-2-3.5-2.5-6z"/><path d="M14 3c.5 2.5 2.5 4 2.5 6 0 1.5-1.5 2-2.5 2"/></svg>);
+
+// ─── Transaction Data ───────────────────────────────────────
+const JOURNAL_TRANSACTIONS = [
+    { id: 1, desc: 'Grain shipped from Granary to Army garrison', amount: 60, from: 'granary', to: 'army',
+      hint: 'The grain leaves the Granary (distributed) and arrives at the Army (received).' },
+    { id: 2, desc: 'Tax collection delivered from villages to Granary', amount: 80, from: 'villages', to: 'granary',
+      hint: 'The grain leaves the Villages (distributed) and arrives at the Granary (received).' },
+    { id: 3, desc: 'Seed grain sent from Granary to the Royal Fields', amount: 45, from: 'granary', to: 'fields',
+      hint: 'The grain leaves the Granary (distributed) and arrives at the Fields (received).' },
+    { id: 4, desc: 'Harvest delivered from Royal Fields to Granary', amount: 150, from: 'fields', to: 'granary',
+      hint: 'The grain leaves the Fields (distributed) and arrives at the Granary (received).' },
+    { id: 5, desc: 'Rations sent from Granary to Construction crews', amount: 30, from: 'granary', to: 'construction',
+      hint: 'The grain leaves the Granary (distributed) and arrives at Construction (received).' },
+];
+
+const ACCOUNTS = {
+    granary: { name: 'Granary', color: '#8b5e34' },
+    army: { name: 'Army Garrison', color: '#1e3a5f' },
+    villages: { name: 'Villages', color: '#4a7c59' },
+    fields: { name: 'Royal Fields', color: '#7c6b3a' },
+    construction: { name: 'Construction', color: '#6b3a5c' },
+};
+
+// ─── Glossary ───────────────────────────────────────────────
+const GLOSSARY = [
+    { term: 'Conservation Principle', def: 'Every outflow from one account must be an inflow to another. Grain does not appear from nothing or vanish into nothing.' },
+    { term: 'Coordinated Record', def: 'When grain moves between departments, both tablets record the same event at the same time. What leaves one must arrive at the other.' },
+    { term: 'Discrepancy', def: 'A difference between what one record says and what another says.' },
+    { term: 'Reconciliation', def: 'The process of checking whether two records of the same event agree.' },
+    { term: 'Debit', def: 'From Latin debere, "to owe." The left side of an account. Records what an account has received.' },
+    { term: 'Credit', def: 'From Latin credere, "to trust." The right side of an account. Records what an account has given or sent.' },
+];
+
+// ─── Rabbit Holes ───────────────────────────────────────────
+const RABBIT_HOLES = {
+    hammurabi: {
+        id: 'hammurabi',
+        title: "Hammurabi\u2019s Code and Commercial Disputes",
+        content: [
+            "Hammurabi was a Babylonian king around 1754 BCE \u2014 roughly the period we\u2019re exploring. His famous code was one of the earliest written legal systems.",
+            "Many laws in Hammurabi\u2019s code assume written records exist. Laws about disputed merchants\u2019 accounts require documentary evidence. If two merchants disagree about grain delivered, the law expects tablets \u2014 records \u2014 to settle the dispute.",
+            "This shows how important scribes and record-keeping had become. By Hammurabi\u2019s time, Babylonian law literally depended on the existence of written accounts.",
+        ],
+    },
+    doubleEntry: {
+        id: 'doubleEntry',
+        title: 'From Babylon to Venice',
+        content: [
+            "The principle you just practiced \u2014 one event recorded on two tablets \u2014 would be reinvented independently by Italian merchants in the 13th century.",
+            "In 1494, a Franciscan friar named Luca Pacioli published the first textbook description of the system. He called it the \u201cVenetian method.\u201d Every transaction had two entries: a debit (left) and a credit (right), always equal.",
+            "Pacioli didn\u2019t invent it. Merchants in Florence, Genoa, and Venice had been using it for at least two centuries. But his book spread the idea across Europe, and the system hasn\u2019t changed in principle since.",
+            "The core idea is exactly what Master Nabu taught you: when something leaves one account, it must arrive at another. Two records, one voice.",
+        ],
+    },
+    debitCredit: {
+        id: 'debitCredit',
+        title: 'Where Do "Debit" and "Credit" Come From?',
+        content: [
+            "When the Granary sends 60 measures to the Army, two things happen at once. The Granary\u2019s tablet records 60 on the right \u2014 grain distributed, entrusted to another. The Army\u2019s tablet records 60 on the left \u2014 grain received, now owed for (they are responsible for it).",
+            "Centuries later, Italian bookkeepers will name these sides. The left \u2014 where you record what an account HAS or is responsible for \u2014 they\u2019ll call 'debito,' from the Latin 'to owe.' The right \u2014 where you record what an account has given away or entrusted \u2014 they\u2019ll call 'credito,' from 'to trust.'",
+            "The names don\u2019t make the system work. Left and right make the system work. The names just stuck. And they\u2019ve stuck for 500 years, surviving in languages all over the world, even though most people who use them never think to ask what they mean.",
+        ],
+    },
+};
+
+// ─── Desktop Styles ─────────────────────────────────────────
+const s = {
+    container: { minHeight: '100vh', background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)` },
+    main: { padding: '32px 40px', maxWidth: '1100px', margin: '0 auto' },
+    card: { background: 'white', borderRadius: '14px', padding: '28px', marginBottom: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' },
+    narrativeBlock: { padding: '24px 32px', borderRadius: '14px', borderLeft: `5px solid ${colors.accent}`, background: colors.sand, marginBottom: '24px', fontFamily: "'Cormorant Garamond', serif", fontSize: '20px', lineHeight: 1.75, color: colors.textDark, fontStyle: 'italic', maxWidth: '800px' },
+    btn: { padding: '14px 28px', borderRadius: '12px', border: 'none', fontWeight: 600, fontSize: '16px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.2s' },
+    primaryBtn: { background: colors.primary, color: 'white' },
+    hintBox: { padding: '16px 20px', borderRadius: '10px', background: colors.warningBg, marginTop: '12px', fontSize: '15px', color: '#92400e', maxWidth: '700px' },
+    successBox: { padding: '16px 20px', borderRadius: '10px', background: colors.successBg, border: `1px solid ${colors.success}`, marginTop: '12px', fontSize: '15px', color: '#166534', display: 'flex', alignItems: 'center', gap: '8px' },
+    insightBox: { padding: '28px 32px', borderRadius: '14px', border: `2px solid ${colors.accent}`, background: '#fef9e7', marginBottom: '24px', fontSize: '16px', color: colors.earthDark, lineHeight: 1.7, maxWidth: '800px' },
+};
+
+// ─── Main Component ─────────────────────────────────────────
+function Experience2Desktop() {
+    const phaseOrder = ['morning', 'conservation', 'journal', 'insight'];
+    const [phase, setPhase] = useState('morning');
+
+    const [showGlossary, setShowGlossary] = useState(false);
+    const [soundEnabled, setSoundEnabled] = useState(true);
+    const [devMode, setDevMode] = useState(false);
+    const [headerClickCount, setHeaderClickCount] = useState(0);
+    const [activeRabbitHole, setActiveRabbitHole] = useState(null);
+    const [exploredRabbitHoles, setExploredRabbitHoles] = useState([]);
+
+    // Phase 1: Morning Reports
+    const [discrepancyAnswer, setDiscrepancyAnswer] = useState('');
+    const [discrepancyAttempts, setDiscrepancyAttempts] = useState(0);
+    const [discrepancyCorrect, setDiscrepancyCorrect] = useState(false);
+    const [disagreeAnswer, setDisagreeAnswer] = useState('');
+    const [disagreeAttempts, setDisagreeAttempts] = useState(0);
+    const [disagreeCorrect, setDisagreeCorrect] = useState(false);
+
+    // Phase 2: Conservation
+    const [conservationStep, setConservationStep] = useState(0);
+    const [conservationAnswer, setConservationAnswer] = useState('');
+    const [conservationAttempts, setConservationAttempts] = useState(0);
+    const [conservationCorrect, setConservationCorrect] = useState(false);
+
+    // Phase 3: Journal — multi-party workspace
+    const [currentTxIndex, setCurrentTxIndex] = useState(0);
+    const [selectedSide, setSelectedSide] = useState({}); // { accountId: 'left'|'right' }
+    const [journalAttempts, setJournalAttempts] = useState(0);
+    const [journalFeedback, setJournalFeedback] = useState(null);
+    const [showJournalHint, setShowJournalHint] = useState(false);
+    // Accumulated amounts per account: { granary: { received: [...], distributed: [...] }, ... }
+    const [accountLedgers, setAccountLedgers] = useState({
+        granary: { received: [], distributed: [] },
+        army: { received: [], distributed: [] },
+        villages: { received: [], distributed: [] },
+        fields: { received: [], distributed: [] },
+        construction: { received: [], distributed: [] },
+    });
+
+    // Navigation
+    const handleHeaderClick = () => {
+        const n = headerClickCount + 1;
+        setHeaderClickCount(n);
+        setTimeout(() => setHeaderClickCount(0), 500);
+        if (n >= 3) { setDevMode(!devMode); setHeaderClickCount(0); }
+    };
+
+    const advancePhase = () => {
+        if (soundEnabled) playContinueClick();
+        const idx = phaseOrder.indexOf(phase);
+        if (idx < phaseOrder.length - 1) {
+            setPhase(phaseOrder[idx + 1]);
+            window.scrollTo(0, 0);
+        }
+    };
+
+    const handleRabbitHoleClick = (holeId) => {
+        if (soundEnabled) playRabbitHoleSound();
+        setActiveRabbitHole(RABBIT_HOLES[holeId]);
+        if (!exploredRabbitHoles.includes(holeId)) {
+            setExploredRabbitHoles([...exploredRabbitHoles, holeId]);
+        }
+    };
+
+    const handleRestart = () => {
+        setPhase('morning');
+        setDiscrepancyAnswer(''); setDiscrepancyAttempts(0); setDiscrepancyCorrect(false);
+        setDisagreeAnswer(''); setDisagreeAttempts(0); setDisagreeCorrect(false);
+        setConservationStep(0); setConservationAnswer(''); setConservationAttempts(0); setConservationCorrect(false);
+        setCurrentTxIndex(0); setSelectedSide({});
+        setJournalAttempts(0); setJournalFeedback(null); setShowJournalHint(false);
+        setAccountLedgers({ granary:{received:[],distributed:[]}, army:{received:[],distributed:[]}, villages:{received:[],distributed:[]}, fields:{received:[],distributed:[]}, construction:{received:[],distributed:[]} });
+        window.scrollTo(0, 0);
+    };
+
+    const progress = Math.round(((phaseOrder.indexOf(phase) + 1) / phaseOrder.length) * 100);
+
+    // ─── Phase 1: Morning Reports ───────────────────────────
+    function checkDiscrepancy() {
+        if (parseInt(discrepancyAnswer) === 20) {
+            setDiscrepancyCorrect(true);
+            if (soundEnabled) playSuccessTone();
+        } else {
+            const next = discrepancyAttempts + 1;
+            setDiscrepancyAttempts(next);
+            if (next >= 3) { if (soundEnabled) playBuzzer(); }
+            else { if (soundEnabled) playSoftNope(); }
+        }
+    }
+
+    function checkDisagree(answer, isCorrect) {
+        setDisagreeAnswer(answer);
+        if (isCorrect) { setDisagreeCorrect(true); if (soundEnabled) playSuccessTone(); }
+        else { const next = disagreeAttempts + 1; setDisagreeAttempts(next); if (next >= 3) { if (soundEnabled) playBuzzer(); } else { if (soundEnabled) playSoftNope(); } }
+    }
+
+    const morningPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                Three days have passed since you learned the scribe's craft. Today, Master Nabu brings you to the king's receiving hall at dawn. Officials from three departments wait with their tablets: the Granary Chief, the Canal Overseer, and the Army Quartermaster.
+            </div>
+            <div style={s.narrativeBlock}>
+                Each has recorded a grain shipment that moved from granary to army. The king expects their records to agree.
+            </div>
+            <div style={{ ...s.narrativeBlock, borderLeftColor: colors.error, fontWeight: 500 }}>
+                {"They don\u2019t."}
+            </div>
+
+            {/* Three tablets in a row with flow arrows */}
+            <div style={{ ...s.card, background: colors.clayLight, border: `2px solid ${colors.clayDark}`, padding: '28px' }}>
+                <p style={{ fontWeight: 700, fontSize: '16px', color: colors.earthDark, marginBottom: '20px', textAlign: 'center' }}>Three Records of the Same Shipment</p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr auto 1fr', gap: '0', alignItems: 'center' }}>
+                    <div style={{ background: colors.clay, padding: '24px', borderRadius: '12px', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+                        <p style={{ fontSize: '13px', fontWeight: 700, color: colors.earthDark, marginBottom: '8px', letterSpacing: '1px' }}>GRANARY</p>
+                        <p style={{ fontSize: '15px', color: colors.textDark, marginBottom: '4px' }}>Distributed:</p>
+                        <p style={{ fontSize: '36px', fontWeight: 700, color: colors.primary }}>200</p>
+                    </div>
+                    <div style={{ padding: '0 12px', textAlign: 'center' }}>
+                        <svg width="60" height="24" viewBox="0 0 60 24"><defs><marker id="ah1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill={colors.earth}/></marker></defs><line x1="4" y1="12" x2="48" y2="12" stroke={colors.earth} strokeWidth="2.5" markerEnd="url(#ah1)"/></svg>
+                        <p style={{ fontSize: '11px', color: colors.earth, fontWeight: 600 }}>transported</p>
+                    </div>
+                    <div style={{ background: colors.clay, padding: '24px', borderRadius: '12px', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+                        <p style={{ fontSize: '13px', fontWeight: 700, color: colors.earthDark, marginBottom: '8px', letterSpacing: '1px' }}>CANAL</p>
+                        <p style={{ fontSize: '15px', color: colors.textDark, marginBottom: '4px' }}>Transported:</p>
+                        <p style={{ fontSize: '36px', fontWeight: 700, color: colors.primary }}>200</p>
+                    </div>
+                    <div style={{ padding: '0 12px', textAlign: 'center' }}>
+                        <svg width="60" height="24" viewBox="0 0 60 24"><defs><marker id="ah2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill={colors.earth}/></marker></defs><line x1="4" y1="12" x2="48" y2="12" stroke={colors.earth} strokeWidth="2.5" markerEnd="url(#ah2)"/></svg>
+                        <p style={{ fontSize: '11px', color: colors.earth, fontWeight: 600 }}>delivered</p>
+                    </div>
+                    <div style={{ background: colors.clay, padding: '24px', borderRadius: '12px', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', border: `3px solid ${colors.error}` }}>
+                        <p style={{ fontSize: '13px', fontWeight: 700, color: colors.earthDark, marginBottom: '8px', letterSpacing: '1px' }}>ARMY</p>
+                        <p style={{ fontSize: '15px', color: colors.textDark, marginBottom: '4px' }}>Received:</p>
+                        <p style={{ fontSize: '36px', fontWeight: 700, color: colors.error }}>180</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Questions side by side */}
+            <div style={{ display: 'grid', gridTemplateColumns: (discrepancyCorrect || discrepancyAttempts >= 3) ? '1fr 1fr' : '1fr', gap: '24px' }}>
+                <div style={s.card}>
+                    <p style={{ fontWeight: 600, fontSize: '16px', color: colors.primary, marginBottom: '12px' }}>How many measures is the discrepancy?</p>
+                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                        <input type="text" inputMode="numeric" value={discrepancyAnswer}
+                            onChange={e => setDiscrepancyAnswer(e.target.value)}
+                            onKeyDown={e => { if (e.key === 'Enter' && discrepancyAnswer.trim()) checkDiscrepancy(); }}
+                            disabled={discrepancyCorrect}
+                            placeholder="?"
+                            style={{ padding: '12px', fontSize: '18px', width: '90px', textAlign: 'center', border: `2px solid ${colors.earthLight}`, borderRadius: '8px', fontFamily: 'Source Sans 3' }} />
+                        <span style={{ fontSize: '15px', color: colors.textMuted }}>measures</span>
+                        {!discrepancyCorrect && discrepancyAttempts < 3 && (
+                            <button onClick={checkDiscrepancy} disabled={!discrepancyAnswer.trim()}
+                                style={{ padding: '12px 24px', borderRadius: '8px', border: 'none', background: colors.primary, color: 'white', fontWeight: 600, fontSize: '15px', cursor: 'pointer', opacity: discrepancyAnswer.trim() ? 1 : 0.5 }}>
+                                Check
+                            </button>
+                        )}
+                    </div>
+                    {discrepancyCorrect && <div style={s.successBox}><CheckCircleIcon /> Correct. The Granary and Canal say 200, but the Army recorded only 180.</div>}
+                    {!discrepancyCorrect && discrepancyAttempts >= 3 && (
+                        <div style={{ ...s.hintBox, background: colors.errorBg, color: colors.error }}>{"The answer is "}<strong>20</strong>{". The Granary and Canal say 200, but the Army recorded 180."}</div>
+                    )}
+                    {!discrepancyCorrect && discrepancyAttempts > 0 && discrepancyAttempts < 3 && (
+                        <div style={s.hintBox}>Compare what was sent (200) to what was received (180).</div>
+                    )}
+                </div>
+
+                {(discrepancyCorrect || discrepancyAttempts >= 3) && (
+                    <div style={{ ...s.card, animation: 'slideInRight 0.4s ease-out' }}>
+                        <p style={{ fontWeight: 600, fontSize: '16px', color: colors.primary, marginBottom: '12px' }}>Which records disagree?</p>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                            {['The Granary and the Canal', 'The Canal and the Army', 'The Granary/Canal and the Army'].map((opt, i) => {
+                                const isC = i === 2;
+                                const chosen = disagreeAnswer === opt;
+                                const done = disagreeCorrect || disagreeAttempts >= 3;
+                                return (
+                                    <button key={i} onClick={() => { if (!done) checkDisagree(opt, isC); }} disabled={done}
+                                        style={{
+                                            padding: '14px 18px', borderRadius: '10px', textAlign: 'left', fontSize: '15px', fontWeight: 500,
+                                            cursor: done ? 'default' : 'pointer',
+                                            border: `2px solid ${done && isC ? colors.success : chosen && done && !isC ? colors.error : chosen ? colors.primary : colors.earthLight}`,
+                                            background: done && isC ? colors.successBg : chosen && done && !isC ? colors.errorBg : chosen ? '#eef4ff' : 'white',
+                                            color: colors.textDark, transition: 'all 0.2s',
+                                        }}>
+                                        {opt}{done && isC && ' \u2713'}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        {disagreeCorrect && <div style={s.successBox}>Right. The Granary and Canal both say 200. The Army says 180. The records disagree at the boundary.</div>}
+                        {!disagreeCorrect && disagreeAttempts > 0 && disagreeAttempts < 3 && (
+                            <div style={s.hintBox}>Two of the three records agree with each other. Which one is different?</div>
+                        )}
+                        {!disagreeCorrect && disagreeAttempts >= 3 && (
+                            <div style={{ ...s.hintBox, background: colors.errorBg, color: colors.error }}>The Granary and Canal agree (200). The Army disagrees (180). The error is at the boundary between Canal and Army.</div>
+                        )}
+                    </div>
+                )}
+            </div>
+
+            {(disagreeCorrect || disagreeAttempts >= 3) && (
+                <div style={{ animation: 'fadeIn 0.5s ease-out' }}>
+                    <div style={s.narrativeBlock}>
+                        {"Master Nabu studies the tablets. \u201CEach scribe recorded what they saw. The Granary watched the grain leave. The Army counted what arrived. Both are telling the truth about what happened in front of them. Yet the records disagree.\u201D"}
+                    </div>
+                    <div style={s.narrativeBlock}>
+                        {"He turns to you. \u201CThis is the problem we must solve. Not the missing grain \u2014 that we can investigate. The deeper question: how should records be kept so that disagreements like this cannot hide?\u201D"}
+                    </div>
+                    <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>Continue <ChevronRight /></button>
+                </div>
+            )}
+        </div>
+    );
+
+    // ─── Phase 2: Conservation Principle ────────────────────
+    function checkConservation() {
+        const lower = conservationAnswer.toLowerCase();
+        const keywords = ['agree', 'same', 'match', 'equal', 'identical', 'consistent', 'both show', 'must be the same', 'must match', 'must agree'];
+        if (keywords.some(k => lower.includes(k))) {
+            setConservationCorrect(true); setConservationStep(1);
+            if (soundEnabled) playSuccessTone();
+        } else {
+            const next = conservationAttempts + 1;
+            setConservationAttempts(next);
+            if (next >= 3) { setConservationStep(1); if (soundEnabled) playBuzzer(); }
+            else { if (soundEnabled) playSoftNope(); }
+        }
+    }
+
+    const conservationPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                The next morning. Master Nabu meets you in his study. He does not speak of the missing grain. Instead, he poses a question.
+            </div>
+            <div style={s.card}>
+                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '19px', lineHeight: 1.75, color: colors.textDark, marginBottom: '20px' }}>
+                    {"\"Consider what happens when the Granary sends grain to the Army. The Granary records: "}<em>sixty measures distributed.</em>{" The Army records: "}<em>sixty measures received.</em>{"\""}
+                </p>
+                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '19px', lineHeight: 1.75, color: colors.textDark, marginBottom: '24px' }}>
+                    {"\"These are two records of the same event.\""}
+                </p>
+
+                {/* Two T-accounts with flow arrow */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'stretch', marginBottom: '28px', maxWidth: '700px', margin: '0 auto 28px' }}>
+                    <div style={{ background: colors.distributedBg, border: `2px solid ${colors.distributed}`, borderRadius: '14px', overflow: 'hidden' }}>
+                        <div style={{ background: colors.distributed, padding: '10px', textAlign: 'center' }}>
+                            <p style={{ fontSize: '14px', fontWeight: 700, color: 'white' }}>GRANARY</p>
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                            <div style={{ padding: '16px', textAlign: 'center', borderRight: `2px solid ${colors.distributed}` }}>
+                                <p style={{ fontSize: '14px', fontWeight: 600, color: colors.textMuted, marginBottom: '8px' }}>Received</p>
+                            </div>
+                            <div style={{ padding: '16px', textAlign: 'center', background: 'rgba(255,255,255,0.7)' }}>
+                                <p style={{ fontSize: '14px', fontWeight: 600, color: colors.textMuted, marginBottom: '8px' }}>Distributed</p>
+                                <p style={{ fontSize: '28px', fontWeight: 700, color: colors.distributed }}>60</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 16px' }}>
+                        <svg width="70" height="30" viewBox="0 0 70 30"><defs><marker id="flowA" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill={colors.accent}/></marker></defs><line x1="4" y1="15" x2="56" y2="15" stroke={colors.accent} strokeWidth="3" markerEnd="url(#flowA)"><animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite"/></line></svg>
+                        <p style={{ fontSize: '12px', fontWeight: 600, color: colors.accent, marginTop: '4px' }}>60 measures</p>
+                    </div>
+
+                    <div style={{ background: colors.receivedBg, border: `2px solid ${colors.received}`, borderRadius: '14px', overflow: 'hidden' }}>
+                        <div style={{ background: colors.received, padding: '10px', textAlign: 'center' }}>
+                            <p style={{ fontSize: '14px', fontWeight: 700, color: 'white' }}>ARMY GARRISON</p>
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                            <div style={{ padding: '16px', textAlign: 'center', borderRight: `2px solid ${colors.received}`, background: 'rgba(255,255,255,0.7)' }}>
+                                <p style={{ fontSize: '14px', fontWeight: 600, color: colors.textMuted, marginBottom: '8px' }}>Received</p>
+                                <p style={{ fontSize: '28px', fontWeight: 700, color: colors.received }}>60</p>
+                            </div>
+                            <div style={{ padding: '16px', textAlign: 'center' }}>
+                                <p style={{ fontSize: '14px', fontWeight: 600, color: colors.textMuted, marginBottom: '8px' }}>Distributed</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p style={{ fontWeight: 600, fontSize: '17px', color: colors.primary, marginBottom: '14px' }}>
+                    {"\"If both records are correct, what must be true about them?\""}
+                </p>
+
+                {conservationStep === 0 && (
+                    <>
+                        <textarea value={conservationAnswer}
+                            onChange={e => setConservationAnswer(e.target.value)}
+                            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && conservationAnswer.trim().length >= 10) { e.preventDefault(); checkConservation(); }}}
+                            placeholder="Your answer..."
+                            rows={2}
+                            style={{ width: '100%', maxWidth: '600px', padding: '12px', fontSize: '15px', border: `2px solid ${colors.earthLight}`, borderRadius: '8px', fontFamily: 'Source Sans 3', resize: 'none', marginBottom: '10px' }} />
+                        <br />
+                        <button onClick={checkConservation}
+                            disabled={conservationAnswer.trim().length < 10}
+                            style={{ padding: '12px 24px', borderRadius: '8px', border: 'none', background: colors.primary, color: 'white', fontWeight: 600, fontSize: '15px', cursor: 'pointer', opacity: conservationAnswer.trim().length >= 10 ? 1 : 0.5 }}>
+                            Submit
+                        </button>
+                        {conservationAttempts > 0 && conservationAttempts < 3 && (
+                            <div style={s.hintBox}>
+                                {conservationAttempts === 1 && "Think about the numbers. If the Granary truly sent 60, and the Army truly received the shipment..."}
+                                {conservationAttempts === 2 && "What leaves one account must arrive at another. So the two numbers must..."}
+                            </div>
+                        )}
+                        {conservationAttempts >= 3 && (
+                            <div style={{ ...s.hintBox, background: colors.errorBg, color: colors.error }}>They must show the same amount. What one sends, the other receives.</div>
+                        )}
+                    </>
+                )}
+                {(conservationCorrect || conservationAttempts >= 3) && (
+                    <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                        {conservationCorrect && <div style={s.successBox}><CheckCircleIcon /> Exactly.</div>}
+                    </div>
+                )}
+            </div>
+
+            {(conservationCorrect || conservationAttempts >= 3) && (
+                <div style={{ animation: 'fadeIn 0.5s ease-out' }}>
+                    <div style={s.insightBox}>
+                        <p style={{ fontWeight: 700, color: colors.primary, marginBottom: '10px', fontSize: '18px' }}>The Conservation Principle</p>
+                        <p style={{ marginBottom: '12px' }}>Every outflow from one account is an inflow to another. Grain does not appear from nothing or vanish into nothing.</p>
+                        <p>{"If both parties record the same transaction correctly, their records "}<strong>must agree</strong>{". When they don\u2019t, the disagreement itself tells you something went wrong \u2014 and it tells you immediately."}</p>
+                    </div>
+                    <div style={s.narrativeBlock}>
+                        {"Master Nabu nods slowly. \u201CSo here is what I propose. When grain moves from one department to another, we do not let each scribe record independently. Instead, we write one entry that touches both tablets at the same time. The amount that leaves one must equal the amount that arrives at the other. Always.\u201D"}
+                    </div>
+                    <div style={s.narrativeBlock}>{"\"Let me show you how.\""}</div>
+                    <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>Continue to Coordinated Records <ChevronRight /></button>
+                </div>
+            )}
+        </div>
+    );
+
+    // ─── Phase 3: Journal — Multi-Party Workspace ───────────
+    const journalTx = JOURNAL_TRANSACTIONS[currentTxIndex];
+    const journalAllDone = currentTxIndex >= JOURNAL_TRANSACTIONS.length;
+
+    function handleTAccountClick(accountId, side) {
+        if (journalFeedback !== null) return;
+        if (journalAllDone) return;
+        const tx = JOURNAL_TRANSACTIONS[currentTxIndex];
+        // Only allow clicks on involved accounts
+        if (accountId !== tx.from && accountId !== tx.to) return;
+        setSelectedSide(prev => ({ ...prev, [accountId]: side }));
+    }
+
+    function checkJournalEntry() {
+        const tx = JOURNAL_TRANSACTIONS[currentTxIndex];
+        const fromSide = selectedSide[tx.from];
+        const toSide = selectedSide[tx.to];
+        if (fromSide === 'right' && toSide === 'left') {
+            setJournalFeedback('correct');
+            if (soundEnabled) playLinkSound();
+            setAccountLedgers(prev => {
+                const next = { ...prev };
+                next[tx.from] = { ...next[tx.from], distributed: [...next[tx.from].distributed, tx.amount] };
+                next[tx.to] = { ...next[tx.to], received: [...next[tx.to].received, tx.amount] };
+                return next;
+            });
+        } else {
+            const next = journalAttempts + 1;
+            setJournalAttempts(next);
+            setJournalFeedback('wrong');
+            if (next >= 2) setShowJournalHint(true);
+            if (soundEnabled) playSoftNope();
+        }
+    }
+
+    function nextJournalEntry() {
+        if (soundEnabled) playContinueClick();
+        setCurrentTxIndex(currentTxIndex + 1);
+        setSelectedSide({});
+        setJournalAttempts(0);
+        setJournalFeedback(null);
+        setShowJournalHint(false);
+    }
+
+    // Helper: sum array
+    const sum = arr => arr.reduce((a, b) => a + b, 0);
+
+    // Render a workspace T-account
+    function renderWorkspaceTAccount(accountId) {
+        const acct = ACCOUNTS[accountId];
+        const ledger = accountLedgers[accountId];
+        const tx = journalAllDone ? null : JOURNAL_TRANSACTIONS[currentTxIndex];
+        const isInvolved = tx && (tx.from === accountId || tx.to === accountId);
+        const sel = selectedSide[accountId];
+        const fb = journalFeedback;
+
+        // Determine highlight for each side
+        let leftHL = null, rightHL = null;
+        if (fb && isInvolved) {
+            if (tx.to === accountId) { // receiver: correct is left
+                leftHL = sel === 'left' ? (fb === 'correct' ? 'success' : null) : (fb === 'wrong' && sel === 'right' ? 'error' : null);
+                rightHL = sel === 'right' ? 'error' : null;
+            }
+            if (tx.from === accountId) { // sender: correct is right
+                rightHL = sel === 'right' ? (fb === 'correct' ? 'success' : null) : (fb === 'wrong' && sel === 'left' ? 'error' : null);
+                leftHL = sel === 'left' ? 'error' : null;
+            }
+        }
+
+        const pendingLeft = sel === 'left' && !fb ? (tx ? tx.amount : null) : null;
+        const pendingRight = sel === 'right' && !fb ? (tx ? tx.amount : null) : null;
+
+        const recTotal = sum(ledger.received);
+        const distTotal = sum(ledger.distributed);
+
+        const borderColor = isInvolved ? colors.accent : '#ccc';
+        const glow = isInvolved && !fb ? '0 0 12px 3px rgba(201,162,39,0.35)' : 'none';
+
+        return (
+            <div key={accountId} style={{
+                background: 'white', border: `2px solid ${borderColor}`, borderRadius: '12px', overflow: 'hidden',
+                boxShadow: glow, transition: 'all 0.3s', opacity: tx && !isInvolved && !journalAllDone ? 0.45 : 1,
+                minWidth: 0,
+            }}>
+                <div style={{ background: acct.color, padding: '8px 12px', textAlign: 'center' }}>
+                    <p style={{ fontSize: '13px', fontWeight: 700, color: 'white', letterSpacing: '0.5px' }}>{acct.name}</p>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                    {/* Left = Received */}
+                    <div
+                        onClick={() => handleTAccountClick(accountId, 'left')}
+                        style={{
+                            padding: '10px 8px', textAlign: 'center', minHeight: '70px',
+                            borderRight: `2px solid ${acct.color}`,
+                            background: leftHL === 'success' ? colors.successBg : leftHL === 'error' ? colors.errorBg : sel === 'left' && !fb ? '#eef4ff' : 'white',
+                            cursor: isInvolved && !fb ? 'pointer' : 'default',
+                            transition: 'background 0.2s',
+                        }}>
+                        <p style={{ fontSize: '12px', fontWeight: 600, color: colors.textMuted, marginBottom: '4px' }}>Received</p>
+                        {recTotal > 0 && <p style={{ fontSize: '14px', color: colors.textMuted }}>{recTotal}</p>}
+                        {pendingLeft && <p className="amount-drop" style={{ fontSize: '20px', fontWeight: 700, color: colors.received, marginTop: '4px' }}>+{pendingLeft}</p>}
+                        {fb === 'correct' && isInvolved && tx.to === accountId && (
+                            <p className="amount-drop" style={{ fontSize: '20px', fontWeight: 700, color: colors.success, marginTop: '4px' }}>+{tx.amount}</p>
+                        )}
+                    </div>
+                    {/* Right = Distributed */}
+                    <div
+                        onClick={() => handleTAccountClick(accountId, 'right')}
+                        style={{
+                            padding: '10px 8px', textAlign: 'center', minHeight: '70px',
+                            background: rightHL === 'success' ? colors.successBg : rightHL === 'error' ? colors.errorBg : sel === 'right' && !fb ? '#fff7ed' : 'white',
+                            cursor: isInvolved && !fb ? 'pointer' : 'default',
+                            transition: 'background 0.2s',
+                        }}>
+                        <p style={{ fontSize: '12px', fontWeight: 600, color: colors.textMuted, marginBottom: '4px' }}>Distributed</p>
+                        {distTotal > 0 && <p style={{ fontSize: '14px', color: colors.textMuted }}>{distTotal}</p>}
+                        {pendingRight && <p className="amount-drop" style={{ fontSize: '20px', fontWeight: 700, color: colors.distributed, marginTop: '4px' }}>+{pendingRight}</p>}
+                        {fb === 'correct' && isInvolved && tx.from === accountId && (
+                            <p className="amount-drop" style={{ fontSize: '20px', fontWeight: 700, color: colors.success, marginTop: '4px' }}>+{tx.amount}</p>
+                        )}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    const bothSelected = journalTx && selectedSide[journalTx.from] && selectedSide[journalTx.to];
+
+    const journalPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                {"Master Nabu lays out clay tablets on the table \u2014 one for each department. \u201CFor each shipment, you will mark both tablets at once. The amount distributed from one must equal the amount received by the other.\u201D"}
+            </div>
+
+            {/* Progress */}
+            <div style={{ ...s.card, padding: '16px 24px', marginBottom: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: colors.textMuted, marginBottom: '6px' }}>
+                    <span style={{ fontWeight: 600 }}>PROGRESS</span>
+                    <span>{Math.min(currentTxIndex, JOURNAL_TRANSACTIONS.length)} of {JOURNAL_TRANSACTIONS.length} entries recorded</span>
+                </div>
+                <div style={{ height: '8px', background: colors.earthLight, borderRadius: '4px' }}>
+                    <div style={{ height: '100%', width: `${(Math.min(currentTxIndex, JOURNAL_TRANSACTIONS.length) / JOURNAL_TRANSACTIONS.length) * 100}%`, background: colors.accent, borderRadius: '4px', transition: 'width 0.4s ease' }} />
+                </div>
+            </div>
+
+            {/* Transaction description */}
+            {!journalAllDone && (
+                <div style={{ ...s.card, border: `2px solid ${colors.accent}`, padding: '20px 28px', marginBottom: '20px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: colors.textMuted, letterSpacing: '1px' }}>TRANSACTION {currentTxIndex + 1}</span>
+                    <p style={{ fontSize: '18px', fontWeight: 600, color: colors.textDark, marginTop: '6px' }}>{journalTx && journalTx.desc}</p>
+                    <p style={{ fontSize: '28px', fontWeight: 700, color: colors.primary, marginTop: '4px' }}>{journalTx && journalTx.amount} measures</p>
+                    <p style={{ fontSize: '14px', color: colors.textMuted, marginTop: '8px' }}>Tap the correct side of each involved account below.</p>
+                </div>
+            )}
+
+            {/* Multi-party workspace: Granary center, others around */}
+            <div style={{ ...s.card, background: colors.clayLight, border: `2px solid ${colors.clayDark}`, padding: '28px' }}>
+                <p style={{ fontWeight: 700, fontSize: '14px', color: colors.earthDark, marginBottom: '20px', textAlign: 'center', letterSpacing: '0.5px' }}>{"THE SCRIBE\u2019S TABLE"}</p>
+
+                {/* Top row: Villages and Army */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px 1fr', gap: '0', alignItems: 'center', marginBottom: '16px' }}>
+                    {renderWorkspaceTAccount('villages')}
+                    <div></div>
+                    {renderWorkspaceTAccount('army')}
+                </div>
+
+                {/* Center: Granary (wider) */}
+                <div style={{ maxWidth: '360px', margin: '0 auto 16px' }}>
+                    {renderWorkspaceTAccount('granary')}
+                </div>
+
+                {/* Bottom row: Fields and Construction */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px 1fr', gap: '0', alignItems: 'center' }}>
+                    {renderWorkspaceTAccount('fields')}
+                    <div></div>
+                    {renderWorkspaceTAccount('construction')}
+                </div>
+            </div>
+
+            {/* Action buttons and feedback */}
+            {!journalAllDone && (
+                <div style={{ marginTop: '16px' }}>
+                    <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                        {journalFeedback === null && (
+                            <button onClick={checkJournalEntry}
+                                disabled={!bothSelected}
+                                style={{ ...s.btn, ...s.primaryBtn, opacity: bothSelected ? 1 : 0.5 }}>
+                                Record Entry
+                            </button>
+                        )}
+                        {journalFeedback === 'correct' && (
+                            <button onClick={nextJournalEntry}
+                                style={{ ...s.btn, background: colors.accent, color: 'white' }}>
+                                {currentTxIndex < JOURNAL_TRANSACTIONS.length - 1 ? 'Next Transaction' : 'See the Full Picture'} <ChevronRight />
+                            </button>
+                        )}
+                        {journalFeedback === 'wrong' && (
+                            <button onClick={() => { setSelectedSide({}); setJournalFeedback(null); }}
+                                style={{ ...s.btn, background: colors.earth, color: 'white' }}>
+                                Try Again
+                            </button>
+                        )}
+                    </div>
+
+                    {journalFeedback === 'correct' && (
+                        <div style={{ ...s.successBox, marginTop: '12px' }}>
+                            <CheckCircleIcon />
+                            <span><strong>Correct!</strong> {journalTx.amount} measures {"\u2014"} distributed from {ACCOUNTS[journalTx.from].name}, received by {ACCOUNTS[journalTx.to].name}. One event, two records, same amount.</span>
+                        </div>
+                    )}
+                    {journalFeedback === 'wrong' && (
+                        <div style={{ ...s.hintBox, marginTop: '12px' }}>
+                            {showJournalHint ? journalTx.hint : (
+                                <span>{"Not quite. The grain is "}<em>leaving</em>{" " + ACCOUNTS[journalTx.from].name + " and "}<em>arriving at</em>{" " + ACCOUNTS[journalTx.to].name + ". Think about which side records departures and which records arrivals."}</span>
+                            )}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {journalAllDone && (
+                <div style={{ animation: 'fadeIn 0.5s ease-out', marginTop: '16px' }}>
+                    <div style={s.narrativeBlock}>
+                        {"Master Nabu examines the tablets. Every transaction is recorded twice \u2014 once where the grain left, once where it arrived. The amounts match perfectly. \u201CThis,\u201D he says, \u201Cis how records should speak. With one voice.\u201D"}
+                    </div>
+                    <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>Continue <ChevronRight /></button>
+                </div>
+            )}
+        </div>
+    );
+
+    // ─── Phase 4: Insight ───────────────────────────────────
+    const insightPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.insightBox}>
+                <p style={{ fontWeight: 700, color: colors.primary, marginBottom: '10px', fontSize: '20px' }}>Tablets That Speak with One Voice</p>
+                <p style={{ marginBottom: '12px' }}>
+                    {"Every transaction is recorded on "}<strong>two tablets</strong>{": one by who sends, one by who receives. Though written by different scribes, they must show the same amount."}
+                </p>
+                <p style={{ marginBottom: '12px' }}>
+                    {"When they agree, the record is sound. When they disagree, you know immediately \u2014 not the morning after, not when the king demands answers. The disagreement itself is the alarm."}
+                </p>
+                <p>
+                    Under the old system, the Granary recorded independently, the Canal recorded independently, the Army recorded independently. Errors hid in the gaps between departments. Under this system, there are no gaps. One event, two records, one voice.
+                </p>
+            </div>
+
+            {/* Then and Now — side by side */}
+            <div style={{ ...s.card, border: `2px solid ${colors.primary}`, padding: '32px' }}>
+                <p style={{ fontWeight: 700, color: colors.primary, marginBottom: '20px', fontSize: '20px' }}>Then and Now</p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px', marginBottom: '24px' }}>
+                    <div>
+                        <p style={{ fontSize: '13px', fontWeight: 700, color: colors.earth, marginBottom: '12px', letterSpacing: '1px' }}>BABYLONIAN PRACTICE</p>
+                        <div style={{ background: colors.clayLight, borderRadius: '12px', padding: '20px', border: `2px solid ${colors.clay}` }}>
+                            <p style={{ fontSize: '15px', color: colors.textDark, lineHeight: 1.7, marginBottom: '14px' }}>
+                                {"One grain shipment, recorded on two clay tablets. The Granary\u2019s tablet shows grain leaving (right side). The Army\u2019s tablet shows grain arriving (left side). Same amount, always."}
+                            </p>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: '8px', alignItems: 'center' }}>
+                                <div style={{ background: colors.clay, borderRadius: '8px', padding: '10px', textAlign: 'center' }}>
+                                    <p style={{ fontSize: '11px', fontWeight: 600 }}>GRANARY</p>
+                                    <p style={{ fontSize: '11px' }}>Distributed: 60</p>
+                                </div>
+                                <span style={{ fontSize: '16px', color: colors.accent }}>{"\u2192"}</span>
+                                <div style={{ background: colors.clay, borderRadius: '8px', padding: '10px', textAlign: 'center' }}>
+                                    <p style={{ fontSize: '11px', fontWeight: 600 }}>ARMY</p>
+                                    <p style={{ fontSize: '11px' }}>Received: 60</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <p style={{ fontSize: '13px', fontWeight: 700, color: colors.primary, marginBottom: '12px', letterSpacing: '1px' }}>MODERN PRACTICE</p>
+                        <div style={{ background: '#f0f4ff', borderRadius: '12px', padding: '20px', border: `2px solid ${colors.primary}` }}>
+                            <p style={{ fontSize: '15px', color: colors.textDark, lineHeight: 1.7, marginBottom: '14px' }}>
+                                One transaction, recorded as a journal entry with a debit and a credit. The debit (left) records what flows in. The credit (right) records what flows out. Same amount, always.
+                            </p>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: '8px', alignItems: 'center' }}>
+                                <div style={{ background: colors.receivedBg, border: `1px solid ${colors.received}`, borderRadius: '8px', padding: '10px', textAlign: 'center' }}>
+                                    <p style={{ fontSize: '11px', fontWeight: 600, color: colors.received }}>DEBIT (Left)</p>
+                                    <p style={{ fontSize: '11px' }}>Received: 60</p>
+                                </div>
+                                <span style={{ fontSize: '16px', fontWeight: 700, color: colors.accent }}>=</span>
+                                <div style={{ background: colors.distributedBg, border: `1px solid ${colors.distributed}`, borderRadius: '8px', padding: '10px', textAlign: 'center' }}>
+                                    <p style={{ fontSize: '11px', fontWeight: 600, color: colors.distributed }}>CREDIT (Right)</p>
+                                    <p style={{ fontSize: '11px' }}>Distributed: 60</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p style={{ fontSize: '16px', color: colors.textDark, lineHeight: 1.7 }}>
+                    {"This principle \u2014 one event, two records that must agree \u2014 is the beginning of what modern accountants call "}<strong>double-entry bookkeeping</strong>{". The coordinated record you just practiced is where double-entry begins. The Babylonian system isn\u2019t complete yet: it matches flows transaction by transaction, but the whole ledger won\u2019t balance as a single equation until someone invents equity or net asset accounts to close the books. That refinement is still centuries away. But the core idea starts here, in clay."}
+                </p>
+                <div style={{ marginTop: '16px', textAlign: 'center' }}>
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Cuneiform_tablet-_administrative_account_concerning_the_distribution_of_barley_and_emmer_MET_DP297601.jpg/400px-Cuneiform_tablet-_administrative_account_concerning_the_distribution_of_barley_and_emmer_MET_DP297601.jpg"
+                         alt="Cuneiform tablet recording the distribution of barley and emmer, circa 3100-2900 BCE"
+                         style={{ maxWidth: '280px', width: '100%', borderRadius: '10px', boxShadow: '0 4px 16px rgba(0,0,0,0.12)' }}
+                         loading="lazy" />
+                    <p style={{ fontSize: '12px', color: colors.textMuted, marginTop: '8px', lineHeight: 1.4 }}>
+                        Tablet recording the distribution of barley and emmer, ~3100{"\u2013"}2900 BCE. Met, CC0
+                    </p>
+                </div>
+            </div>
+
+            <button onClick={() => { const d = localStorage.getItem('timeMachineDevice'); window.location.href = d === 'desktop' ? 'experience-3-desktop.html' : 'experience-3.html'; }}
+                style={{ ...s.btn, ...s.primaryBtn, marginTop: '4px' }}>
+                Continue to Experience 3: The Discipline of Balance <ChevronRight />
+            </button>
+
+            {/* Rabbit Holes — horizontal */}
+            <div style={{ display: 'flex', gap: '12px', marginTop: '20px', flexWrap: 'wrap' }}>
+                {[
+                    { id: 'debitCredit', label: 'Where Do "Debit" and "Credit" Come From?' },
+                    { id: 'hammurabi', label: "Hammurabi\u2019s Code and Commercial Disputes" },
+                    { id: 'doubleEntry', label: 'From Babylon to Venice' },
+                ].map(rh => (
+                    <button key={rh.id} onClick={() => handleRabbitHoleClick(rh.id)}
+                        style={{
+                            display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 18px',
+                            border: '2px dashed #7c3aed', borderRadius: '10px',
+                            background: exploredRabbitHoles.includes(rh.id) ? '#ede9fe' : 'white',
+                            color: '#7c3aed', cursor: 'pointer', textAlign: 'left',
+                            fontFamily: 'Source Sans 3', fontSize: '14px', fontWeight: 500, flex: '1 1 280px',
+                        }}>
+                        <RabbitIcon />
+                        <span style={{ flex: 1 }}><strong>Rabbit Hole:</strong> {rh.label}</span>
+                        {exploredRabbitHoles.includes(rh.id) && <CheckCircleIcon />}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+
+    // ─── Modals (plain JSX, not components) ─────────────────
+    const glossaryModalJSX = showGlossary && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 1000 }}>
+            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '560px', width: '100%', maxHeight: '80vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+                <div style={{ background: colors.primary, color: 'white', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '16px 16px 0 0' }}>
+                    <strong style={{ fontSize: '18px' }}>Glossary</strong>
+                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: 'white' }}>&times;</button>
+                </div>
+                <div style={{ padding: '20px 24px' }}>
+                    {GLOSSARY.map((item, i) => (
+                        <div key={i} style={{ marginBottom: i < GLOSSARY.length - 1 ? '16px' : 0, paddingBottom: i < GLOSSARY.length - 1 ? '16px' : 0, borderBottom: i < GLOSSARY.length - 1 ? `1px solid ${colors.earthLight}` : 'none' }}>
+                            <p style={{ fontWeight: 700, fontSize: '15px', color: colors.primary, marginBottom: '4px' }}>{item.term}</p>
+                            <p style={{ fontSize: '14px', color: colors.textMuted, lineHeight: 1.5 }}>{item.def}</p>
+                        </div>
+                    ))}
+                </div>
+                <div style={{ padding: '14px 24px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                    <button onClick={() => setShowGlossary(false)} style={{ padding: '10px 24px', borderRadius: '8px', border: 'none', background: colors.primary, color: 'white', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>Close</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    const rabbitHoleModalJSX = activeRabbitHole && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 1001 }}>
+            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '560px', width: '100%', maxHeight: '80vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+                <div style={{ background: '#7c3aed', color: 'white', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '16px 16px 0 0' }}>
+                    <strong style={{ fontSize: '17px' }}>{activeRabbitHole.title}</strong>
+                    <button onClick={() => setActiveRabbitHole(null)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: 'white' }}>&times;</button>
+                </div>
+                <div style={{ padding: '24px' }}>
+                    {activeRabbitHole.content.map((p, i) => (
+                        <p key={i} style={{ fontSize: '15px', lineHeight: 1.7, color: colors.textDark, marginBottom: i < activeRabbitHole.content.length - 1 ? '14px' : 0 }}>{p}</p>
+                    ))}
+                </div>
+                <div style={{ padding: '14px 24px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                    <button onClick={() => setActiveRabbitHole(null)} style={{ padding: '10px 24px', borderRadius: '8px', border: 'none', background: '#7c3aed', color: 'white', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>Back to Experience</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    // ─── Render ─────────────────────────────────────────────
+    return (
+        <div style={s.container}>
+            <header style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '20px 40px', cursor: 'pointer' }}
+                onClick={handleHeaderClick}>
+                <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div>
+                            <h1 style={{ fontSize: '24px', fontWeight: 700, marginBottom: '4px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                Experience 2: Tablets That Speak with One Voice
+                            </h1>
+                            <p style={{ fontSize: '14px', opacity: 0.85 }}>When grain moves, both tablets must agree</p>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                            <button onClick={e => { e.stopPropagation(); setSoundEnabled(!soundEnabled); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '8px', borderRadius: '6px', display: 'flex' }}
+                                title={soundEnabled ? 'Mute' : 'Unmute'}>
+                                {soundEnabled ? <VolumeIcon /> : <VolumeOffIcon />}
+                            </button>
+                            <button onClick={e => { e.stopPropagation(); setShowGlossary(true); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '8px 12px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px' }}>
+                                <BookIcon /> Glossary
+                            </button>
+                            <button onClick={e => { e.stopPropagation(); handleRestart(); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '8px', borderRadius: '6px', display: 'flex' }}
+                                title="Restart">
+                                <RestartIcon />
+                            </button>
+                        </div>
+                    </div>
+                    <div style={{ marginTop: '12px', maxWidth: '400px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', opacity: 0.7, marginBottom: '4px' }}>
+                            <span>Progress</span><span>{progress}%</span>
+                        </div>
+                        <div style={{ height: '6px', background: 'rgba(255,255,255,0.2)', borderRadius: '3px' }}>
+                            <div style={{ height: '100%', width: `${progress}%`, background: colors.accent, borderRadius: '3px', transition: 'width 0.3s ease' }} />
+                        </div>
+                    </div>
+                    {devMode && (
+                        <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                            <p style={{ fontSize: '11px', opacity: 0.7, marginBottom: '6px' }}>Dev Mode: Skip to phase</p>
+                            <div style={{ display: 'flex', gap: '6px' }}>
+                                {phaseOrder.map(p => (
+                                    <button key={p} onClick={e => { e.stopPropagation(); setPhase(p); window.scrollTo(0,0); }}
+                                        style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '4px', border: 'none', background: phase === p ? 'white' : 'rgba(255,255,255,0.2)', color: phase === p ? colors.primary : 'white', cursor: 'pointer' }}>
+                                        {p}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </header>
+
+            <main style={s.main}>
+                {phase === 'morning' && morningPhaseJSX}
+                {phase === 'conservation' && conservationPhaseJSX}
+                {phase === 'journal' && journalPhaseJSX}
+                {phase === 'insight' && insightPhaseJSX}
+            </main>
+
+            <div style={{ textAlign: 'center', padding: '28px 40px 48px', borderTop: `1px solid ${colors.earthLight}`, maxWidth: '1100px', margin: '0 auto' }}>
+                <a href="experience-1.html" onClick={(e) => { e.preventDefault(); const d = localStorage.getItem('timeMachineDevice'); window.location.href = d === 'desktop' ? 'experience-1-desktop.html' : 'experience-1.html'; }}
+                    style={{ color: colors.primary, textDecoration: 'none', fontSize: '14px', fontWeight: 500 }}>
+                    {"\u2190 Back to Experience 1"}
+                </a>
+                <span style={{ margin: '0 16px', color: colors.earthLight }}>|</span>
+                <a href="../../index.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '14px', fontWeight: 500 }}>
+                    Return to Time Machine
+                </a>
+            </div>
+
+            {glossaryModalJSX}
+            {rabbitHoleModalJSX}
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Experience2Desktop />);
+    </script>
+</body>
+</html>

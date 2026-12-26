@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Dive: Arbitrage & Price Adjustment - Before the Markets</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: #f5f1e8;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // =============================================================================
+        // ICON COMPONENTS
+        // =============================================================================
+        const Book = ({ className = "w-6 h-6", ...props }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+        );
+
+        const RefreshCw = ({ className = "w-6 h-6", ...props }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+        );
+
+        const Zap = ({ className = "w-6 h-6", ...props }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+        );
+
+        // =============================================================================
+        // MAIN COMPONENT
+        // =============================================================================
+        const ArbitrageDeepDive = () => {
+            const colors = {
+                primary: '#00356b',
+                sand: '#f5f1e8',
+                earth: '#8b7355',
+                earthLight: '#d4c4a8',
+                earthDark: '#5c4d3d',
+                accent: '#c9a227',
+                clay: '#c4a574',
+                clayLight: '#e8dcc8',
+                clayDark: '#a08050',
+                success: '#22c55e',
+                successBg: '#f0fdf4',
+                profit: '#16a34a',
+                barley: '#b8860b',
+                wool: '#2e6b8a',
+                pots: '#8b3a3a'
+            };
+
+            // Glossary terms
+            const glossaryTerms = [
+                { term: 'Arbitrage', definition: 'Trading through a cycle of exchange rates to exploit a hidden inconsistency for profit. The act of buying and selling to profit from price differences.' },
+                { term: 'Common Standard', definition: 'A shared unit used to express all values, making different goods comparable. In this deep dive, we use barley as the common standard.' },
+                { term: 'Equilibrium', definition: 'The state where no trader can profit from cycling through the market. All exchange rates are consistent with each other.' },
+                { term: 'Mispricing', definition: 'When exchange rates are inconsistent, creating opportunities for arbitrage. A gap that can be exploited for profit.' },
+                { term: 'Rate Adjustment', definition: 'When traders change their exchange rates in response to losing value through arbitrage cycles.' }
+            ];
+
+            // State
+            const [phase, setPhase] = useState('intro');
+            const [step, setStep] = useState(0);
+            const [animProgress, setAnimProgress] = useState(0);
+            const [lineProgress, setLineProgress] = useState(0);
+            const [animPhase, setAnimPhase] = useState('idle');
+            const animationRef = useRef(null);
+
+            const [rotation, setRotation] = useState({ x: -25, y: -45 });
+            const [isDragging, setIsDragging] = useState(false);
+            const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+
+            // UI State
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [devMode, setDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+
+            // Dev mode toggle
+            const handleTitleClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) {
+                    setDevMode(!devMode);
+                    setHeaderClickCount(0);
+                }
+            };
+
+            // Restart
+            const handleRestart = () => {
+                setPhase('intro');
+                setStep(0);
+                setAnimProgress(0);
+                setLineProgress(0);
+                setAnimPhase('idle');
+                setRotation({ x: -25, y: -45 });
+            };
+
+            // Scenarios
+            const scenarios = {
+                original: { potsToBarley: '1 Pot = 4 Barley', endBarley: 16, profit: 4, percent: 33 },
+                reduced: { potsToBarley: '2 Pots = 7 Barley', endBarley: 14, profit: 2, percent: 17 },
+                zero: { potsToBarley: '1 Pot = 3 Barley', endBarley: 12, profit: 0, percent: 0 }
+            };
+
+            const getScenario = () => {
+                if (phase === 'reduced3d') return scenarios.reduced;
+                if (phase === 'zero3d') return scenarios.zero;
+                return scenarios.original;
+            };
+
+            // Animation helpers
+            const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+            const animateLine = (callback) => {
+                const duration = 500;
+                const startTime = Date.now();
+                setAnimPhase('line');
+                const animate = () => {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    setLineProgress(easeInOutCubic(progress));
+                    if (progress < 1) {
+                        animationRef.current = requestAnimationFrame(animate);
+                    } else {
+                        setLineProgress(1);
+                        setAnimPhase('idle');
+                        if (callback) callback();
+                    }
+                };
+                animationRef.current = requestAnimationFrame(animate);
+            };
+
+            const animateDot = (callback) => {
+                const duration = 1000;
+                const startTime = Date.now();
+                setAnimPhase('dot');
+                const animate = () => {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    setAnimProgress(easeInOutCubic(progress));
+                    if (progress < 1) {
+                        animationRef.current = requestAnimationFrame(animate);
+                    } else {
+                        setAnimProgress(0);
+                        setAnimPhase('idle');
+                        if (callback) callback();
+                    }
+                };
+                animationRef.current = requestAnimationFrame(animate);
+            };
+
+            // Navigation
+            const handleNext = () => {
+                if (phase === 'intro') {
+                    setPhase('trade1');
+                    setStep(0);
+                }
+                else if (phase === 'trade1' || phase === 'trade2' || phase === 'trade3') {
+                    if (step === 0) {
+                        setStep(1);
+                        animateLine();
+                    } else if (step === 1) {
+                        setStep(2);
+                        animateDot(() => setStep(3));
+                    } else if (step === 3) {
+                        if (phase === 'trade1') {
+                            setPhase('trade2');
+                            setStep(0);
+                            setLineProgress(0);
+                        } else if (phase === 'trade2') {
+                            setPhase('trade3');
+                            setStep(0);
+                            setLineProgress(0);
+                        } else {
+                            setPhase('commonStandard');
+                            setStep(0);
+                            setLineProgress(0);
+                        }
+                    }
+                }
+                else if (phase === 'commonStandard') {
+                    setPhase('original3d');
+                    setStep(0);
+                }
+                else if (phase === 'original3d') {
+                    if (step === 0) { setStep(1); animateDot(() => setStep(2)); }
+                    else if (step === 2) { setStep(3); animateDot(() => setStep(4)); }
+                    else if (step === 4) { setStep(5); animateDot(() => setStep(6)); }
+                    else if (step === 6) { setPhase('whyAdjust'); setStep(0); }
+                }
+                else if (phase === 'whyAdjust') {
+                    setPhase('reduced3d');
+                    setStep(0);
+                    setRotation({ x: -25, y: -45 });
+                }
+                else if (phase === 'reduced3d') {
+                    if (step === 0) { setStep(1); animateDot(() => setStep(2)); }
+                    else if (step === 2) { setStep(3); animateDot(() => setStep(4)); }
+                    else if (step === 4) { setStep(5); animateDot(() => setStep(6)); }
+                    else if (step === 6) { setPhase('continues'); setStep(0); }
+                }
+                else if (phase === 'continues') {
+                    setPhase('zero3d');
+                    setStep(0);
+                    setRotation({ x: -25, y: -45 });
+                }
+                else if (phase === 'zero3d') {
+                    if (step === 0) { setStep(1); animateDot(() => setStep(2)); }
+                    else if (step === 2) { setStep(3); animateDot(() => setStep(4)); }
+                    else if (step === 4) { setStep(5); animateDot(() => setStep(6)); }
+                    else if (step === 6) {
+                        setPhase('conventionality');
+                        setStep(0);
+                    }
+                }
+                else if (phase === 'conventionality') {
+                    setPhase('complete');
+                    setStep(0);
+                }
+            };
+
+            const handleBack = () => {
+                if (phase === 'trade1') { setPhase('intro'); setStep(0); }
+                else if (phase === 'trade2') { setPhase('trade1'); setStep(3); setLineProgress(1); }
+                else if (phase === 'trade3') { setPhase('trade2'); setStep(3); setLineProgress(1); }
+                else if (phase === 'commonStandard') { setPhase('trade3'); setStep(3); setLineProgress(1); }
+                else if (phase === 'original3d') { setPhase('commonStandard'); setStep(0); }
+                else if (phase === 'whyAdjust') { setPhase('original3d'); setStep(6); }
+                else if (phase === 'reduced3d') { setPhase('whyAdjust'); setStep(0); }
+                else if (phase === 'continues') { setPhase('reduced3d'); setStep(6); }
+                else if (phase === 'zero3d') { setPhase('continues'); setStep(0); }
+                else if (phase === 'conventionality') { setPhase('zero3d'); setStep(6); }
+                else if (phase === 'complete') { setPhase('conventionality'); setStep(0); }
+                setAnimProgress(0);
+                setAnimPhase('idle');
+            };
+
+            useEffect(() => {
+                return () => { if (animationRef.current) cancelAnimationFrame(animationRef.current); };
+            }, []);
+
+            // Phase list for dev mode
+            const allPhases = ['intro', 'trade1', 'trade2', 'trade3', 'commonStandard', 'original3d', 'whyAdjust', 'reduced3d', 'continues', 'zero3d', 'conventionality', 'complete'];
+
+            // Progress calculation
+            const getPhaseNumber = () => allPhases.indexOf(phase);
+            const progress = Math.round((getPhaseNumber() / (allPhases.length - 1)) * 100);
+
+            // =============================================================================
+            // 2D GRAPH COMPONENT
+            // =============================================================================
+            const LargeGraph = ({ xLabel, yLabel, xColor, yColor, startPoint, endPoint, tradeLabel, slopeLabel, showLine, lineProg, isTrading, tradeProg, isComplete, xMax, yMax }) => {
+                const width = 500, height = 400, padding = 70;
+                const graphWidth = width - padding * 2, graphHeight = height - padding * 2;
+                const scaleX = (val) => padding + (val / xMax) * graphWidth;
+                const scaleY = (val) => height - padding - (val / yMax) * graphHeight;
+
+                const currentX = isTrading ? startPoint.x + (endPoint.x - startPoint.x) * tradeProg : (isComplete ? endPoint.x : startPoint.x);
+                const currentY = isTrading ? startPoint.y + (endPoint.y - startPoint.y) * tradeProg : (isComplete ? endPoint.y : startPoint.y);
+                const currentColor = isTrading ? (tradeProg >= 0.5 ? endPoint.color : startPoint.color) : (isComplete ? endPoint.color : startPoint.color);
+                const currentLabel = isTrading ? (tradeProg >= 0.5 ? endPoint.label : startPoint.label) : (isComplete ? endPoint.label : startPoint.label);
+                const lineEndX = showLine ? startPoint.x + (endPoint.x - startPoint.x) * lineProg : startPoint.x;
+                const lineEndY = showLine ? startPoint.y + (endPoint.y - startPoint.y) * lineProg : startPoint.y;
+
+                const xTicks = [], yTicks = [];
+                for (let i = 0; i <= 4; i++) { xTicks.push(Math.round(xMax * i / 4)); yTicks.push(Math.round(yMax * i / 4)); }
+                const midX = (scaleX(startPoint.x) + scaleX(endPoint.x)) / 2;
+                const midY = (scaleY(startPoint.y) + scaleY(endPoint.y)) / 2;
+                const lineFullyDrawn = showLine && lineProg >= 1;
+
+                return (
+                    <svg width={width} height={height} style={{ background: '#fff', borderRadius: '12px', border: `2px solid ${colors.earthLight}` }}>
+                        {xTicks.map((v, i) => (<g key={`vx${i}`}><line x1={scaleX(v)} y1={padding} x2={scaleX(v)} y2={height - padding} stroke={colors.earthLight} strokeWidth="1" strokeOpacity="0.7" /><text x={scaleX(v)} y={height - padding + 20} fill={colors.earth} fontSize="14" textAnchor="middle">{v}</text></g>))}
+                        {yTicks.map((v, i) => (<g key={`vy${i}`}><line x1={padding} y1={scaleY(v)} x2={width - padding} y2={scaleY(v)} stroke={colors.earthLight} strokeWidth="1" strokeOpacity="0.7" /><text x={padding - 15} y={scaleY(v) + 5} fill={colors.earth} fontSize="14" textAnchor="end">{v}</text></g>))}
+                        <line x1={padding} y1={height - padding} x2={width - padding + 15} y2={height - padding} stroke={xColor} strokeWidth="3" />
+                        <polygon points={`${width - padding + 22},${height - padding} ${width - padding + 8},${height - padding - 7} ${width - padding + 8},${height - padding + 7}`} fill={xColor} />
+                        <text x={width - padding} y={height - padding + 45} fill={xColor} fontSize="18" fontWeight="600" textAnchor="middle">{xLabel}</text>
+                        <line x1={padding} y1={height - padding} x2={padding} y2={padding - 15} stroke={yColor} strokeWidth="3" />
+                        <polygon points={`${padding},${padding - 22} ${padding - 7},${padding - 8} ${padding + 7},${padding - 8}`} fill={yColor} />
+                        <text x={padding} y={padding - 35} fill={yColor} fontSize="18" fontWeight="600" textAnchor="middle">{yLabel}</text>
+                        {(showLine || isComplete) && <line x1={scaleX(startPoint.x)} y1={scaleY(startPoint.y)} x2={isComplete ? scaleX(endPoint.x) : scaleX(lineEndX)} y2={isComplete ? scaleY(endPoint.y) : scaleY(lineEndY)} stroke={colors.earth} strokeWidth="3" strokeDasharray="8,5" />}
+                        {(lineFullyDrawn || isComplete) && (<g><rect x={midX + 15} y={midY - 12} width="90" height="24" rx="4" fill="white" stroke={colors.earthLight} strokeWidth="1" /><text x={midX + 60} y={midY + 4} fill={colors.earth} fontSize="12" textAnchor="middle">slope = {slopeLabel}</text></g>)}
+                        {(lineFullyDrawn || isComplete) && !isComplete && !isTrading && (<g><circle cx={scaleX(endPoint.x)} cy={scaleY(endPoint.y)} r="10" fill="none" stroke={endPoint.color} strokeWidth="2" strokeDasharray="4,3" opacity="0.7" /><text x={scaleX(endPoint.x)} y={scaleY(endPoint.y) - 18} fill={endPoint.color} fontSize="12" textAnchor="middle" opacity="0.8">{endPoint.label}</text></g>)}
+                        {isComplete && <circle cx={scaleX(startPoint.x)} cy={scaleY(startPoint.y)} r="8" fill={startPoint.color} opacity={0.3} stroke="white" strokeWidth="2" strokeOpacity="0.5" />}
+                        <circle cx={scaleX(currentX)} cy={scaleY(currentY)} r="14" fill={currentColor} stroke="white" strokeWidth="3" />
+                        <rect x={scaleX(currentX) - 60} y={scaleY(currentY) - 45} width="120" height="28" rx="4" fill="white" stroke={currentColor} strokeWidth="2" />
+                        <text x={scaleX(currentX)} y={scaleY(currentY) - 26} fill={currentColor} fontSize="14" fontWeight="600" textAnchor="middle">{currentLabel}</text>
+                        <rect x={width / 2 - 90} y={height - 30} width="180" height="26" rx="4" fill={isTrading ? colors.successBg : '#f8f6f0'} stroke={isTrading ? colors.success : colors.earthLight} strokeWidth={isTrading ? "2" : "1"} />
+                        <text x={width / 2} y={height - 12} fill={isTrading ? colors.success : colors.earth} fontSize="14" fontWeight={isTrading ? "600" : "400"} textAnchor="middle">{tradeLabel}</text>
+                    </svg>
+                );
+            };
+
+            // =============================================================================
+            // 3D GRAPH COMPONENT
+            // =============================================================================
+            const Graph3D = ({ scenario }) => {
+                const endBarleyPos = scenario.endBarley / 20;
+                const points = {
+                    startBarley: { x: 0.6, y: 0, z: 0, color: colors.barley, label: '12 Barley' },
+                    wool: { x: 0, y: 0, z: 0.5, color: colors.wool, label: '6 Wool' },
+                    pots: { x: 0, y: 0.7, z: 0, color: colors.pots, label: '4 Pots' },
+                    endBarley: { x: endBarleyPos, y: 0, z: 0, color: scenario.profit > 0 ? colors.profit : colors.barley, label: `${scenario.endBarley} Barley` },
+                };
+
+                const getMovingPoint = () => {
+                    if (step === 0) return points.startBarley;
+                    if (step === 1) {
+                        const from = points.startBarley, to = points.wool;
+                        return { x: from.x + (to.x - from.x) * animProgress, y: from.y + (to.y - from.y) * animProgress, z: from.z + (to.z - from.z) * animProgress, color: animProgress < 0.5 ? colors.barley : colors.wool, label: animProgress < 0.5 ? '12 Barley' : '6 Wool' };
+                    }
+                    if (step === 2) return { ...points.wool, color: colors.wool, label: '6 Wool' };
+                    if (step === 3) {
+                        const from = points.wool, to = points.pots;
+                        return { x: from.x + (to.x - from.x) * animProgress, y: from.y + (to.y - from.y) * animProgress, z: from.z + (to.z - from.z) * animProgress, color: animProgress < 0.5 ? colors.wool : colors.pots, label: animProgress < 0.5 ? '6 Wool' : '4 Pots' };
+                    }
+                    if (step === 4) return { ...points.pots, color: colors.pots, label: '4 Pots' };
+                    if (step === 5) {
+                        const from = points.pots, to = points.endBarley;
+                        return { x: from.x + (to.x - from.x) * animProgress, y: from.y + (to.y - from.y) * animProgress, z: from.z + (to.z - from.z) * animProgress, color: animProgress < 0.5 ? colors.pots : points.endBarley.color, label: animProgress < 0.5 ? '4 Pots' : `${scenario.endBarley} Barley` };
+                    }
+                    return points.endBarley;
+                };
+
+                const project3D = (x, y, z) => {
+                    const scale = 200, centerX = 325, centerY = 220;
+                    const radX = (rotation.x * Math.PI) / 180, radY = (rotation.y * Math.PI) / 180;
+                    let x1 = x * Math.cos(radY) - z * Math.sin(radY);
+                    let z1 = x * Math.sin(radY) + z * Math.cos(radY);
+                    let y1 = y * Math.cos(radX) - z1 * Math.sin(radX);
+                    let z2 = y * Math.sin(radX) + z1 * Math.cos(radX);
+                    const perspective = 1 + z2 * 0.15;
+                    return { x: centerX + x1 * scale / perspective, y: centerY - y1 * scale / perspective };
+                };
+
+                const drawAxis = (endX, endY, endZ, color, label) => {
+                    const origin = project3D(0, 0, 0), end = project3D(endX, endY, endZ), labelPos = project3D(endX * 1.15, endY * 1.15, endZ * 1.15);
+                    const dx = end.x - origin.x, dy = end.y - origin.y, len = Math.sqrt(dx * dx + dy * dy);
+                    if (len < 15) return null;
+                    const nx = dx / len, ny = dy / len;
+                    return (<g key={label}><line x1={origin.x} y1={origin.y} x2={end.x} y2={end.y} stroke={color} strokeWidth="3" strokeOpacity="0.8" /><polygon points={`${end.x},${end.y} ${end.x - nx * 10 - ny * 6},${end.y - ny * 10 + nx * 6} ${end.x - nx * 10 + ny * 6},${end.y - ny * 10 - nx * 6}`} fill={color} opacity="0.8" /><text x={labelPos.x} y={labelPos.y} fill={color} fontSize="14" fontWeight="700" textAnchor="middle" dominantBaseline="middle">{label}</text></g>);
+                };
+
+                const drawCompletedArrow = (from, to, color, show) => {
+                    if (!show) return null;
+                    const p1 = project3D(from.x, from.y, from.z), p2 = project3D(to.x, to.y, to.z);
+                    const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.sqrt(dx * dx + dy * dy), nx = dx / len, ny = dy / len;
+                    return (<g opacity="0.5"><line x1={p1.x + nx * 12} y1={p1.y + ny * 12} x2={p2.x - nx * 12} y2={p2.y - ny * 12} stroke={color} strokeWidth="2.5" strokeDasharray="8,5" /><polygon points={`${p2.x - nx * 12},${p2.y - ny * 12} ${p2.x - nx * 22 - ny * 6},${p2.y - ny * 22 + nx * 6} ${p2.x - nx * 22 + ny * 6},${p2.y - ny * 22 - nx * 6}`} fill={color} /></g>);
+                };
+
+                const drawAnimatingTrail = (from, to, progress, color, show) => {
+                    if (!show) return null;
+                    const p1 = project3D(from.x, from.y, from.z);
+                    const current = { x: from.x + (to.x - from.x) * progress, y: from.y + (to.y - from.y) * progress, z: from.z + (to.z - from.z) * progress };
+                    const p2 = project3D(current.x, current.y, current.z);
+                    return <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={color} strokeWidth="3" strokeOpacity="0.7" strokeLinecap="round" />;
+                };
+
+                const drawStaticMarker = (pt, show) => {
+                    if (!show) return null;
+                    const p = project3D(pt.x, pt.y, pt.z);
+                    return <circle cx={p.x} cy={p.y} r="6" fill={pt.color} opacity="0.3" stroke={pt.color} strokeWidth="1" strokeOpacity="0.5" />;
+                };
+
+                const drawGrid = () => {
+                    const lines = [];
+                    for (let i = 0; i <= 4; i++) {
+                        const t = i / 4;
+                        const p1 = project3D(t, 0, 0), p2 = project3D(t, 0, 1), p3 = project3D(0, 0, t), p4 = project3D(1, 0, t);
+                        lines.push(<line key={`gx${i}`} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={colors.earthLight} strokeWidth="1" strokeOpacity="0.5" />);
+                        lines.push(<line key={`gz${i}`} x1={p3.x} y1={p3.y} x2={p4.x} y2={p4.y} stroke={colors.earthLight} strokeWidth="1" strokeOpacity="0.5" />);
+                    }
+                    return lines;
+                };
+
+                const movingPt = getMovingPoint();
+                const projMoving = project3D(movingPt.x, movingPt.y, movingPt.z);
+                const isComplete = step === 6;
+                const profitColor = scenario.profit > 0 ? colors.profit : colors.earth;
+
+                return (
+                    <svg width={650} height={400} style={{ background: '#fff', borderRadius: '12px', border: `2px solid ${isComplete ? profitColor : colors.earthLight}` }}
+                        onMouseDown={(e) => { e.stopPropagation(); setIsDragging(true); setDragStart({ x: e.clientX, y: e.clientY }); }}
+                        onMouseMove={(e) => { if (!isDragging) return; setRotation({ x: Math.max(-60, Math.min(10, rotation.x + (e.clientY - dragStart.y) * 0.4)), y: rotation.y + (e.clientX - dragStart.x) * 0.4 }); setDragStart({ x: e.clientX, y: e.clientY }); }}
+                        onMouseUp={() => setIsDragging(false)} onMouseLeave={() => setIsDragging(false)}>
+                        {drawGrid()}
+                        {(() => { const o = project3D(0,0,0); return <circle cx={o.x} cy={o.y} r="3" fill={colors.earth} />; })()}
+                        {drawAxis(1, 0, 0, colors.barley, 'Barley')}
+                        {drawAxis(0, 1, 0, colors.pots, 'Pots')}
+                        {drawAxis(0, 0, 1, colors.wool, 'Wool')}
+                        {drawStaticMarker(points.startBarley, step >= 0)}
+                        {drawStaticMarker(points.wool, step >= 2)}
+                        {drawStaticMarker(points.pots, step >= 4)}
+                        {drawCompletedArrow(points.startBarley, points.wool, colors.barley, step >= 2)}
+                        {drawCompletedArrow(points.wool, points.pots, colors.wool, step >= 4)}
+                        {drawCompletedArrow(points.pots, points.endBarley, colors.pots, step >= 6)}
+                        {drawAnimatingTrail(points.startBarley, points.wool, animProgress, colors.barley, step === 1)}
+                        {drawAnimatingTrail(points.wool, points.pots, animProgress, colors.wool, step === 3)}
+                        {drawAnimatingTrail(points.pots, points.endBarley, animProgress, colors.pots, step === 5)}
+                        <g>
+                            {isComplete && <circle cx={projMoving.x} cy={projMoving.y} r="18" fill="none" stroke={profitColor} strokeWidth="2" opacity="0.5"><animate attributeName="r" values="14;22;14" dur="2s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.5;0.2;0.5" dur="2s" repeatCount="indefinite" /></circle>}
+                            <circle cx={projMoving.x} cy={projMoving.y} r={isComplete ? 12 : 10} fill={movingPt.color} stroke="white" strokeWidth="2" />
+                            <rect x={projMoving.x - 45} y={projMoving.y - 35} width="90" height="22" rx="4" fill="white" stroke={movingPt.color} strokeWidth="1.5" />
+                            <text x={projMoving.x} y={projMoving.y - 20} fill={movingPt.color} fontSize="12" fontWeight="600" textAnchor="middle">{movingPt.label}</text>
+                        </g>
+                        {/* Exchange rates box */}
+                        <g transform="translate(20, 20)">
+                            <rect x="0" y="0" width="170" height="115" rx="6" fill="white" stroke={colors.earthLight} />
+                            <text x="85" y="20" fill={colors.primary} fontSize="12" fontWeight="600" textAnchor="middle">Exchange Rates</text>
+                            <line x1="10" y1="28" x2="160" y2="28" stroke={colors.earthLight} />
+                            <g>{step <= 1 && <rect x="8" y="34" width="154" height="22" rx="3" fill="#fef9e7" stroke={colors.barley} strokeWidth="1.5" />}<circle cx="20" cy="46" r="5" fill={colors.barley} /><text x="32" y="50" fill={step <= 1 ? colors.earthDark : colors.earth} fontSize="12" fontWeight={step <= 1 ? "600" : "400"}>2 Barley = 1 Wool</text></g>
+                            <g>{step >= 2 && step <= 3 && <rect x="8" y="56" width="154" height="22" rx="3" fill="#e8f4f8" stroke={colors.wool} strokeWidth="1.5" />}<circle cx="20" cy="68" r="5" fill={colors.wool} /><text x="32" y="72" fill={step >= 2 && step <= 3 ? colors.earthDark : colors.earth} fontSize="12" fontWeight={step >= 2 && step <= 3 ? "600" : "400"}>3 Wool = 2 Pots</text></g>
+                            <g>{step >= 4 && step <= 5 && <rect x="8" y="78" width="154" height="22" rx="3" fill="#fdf2f2" stroke={colors.pots} strokeWidth="1.5" />}<circle cx="20" cy="90" r="5" fill={colors.pots} /><text x="32" y="94" fill={step >= 4 ? colors.earthDark : colors.earth} fontSize="12" fontWeight={step >= 4 && step <= 5 ? "600" : "400"}>{scenario.potsToBarley}</text></g>
+                        </g>
+                        {/* Profit box */}
+                        {isComplete && (
+                            <g transform="translate(20, 310)">
+                                <rect x="0" y="0" width="175" height="65" rx="6" fill={scenario.profit > 0 ? colors.successBg : '#f8f6f0'} stroke={profitColor} strokeWidth="2">{scenario.profit > 0 && <animate attributeName="stroke-opacity" values="1;0.5;1" dur="1.5s" repeatCount="indefinite" />}</rect>
+                                <text x="87" y="24" fill={profitColor} fontSize="13" fontWeight="600" textAnchor="middle">{scenario.profit > 0 ? (scenario.profit === 4 ? 'FREE PROFIT!' : 'REDUCED PROFIT') : 'NO PROFIT'}</text>
+                                <text x="87" y="48" fill={scenario.profit > 0 ? colors.profit : colors.earth} fontSize="17" fontWeight="bold" textAnchor="middle">+{scenario.profit} Barley ({scenario.percent}%)</text>
+                            </g>
+                        )}
+                        <text x="325" y="385" fill={colors.earth} fontSize="11" textAnchor="middle">Click to continue • Drag to rotate</text>
+                    </svg>
+                );
+            };
+
+            // =============================================================================
+            // MESSAGE AND TITLE HELPERS
+            // =============================================================================
+            const getMessage = () => {
+                if (phase === 'trade1') {
+                    if (step === 0) return "Trade 1: Kira has 12 barley. Click to see what she could trade for.";
+                    if (step === 1) return "At a rate of 2 Barley = 1 Wool, her 12 barley could get up to 6 wool. Click to make the trade.";
+                    if (step === 2) return "Trading 12 barley for 6 wool...";
+                    return "She now has 6 wool. Click to continue to Trade 2.";
+                }
+                if (phase === 'trade2') {
+                    if (step === 0) return "Trade 2: Kira has 6 wool. Click to see what she could trade for.";
+                    if (step === 1) return "At a rate of 3 Wool = 2 Pots, her 6 wool could get up to 4 pots. Click to make the trade.";
+                    if (step === 2) return "Trading 6 wool for 4 pots...";
+                    return "She now has 4 pots. Click to continue to Trade 3.";
+                }
+                if (phase === 'trade3') {
+                    if (step === 0) return "Trade 3: Kira has 4 pots. Click to see what she could trade for.";
+                    if (step === 1) return "At a rate of 1 Pot = 4 Barley, her 4 pots could get up to 16 barley. Click to make the trade.";
+                    if (step === 2) return "Trading 4 pots for 16 barley...";
+                    return "She has 16 barley — but she started with only 12! Each trade was fair, yet she gained 4 barley for free.";
+                }
+                if (phase === 'original3d') {
+                    if (step === 0) return "The full cycle in 3D: Starting with 12 barley. Click to replay the trades.";
+                    if (step === 1) return "Trading barley for wool...";
+                    if (step === 2) return "At 6 wool. Click to continue.";
+                    if (step === 3) return "Trading wool for pots...";
+                    if (step === 4) return "At 4 pots. Click to continue.";
+                    if (step === 5) return "Trading pots for barley...";
+                    return "Each trade looked fair — but together they form a cycle that creates free profit. This is arbitrage.";
+                }
+                if (phase === 'reduced3d') {
+                    if (step === 0) return "Same cycle, but with the new rate: 2 Pots = 7 Barley. Click to see what happens.";
+                    if (step === 1) return "Trading barley for wool...";
+                    if (step === 2) return "At 6 wool. Click to continue.";
+                    if (step === 3) return "Trading wool for pots...";
+                    if (step === 4) return "At 4 pots. Click to continue.";
+                    if (step === 5) return "Trading pots for barley at the new rate...";
+                    return "Profit reduced to just 2 barley. The pot seller's adjustment cut the arbitrage in half!";
+                }
+                if (phase === 'zero3d') {
+                    if (step === 0) return "Final equilibrium: 1 Pot = 3 Barley. Click to see the result.";
+                    if (step === 1) return "Trading barley for wool...";
+                    if (step === 2) return "At 6 wool. Click to continue.";
+                    if (step === 3) return "Trading wool for pots...";
+                    if (step === 4) return "At 4 pots. Click to continue.";
+                    if (step === 5) return "Trading pots for barley at equilibrium rate...";
+                    return "She ends with exactly 12 barley — right where she started. No arbitrage remains.";
+                }
+                return "";
+            };
+
+            const getTitle = () => {
+                if (phase === 'trade1') return "Trade 1: Barley → Wool";
+                if (phase === 'trade2') return "Trade 2: Wool → Pots";
+                if (phase === 'trade3') return "Trade 3: Pots → Barley";
+                if (phase === 'original3d') return step === 6 ? "The Arbitrage Revealed" : "The Complete Cycle";
+                if (phase === 'reduced3d') return step === 6 ? "Reduced Arbitrage" : "Adjusted Rates";
+                if (phase === 'zero3d') return step === 6 ? "Equilibrium" : "Equilibrium Rates";
+                return "";
+            };
+
+            const getButtonText = () => {
+                if (phase === 'intro') return "Begin →";
+                if (phase === 'commonStandard') return "See the Full Cycle →";
+                if (phase === 'whyAdjust' || phase === 'continues') return "Continue →";
+                if (phase === 'conventionality') return "Complete →";
+                if (phase === 'zero3d' && step === 6) return "Continue →";
+                if (phase.includes('3d') && step === 6) return "Continue →";
+                if (phase.startsWith('trade')) {
+                    if (step === 0) return "Show Opportunity";
+                    if (step === 1) return "Make Trade";
+                    return "Continue →";
+                }
+                return "Continue →";
+            };
+
+            const isAnimating = animPhase !== 'idle';
+            const canGoBack = getPhaseNumber() > 0 && !isAnimating;
+            const showGraph = phase.startsWith('trade') || phase.includes('3d');
+            const showExplanation = phase === 'whyAdjust' || phase === 'continues';
+
+            // =============================================================================
+            // HEADER COMPONENT
+            // =============================================================================
+            const Header = () => (
+                <div style={{
+                    background: colors.primary,
+                    borderRadius: '12px',
+                    padding: '16px',
+                    marginBottom: '16px',
+                    width: '100%',
+                    maxWidth: '700px'
+                }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div onClick={handleTitleClick} style={{ cursor: 'pointer' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <Zap style={{ width: '16px', height: '16px', color: 'white' }} />
+                                <h1 style={{ fontSize: '18px', fontWeight: 'bold', color: 'white', margin: 0 }}>
+                                    Deep Dive: Arbitrage & Price Adjustment
+                                </h1>
+                            </div>
+                            <p style={{ fontSize: '14px', color: colors.earthLight, marginTop: '4px' }}>
+                                Before the Markets • ~20 min
+                            </p>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            <button
+                                onClick={() => setShowGlossary(true)}
+                                style={{
+                                    padding: '8px',
+                                    borderRadius: '8px',
+                                    border: 'none',
+                                    background: 'rgba(255,255,255,0.1)',
+                                    cursor: 'pointer'
+                                }}
+                                title="Glossary"
+                            >
+                                <Book style={{ width: '20px', height: '20px', color: 'white' }} />
+                            </button>
+                            <button
+                                onClick={handleRestart}
+                                style={{
+                                    padding: '8px',
+                                    borderRadius: '8px',
+                                    border: 'none',
+                                    background: 'rgba(255,255,255,0.1)',
+                                    cursor: 'pointer'
+                                }}
+                                title="Restart"
+                            >
+                                <RefreshCw style={{ width: '20px', height: '20px', color: 'white' }} />
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Progress bar */}
+                    <div style={{ marginTop: '16px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'rgba(255,255,255,0.7)', marginBottom: '4px' }}>
+                            <span>Progress</span>
+                            <span>{progress}%</span>
+                        </div>
+                        <div style={{ height: '8px', borderRadius: '4px', background: 'rgba(255,255,255,0.2)' }}>
+                            <div style={{
+                                height: '100%',
+                                borderRadius: '4px',
+                                background: colors.accent,
+                                width: `${progress}%`,
+                                transition: 'width 0.5s ease'
+                            }} />
+                        </div>
+                    </div>
+
+                    {/* Dev mode */}
+                    {devMode && (
+                        <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)', marginBottom: '8px' }}>Dev Mode: Skip to phase</p>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                                {allPhases.map(p => (
+                                    <button
+                                        key={p}
+                                        onClick={() => { setStep(0); setPhase(p); setAnimProgress(0); setLineProgress(0); }}
+                                        style={{
+                                            padding: '4px 8px',
+                                            borderRadius: '4px',
+                                            border: 'none',
+                                            fontSize: '11px',
+                                            cursor: 'pointer',
+                                            background: phase === p ? 'white' : 'rgba(255,255,255,0.2)',
+                                            color: phase === p ? colors.primary : 'white'
+                                        }}
+                                    >
+                                        {p}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+
+            // =============================================================================
+            // GLOSSARY MODAL
+            // =============================================================================
+            const GlossaryModal = () => (
+                <div style={{
+                    position: 'fixed',
+                    inset: 0,
+                    background: 'rgba(0,0,0,0.5)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '16px',
+                    zIndex: 50
+                }}>
+                    <div style={{
+                        background: 'white',
+                        borderRadius: '12px',
+                        maxWidth: '400px',
+                        width: '100%',
+                        maxHeight: '80vh',
+                        overflow: 'hidden',
+                        display: 'flex',
+                        flexDirection: 'column'
+                    }}>
+                        <div style={{
+                            padding: '16px',
+                            borderBottom: '1px solid #e5e5e5',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center'
+                        }}>
+                            <h3 style={{ fontWeight: 'bold', color: colors.primary, margin: 0 }}>Glossary</h3>
+                            <button
+                                onClick={() => setShowGlossary(false)}
+                                style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#666' }}
+                            >
+                                ×
+                            </button>
+                        </div>
+                        <div style={{ padding: '16px', overflowY: 'auto' }}>
+                            {glossaryTerms.map((item, i) => (
+                                <div key={i} style={{ marginBottom: '12px' }}>
+                                    <p style={{ fontWeight: '600', color: colors.primary, marginBottom: '4px' }}>{item.term}</p>
+                                    <p style={{ color: '#666', fontSize: '14px' }}>{item.definition}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+
+            // =============================================================================
+            // CONTENT SCREENS
+            // =============================================================================
+            const IntroScreen = () => (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: '650px', textAlign: 'center' }}>
+                    <h1 style={{ fontSize: '1.75rem', color: colors.primary, marginBottom: '0.5rem' }}>Three Fair Trades</h1>
+                    <p style={{ fontStyle: 'italic', fontSize: '1.1rem', color: colors.earth, marginBottom: '1.5rem' }}>The Crossing, circa 3500 BCE</p>
+
+                    <div style={{ background: 'white', border: `1px solid ${colors.earthLight}`, borderRadius: '12px', padding: '2rem', marginBottom: '1.5rem', textAlign: 'left', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+                        <p style={{ fontSize: '1.1rem', color: colors.earthDark, marginBottom: '1rem', lineHeight: 1.6 }}>
+                            At a river crossing where traders meet, three goods change hands: <span style={{ color: colors.barley, fontWeight: 600 }}>barley</span>, <span style={{ color: colors.wool, fontWeight: 600 }}>wool</span>, and <span style={{ color: colors.pots, fontWeight: 600 }}>pots</span>. Each pair has its own exchange rate, set by custom and negotiation:
+                        </p>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', margin: '1.25rem 0', padding: '1rem', background: colors.sand, borderRadius: '8px', border: `1px solid ${colors.earthLight}` }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: colors.barley }} />
+                                <span style={{ fontSize: '1.05rem', color: colors.earthDark }}>2 Barley = 1 Wool</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: colors.wool }} />
+                                <span style={{ fontSize: '1.05rem', color: colors.earthDark }}>3 Wool = 2 Pots</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: colors.pots }} />
+                                <span style={{ fontSize: '1.05rem', color: colors.earthDark }}>1 Pot = 4 Barley</span>
+                            </div>
+                        </div>
+
+                        <p style={{ fontSize: '1.1rem', color: colors.earthDark, marginBottom: '1rem', lineHeight: 1.6 }}>
+                            Each rate looks fair on its own. But do they fit together? When rates are expressed in different units — barley per wool, wool per pot, pots per barley — it is hard to tell whether they are consistent.
+                        </p>
+                        <p style={{ fontStyle: 'italic', fontSize: '1.15rem', color: colors.earth, lineHeight: 1.6 }}>
+                            A sharp-eyed trader named Kira has noticed something. She starts with 12 barley and makes three trades — each one perfectly fair by the posted rate. Watch what happens.
+                        </p>
+                    </div>
+                </div>
+            );
+
+            const CommonStandardScreen = () => (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: '650px', textAlign: 'center' }}>
+                    <h1 style={{ fontSize: '1.75rem', color: colors.primary, marginBottom: '0.5rem' }}>The Common Standard</h1>
+                    <p style={{ fontSize: '1rem', color: colors.earth, marginBottom: '1.5rem' }}>How did Kira see what others missed?</p>
+
+                    <div style={{ background: 'white', border: `1px solid ${colors.earthLight}`, borderRadius: '12px', padding: '2rem', marginBottom: '1.5rem', textAlign: 'left', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+                        <p style={{ fontSize: '1.1rem', color: colors.earthDark, marginBottom: '1rem', lineHeight: 1.6 }}>
+                            Kira's trick: express every rate in the same unit. If we state everything in barley:
+                        </p>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', margin: '1rem 0', padding: '1rem', background: colors.sand, borderRadius: '8px', border: `1px solid ${colors.earthLight}` }}>
+                            <span style={{ fontSize: '1rem', color: colors.barley, fontWeight: 600 }}>1 Wool = 2 Barley</span>
+                            <span style={{ fontSize: '1rem', color: colors.barley, fontWeight: 600 }}>1 Pot = 4 Barley</span>
+                        </div>
+
+                        <p style={{ fontSize: '1.1rem', color: colors.earthDark, marginBottom: '1rem', lineHeight: 1.6 }}>
+                            Now look at the wool-to-pots rate. It says 3 wool buys 2 pots. In barley terms:
+                        </p>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', margin: '1rem 0', padding: '1rem', background: colors.successBg, borderRadius: '8px', border: `1px solid ${colors.success}` }}>
+                            <span style={{ fontSize: '1rem', color: colors.earthDark }}>You give: 3 wool = <span style={{ color: colors.barley, fontWeight: 600 }}>6 barley worth</span></span>
+                            <span style={{ fontSize: '1rem', color: colors.earthDark }}>You get: 2 pots = <span style={{ color: colors.profit, fontWeight: 600 }}>8 barley worth</span></span>
+                            <span style={{ fontSize: '1rem', color: colors.profit, fontWeight: 600, marginTop: '0.25rem' }}>Gap: +2 barley of value per trade</span>
+                        </div>
+
+                        <p style={{ fontSize: '1.1rem', color: colors.earthDark, lineHeight: 1.6 }}>
+                            The <em>common standard</em> doesn't change what things can get you. It just lets you see what was always there — a gap, a <em>mispricing</em>, hidden by the fact that rates were in different units. Kira's cycle exploits this gap to turn 12 barley into 16.
+                        </p>
+                    </div>
+
+                    <div style={{ background: '#fef9e7', border: `1px solid ${colors.accent}`, borderRadius: '8px', padding: '0.75rem 1.25rem' }}>
+                        <p style={{ fontStyle: 'italic', fontSize: '1rem', color: colors.earthDark, margin: 0 }}>
+                            Next: see the full cycle in 3D — and watch what happens when other traders catch on.
+                        </p>
+                    </div>
+                </div>
+            );
+
+            const ExplanationScreen = ({ title, subtitle, paragraphs, highlightBox, secondaryBox }) => (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: '650px', textAlign: 'center' }}>
+                    <h1 style={{ fontSize: '1.75rem', color: colors.primary, marginBottom: '0.5rem' }}>{title}</h1>
+                    {subtitle && <p style={{ fontSize: '1rem', color: colors.earth, marginBottom: '1.5rem' }}>{subtitle}</p>}
+                    <div style={{ background: 'white', border: `1px solid ${colors.earthLight}`, borderRadius: '12px', padding: '2rem', marginBottom: '1.5rem', textAlign: 'left', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+                        {paragraphs.map((p, i) => (
+                            <p key={i} style={{ fontSize: '1.1rem', color: colors.earthDark, marginBottom: i < paragraphs.length - 1 ? '1rem' : 0, lineHeight: 1.6 }}>{p}</p>
+                        ))}
+                    </div>
+                    {highlightBox && (
+                        <div style={{ background: highlightBox.bgColor, border: `2px solid ${highlightBox.borderColor}`, borderRadius: '8px', padding: '1rem 1.5rem', marginBottom: '1rem' }}>
+                            <p style={{ fontSize: '1.1rem', color: highlightBox.textColor, margin: 0, fontWeight: '600' }}>{highlightBox.text}</p>
+                        </div>
+                    )}
+                    {secondaryBox && (
+                        <div style={{ background: secondaryBox.bgColor, border: `1px solid ${secondaryBox.borderColor}`, borderRadius: '8px', padding: '0.75rem 1.25rem', marginBottom: '0.5rem' }}>
+                            <p style={{ fontStyle: 'italic', fontSize: '1rem', color: secondaryBox.textColor, margin: 0 }}>{secondaryBox.text}</p>
+                        </div>
+                    )}
+                </div>
+            );
+
+            const ConventionalityScreen = () => (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: '650px', textAlign: 'center' }}>
+                    <h1 style={{ fontSize: '1.75rem', color: colors.primary, marginBottom: '0.5rem' }}>The Lens, Not the Source</h1>
+                    <p style={{ fontSize: '1rem', color: colors.earth, marginBottom: '1.5rem' }}>A final insight about the common standard</p>
+
+                    <div style={{ background: 'white', border: `1px solid ${colors.earthLight}`, borderRadius: '12px', padding: '2rem', marginBottom: '1.5rem', textAlign: 'left', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+                        <p style={{ fontSize: '1.1rem', color: colors.earthDark, marginBottom: '1rem', lineHeight: 1.6 }}>
+                            We used barley as our common standard — but was that necessary? What if we measured everything in wool instead?
+                        </p>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', margin: '1rem 0', padding: '1rem', background: colors.sand, borderRadius: '8px', border: `1px solid ${colors.earthLight}` }}>
+                            <span style={{ fontSize: '1rem', color: colors.wool, fontWeight: 600 }}>1 Barley = 0.5 Wool</span>
+                            <span style={{ fontSize: '1rem', color: colors.wool, fontWeight: 600 }}>1 Pot = 2 Wool (from the barley rate)</span>
+                            <span style={{ fontSize: '1rem', color: colors.wool, fontWeight: 600 }}>1 Pot = 1.5 Wool (from the wool-pot rate)</span>
+                            <span style={{ fontSize: '0.95rem', color: colors.profit, fontWeight: 600, marginTop: '0.25rem' }}>Same gap — different unit, same structure revealed.</span>
+                        </div>
+
+                        <p style={{ fontSize: '1.1rem', color: colors.earthDark, marginBottom: '1rem', lineHeight: 1.6 }}>
+                            The choice of barley as the standard was conventional — a convenience, not a fundamental truth. Any good works as a lens. What matters is having <em>a</em> common standard, not <em>which</em> one.
+                        </p>
+                        <p style={{ fontSize: '1.1rem', color: colors.earthDark, lineHeight: 1.6 }}>
+                            Two ideas work together here. <span style={{ color: colors.primary, fontWeight: 600 }}>Arbitrage</span> is the mechanism — traders exploiting gaps until prices align. The <span style={{ color: colors.accent, fontWeight: 600 }}>common standard</span> is the lens — the tool that makes those gaps visible. The mechanism is real; the lens is chosen.
+                        </p>
+                    </div>
+
+                    <div style={{ background: colors.successBg, border: `1px solid ${colors.success}`, borderRadius: '8px', padding: '0.75rem 1.25rem' }}>
+                        <p style={{ fontStyle: 'italic', fontSize: '1rem', color: colors.earthDark, margin: 0 }}>
+                            Arbitrage knits all the exchange rates together into a consistent structure. The common standard lets you read that structure.
+                        </p>
+                    </div>
+                </div>
+            );
+
+            const CompleteScreen = () => (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: '650px', textAlign: 'center' }}>
+                    <div style={{
+                        background: `linear-gradient(135deg, ${colors.success}22, ${colors.primary}22)`,
+                        borderRadius: '12px',
+                        padding: '2rem',
+                        marginBottom: '1.5rem',
+                        width: '100%'
+                    }}>
+                        <Zap style={{ width: '48px', height: '48px', margin: '0 auto 12px', color: colors.accent }} />
+                        <h1 style={{ fontSize: '1.5rem', color: colors.primary, marginBottom: '0.5rem' }}>Deep Dive Complete!</h1>
+                        <p style={{ color: colors.earthDark }}>You've mastered the mechanics of arbitrage and price adjustment.</p>
+                    </div>
+
+                    <div style={{ background: 'white', border: `1px solid ${colors.earthLight}`, borderRadius: '12px', padding: '1.5rem', marginBottom: '1.5rem', textAlign: 'left', width: '100%' }}>
+                        <h3 style={{ color: colors.primary, marginBottom: '1rem' }}>Key Insights</h3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: colors.success, marginTop: '6px', flexShrink: 0 }} />
+                                <p style={{ color: colors.earthDark, margin: 0 }}><strong>Arbitrage</strong> exploits inconsistent rates to generate profit without adding value.</p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: colors.success, marginTop: '6px', flexShrink: 0 }} />
+                                <p style={{ color: colors.earthDark, margin: 0 }}><strong>Rate adjustment</strong> is the natural response — traders on the losing side change their rates.</p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: colors.success, marginTop: '6px', flexShrink: 0 }} />
+                                <p style={{ color: colors.earthDark, margin: 0 }}><strong>Equilibrium</strong> emerges when no arbitrage profit remains — all rates become consistent.</p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: colors.success, marginTop: '6px', flexShrink: 0 }} />
+                                <p style={{ color: colors.earthDark, margin: 0 }}>The <strong>common standard</strong> is a lens, not a source — any good can reveal the structure.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '12px', width: '100%' }}>
+                        <button
+                            onClick={handleRestart}
+                            style={{
+                                flex: 1,
+                                padding: '12px',
+                                borderRadius: '8px',
+                                border: `2px solid ${colors.earthLight}`,
+                                background: 'white',
+                                color: colors.earthDark,
+                                fontWeight: '600',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px'
+                            }}
+                        >
+                            <RefreshCw style={{ width: '16px', height: '16px' }} />
+                            Restart
+                        </button>
+                        <a
+                            href="../experience-4.html"
+                            style={{
+                                flex: 1,
+                                padding: '12px',
+                                borderRadius: '8px',
+                                border: 'none',
+                                background: colors.primary,
+                                color: 'white',
+                                fontWeight: '600',
+                                cursor: 'pointer',
+                                textDecoration: 'none',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                            }}
+                        >
+                            Back to Experience 4
+                        </a>
+                    </div>
+
+                    <div style={{ marginTop: '16px' }}>
+                        <a href="../experience-5.html" style={{ color: colors.primary, fontSize: '14px' }}>
+                            Continue to Experience 5 →
+                        </a>
+                    </div>
+                </div>
+            );
+
+            // =============================================================================
+            // MAIN RENDER
+            // =============================================================================
+            return (
+                <div style={{
+                    minHeight: '100vh',
+                    background: `linear-gradient(to bottom right, ${colors.sand}, #fff, ${colors.sand})`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    padding: '24px'
+                }}>
+                    <Header />
+
+                    {showGlossary && <GlossaryModal />}
+
+                    {/* Intro screen */}
+                    {phase === 'intro' && <IntroScreen />}
+
+                    {/* Common Standard screen */}
+                    {phase === 'commonStandard' && <CommonStandardScreen />}
+
+                    {/* Conventionality screen */}
+                    {phase === 'conventionality' && <ConventionalityScreen />}
+
+                    {/* Complete screen */}
+                    {phase === 'complete' && <CompleteScreen />}
+
+                    {/* Graph phases */}
+                    {showGraph && !showExplanation && (
+                        <>
+                            <h1 style={{ fontSize: '1.75rem', color: colors.primary, marginBottom: '1rem' }}>{getTitle()}</h1>
+
+                            <div style={{ marginBottom: '1rem', height: '420px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                {phase === 'trade1' && (
+                                    <LargeGraph xLabel="Barley" yLabel="Wool" xColor={colors.barley} yColor={colors.wool} xMax={14} yMax={8}
+                                        startPoint={{ x: 12, y: 0, color: colors.barley, label: '12 Barley' }}
+                                        endPoint={{ x: 0, y: 6, color: colors.wool, label: '6 Wool' }}
+                                        tradeLabel="2 Barley = 1 Wool" slopeLabel="1:2"
+                                        showLine={step >= 1} lineProg={step === 1 ? lineProgress : 1}
+                                        isTrading={step === 2} tradeProg={animProgress} isComplete={step === 3} />
+                                )}
+                                {phase === 'trade2' && (
+                                    <LargeGraph xLabel="Wool" yLabel="Pots" xColor={colors.wool} yColor={colors.pots} xMax={8} yMax={5}
+                                        startPoint={{ x: 6, y: 0, color: colors.wool, label: '6 Wool' }}
+                                        endPoint={{ x: 0, y: 4, color: colors.pots, label: '4 Pots' }}
+                                        tradeLabel="3 Wool = 2 Pots" slopeLabel="2:3"
+                                        showLine={step >= 1} lineProg={step === 1 ? lineProgress : 1}
+                                        isTrading={step === 2} tradeProg={animProgress} isComplete={step === 3} />
+                                )}
+                                {phase === 'trade3' && (
+                                    <LargeGraph xLabel="Pots" yLabel="Barley" xColor={colors.pots} yColor={colors.barley} xMax={5} yMax={20}
+                                        startPoint={{ x: 4, y: 0, color: colors.pots, label: '4 Pots' }}
+                                        endPoint={{ x: 0, y: 16, color: colors.profit, label: '16 Barley' }}
+                                        tradeLabel="1 Pot = 4 Barley" slopeLabel="4:1"
+                                        showLine={step >= 1} lineProg={step === 1 ? lineProgress : 1}
+                                        isTrading={step === 2} tradeProg={animProgress} isComplete={step === 3} />
+                                )}
+                                {(phase === 'original3d' || phase === 'reduced3d' || phase === 'zero3d') && <Graph3D scenario={getScenario()} />}
+                            </div>
+
+                            {/* Message */}
+                            <div style={{ padding: '1rem 1.5rem', background: (phase === 'original3d' && step === 6) ? colors.successBg : (phase === 'trade3' && step === 3) ? colors.successBg : 'white', border: `1px solid ${(phase === 'original3d' && step === 6) ? colors.success : (phase === 'trade3' && step === 3) ? colors.success : colors.earthLight}`, borderRadius: '8px', maxWidth: '600px', textAlign: 'center', marginBottom: '1rem', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
+                                <p style={{ fontSize: '1.05rem', color: (phase === 'trade3' && step === 3) || (phase.includes('3d') && step === 6) ? colors.profit : colors.earthDark, margin: 0, lineHeight: 1.5 }}>{getMessage()}</p>
+                            </div>
+                        </>
+                    )}
+
+                    {/* Why Adjust explanation */}
+                    {phase === 'whyAdjust' && (
+                        <ExplanationScreen
+                            title="Why Prices Adjust"
+                            subtitle="The mechanism that knits rates together"
+                            paragraphs={[
+                                "The trader who exchanges pots for barley is giving away 4 barley for each pot. But Kira keeps coming back, cycling through the market, and walking away with free barley every time.",
+                                "The pot seller is effectively subsidizing the arbitrageur's profit. Every time the cycle completes, the pot seller loses value. Naturally, she decides to offer less barley per pot.",
+                                "But it's not just the pot seller. Any trader along the cycle who is on the losing side of the mispricing has an incentive to adjust. The pressure comes from many directions at once — this is what drives all the rates toward consistency."
+                            ]}
+                            highlightBox={{ text: "New Rate: 2 Pots = 7 Barley", bgColor: '#fef9e7', borderColor: colors.accent, textColor: colors.earthDark }}
+                            secondaryBox={{ text: "Arbitrage: trading through a cycle of exchange rates to exploit a hidden inconsistency for profit.", bgColor: colors.sand, borderColor: colors.earthLight, textColor: colors.earth }}
+                        />
+                    )}
+
+                    {/* Continues explanation */}
+                    {phase === 'continues' && (
+                        <ExplanationScreen
+                            title="The Process Continues"
+                            subtitle="As long as profit exists, pressure remains"
+                            paragraphs={[
+                                "With the adjusted rate, the arbitrage profit dropped from 4 barley to 2 barley. But there's still free profit to be had! Traders will keep cycling as long as the gap exists.",
+                                "The pot seller continues to lose value on every cycle. She has an incentive to keep adjusting her rate until no arbitrage profit remains.",
+                                "This competitive pressure pushes prices toward equilibrium — the point where no trader can profit from cycling through the market. Arbitrage is the force that knits all the exchange rates together into a consistent structure."
+                            ]}
+                            highlightBox={{ text: "Equilibrium Rate: 1 Pot = 3 Barley", bgColor: colors.sand, borderColor: colors.earth, textColor: colors.earthDark }}
+                            secondaryBox={{ text: "At equilibrium: 12 barley → 6 wool → 4 pots → 12 barley. No gap, no profit, no pressure to change.", bgColor: colors.successBg, borderColor: colors.success, textColor: colors.earthDark }}
+                        />
+                    )}
+
+                    {/* Navigation buttons */}
+                    {phase !== 'complete' && (
+                        <div style={{ display: 'flex', gap: '1rem', marginTop: (showExplanation || phase === 'intro' || phase === 'commonStandard' || phase === 'conventionality') ? '1rem' : 0 }}>
+                            {canGoBack && (
+                                <button onClick={handleBack} style={{ padding: '0.75rem 1.5rem', background: 'white', border: `2px solid ${colors.earthLight}`, borderRadius: '8px', color: colors.earth, fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s' }}>
+                                    ← Back
+                                </button>
+                            )}
+                            {!isAnimating && (
+                                <button onClick={handleNext} style={{ padding: '0.75rem 1.5rem', background: colors.primary, border: 'none', borderRadius: '8px', color: 'white', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' }}>
+                                    {getButtonText()}
+                                </button>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<ArbitrageDeepDive />);
+    </script>
+</body>
+</html>

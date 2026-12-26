@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 3: Answering the King | Promises and Payments | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', sans-serif; background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%); min-height: 100vh; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(201,162,39,0); } 50% { box-shadow: 0 0 16px 6px rgba(201,162,39,0.3); } }
+        @keyframes amountDrop { from { opacity: 0; transform: translateY(-12px) scale(0.8); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .amount-drop { animation: amountDrop 0.35s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+/**
+ * Experience 3: Answering the King — MOBILE VERSION
+ * Promises and Payments — The Accounting Time Machine
+ *
+ * Mobile layout features:
+ *   - maxWidth 720px
+ *   - Stacked layouts
+ *   - Mobile padding
+ */
+
+const { useState, useEffect, useRef } = React;
+
+const colors = {
+    primary: '#00356b', primaryLight: '#1a4a7a',
+    sand: '#f5f1e8', sandLight: '#faf8f3',
+    earth: '#8b7355', earthLight: '#d4c4a8', earthDark: '#5c4d3d',
+    accent: '#c9a227', accentWarm: '#d4a84b',
+    textDark: '#2c2416', textMuted: '#6b5d4d',
+    clay: '#c4a574', clayLight: '#e8dcc8', clayDark: '#a08050',
+    success: '#22c55e', successBg: '#f0fdf4',
+    warning: '#f59e0b', warningBg: '#fffbeb',
+    error: '#dc2626', errorBg: '#fef2f2',
+    received: '#0369a1', receivedBg: '#e0f2fe',
+    distributed: '#9a3412', distributedBg: '#fff7ed',
+};
+
+// ─── Sound Functions ────────────────────────────────────────
+const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+const playSuccessTone = () => { try { const ctx = createAudioContext(); [523.25,659.25,783.99].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.1; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.15); o.start(t);o.stop(t+0.25); }); setTimeout(()=>ctx.close(),600); } catch(e){} };
+const playSoftNope = () => { try { const ctx = createAudioContext(); [400,300].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.12; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.12); o.start(t);o.stop(t+0.17); }); setTimeout(()=>ctx.close(),400); } catch(e){} };
+const playBuzzer = () => { try { const ctx = createAudioContext(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=150;o.type='sawtooth'; const t=ctx.currentTime; g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.3); o.start(t);o.stop(t+0.35); setTimeout(()=>ctx.close(),400); } catch(e){} };
+const playContinueClick = () => { try { const ctx = createAudioContext(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=600;o.type='sine'; const t=ctx.currentTime; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.01);g.gain.exponentialRampToValueAtTime(0.01,t+0.08); o.start(t);o.stop(t+0.1); setTimeout(()=>ctx.close(),150); } catch(e){} };
+const playRabbitHoleSound = () => { try { const ctx = createAudioContext(); [392,494,588].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.08; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.2); o.start(t);o.stop(t+0.3); }); setTimeout(()=>ctx.close(),500); } catch(e){} };
+
+// ─── SVG Icons ──────────────────────────────────────────────
+const ChevronRight = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 5l7 7-7 7"/></svg>);
+const ChevronLeft = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 19l-7-7 7-7"/></svg>);
+const BookIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>);
+const RestartIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>);
+const VolumeIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>);
+const VolumeOffIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>);
+const CheckCircleIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>);
+const RabbitIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2 1 2 1"/><path d="M10 3c-.5 2.5-2.5 4-2.5 6 0 1.5 1.5 2 2.5 2s2.5-.5 2.5-2c0-2-2-3.5-2.5-6z"/><path d="M14 3c.5 2.5 2.5 4 2.5 6 0 1.5-1.5 2-2.5 2"/></svg>);
+
+// ─── Glossary ───────────────────────────────────────────────
+const GLOSSARY = [
+    { term: 'Promise', def: 'A commitment to deliver something in the future. Promises can be recorded on tablets just like physical flows.' },
+    { term: 'Receivable', def: 'A promise to receive something in the future. Record promises received on the LEFT. When fulfilled, record on the RIGHT.' },
+    { term: 'Payable', def: 'A promise to deliver something in the future. Record promises made on the RIGHT. When fulfilled, record on the LEFT.' },
+    { term: 'Opposite Sides', def: 'When a promise is fulfilled, two tablets update on opposite sides. One event, two records, opposite columns.' },
+    { term: 'Future Flow', def: 'An obligation that exists only as a commitment, not as a physical movement yet. Promises are future flows.' },
+    { term: 'Accrual', def: 'Recording a transaction when it is earned or owed, not when cash is paid. Promise tablets enable accrual accounting.' },
+];
+
+// ─── Rabbit Holes ───────────────────────────────────────────
+const RABBIT_HOLES = {
+    promisesInDust: {
+        id: 'promisesInDust',
+        title: 'Promises in the Dust',
+        content: [
+            'Thousands of Babylonian promissory tablets survive in museum collections worldwide. The British Museum and Metropolitan Museum hold extensive collections of these ancient financial records.',
+            'A typical promissory note reads something like: "X measures of barley, owed by [debtor] to [creditor], to be repaid at harvest. Before witnesses: [names]. Sealed on [date]."',
+            'Some promissory tablets were kept in sealed clay envelopes. The contract text was repeated on the outside of the envelope. If a dispute arose, the envelope could be broken to reveal the original, tamper-proof inner tablet.',
+            'These are not primitive IOUs. They specified interest rates, collateral, witnesses, and penalties for default. The Babylonian financial system was sophisticated—and it ran entirely on clay.',
+        ],
+    },
+};
+
+// ─── Mobile Styles ──────────────────────────────────────────
+const s = {
+    container: { minHeight: '100vh', background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)` },
+    main: { padding: '20px 16px', maxWidth: '720px', margin: '0 auto' },
+    card: { background: 'white', borderRadius: '14px', padding: '20px', marginBottom: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' },
+    narrativeBlock: { padding: '16px 20px', borderRadius: '14px', borderLeft: `5px solid ${colors.accent}`, background: colors.sand, marginBottom: '16px', fontFamily: "'Cormorant Garamond', serif", fontSize: '18px', lineHeight: 1.7, color: colors.textDark, fontStyle: 'italic' },
+    btn: { padding: '12px 24px', borderRadius: '12px', border: 'none', fontWeight: 600, fontSize: '15px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.2s', width: '100%' },
+    primaryBtn: { background: colors.primary, color: 'white' },
+    hintBox: { padding: '12px 16px', borderRadius: '10px', background: colors.warningBg, marginTop: '12px', fontSize: '14px', color: '#92400e', maxWidth: '100%' },
+    successBox: { padding: '12px 16px', borderRadius: '10px', background: colors.successBg, border: `1px solid ${colors.success}`, marginTop: '12px', fontSize: '14px', color: '#166534', display: 'flex', alignItems: 'center', gap: '8px' },
+    insightBox: { padding: '20px 20px', borderRadius: '14px', border: `2px solid ${colors.accent}`, background: '#fef9e7', marginBottom: '16px', fontSize: '15px', color: colors.earthDark, lineHeight: 1.7 },
+};
+
+// ─── T-Account Component ─────────────────────────────────────
+function TAccount({ title, subtitle, leftHeader, rightHeader, leftItems, rightItems, balance, balanceLabel }) {
+    return (
+        <div style={{ ...s.card, background: colors.clayLight, border: `2px solid ${colors.clayDark}`, marginBottom: '16px' }}>
+            <p style={{ fontWeight: 700, fontSize: '15px', color: colors.earthDark, marginBottom: '4px' }}>{title}</p>
+            {subtitle && <p style={{ fontSize: '12px', color: colors.textMuted, marginBottom: '14px', fontStyle: 'italic' }}>{subtitle}</p>}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px', borderRadius: '8px', overflow: 'hidden', border: `2px solid ${colors.clayDark}` }}>
+                <div style={{ background: colors.receivedBg, padding: '12px', borderRight: `2px solid ${colors.clayDark}` }}>
+                    <p style={{ fontSize: '11px', fontWeight: 700, color: colors.received, marginBottom: '10px', letterSpacing: '1px' }}>{leftHeader}</p>
+                    {leftItems && leftItems.map((item, i) => (
+                        <p key={i} style={{ fontSize: '13px', color: colors.textDark, marginBottom: '4px' }}>{item}</p>
+                    ))}
+                    <p style={{ fontSize: '13px', fontWeight: 700, color: colors.received, borderTop: `2px solid ${colors.received}`, paddingTop: '8px', marginTop: '10px' }}>Total: {leftItems ? leftItems.reduce((sum, item) => {
+                        const match = item.match(/(\d+)$/);
+                        return sum + (match ? parseInt(match[1]) : 0);
+                    }, 0) : 0}</p>
+                </div>
+                <div style={{ background: colors.distributedBg, padding: '12px' }}>
+                    <p style={{ fontSize: '11px', fontWeight: 700, color: colors.distributed, marginBottom: '10px', letterSpacing: '1px' }}>{rightHeader}</p>
+                    {rightItems && rightItems.map((item, i) => (
+                        <p key={i} style={{ fontSize: '13px', color: colors.textDark, marginBottom: '4px' }}>{item}</p>
+                    ))}
+                    <p style={{ fontSize: '13px', fontWeight: 700, color: colors.distributed, borderTop: `2px solid ${colors.distributed}`, paddingTop: '8px', marginTop: '10px' }}>Total: {rightItems ? rightItems.reduce((sum, item) => {
+                        const match = item.match(/(\d+)$/);
+                        return sum + (match ? parseInt(match[1]) : 0);
+                    }, 0) : 0}</p>
+                </div>
+            </div>
+            {balance && <p style={{ fontSize: '13px', fontWeight: 600, color: colors.primary, marginTop: '10px', textAlign: 'center' }}>{balanceLabel}: {balance}</p>}
+        </div>
+    );
+}
+
+// ─── Main Component ─────────────────────────────────────────
+function Experience3Mobile() {
+    const phaseOrder = ['completePicture', 'transfer', 'reflection'];
+    const [phase, setPhase] = useState('completePicture');
+
+    const [showGlossary, setShowGlossary] = useState(false);
+    const [soundEnabled, setSoundEnabled] = useState(true);
+    const [devMode, setDevMode] = useState(false);
+    const [headerClickCount, setHeaderClickCount] = useState(0);
+    const [activeRabbitHole, setActiveRabbitHole] = useState(null);
+    const [exploredRabbitHoles, setExploredRabbitHoles] = useState([]);
+
+    // Phase 2: Transfer question
+    const [q1Answer, setQ1Answer] = useState('');
+    const [q1Submitted, setQ1Submitted] = useState(false);
+    const [q1Attempts, setQ1Attempts] = useState(0);
+
+    // Phase 3: Reflection questions
+    const [q2Answer, setQ2Answer] = useState('');
+    const [q2Submitted, setQ2Submitted] = useState(false);
+    const [q3Answer, setQ3Answer] = useState('');
+    const [q3Submitted, setQ3Submitted] = useState(false);
+
+    const handleHeaderClick = () => {
+        const n = headerClickCount + 1;
+        setHeaderClickCount(n);
+        setTimeout(() => setHeaderClickCount(0), 500);
+        if (n >= 3) { setDevMode(!devMode); setHeaderClickCount(0); }
+    };
+
+    const advancePhase = () => {
+        if (soundEnabled) playContinueClick();
+        const idx = phaseOrder.indexOf(phase);
+        if (idx < phaseOrder.length - 1) {
+            setPhase(phaseOrder[idx + 1]);
+            window.scrollTo(0, 0);
+        }
+    };
+
+    const checkQ1Answer = () => {
+        const lower = q1Answer.toLowerCase();
+        const keywords = ['two', 'record', 'opposite', 'side', 'goods', 'out', 'right', 'receivable', 'left', 'debit', 'credit', 'revenue', 'sales', 'inventory', 'both', 'promise', 'owe'];
+        const found = keywords.filter(k => lower.includes(k)).length;
+        if (found >= 2 || q1Answer.length >= 80) {
+            setQ1Submitted(true);
+            if (soundEnabled) playSuccessTone();
+        } else {
+            const next = q1Attempts + 1;
+            setQ1Attempts(next);
+            if (next >= 3) { if (soundEnabled) playBuzzer(); }
+            else { if (soundEnabled) playSoftNope(); }
+        }
+    };
+
+    const submitQ2 = () => {
+        if (q2Answer.trim().length >= 30) {
+            setQ2Submitted(true);
+            if (soundEnabled) playSuccessTone();
+        }
+    };
+
+    const submitQ3 = () => {
+        if (q3Answer.trim().length >= 30) {
+            setQ3Submitted(true);
+            if (soundEnabled) playSuccessTone();
+        }
+    };
+
+    const handleRabbitHoleClick = (holeId) => {
+        if (soundEnabled) playRabbitHoleSound();
+        setActiveRabbitHole(RABBIT_HOLES[holeId]);
+        if (!exploredRabbitHoles.includes(holeId)) {
+            setExploredRabbitHoles([...exploredRabbitHoles, holeId]);
+        }
+    };
+
+    const handleRestart = () => {
+        setPhase('completePicture');
+        setQ1Answer(''); setQ1Submitted(false); setQ1Attempts(0);
+        setQ2Answer(''); setQ2Submitted(false);
+        setQ3Answer(''); setQ3Submitted(false);
+        window.scrollTo(0, 0);
+    };
+
+    const progress = Math.round(((phaseOrder.indexOf(phase) + 1) / phaseOrder.length) * 100);
+
+    // ─── Phase 1: Complete Picture ──────────────────────────
+    const completePicturePhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                Master Nabu nods with satisfaction. "Now. The king asks: after all promises are kept, what will remain? Before, you could only calculate. Now, you can show him."
+            </div>
+
+            <TAccount
+                title="GRANARY (Current)"
+                leftHeader="RECEIVED"
+                rightHeader="DISTRIBUTED"
+                leftItems={['Balance: 3,000']}
+                rightItems={[]}
+                balance="3,000"
+                balanceLabel="BALANCE"
+            />
+
+            <TAccount
+                title="TAXES PROMISED"
+                subtitle="Promises received by the palace"
+                leftHeader="RECEIVED"
+                rightHeader="SETTLED"
+                leftItems={['Sippar: 200', 'Larsa: 150', 'Nippur: 180']}
+                rightItems={[]}
+                balance="STILL OWED TO PALACE: 530 measures"
+                balanceLabel="STATUS"
+            />
+
+            <TAccount
+                title="WAGES PROMISED"
+                subtitle="Promises made by the palace"
+                leftHeader="PAID"
+                rightHeader="OWED"
+                leftItems={[]}
+                rightItems={['Northern garrison: 120', 'Palace guard: 80']}
+                balance="STILL OWED BY PALACE: 200 measures"
+                balanceLabel="STATUS"
+            />
+
+            <div style={s.narrativeBlock}>
+                "The king can see at a glance: 3,000 measures now, plus 530 promised to us, minus 200 we've promised to others. And as each promise is kept, the tablets will show it {"\u2014"} not as a calculation in someone's head, but as marks on clay that anyone can verify."
+            </div>
+
+            <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>
+                Continue <ChevronRight />
+            </button>
+        </div>
+    );
+
+    // ─── Phase 2: Transfer ──────────────────────────────────
+    const transferPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                Master Nabu looks at you intently. "You have learned this on clay. But this system exists everywhere grain flows. Will it work anywhere else?"
+            </div>
+
+            <div style={s.card}>
+                <p style={{ fontWeight: 600, fontSize: '15px', color: colors.primary, marginBottom: '12px' }}>
+                    A modern company ships products to a customer but won't receive payment for 30 days. Using what you've learned, how would they record this? Think about which 'tablets' update and on which sides.
+                </p>
+                <textarea
+                    value={q1Answer}
+                    onChange={e => setQ1Answer(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && q1Answer.trim().length >= 20) { e.preventDefault(); checkQ1Answer(); }}}
+                    disabled={q1Submitted || q1Attempts >= 3}
+                    placeholder="Think about the product leaving, and the promise of future payment..."
+                    rows={4}
+                    style={{ width: '100%', padding: '12px', fontSize: '15px', border: `2px solid ${colors.earthLight}`, borderRadius: '8px', fontFamily: 'Source Sans 3', resize: 'none', marginBottom: '12px' }} />
+                {!q1Submitted && q1Attempts < 3 && (
+                    <button onClick={checkQ1Answer}
+                        disabled={q1Answer.trim().length < 20}
+                        style={{ padding: '12px 24px', borderRadius: '8px', border: 'none', background: colors.primary, color: 'white', fontWeight: 600, fontSize: '15px', cursor: 'pointer', width: '100%', opacity: q1Answer.trim().length >= 20 ? 1 : 0.5 }}>
+                        Submit
+                    </button>
+                )}
+                {q1Submitted && <div style={s.successBox}><CheckCircleIcon /> Good thinking! You've connected Babylonian clay to modern accounting.</div>}
+                {!q1Submitted && q1Attempts === 1 && (
+                    <div style={s.hintBox}>The product left {"\u2014"} that's like distributing grain. But the company received a promise of future payment...</div>
+                )}
+                {!q1Submitted && q1Attempts === 2 && (
+                    <div style={s.hintBox}>Think about it as two tablets: one for the physical goods, one for the promise of payment. Which side of each?</div>
+                )}
+                {!q1Submitted && q1Attempts >= 3 && (
+                    <div style={{ ...s.hintBox, background: colors.errorBg, color: colors.error }}>
+                        The goods record shows product leaving (RIGHT {"\u2014"} distributed). A new receivable appears (LEFT {"\u2014"} promise received). Two records, opposite sides {"\u2014"} the same discipline you just learned.
+                    </div>
+                )}
+            </div>
+
+            {q1Submitted && (
+                <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                    <div style={s.insightBox}>
+                        <p style={{ fontWeight: 700, color: colors.primary, marginBottom: '12px', fontSize: '16px' }}>The Vocabulary Changes, the Logic Doesn{"\u2019"}t</p>
+                        <p style={{ marginBottom: '10px', fontSize: '14px' }}>
+                            You just mapped Babylonian clay to a modern balance sheet. The labels change {"\u2014"} <strong>Taxes Promised</strong> becomes <strong>Accounts Receivable</strong>, <strong>Wages Promised</strong> becomes <strong>Accounts Payable</strong> {"\u2014"} but the logic is identical.
+                        </p>
+                        <p style={{ fontSize: '14px' }}>
+                            The debit/credit language that confuses every introductory accounting student? It{"\u2019"}s just a formal name for what you{"\u2019"}ve been doing: recording the same event on opposite sides of two records. Left and right on clay. Debit and credit on a ledger. Same discipline, four thousand years apart.
+                        </p>
+                    </div>
+
+                    <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>
+                        Continue <ChevronRight />
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+
+    // ─── Phase 3: Reflection ────────────────────────────────
+    const reflectionPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                Master Nabu sets down his stylus. "This system—these opposite-sides tablets—they have done something remarkable."
+            </div>
+
+            <div style={s.card}>
+                <p style={{ fontWeight: 600, fontSize: '15px', color: colors.primary, marginBottom: '12px' }}>
+                    Before this system, the palace could only look backward {"\u2014"} how much grain do we have? Now it can look forward. Why is this shift {"\u2014"} from tracking the past to anticipating the future {"\u2014"} so important?
+                </p>
+                <textarea
+                    value={q2Answer}
+                    onChange={e => setQ2Answer(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && q2Answer.trim().length >= 30) { e.preventDefault(); submitQ2(); }}}
+                    disabled={q2Submitted}
+                    placeholder="What does it mean for the king to see the future on clay?"
+                    rows={3}
+                    style={{ width: '100%', padding: '12px', fontSize: '15px', border: `2px solid ${colors.earthLight}`, borderRadius: '8px', fontFamily: 'Source Sans 3', resize: 'none', marginBottom: '12px' }} />
+                {!q2Submitted && (
+                    <button onClick={submitQ2}
+                        disabled={q2Answer.trim().length < 30}
+                        style={{ padding: '12px 24px', borderRadius: '8px', border: 'none', background: colors.primary, color: 'white', fontWeight: 600, fontSize: '15px', cursor: 'pointer', width: '100%', opacity: q2Answer.trim().length >= 30 ? 1 : 0.5 }}>
+                        Submit
+                    </button>
+                )}
+                {q2Submitted && <div style={s.successBox}><CheckCircleIcon /> Planning beats reacting. The king learned that on clay.</div>}
+            </div>
+
+            {q2Submitted && (
+                <div style={{ animation: 'fadeIn 0.4s ease-out', marginTop: '16px' }}>
+                    <div style={{ ...s.card, background: colors.warningBg, borderLeft: `5px solid ${colors.warning}` }}>
+                        <p style={{ fontSize: '14px', color: '#92400e', lineHeight: 1.7 }}>
+                            Modern CFOs call this distinction {"\u201C"}cash basis vs. accrual basis.{"\u201D"} A cash-basis company, like the old granary tablet, only sees what has already moved. An accrual-basis company, like the king{"\u2019"}s three-tablet system, sees the full picture {"\u2014"} including commitments that haven{"\u2019"}t settled yet.
+                        </p>
+                    </div>
+
+                    <div style={s.card}>
+                        <p style={{ fontWeight: 600, fontSize: '15px', color: colors.primary, marginBottom: '12px' }}>
+                            Why is it important that fulfilling a promise updates two tablets, not just one?
+                        </p>
+                        <textarea
+                            value={q3Answer}
+                            onChange={e => setQ3Answer(e.target.value)}
+                            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && q3Answer.trim().length >= 30) { e.preventDefault(); submitQ3(); }}}
+                            disabled={q3Submitted}
+                            placeholder="What does the two-tablet system ensure?"
+                            rows={3}
+                            style={{ width: '100%', padding: '12px', fontSize: '15px', border: `2px solid ${colors.earthLight}`, borderRadius: '8px', fontFamily: 'Source Sans 3', resize: 'none', marginBottom: '12px' }} />
+                        {!q3Submitted && (
+                            <button onClick={submitQ3}
+                                disabled={q3Answer.trim().length < 30}
+                                style={{ padding: '12px 24px', borderRadius: '8px', border: 'none', background: colors.primary, color: 'white', fontWeight: 600, fontSize: '15px', cursor: 'pointer', width: '100%', opacity: q3Answer.trim().length >= 30 ? 1 : 0.5 }}>
+                                Submit
+                            </button>
+                        )}
+                        {q3Submitted && <div style={s.successBox}><CheckCircleIcon /> That cross-check is what makes the system trustworthy.</div>}
+                    </div>
+
+                    {q3Submitted && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out', marginTop: '16px' }}>
+                            <div style={{ ...s.card, background: colors.warningBg, borderLeft: `5px solid ${colors.warning}` }}>
+                                <p style={{ fontSize: '14px', color: '#92400e', lineHeight: 1.7 }}>
+                                    This is why auditors exist. Modern companies still use the same principle: independent records that cross-check each other. When accounts receivable says a customer paid but the bank statement disagrees, someone made an error {"\u2014"} or committed fraud. The two-tablet discipline catches both.
+                                </p>
+                            </div>
+
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '16px' }}>
+                                <button onClick={() => handleRabbitHoleClick('promisesInDust')}
+                                    style={{
+                                        display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 16px',
+                                        border: '2px dashed #7c3aed', borderRadius: '10px',
+                                        background: exploredRabbitHoles.includes('promisesInDust') ? '#ede9fe' : 'white',
+                                        color: '#7c3aed', cursor: 'pointer', textAlign: 'left',
+                                        fontFamily: 'Source Sans 3', fontSize: '14px', fontWeight: 500,
+                                    }}>
+                                    <RabbitIcon />
+                                    <span style={{ flex: 1 }}><strong>Rabbit Hole:</strong> Promises in the Dust</span>
+                                    {exploredRabbitHoles.includes('promisesInDust') && <CheckCircleIcon />}
+                                </button>
+                            </div>
+
+                            <button onClick={() => window.location.href = 'reflection.html'}
+                                style={{ ...s.btn, ...s.primaryBtn, marginTop: '16px' }}>
+                                Continue to Reflection <ChevronRight />
+                            </button>
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+
+    // ─── Modals ─────────────────────────────────────────────
+    const glossaryModalJSX = showGlossary && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 1000 }}>
+            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '600px', width: '100%', maxHeight: '80vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+                <div style={{ background: colors.primary, color: 'white', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '16px 16px 0 0' }}>
+                    <strong style={{ fontSize: '18px' }}>Glossary</strong>
+                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: 'white' }}>&times;</button>
+                </div>
+                <div style={{ padding: '20px 24px' }}>
+                    {GLOSSARY.map((item, i) => (
+                        <div key={i} style={{ marginBottom: i < GLOSSARY.length - 1 ? '16px' : 0, paddingBottom: i < GLOSSARY.length - 1 ? '16px' : 0, borderBottom: i < GLOSSARY.length - 1 ? `1px solid ${colors.earthLight}` : 'none' }}>
+                            <p style={{ fontWeight: 700, fontSize: '15px', color: colors.primary, marginBottom: '4px' }}>{item.term}</p>
+                            <p style={{ fontSize: '14px', color: colors.textMuted, lineHeight: 1.5 }}>{item.def}</p>
+                        </div>
+                    ))}
+                </div>
+                <div style={{ padding: '14px 24px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                    <button onClick={() => setShowGlossary(false)} style={{ padding: '10px 24px', borderRadius: '8px', border: 'none', background: colors.primary, color: 'white', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>Close</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    const rabbitHoleModalJSX = activeRabbitHole && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 1001 }}>
+            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '600px', width: '100%', maxHeight: '80vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+                <div style={{ background: '#7c3aed', color: 'white', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '16px 16px 0 0' }}>
+                    <strong style={{ fontSize: '17px' }}>{activeRabbitHole.title}</strong>
+                    <button onClick={() => setActiveRabbitHole(null)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: 'white' }}>&times;</button>
+                </div>
+                <div style={{ padding: '24px' }}>
+                    {activeRabbitHole.content.map((p, i) => (
+                        <p key={i} style={{ fontSize: '15px', lineHeight: 1.7, color: colors.textDark, marginBottom: i < activeRabbitHole.content.length - 1 ? '14px' : 0 }}>{p}</p>
+                    ))}
+                </div>
+                <div style={{ padding: '14px 24px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                    <button onClick={() => setActiveRabbitHole(null)} style={{ padding: '10px 24px', borderRadius: '8px', border: 'none', background: '#7c3aed', color: 'white', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>Back to Experience</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    // ─── Render ─────────────────────────────────────────────
+    return (
+        <div style={s.container}>
+            <header style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '16px 20px', cursor: 'pointer' }}
+                onClick={handleHeaderClick}>
+                <div style={{ maxWidth: '720px', margin: '0 auto' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ flex: 1 }}>
+                            <h1 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '4px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                Experience 3: Answering the King
+                            </h1>
+                            <p style={{ fontSize: '12px', opacity: 0.85 }}>Showing the future on clay</p>
+                        </div>
+                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                            <button onClick={e => { e.stopPropagation(); setSoundEnabled(!soundEnabled); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '6px', borderRadius: '6px', display: 'flex' }}
+                                title={soundEnabled ? 'Mute' : 'Unmute'}>
+                                {soundEnabled ? <VolumeIcon /> : <VolumeOffIcon />}
+                            </button>
+                            <button onClick={e => { e.stopPropagation(); setShowGlossary(true); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '6px 10px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px' }}>
+                                <BookIcon /> Glossary
+                            </button>
+                            <button onClick={e => { e.stopPropagation(); handleRestart(); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '6px', borderRadius: '6px', display: 'flex' }}
+                                title="Restart">
+                                <RestartIcon />
+                            </button>
+                        </div>
+                    </div>
+                    <div style={{ marginTop: '10px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', opacity: 0.7, marginBottom: '4px' }}>
+                            <span>Progress</span><span>{progress}%</span>
+                        </div>
+                        <div style={{ height: '5px', background: 'rgba(255,255,255,0.2)', borderRadius: '3px' }}>
+                            <div style={{ height: '100%', width: `${progress}%`, background: colors.accent, borderRadius: '3px', transition: 'width 0.3s ease' }} />
+                        </div>
+                    </div>
+                    {devMode && (
+                        <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                            <p style={{ fontSize: '10px', opacity: 0.7, marginBottom: '5px' }}>Dev Mode: Skip to phase</p>
+                            <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                                {phaseOrder.map(p => (
+                                    <button key={p} onClick={e => { e.stopPropagation(); setPhase(p); window.scrollTo(0,0); }}
+                                        style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px', border: 'none', background: phase === p ? 'white' : 'rgba(255,255,255,0.2)', color: phase === p ? colors.primary : 'white', cursor: 'pointer' }}>
+                                        {p}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </header>
+
+            <main style={s.main}>
+                {phase === 'completePicture' && completePicturePhaseJSX}
+                {phase === 'transfer' && transferPhaseJSX}
+                {phase === 'reflection' && reflectionPhaseJSX}
+            </main>
+
+            <div style={{ textAlign: 'center', padding: '20px 16px 32px', borderTop: `1px solid ${colors.earthLight}`, maxWidth: '720px', margin: '0 auto' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', fontSize: '13px', flexWrap: 'wrap' }}>
+                    <a href="experience-2.html"
+                        style={{ color: colors.primary, textDecoration: 'none', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <ChevronLeft /> Back to Experience 2
+                    </a>
+                    <span style={{ color: colors.earthLight }}>|</span>
+                    <a href="../../index.html" style={{ color: colors.primary, textDecoration: 'none', fontWeight: 500 }}>
+                        Return to Time Machine
+                    </a>
+                </div>
+            </div>
+
+            {glossaryModalJSX}
+            {rabbitHoleModalJSX}
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Experience3Mobile />);
+    </script>
+</body>
+</html>

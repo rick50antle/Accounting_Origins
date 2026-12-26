@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arrival | Losses That Teach | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            accentWarm: '#d4a84b',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            clay: '#c4a574',
+            clayLight: '#e8dcc8',
+            clayDark: '#a08050',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            error: '#dc2626',
+            errorBg: '#fef2f2',
+        };
+
+        const ScaleIcon = () => (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 2v20M7 7l-5 5h20L17 7" />
+                <path d="M7 17l5 5 5-5" />
+            </svg>
+        );
+
+        const ChevronRight = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        function Arrival() {
+            const [showNote, setShowNote] = useState(false);
+
+            return (
+                <div style={{ maxWidth: '800px', margin: '0 auto', padding: '24px' }}>
+                    {/* Header */}
+                    <header style={{
+                        background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                        color: 'white',
+                        padding: '32px',
+                        borderRadius: '12px',
+                        marginBottom: '32px',
+                        textAlign: 'center'
+                    }}>
+                        <h1 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: '8px', fontFamily: "'Cormorant Garamond', serif" }}>
+                            Losses That Teach
+                        </h1>
+                        <p style={{ fontSize: '1.1rem', opacity: 0.9 }}>
+                            When counts don't match, records become intelligence
+                        </p>
+                    </header>
+
+                    {/* Accounting Connection */}
+                    <section style={{
+                        background: colors.primary,
+                        color: 'white',
+                        padding: '24px',
+                        borderRadius: '12px',
+                        marginBottom: '24px',
+                        display: 'flex',
+                        gap: '16px'
+                    }}>
+                        <div style={{ fontSize: '1.5rem' }}>
+                            <ScaleIcon />
+                        </div>
+                        <div>
+                            <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold', marginBottom: '12px' }}>
+                                Accounting Connection
+                            </h2>
+                            <p style={{ lineHeight: 1.6, opacity: 0.95 }}>
+                                What happens when your records say one thing and reality says another? You could quietly adjust the numbers. Or you could record the difference—and learn from it. Babylonian scribes invented the "Losses" account: a destination that isn't a physical place, but a category. This simple innovation transformed accounting from mere tracking into an analytical tool. Every modern variance report descends from this idea.
+                            </p>
+                        </div>
+                    </section>
+
+                    {/* What You'll Experience */}
+                    <section style={{ marginBottom: '32px' }}>
+                        <h2 style={{
+                            fontSize: '1.25rem',
+                            fontWeight: 'bold',
+                            color: colors.primary,
+                            marginBottom: '16px',
+                            fontFamily: "'Cormorant Garamond', serif"
+                        }}>
+                            What You'll Experience
+                        </h2>
+                        <div style={{ display: 'grid', gap: '12px' }}>
+                            {[
+                                { num: 1, title: 'The Missing Grain', subtitle: 'When counts don\'t match', time: '~8 min' },
+                                { num: 2, title: 'The Temptation', subtitle: 'The easy way out', time: '~7 min' },
+                                { num: 3, title: 'Losses as a Destination', subtitle: 'Recording what you cannot see', time: '~8 min' },
+                                { num: 4, title: 'Patterns in the Gaps', subtitle: 'When losses teach', time: '~10 min' }
+                            ].map((item, idx) => (
+                                <div key={idx} style={{
+                                    background: 'white',
+                                    border: `1px solid ${colors.earthLight}`,
+                                    borderRadius: '8px',
+                                    padding: '16px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '16px'
+                                }}>
+                                    <div style={{
+                                        width: '40px',
+                                        height: '40px',
+                                        borderRadius: '50%',
+                                        background: colors.accent,
+                                        color: 'white',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        fontWeight: 'bold',
+                                        flexShrink: 0
+                                    }}>
+                                        {item.num}
+                                    </div>
+                                    <div style={{ flex: 1 }}>
+                                        <h3 style={{ fontWeight: 'bold', color: colors.textDark, marginBottom: '4px' }}>
+                                            {item.title}
+                                        </h3>
+                                        <p style={{ fontSize: '0.9rem', color: colors.textMuted }}>
+                                            {item.subtitle}
+                                        </p>
+                                    </div>
+                                    <div style={{
+                                        fontSize: '0.85rem',
+                                        color: colors.textMuted,
+                                        whiteSpace: 'nowrap',
+                                        fontWeight: '500'
+                                    }}>
+                                        {item.time}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* Historical Note */}
+                    <section style={{
+                        background: colors.warningBg,
+                        border: `2px solid ${colors.warning}`,
+                        borderRadius: '8px',
+                        overflow: 'hidden',
+                        marginBottom: '32px'
+                    }}>
+                        <button
+                            onClick={() => setShowNote(!showNote)}
+                            style={{
+                                width: '100%',
+                                padding: '16px',
+                                background: 'none',
+                                border: 'none',
+                                textAlign: 'left',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                fontWeight: 'bold',
+                                color: colors.textDark
+                            }}
+                        >
+                            <span>Historical Note</span>
+                            <span style={{ fontSize: '1.2rem' }}>
+                                {showNote ? '−' : '+'}
+                            </span>
+                        </button>
+                        {showNote && (
+                            <div style={{ padding: '16px', borderTop: `1px solid ${colors.warning}`, lineHeight: 1.6 }}>
+                                <p>
+                                    Babylonian scribes did track losses and discrepancies, though we've simplified the process for teaching purposes. The insight that "unexplained differences" should be recorded rather than erased represents a genuine conceptual breakthrough—one that made accounting useful for analysis, not just memory.
+                                </p>
+                            </div>
+                        )}
+                    </section>
+
+                    {/* Narrative */}
+                    <section style={{
+                        background: colors.clay,
+                        padding: '24px',
+                        borderRadius: '8px',
+                        marginBottom: '32px',
+                        border: `2px solid ${colors.clayDark}`
+                    }}>
+                        <p style={{
+                            fontFamily: "'Cormorant Garamond', serif",
+                            fontSize: '1.1rem',
+                            lineHeight: 1.8,
+                            color: colors.textDark,
+                            marginBottom: '16px'
+                        }}>
+                            Harvest season has ended. The granaries are full—or they should be.
+                        </p>
+                        <p style={{
+                            fontFamily: "'Cormorant Garamond', serif",
+                            fontSize: '1.1rem',
+                            lineHeight: 1.8,
+                            color: colors.textDark,
+                            marginBottom: '16px'
+                        }}>
+                            Master Nabu has summoned you for a task that tests every scribe: the annual reconciliation. Your tablets say a certain amount of grain should be in storage. Today you'll count what's actually there.
+                        </p>
+                        <p style={{
+                            fontFamily: "'Cormorant Garamond', serif",
+                            fontSize: '1.1rem',
+                            lineHeight: 1.8,
+                            color: colors.textDark
+                        }}>
+                            What happens when the numbers don't match will teach you something the tablet house never mentioned.
+                        </p>
+                    </section>
+
+                    {/* Ready Button */}
+                    <div style={{ textAlign: 'center', marginBottom: '16px' }}>
+                        <a
+                            href="./experience-1.html"
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '12px',
+                                padding: '16px 32px',
+                                background: colors.primary,
+                                color: 'white',
+                                textDecoration: 'none',
+                                borderRadius: '8px',
+                                fontWeight: 'bold',
+                                fontSize: '1.05rem',
+                                transition: 'all 0.3s ease',
+                                cursor: 'pointer',
+                                border: 'none'
+                            }}
+                            onMouseEnter={(e) => e.target.style.background = colors.primaryLight}
+                            onMouseLeave={(e) => e.target.style.background = colors.primary}
+                        >
+                            Begin <ChevronRight />
+                        </a>
+                    </div>
+
+                    {/* Return to Time Machine */}
+                    <div style={{ textAlign: 'center', marginTop: '24px' }}>
+                        <a
+                            href="../index.html"
+                            style={{
+                                color: colors.primary,
+                                textDecoration: 'none',
+                                fontSize: '0.95rem',
+                                fontWeight: '500'
+                            }}
+                        >
+                            ← Return to Time Machine
+                        </a>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Arrival />);
+    </script>
+</body>
+</html>

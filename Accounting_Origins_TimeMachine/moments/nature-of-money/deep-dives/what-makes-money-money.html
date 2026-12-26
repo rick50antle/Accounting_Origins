@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Dive: What Makes Money Money? | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Color palette
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            deepDive: '#7c3aed',
+            deepDiveBg: '#f5f3ff',
+        };
+
+        // Sound functions
+        const playContinueClick = () => {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 600;
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.1);
+                setTimeout(() => ctx.close(), 150);
+            } catch (e) {}
+        };
+
+        const playSuccessTone = () => {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                [523.25, 659.25, 783.99].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.value = freq;
+                    osc.type = 'sine';
+                    const start = ctx.currentTime + (i * 0.1);
+                    gain.gain.setValueAtTime(0, start);
+                    gain.gain.linearRampToValueAtTime(0.3, start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.01, start + 0.15);
+                    osc.start(start);
+                    osc.stop(start + 0.25);
+                });
+                setTimeout(() => ctx.close(), 600);
+            } catch (e) {}
+        };
+
+        const playSoftNope = () => {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                [400, 300].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.value = freq;
+                    osc.type = 'sine';
+                    const start = ctx.currentTime + (i * 0.12);
+                    gain.gain.setValueAtTime(0, start);
+                    gain.gain.linearRampToValueAtTime(0.2, start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.01, start + 0.12);
+                    osc.start(start);
+                    osc.stop(start + 0.17);
+                });
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) {}
+        };
+
+        // Icons
+        const ChevronRight = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        const DeepDiveIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+        );
+
+        // Main Component
+        function WhatMakesMoneyMoney() {
+            const [phase, setPhase] = useState('intro');
+            const phases = ['intro', 'notJustInformation', 'threeRequirements', 'goldExample', 'digitalExample', 'check', 'complete'];
+            const [fadeIn, setFadeIn] = useState(true);
+
+            // Question state
+            const [answer, setAnswer] = useState('');
+            const [attempts, setAttempts] = useState(0);
+            const [submitted, setSubmitted] = useState(false);
+            const [feedback, setFeedback] = useState('');
+
+            const goToPhase = (newPhase) => {
+                playContinueClick();
+                setFadeIn(false);
+                setTimeout(() => {
+                    setPhase(newPhase);
+                    setAnswer('');
+                    setAttempts(0);
+                    setSubmitted(false);
+                    setFeedback('');
+                    setFadeIn(true);
+                    window.scrollTo(0, 0);
+                }, 200);
+            };
+
+            const getProgress = () => {
+                const idx = phases.indexOf(phase);
+                return Math.round((idx / (phases.length - 1)) * 100);
+            };
+
+            const handleSubmit = (evaluator) => {
+                const result = evaluator(answer);
+                if (result.isCorrect) {
+                    playSuccessTone();
+                    setSubmitted(true);
+                    setFeedback('');
+                } else {
+                    const newAttempts = attempts + 1;
+                    setAttempts(newAttempts);
+                    if (newAttempts >= 3) {
+                        setSubmitted(true);
+                    } else {
+                        playSoftNope();
+                        setFeedback(result.feedback || `Not quite. (${3 - newAttempts} attempts remaining)`);
+                    }
+                }
+            };
+
+            const handleKeyDown = (e, evaluator) => {
+                if (e.key === 'Enter' && !e.shiftKey && answer.trim()) {
+                    e.preventDefault();
+                    handleSubmit(evaluator);
+                }
+            };
+
+            // Styles
+            const styles = {
+                container: { minHeight: '100vh', background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)` },
+                header: { background: `linear-gradient(135deg, ${colors.deepDive} 0%, #6d28d9 100%)`, color: 'white', padding: '16px' },
+                headerContent: { maxWidth: '800px', margin: '0 auto' },
+                headerTitle: { fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '8px' },
+                headerSubtitle: { fontSize: '0.875rem', opacity: 0.85 },
+                progressContainer: { marginTop: '12px' },
+                progressLabel: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.7, marginBottom: '4px' },
+                progressBar: { height: '8px', background: 'rgba(255,255,255,0.2)', borderRadius: '4px', overflow: 'hidden' },
+                progressFill: { height: '100%', background: colors.accent, borderRadius: '4px', transition: 'width 0.3s ease' },
+                main: { maxWidth: '800px', margin: '0 auto', padding: '24px 16px' },
+                card: { background: 'white', borderRadius: '12px', boxShadow: '0 4px 6px rgba(0,0,0,0.05)', border: `1px solid ${colors.earthLight}`, overflow: 'hidden' },
+                narrativeBlock: { padding: '20px', background: colors.sand, borderLeft: `4px solid ${colors.deepDive}`, fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', lineHeight: 1.7, color: colors.textDark, fontStyle: 'italic' },
+                contentBlock: { padding: '24px' },
+                buttonRow: { display: 'flex', gap: '12px', marginTop: '20px' },
+                buttonPrimary: { flex: 1, padding: '14px 20px', background: colors.deepDive, color: 'white', border: 'none', borderRadius: '8px', fontSize: '1rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' },
+                buttonSecondary: { flex: 1, padding: '14px 20px', background: colors.sand, color: colors.earthDark, border: 'none', borderRadius: '8px', fontSize: '1rem', fontWeight: 500, cursor: 'pointer' },
+                input: { width: '100%', padding: '12px', border: `2px solid ${colors.earthLight}`, borderRadius: '8px', fontSize: '1rem', fontFamily: "'Source Sans 3', sans-serif", resize: 'none' },
+                hintBox: { padding: '12px', background: colors.warningBg, borderLeft: `3px solid ${colors.warning}`, borderRadius: '0 8px 8px 0', fontSize: '0.875rem', color: '#92400e', marginTop: '12px' },
+                successBox: { padding: '16px', background: colors.successBg, borderLeft: `4px solid ${colors.success}`, borderRadius: '0 8px 8px 0', marginTop: '16px' },
+                requirementCard: { padding: '16px', borderRadius: '8px', marginBottom: '12px', border: '2px solid' },
+            };
+
+            // Header
+            const Header = () => (
+                <header style={styles.header}>
+                    <div style={styles.headerContent}>
+                        <h1 style={styles.headerTitle}>
+                            <DeepDiveIcon />
+                            Deep Dive: What Makes Money Money?
+                        </h1>
+                        <p style={styles.headerSubtitle}>Beyond "information" — the three requirements</p>
+                        <div style={styles.progressContainer}>
+                            <div style={styles.progressLabel}><span>Progress</span><span>{getProgress()}%</span></div>
+                            <div style={styles.progressBar}><div style={{ ...styles.progressFill, width: `${getProgress()}%` }} /></div>
+                        </div>
+                    </div>
+                </header>
+            );
+
+            // Render phases
+            const renderPhase = () => {
+                switch (phase) {
+                    case 'intro':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={{ padding: '24px', background: `linear-gradient(135deg, ${colors.deepDive} 0%, #6d28d9 100%)`, color: 'white' }}>
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '8px' }}>A Deeper Question</h2>
+                                    <p style={{ opacity: 0.9 }}>Is money just information?</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        We've been saying that money carries information about exchange value — and that's true. But if money were <em>only</em> information, then a piece of paper with "1 gold coin" written on it would be money.
+                                    </p>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        Clearly, that's not enough.
+                                    </p>
+                                    <div style={{ padding: '16px', background: colors.deepDiveBg, borderLeft: `4px solid ${colors.deepDive}`, borderRadius: '0 8px 8px 0', marginBottom: '16px' }}>
+                                        <p style={{ fontWeight: 600, color: colors.deepDive }}>
+                                            What else does something need to function as money?
+                                        </p>
+                                    </div>
+                                    <button onClick={() => goToPhase('notJustInformation')} style={styles.buttonPrimary}>
+                                        Explore <ChevronRight />
+                                    </button>
+                                </div>
+                            </div>
+                        );
+
+                    case 'notJustInformation':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>A ledger entry that says "100 gold" is information. But can you spend it?</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        Think about what happens when you use money:
+                                    </p>
+
+                                    <div style={{ padding: '16px', background: colors.sand, borderRadius: '8px', marginBottom: '16px' }}>
+                                        <p style={{ marginBottom: '12px', color: colors.textDark }}>
+                                            <strong>1.</strong> You have something that represents purchasing power — it <em>encodes</em> what you can buy.
+                                        </p>
+                                        <p style={{ marginBottom: '12px', color: colors.textDark }}>
+                                            <strong>2.</strong> That something can <em>move</em> from you to someone else — physically, electronically, by record.
+                                        </p>
+                                        <p style={{ color: colors.textDark }}>
+                                            <strong>3.</strong> The recipient <em>accepts</em> it — they believe it will work when they want to spend it.
+                                        </p>
+                                    </div>
+
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        Information alone doesn't do all three. A photograph of gold coins carries information, but you can't transfer purchasing power with it. A rumor about your creditworthiness is information, but merchants won't accept it as payment.
+                                    </p>
+
+                                    <div style={styles.buttonRow}>
+                                        <button onClick={() => goToPhase('intro')} style={styles.buttonSecondary}>Back</button>
+                                        <button onClick={() => goToPhase('threeRequirements')} style={styles.buttonPrimary}>
+                                            The Three Requirements <ChevronRight />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    case 'threeRequirements':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>Information + Transferability + Acceptance</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={{ marginBottom: '20px', lineHeight: 1.7, color: colors.textDark }}>
+                                        For something to function as money, it must satisfy all three requirements:
+                                    </p>
+
+                                    <div style={{ ...styles.requirementCard, borderColor: colors.deepDive, background: colors.deepDiveBg }}>
+                                        <h3 style={{ fontWeight: 'bold', color: colors.deepDive, marginBottom: '8px' }}>
+                                            1. Encodes Information
+                                        </h3>
+                                        <p style={{ color: colors.textDark, fontSize: '0.95rem' }}>
+                                            It represents purchasing power — a claim on goods and services. The "how much" is embedded in the money itself (a 10 coin, a $20 bill, a balance of 500).
+                                        </p>
+                                    </div>
+
+                                    <div style={{ ...styles.requirementCard, borderColor: colors.accent, background: '#fffbeb' }}>
+                                        <h3 style={{ fontWeight: 'bold', color: '#b45309', marginBottom: '8px' }}>
+                                            2. Transferable
+                                        </h3>
+                                        <p style={{ color: colors.textDark, fontSize: '0.95rem' }}>
+                                            It can move from one party to another. Gold moves from purse to purse. Paper currency changes hands. Digital money updates ledger entries. Without transfer, there's no payment.
+                                        </p>
+                                    </div>
+
+                                    <div style={{ ...styles.requirementCard, borderColor: colors.success, background: colors.successBg }}>
+                                        <h3 style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>
+                                            3. Accepted
+                                        </h3>
+                                        <p style={{ color: colors.textDark, fontSize: '0.95rem' }}>
+                                            Recipients believe it carries what it claims. They trust it will work when they want to spend it. Without acceptance, the transfer is meaningless.
+                                        </p>
+                                    </div>
+
+                                    <div style={{ padding: '16px', background: colors.sand, borderRadius: '8px', marginTop: '16px' }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.earthDark, marginBottom: '8px' }}>
+                                            The equation:
+                                        </p>
+                                        <p style={{ fontSize: '1.1rem', color: colors.textDark, textAlign: 'center', fontWeight: 500 }}>
+                                            Money = Information + Transferability + Acceptance
+                                        </p>
+                                    </div>
+
+                                    <div style={styles.buttonRow}>
+                                        <button onClick={() => goToPhase('notJustInformation')} style={styles.buttonSecondary}>Back</button>
+                                        <button onClick={() => goToPhase('goldExample')} style={styles.buttonPrimary}>
+                                            See It in Action <ChevronRight />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    case 'goldExample':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>How does gold satisfy all three requirements?</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={{ display: 'grid', gap: '12px', marginBottom: '20px' }}>
+                                        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                            <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: colors.deepDiveBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: colors.deepDive, fontWeight: 'bold' }}>1</div>
+                                            <div>
+                                                <p style={{ fontWeight: 600, color: colors.textDark }}>Information</p>
+                                                <p style={{ color: colors.textMuted, fontSize: '0.9rem' }}>
+                                                    Weight encodes value. 10 grams of gold represents a specific purchasing power. The information is intrinsic — you can weigh it.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                            <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#fffbeb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#b45309', fontWeight: 'bold' }}>2</div>
+                                            <div>
+                                                <p style={{ fontWeight: 600, color: colors.textDark }}>Transferability</p>
+                                                <p style={{ color: colors.textMuted, fontSize: '0.9rem' }}>
+                                                    Physical handoff. Gold moves from your purse to the merchant's. No third party needed. The transfer is direct and complete.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                            <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: colors.successBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#166534', fontWeight: 'bold' }}>3</div>
+                                            <div>
+                                                <p style={{ fontWeight: 600, color: colors.textDark }}>Acceptance</p>
+                                                <p style={{ color: colors.textMuted, fontSize: '0.9rem' }}>
+                                                    Universal recognition. Merchants accept gold because they know others will accept it. Verified by weight, color, and tests like biting or acid.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ padding: '16px', background: colors.sand, borderRadius: '8px' }}>
+                                        <p style={{ color: colors.textDark, lineHeight: 1.7 }}>
+                                            Gold works as money because all three requirements align naturally. The same physical object that carries the information also transfers and is recognized.
+                                        </p>
+                                    </div>
+
+                                    <div style={styles.buttonRow}>
+                                        <button onClick={() => goToPhase('threeRequirements')} style={styles.buttonSecondary}>Back</button>
+                                        <button onClick={() => goToPhase('digitalExample')} style={styles.buttonPrimary}>
+                                            What About Digital? <ChevronRight />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    case 'digitalExample':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>How does digital money satisfy the same three requirements — without physical substance?</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={{ display: 'grid', gap: '12px', marginBottom: '20px' }}>
+                                        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                            <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: colors.deepDiveBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: colors.deepDive, fontWeight: 'bold' }}>1</div>
+                                            <div>
+                                                <p style={{ fontWeight: 600, color: colors.textDark }}>Information</p>
+                                                <p style={{ color: colors.textMuted, fontSize: '0.9rem' }}>
+                                                    A number in a ledger. Your bank balance says "$500" — that number encodes your purchasing power. Pure information, no physical form.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                            <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#fffbeb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#b45309', fontWeight: 'bold' }}>2</div>
+                                            <div>
+                                                <p style={{ fontWeight: 600, color: colors.textDark }}>Transferability</p>
+                                                <p style={{ color: colors.textMuted, fontSize: '0.9rem' }}>
+                                                    Ledger update. Your balance decreases; the merchant's increases. The transfer happens by changing records, not moving substance.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                            <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: colors.successBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#166534', fontWeight: 'bold' }}>3</div>
+                                            <div>
+                                                <p style={{ fontWeight: 600, color: colors.textDark }}>Acceptance</p>
+                                                <p style={{ color: colors.textMuted, fontSize: '0.9rem' }}>
+                                                    Institutional trust. Merchants accept digital payment because they trust the bank (or network) will honor it. Acceptance rests on the institution, not the substance.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ padding: '16px', background: colors.deepDiveBg, borderLeft: `4px solid ${colors.deepDive}`, borderRadius: '0 8px 8px 0', marginBottom: '16px' }}>
+                                        <p style={{ fontWeight: 600, color: colors.deepDive, marginBottom: '8px' }}>The key insight:</p>
+                                        <p style={{ color: colors.textDark }}>
+                                            Digital money still needs all three requirements. The difference is <em>how</em> each requirement is satisfied — through institutions and cryptography instead of physical properties.
+                                        </p>
+                                    </div>
+
+                                    <div style={{ padding: '16px', background: colors.sand, borderRadius: '8px' }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.earthDark, marginBottom: '8px' }}>Cryptocurrency twist:</p>
+                                        <p style={{ color: colors.textDark, fontSize: '0.95rem' }}>
+                                            Bitcoin satisfies transferability through cryptographic proof rather than institutional authority. The ledger is distributed — no single party controls it. But it still needs acceptance: people must believe the network will honor the transfer.
+                                        </p>
+                                    </div>
+
+                                    <div style={styles.buttonRow}>
+                                        <button onClick={() => goToPhase('goldExample')} style={styles.buttonSecondary}>Back</button>
+                                        <button onClick={() => goToPhase('check')} style={styles.buttonPrimary}>
+                                            Check Understanding <ChevronRight />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    case 'check':
+                        const evaluator = (a) => {
+                            const lower = a.toLowerCase();
+                            // Looking for mention of transfer/transferability, or acceptance/accept/trust
+                            const hasTransfer = lower.includes('transfer') || lower.includes('move') || lower.includes('hand') || lower.includes('give') || lower.includes('send');
+                            const hasAcceptance = lower.includes('accept') || lower.includes('trust') || lower.includes('believ') || lower.includes('recogni');
+                            if (hasTransfer || hasAcceptance) {
+                                return { isCorrect: true };
+                            }
+                            return { isCorrect: false, feedback: 'Think about what else is needed beyond just encoding information.' };
+                        };
+
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.contentBlock}>
+                                    <h2 style={{ fontWeight: 'bold', color: colors.deepDive, marginBottom: '16px' }}>Quick Check</h2>
+
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        A ledger in ancient Mesopotamia records: "Merchant Enki owes Farmer Abzu 10 sila of barley."
+                                    </p>
+                                    <p style={{ marginBottom: '20px', fontWeight: 500, color: colors.earthDark }}>
+                                        This ledger entry encodes information about value. Why isn't the entry itself "money"? What's missing?
+                                    </p>
+
+                                    {!submitted ? (
+                                        <>
+                                            <textarea
+                                                value={answer}
+                                                onChange={(e) => setAnswer(e.target.value)}
+                                                onKeyDown={(e) => handleKeyDown(e, evaluator)}
+                                                placeholder="Your answer..."
+                                                rows={3}
+                                                style={styles.input}
+                                            />
+                                            {attempts > 0 && (
+                                                <div style={styles.hintBox}>
+                                                    <p>Can Abzu walk into a shop and give the merchant this ledger entry? Will the shopkeeper accept it?</p>
+                                                </div>
+                                            )}
+                                            {feedback && <div style={styles.hintBox}>{feedback}</div>}
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('digitalExample')} style={styles.buttonSecondary}>Back</button>
+                                                <button
+                                                    onClick={() => handleSubmit(evaluator)}
+                                                    disabled={!answer.trim()}
+                                                    style={{ ...styles.buttonPrimary, opacity: answer.trim() ? 1 : 0.5 }}
+                                                >
+                                                    Submit
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div style={styles.successBox}>
+                                            <p style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>Exactly!</p>
+                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                                The ledger entry encodes information, but it lacks <strong>transferability</strong> (Abzu can't "spend" the entry at a shop) and <strong>acceptance</strong> (a third party won't accept it as payment — they'd need to verify it, collect from Enki, etc.).
+                                            </p>
+                                            <p style={{ color: colors.textMuted, fontSize: '0.875rem' }}>
+                                                This is why money evolved: it packages information, transferability, and acceptance into a single usable form.
+                                            </p>
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('check')} style={styles.buttonSecondary}>Back</button>
+                                                <button onClick={() => { playSuccessTone(); goToPhase('complete'); }} style={styles.buttonPrimary}>
+                                                    Complete <ChevronRight />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+
+                    case 'complete':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={{ padding: '24px', background: `linear-gradient(135deg, ${colors.deepDive} 0%, #6d28d9 100%)`, color: 'white', textAlign: 'center' }}>
+                                    <div style={{ fontSize: '2.5rem', marginBottom: '8px' }}>Deep Dive Complete</div>
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '8px' }}>What Makes Money Money?</h2>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={{ padding: '16px', background: colors.deepDiveBg, borderLeft: `4px solid ${colors.deepDive}`, borderRadius: '0 8px 8px 0', marginBottom: '20px' }}>
+                                        <h3 style={{ fontWeight: 'bold', color: colors.deepDive, marginBottom: '12px' }}>Key Takeaway</h3>
+                                        <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                            Money isn't just information. It's:
+                                        </p>
+                                        <div style={{ padding: '12px', background: 'white', borderRadius: '8px' }}>
+                                            <p style={{ fontSize: '1rem', fontWeight: 500, color: colors.textDark, marginBottom: '8px' }}>
+                                                <span style={{ color: colors.deepDive }}>Information</span> — encodes purchasing power
+                                            </p>
+                                            <p style={{ fontSize: '1rem', fontWeight: 500, color: colors.textDark, marginBottom: '8px' }}>
+                                                <span style={{ color: '#b45309' }}>+ Transferability</span> — can move between parties
+                                            </p>
+                                            <p style={{ fontSize: '1rem', fontWeight: 500, color: colors.textDark }}>
+                                                <span style={{ color: '#166534' }}>+ Acceptance</span> — recipients trust it
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ padding: '16px', background: colors.sand, borderRadius: '8px', marginBottom: '20px' }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.earthDark, marginBottom: '8px' }}>The evolution of money is the evolution of how these three requirements are satisfied:</p>
+                                        <ul style={{ paddingLeft: '20px', color: colors.textDark, fontSize: '0.95rem' }}>
+                                            <li style={{ marginBottom: '4px' }}><strong>Gold:</strong> physical weight, physical handoff, universal recognition</li>
+                                            <li style={{ marginBottom: '4px' }}><strong>Paper:</strong> printed number, physical handoff, institutional backing</li>
+                                            <li style={{ marginBottom: '4px' }}><strong>Digital:</strong> ledger entry, record update, institutional trust</li>
+                                            <li><strong>Crypto:</strong> ledger entry, cryptographic proof, network consensus</li>
+                                        </ul>
+                                    </div>
+
+                                    <a href="../experience-5.html" style={{
+                                        display: 'block',
+                                        padding: '14px 20px',
+                                        background: colors.deepDive,
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: '8px',
+                                        fontSize: '1rem',
+                                        fontWeight: 600,
+                                        textDecoration: 'none',
+                                        textAlign: 'center',
+                                    }}>
+                                        Return to The Nature of Money
+                                    </a>
+                                </div>
+                            </div>
+                        );
+
+                    default:
+                        return null;
+                }
+            };
+
+            return (
+                <div style={styles.container}>
+                    <Header />
+                    <main style={styles.main}>{renderPhase()}</main>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<WhatMakesMoneyMoney />);
+    </script>
+</body>
+</html>

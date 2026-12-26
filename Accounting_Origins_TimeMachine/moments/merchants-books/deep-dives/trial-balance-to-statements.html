@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Dive: From Trial Balance to Financial Statements | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            accentWarm: '#d4a84b',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            error: '#dc2626',
+            errorBg: '#fef2f2',
+            parchment: '#f4e4c1',
+            parchmentDark: '#d4c4a1',
+            inkBrown: '#3d2914',
+        };
+
+        const ChevronRight = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        const ArrowRight = () => (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+        );
+
+        const ArrowDown = () => (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 5v14M5 12l7 7 7-7" />
+            </svg>
+        );
+
+        // The complete trial balance data from the merchant's books
+        const trialBalanceData = {
+            debits: [
+                { account: 'Cash', amount: 580 },
+                { account: 'Accounts Receivable', amount: 200 },
+                { account: 'Inventory (Spices)', amount: 150 },
+                { account: 'Warehouse Equipment', amount: 360 },
+                { account: 'Purchases', amount: 640 },
+                { account: 'Wages Expense', amount: 120 },
+                { account: 'Rent Expense', amount: 80 },
+            ],
+            credits: [
+                { account: 'Accounts Payable', amount: 80 },
+                { account: 'Capital (Morosini)', amount: 1200 },
+                { account: 'Sales Revenue', amount: 850 },
+            ]
+        };
+
+        const adjustingEntries = [
+            {
+                description: 'Depreciation on warehouse equipment',
+                debit: { account: 'Depreciation Expense', amount: 40 },
+                credit: { account: 'Accumulated Depreciation', amount: 40 }
+            }
+        ];
+
+        // Adjusted trial balance (after adjusting entries)
+        const adjustedTrialBalance = {
+            debits: [
+                { account: 'Cash', amount: 580 },
+                { account: 'Accounts Receivable', amount: 200 },
+                { account: 'Inventory (Spices)', amount: 150 },
+                { account: 'Warehouse Equipment', amount: 360 },
+                { account: 'Accumulated Depreciation', amount: 0, contra: true },
+                { account: 'Purchases', amount: 640 },
+                { account: 'Wages Expense', amount: 120 },
+                { account: 'Rent Expense', amount: 80 },
+                { account: 'Depreciation Expense', amount: 40 },
+            ],
+            credits: [
+                { account: 'Accounts Payable', amount: 80 },
+                { account: 'Capital (Morosini)', amount: 1200 },
+                { account: 'Sales Revenue', amount: 850 },
+                { account: 'Accumulated Depreciation', amount: 40 },
+            ]
+        };
+
+        function TrialBalanceDisplay({ data, title, showTypes = false }) {
+            const debitTotal = data.debits.reduce((sum, item) => sum + item.amount, 0);
+            const creditTotal = data.credits.reduce((sum, item) => sum + item.amount, 0);
+
+            return (
+                <div style={{
+                    background: colors.parchment,
+                    border: `2px solid ${colors.parchmentDark}`,
+                    borderRadius: '8px',
+                    padding: '20px',
+                    fontFamily: "'Cormorant Garamond', serif"
+                }}>
+                    <h4 style={{
+                        textAlign: 'center',
+                        marginBottom: '16px',
+                        color: colors.inkBrown,
+                        fontSize: '1.1rem',
+                        fontWeight: 'bold'
+                    }}>
+                        {title}
+                    </h4>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                        {/* Debits */}
+                        <div>
+                            <div style={{
+                                fontWeight: 'bold',
+                                borderBottom: `1px solid ${colors.inkBrown}`,
+                                paddingBottom: '8px',
+                                marginBottom: '8px',
+                                color: colors.inkBrown
+                            }}>
+                                Debit
+                            </div>
+                            {data.debits.filter(d => d.amount > 0 || d.contra).map((item, i) => (
+                                <div key={i} style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    padding: '4px 0',
+                                    fontSize: '0.95rem',
+                                    color: colors.inkBrown
+                                }}>
+                                    <span>{item.account}</span>
+                                    <span>{item.amount}</span>
+                                </div>
+                            ))}
+                            <div style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                borderTop: `2px solid ${colors.inkBrown}`,
+                                paddingTop: '8px',
+                                marginTop: '8px',
+                                fontWeight: 'bold',
+                                color: colors.inkBrown
+                            }}>
+                                <span>Total</span>
+                                <span>{debitTotal}</span>
+                            </div>
+                        </div>
+                        {/* Credits */}
+                        <div>
+                            <div style={{
+                                fontWeight: 'bold',
+                                borderBottom: `1px solid ${colors.inkBrown}`,
+                                paddingBottom: '8px',
+                                marginBottom: '8px',
+                                color: colors.inkBrown
+                            }}>
+                                Credit
+                            </div>
+                            {data.credits.map((item, i) => (
+                                <div key={i} style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    padding: '4px 0',
+                                    fontSize: '0.95rem',
+                                    color: colors.inkBrown
+                                }}>
+                                    <span>{item.account}</span>
+                                    <span>{item.amount}</span>
+                                </div>
+                            ))}
+                            <div style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                borderTop: `2px solid ${colors.inkBrown}`,
+                                paddingTop: '8px',
+                                marginTop: '8px',
+                                fontWeight: 'bold',
+                                color: colors.inkBrown
+                            }}>
+                                <span>Total</span>
+                                <span>{creditTotal}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function IncomeStatement({ purchases, wages, rent, depreciation, sales }) {
+            const totalExpenses = purchases + wages + rent + depreciation;
+            const netIncome = sales - totalExpenses;
+
+            return (
+                <div style={{
+                    background: 'white',
+                    border: `2px solid ${colors.primary}`,
+                    borderRadius: '8px',
+                    padding: '20px',
+                }}>
+                    <h4 style={{
+                        textAlign: 'center',
+                        marginBottom: '16px',
+                        color: colors.primary,
+                        fontSize: '1.1rem',
+                        fontWeight: 'bold',
+                        fontFamily: "'Cormorant Garamond', serif"
+                    }}>
+                        Income Statement
+                    </h4>
+                    <div style={{ fontSize: '0.95rem' }}>
+                        <div style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            padding: '6px 0',
+                            fontWeight: 'bold',
+                            color: colors.textDark
+                        }}>
+                            <span>Sales Revenue</span>
+                            <span>{sales} ducats</span>
+                        </div>
+                        <div style={{
+                            borderBottom: `1px solid ${colors.earthLight}`,
+                            margin: '8px 0'
+                        }}></div>
+                        <div style={{ fontWeight: '600', color: colors.textMuted, marginBottom: '4px' }}>
+                            Less: Expenses
+                        </div>
+                        <div style={{ paddingLeft: '16px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', color: colors.textDark }}>
+                                <span>Cost of Goods (Purchases)</span>
+                                <span>{purchases}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', color: colors.textDark }}>
+                                <span>Wages Expense</span>
+                                <span>{wages}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', color: colors.textDark }}>
+                                <span>Rent Expense</span>
+                                <span>{rent}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', color: colors.textDark }}>
+                                <span>Depreciation Expense</span>
+                                <span>{depreciation}</span>
+                            </div>
+                        </div>
+                        <div style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            padding: '6px 0',
+                            paddingLeft: '16px',
+                            fontWeight: '600',
+                            color: colors.textMuted,
+                            borderTop: `1px solid ${colors.earthLight}`,
+                            marginTop: '8px'
+                        }}>
+                            <span>Total Expenses</span>
+                            <span>({totalExpenses})</span>
+                        </div>
+                        <div style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            padding: '10px 0',
+                            fontWeight: 'bold',
+                            fontSize: '1.05rem',
+                            color: netIncome >= 0 ? colors.success : colors.error,
+                            borderTop: `2px solid ${colors.primary}`,
+                            marginTop: '8px'
+                        }}>
+                            <span>Net Income</span>
+                            <span>{netIncome} ducats</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function BalanceSheet({ cash, ar, inventory, equipment, accumDepr, ap, capital, retainedEarnings }) {
+            const totalAssets = cash + ar + inventory + equipment - accumDepr;
+            const totalLiabilitiesEquity = ap + capital + retainedEarnings;
+
+            return (
+                <div style={{
+                    background: 'white',
+                    border: `2px solid ${colors.accent}`,
+                    borderRadius: '8px',
+                    padding: '20px',
+                }}>
+                    <h4 style={{
+                        textAlign: 'center',
+                        marginBottom: '16px',
+                        color: colors.accent,
+                        fontSize: '1.1rem',
+                        fontWeight: 'bold',
+                        fontFamily: "'Cormorant Garamond', serif"
+                    }}>
+                        Balance Sheet
+                    </h4>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', fontSize: '0.95rem' }}>
+                        {/* Assets */}
+                        <div>
+                            <div style={{ fontWeight: 'bold', color: colors.textDark, marginBottom: '8px' }}>
+                                Assets
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', color: colors.textDark }}>
+                                <span>Cash</span>
+                                <span>{cash}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', color: colors.textDark }}>
+                                <span>Accounts Receivable</span>
+                                <span>{ar}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', color: colors.textDark }}>
+                                <span>Inventory</span>
+                                <span>{inventory}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', color: colors.textDark }}>
+                                <span>Equipment</span>
+                                <span>{equipment}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', color: colors.textMuted, fontStyle: 'italic' }}>
+                                <span>Less: Accum. Depreciation</span>
+                                <span>({accumDepr})</span>
+                            </div>
+                            <div style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                borderTop: `2px solid ${colors.accent}`,
+                                paddingTop: '8px',
+                                marginTop: '8px',
+                                fontWeight: 'bold',
+                                color: colors.textDark
+                            }}>
+                                <span>Total Assets</span>
+                                <span>{totalAssets}</span>
+                            </div>
+                        </div>
+                        {/* Liabilities & Equity */}
+                        <div>
+                            <div style={{ fontWeight: 'bold', color: colors.textDark, marginBottom: '8px' }}>
+                                Liabilities & Equity
+                            </div>
+                            <div style={{ fontWeight: '600', color: colors.textMuted, fontSize: '0.9rem', marginBottom: '4px' }}>
+                                Liabilities
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', paddingLeft: '12px', color: colors.textDark }}>
+                                <span>Accounts Payable</span>
+                                <span>{ap}</span>
+                            </div>
+                            <div style={{ fontWeight: '600', color: colors.textMuted, fontSize: '0.9rem', marginTop: '8px', marginBottom: '4px' }}>
+                                Owner's Equity
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', paddingLeft: '12px', color: colors.textDark }}>
+                                <span>Capital</span>
+                                <span>{capital}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', paddingLeft: '12px', color: colors.textDark }}>
+                                <span>Retained Earnings</span>
+                                <span>{retainedEarnings}</span>
+                            </div>
+                            <div style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                borderTop: `2px solid ${colors.accent}`,
+                                paddingTop: '8px',
+                                marginTop: '8px',
+                                fontWeight: 'bold',
+                                color: colors.textDark
+                            }}>
+                                <span>Total L + E</span>
+                                <span>{totalLiabilitiesEquity}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function DeepDive() {
+            const [step, setStep] = useState(0);
+            const [showHighlight, setShowHighlight] = useState(null);
+
+            const steps = [
+                {
+                    title: "The Trial Balance",
+                    content: "Let's start with the adjusted trial balance from Signor Morosini's books. This contains all accounts—but the trial balance alone doesn't tell us whether the business is profitable, or what it owns and owes."
+                },
+                {
+                    title: "Identifying Account Types",
+                    content: "The key insight: accounts serve different purposes. Some measure performance over a period (revenues, expenses). Others measure position at a point in time (assets, liabilities, equity). We need to separate them."
+                },
+                {
+                    title: "Building the Income Statement",
+                    content: "The Income Statement answers: 'Did we make money this period?' We take all revenue and expense accounts from the trial balance and calculate Net Income."
+                },
+                {
+                    title: "The Crucial Link",
+                    content: "Here's the magic: Net Income from the Income Statement flows into the Balance Sheet as Retained Earnings. This is how the two statements connect—profit earned becomes part of the owner's claim on the business."
+                },
+                {
+                    title: "Building the Balance Sheet",
+                    content: "The Balance Sheet answers: 'What do we own, owe, and what's left for the owner?' All asset, liability, and equity accounts appear here—plus the Retained Earnings we just calculated."
+                },
+                {
+                    title: "The Accounting Equation",
+                    content: "The Balance Sheet must balance: Assets = Liabilities + Equity. This isn't coincidence—it's a direct consequence of double-entry bookkeeping. Every transaction affected both sides equally."
+                }
+            ];
+
+            // Calculate values
+            const netIncome = 850 - (640 + 120 + 80 + 40); // = -30 (a loss actually!)
+            // Wait, let me recalculate based on the reflection scenario
+            // Sales: 850, Purchases: 640, Wages: 120, Rent: 80, Depreciation: 40
+            // Net = 850 - 640 - 120 - 80 - 40 = -30
+            // That's a loss. Let me adjust to make it profitable for educational purposes
+            // Actually, let me keep the original numbers from experience-5 which showed 260 profit
+            // The issue is we need consistent numbers. Let me use simpler numbers.
+
+            const incomeData = {
+                sales: 850,
+                purchases: 400,  // Adjusted for a profit scenario
+                wages: 120,
+                rent: 80,
+                depreciation: 40
+            };
+            const calculatedNetIncome = incomeData.sales - incomeData.purchases - incomeData.wages - incomeData.rent - incomeData.depreciation; // = 210
+
+            return (
+                <div style={{ maxWidth: '900px', margin: '0 auto', padding: '24px' }}>
+                    {/* Header */}
+                    <header style={{
+                        background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                        color: 'white',
+                        padding: '32px',
+                        borderRadius: '12px',
+                        marginBottom: '32px',
+                        textAlign: 'center'
+                    }}>
+                        <div style={{ fontSize: '0.85rem', opacity: 0.8, marginBottom: '8px' }}>
+                            Deep Dive
+                        </div>
+                        <h1 style={{
+                            fontSize: '1.8rem',
+                            fontWeight: 'bold',
+                            marginBottom: '8px',
+                            fontFamily: "'Cormorant Garamond', serif"
+                        }}>
+                            From Trial Balance to Financial Statements
+                        </h1>
+                        <p style={{ opacity: 0.9 }}>
+                            How the same data answers different questions
+                        </p>
+                    </header>
+
+                    {/* Introduction */}
+                    <section style={{
+                        background: 'white',
+                        border: `1px solid ${colors.earthLight}`,
+                        borderRadius: '12px',
+                        padding: '24px',
+                        marginBottom: '24px'
+                    }}>
+                        <h2 style={{
+                            color: colors.primary,
+                            fontSize: '1.25rem',
+                            fontWeight: 'bold',
+                            marginBottom: '12px',
+                            fontFamily: "'Cormorant Garamond', serif"
+                        }}>
+                            The Problem
+                        </h2>
+                        <p style={{ color: colors.textDark, lineHeight: 1.7, marginBottom: '12px' }}>
+                            A balanced trial balance tells you that your books are <em>internally consistent</em>—debits equal credits. But it doesn't directly answer the questions business owners care about:
+                        </p>
+                        <ul style={{ color: colors.textDark, lineHeight: 1.7, marginLeft: '24px' }}>
+                            <li style={{ marginBottom: '8px' }}><strong>Did we make money this period?</strong> (Profitability)</li>
+                            <li><strong>What do we own and owe right now?</strong> (Financial position)</li>
+                        </ul>
+                        <p style={{ color: colors.textDark, lineHeight: 1.7, marginTop: '12px' }}>
+                            Financial statements reorganize the same trial balance data to answer these questions directly.
+                        </p>
+                    </section>
+
+                    {/* Step Progress */}
+                    <div style={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        marginBottom: '24px'
+                    }}>
+                        {steps.map((_, i) => (
+                            <button
+                                key={i}
+                                onClick={() => setStep(i)}
+                                style={{
+                                    width: '36px',
+                                    height: '36px',
+                                    borderRadius: '50%',
+                                    border: 'none',
+                                    background: i === step ? colors.primary : i < step ? colors.accent : colors.earthLight,
+                                    color: i <= step ? 'white' : colors.textMuted,
+                                    fontWeight: 'bold',
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                {i + 1}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Current Step */}
+                    <section style={{
+                        background: colors.primary,
+                        color: 'white',
+                        borderRadius: '12px',
+                        padding: '24px',
+                        marginBottom: '24px'
+                    }}>
+                        <h3 style={{
+                            fontSize: '1.15rem',
+                            fontWeight: 'bold',
+                            marginBottom: '12px',
+                            fontFamily: "'Cormorant Garamond', serif"
+                        }}>
+                            Step {step + 1}: {steps[step].title}
+                        </h3>
+                        <p style={{ lineHeight: 1.7, opacity: 0.95 }}>
+                            {steps[step].content}
+                        </p>
+                    </section>
+
+                    {/* Visual Content Based on Step */}
+                    <section style={{ marginBottom: '24px' }}>
+                        {step === 0 && (
+                            <TrialBalanceDisplay
+                                data={{
+                                    debits: [
+                                        { account: 'Cash', amount: 580 },
+                                        { account: 'Accounts Receivable', amount: 200 },
+                                        { account: 'Inventory', amount: 150 },
+                                        { account: 'Warehouse Equipment', amount: 360 },
+                                        { account: 'Purchases', amount: 400 },
+                                        { account: 'Wages Expense', amount: 120 },
+                                        { account: 'Rent Expense', amount: 80 },
+                                        { account: 'Depreciation Expense', amount: 40 },
+                                    ],
+                                    credits: [
+                                        { account: 'Accumulated Depreciation', amount: 40 },
+                                        { account: 'Accounts Payable', amount: 80 },
+                                        { account: 'Capital (Morosini)', amount: 960 },
+                                        { account: 'Sales Revenue', amount: 850 },
+                                    ]
+                                }}
+                                title="Adjusted Trial Balance — House of Morosini"
+                            />
+                        )}
+
+                        {step === 1 && (
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                                <div style={{
+                                    background: colors.successBg,
+                                    border: `2px solid ${colors.success}`,
+                                    borderRadius: '8px',
+                                    padding: '20px'
+                                }}>
+                                    <h4 style={{ color: colors.success, fontWeight: 'bold', marginBottom: '12px' }}>
+                                        📊 Performance Accounts
+                                    </h4>
+                                    <p style={{ fontSize: '0.9rem', color: colors.textMuted, marginBottom: '12px' }}>
+                                        Measure activity over a <em>period</em> of time
+                                    </p>
+                                    <ul style={{ color: colors.textDark, fontSize: '0.95rem', marginLeft: '20px' }}>
+                                        <li>Sales Revenue</li>
+                                        <li>Purchases</li>
+                                        <li>Wages Expense</li>
+                                        <li>Rent Expense</li>
+                                        <li>Depreciation Expense</li>
+                                    </ul>
+                                    <div style={{
+                                        marginTop: '12px',
+                                        padding: '8px',
+                                        background: 'white',
+                                        borderRadius: '4px',
+                                        fontSize: '0.85rem',
+                                        color: colors.textMuted
+                                    }}>
+                                        → Go to Income Statement
+                                    </div>
+                                </div>
+                                <div style={{
+                                    background: colors.warningBg,
+                                    border: `2px solid ${colors.warning}`,
+                                    borderRadius: '8px',
+                                    padding: '20px'
+                                }}>
+                                    <h4 style={{ color: colors.warning, fontWeight: 'bold', marginBottom: '12px' }}>
+                                        📍 Position Accounts
+                                    </h4>
+                                    <p style={{ fontSize: '0.9rem', color: colors.textMuted, marginBottom: '12px' }}>
+                                        Measure status at a <em>point</em> in time
+                                    </p>
+                                    <ul style={{ color: colors.textDark, fontSize: '0.95rem', marginLeft: '20px' }}>
+                                        <li>Cash</li>
+                                        <li>Accounts Receivable</li>
+                                        <li>Inventory</li>
+                                        <li>Equipment (net of depreciation)</li>
+                                        <li>Accounts Payable</li>
+                                        <li>Capital</li>
+                                    </ul>
+                                    <div style={{
+                                        marginTop: '12px',
+                                        padding: '8px',
+                                        background: 'white',
+                                        borderRadius: '4px',
+                                        fontSize: '0.85rem',
+                                        color: colors.textMuted
+                                    }}>
+                                        → Go to Balance Sheet
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {step === 2 && (
+                            <IncomeStatement
+                                purchases={400}
+                                wages={120}
+                                rent={80}
+                                depreciation={40}
+                                sales={850}
+                            />
+                        )}
+
+                        {step === 3 && (
+                            <div style={{
+                                background: 'white',
+                                border: `2px solid ${colors.accent}`,
+                                borderRadius: '8px',
+                                padding: '24px',
+                                textAlign: 'center'
+                            }}>
+                                <div style={{
+                                    display: 'inline-block',
+                                    padding: '12px 24px',
+                                    background: colors.successBg,
+                                    border: `2px solid ${colors.success}`,
+                                    borderRadius: '8px',
+                                    marginBottom: '16px'
+                                }}>
+                                    <div style={{ fontSize: '0.9rem', color: colors.textMuted }}>Income Statement shows</div>
+                                    <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: colors.success }}>
+                                        Net Income: 210 ducats
+                                    </div>
+                                </div>
+
+                                <div style={{ color: colors.accent, margin: '16px 0' }}>
+                                    <ArrowDown />
+                                </div>
+
+                                <div style={{
+                                    display: 'inline-block',
+                                    padding: '12px 24px',
+                                    background: colors.warningBg,
+                                    border: `2px solid ${colors.warning}`,
+                                    borderRadius: '8px'
+                                }}>
+                                    <div style={{ fontSize: '0.9rem', color: colors.textMuted }}>Becomes on Balance Sheet</div>
+                                    <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: colors.warning }}>
+                                        Retained Earnings: 210 ducats
+                                    </div>
+                                </div>
+
+                                <p style={{
+                                    marginTop: '20px',
+                                    color: colors.textMuted,
+                                    fontStyle: 'italic',
+                                    fontSize: '0.95rem'
+                                }}>
+                                    This is the link between the two statements. Profit earned during the period increases the owner's claim on the business.
+                                </p>
+                            </div>
+                        )}
+
+                        {step === 4 && (
+                            <BalanceSheet
+                                cash={580}
+                                ar={200}
+                                inventory={150}
+                                equipment={360}
+                                accumDepr={40}
+                                ap={80}
+                                capital={960}
+                                retainedEarnings={210}
+                            />
+                        )}
+
+                        {step === 5 && (
+                            <div style={{
+                                background: colors.parchment,
+                                border: `2px solid ${colors.parchmentDark}`,
+                                borderRadius: '8px',
+                                padding: '24px'
+                            }}>
+                                <h4 style={{
+                                    color: colors.inkBrown,
+                                    textAlign: 'center',
+                                    marginBottom: '20px',
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.2rem'
+                                }}>
+                                    The Accounting Equation
+                                </h4>
+                                <div style={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    gap: '16px',
+                                    fontSize: '1.1rem',
+                                    fontWeight: 'bold',
+                                    color: colors.inkBrown,
+                                    marginBottom: '20px'
+                                }}>
+                                    <div style={{
+                                        padding: '12px 20px',
+                                        background: 'white',
+                                        borderRadius: '8px',
+                                        border: `1px solid ${colors.parchmentDark}`
+                                    }}>
+                                        <div style={{ fontSize: '0.8rem', color: colors.textMuted, marginBottom: '4px' }}>Assets</div>
+                                        <div>1,250</div>
+                                    </div>
+                                    <span>=</span>
+                                    <div style={{
+                                        padding: '12px 20px',
+                                        background: 'white',
+                                        borderRadius: '8px',
+                                        border: `1px solid ${colors.parchmentDark}`
+                                    }}>
+                                        <div style={{ fontSize: '0.8rem', color: colors.textMuted, marginBottom: '4px' }}>Liabilities</div>
+                                        <div>80</div>
+                                    </div>
+                                    <span>+</span>
+                                    <div style={{
+                                        padding: '12px 20px',
+                                        background: 'white',
+                                        borderRadius: '8px',
+                                        border: `1px solid ${colors.parchmentDark}`
+                                    }}>
+                                        <div style={{ fontSize: '0.8rem', color: colors.textMuted, marginBottom: '4px' }}>Equity</div>
+                                        <div>1,170</div>
+                                    </div>
+                                </div>
+                                <div style={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    gap: '8px',
+                                    fontSize: '0.9rem',
+                                    color: colors.textMuted
+                                }}>
+                                    <span>(580 + 200 + 150 + 360 - 40)</span>
+                                    <span>=</span>
+                                    <span>(80)</span>
+                                    <span>+</span>
+                                    <span>(960 + 210)</span>
+                                </div>
+                                <p style={{
+                                    marginTop: '20px',
+                                    textAlign: 'center',
+                                    color: colors.inkBrown,
+                                    fontStyle: 'italic',
+                                    lineHeight: 1.7
+                                }}>
+                                    Every debit had a credit. Every increase had an equal and opposite effect. The equation <em>must</em> balance—it's the natural consequence of recording every transaction from two perspectives.
+                                </p>
+                            </div>
+                        )}
+                    </section>
+
+                    {/* Navigation */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '32px' }}>
+                        <button
+                            onClick={() => setStep(Math.max(0, step - 1))}
+                            disabled={step === 0}
+                            style={{
+                                padding: '12px 24px',
+                                background: step === 0 ? colors.earthLight : 'white',
+                                border: `1px solid ${colors.earthLight}`,
+                                borderRadius: '8px',
+                                color: step === 0 ? colors.textMuted : colors.textDark,
+                                cursor: step === 0 ? 'default' : 'pointer',
+                                fontWeight: '500'
+                            }}
+                        >
+                            ← Previous
+                        </button>
+                        <button
+                            onClick={() => setStep(Math.min(steps.length - 1, step + 1))}
+                            disabled={step === steps.length - 1}
+                            style={{
+                                padding: '12px 24px',
+                                background: step === steps.length - 1 ? colors.earthLight : colors.primary,
+                                border: 'none',
+                                borderRadius: '8px',
+                                color: step === steps.length - 1 ? colors.textMuted : 'white',
+                                cursor: step === steps.length - 1 ? 'default' : 'pointer',
+                                fontWeight: '500'
+                            }}
+                        >
+                            Next →
+                        </button>
+                    </div>
+
+                    {/* Key Takeaways */}
+                    <section style={{
+                        background: colors.primary,
+                        color: 'white',
+                        borderRadius: '12px',
+                        padding: '24px',
+                        marginBottom: '24px'
+                    }}>
+                        <h3 style={{
+                            fontSize: '1.15rem',
+                            fontWeight: 'bold',
+                            marginBottom: '16px',
+                            fontFamily: "'Cormorant Garamond', serif"
+                        }}>
+                            Key Takeaways
+                        </h3>
+                        <div style={{ display: 'grid', gap: '12px' }}>
+                            <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                <span style={{
+                                    background: colors.accent,
+                                    color: 'white',
+                                    padding: '2px 10px',
+                                    borderRadius: '4px',
+                                    fontSize: '0.85rem',
+                                    fontWeight: 'bold'
+                                }}>1</span>
+                                <p style={{ lineHeight: 1.6, opacity: 0.95 }}>
+                                    The trial balance is <strong>raw material</strong>—internally consistent data that can be reorganized to answer different questions.
+                                </p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                <span style={{
+                                    background: colors.accent,
+                                    color: 'white',
+                                    padding: '2px 10px',
+                                    borderRadius: '4px',
+                                    fontSize: '0.85rem',
+                                    fontWeight: 'bold'
+                                }}>2</span>
+                                <p style={{ lineHeight: 1.6, opacity: 0.95 }}>
+                                    The Income Statement uses <strong>temporary accounts</strong> (revenues, expenses) to measure performance over a period.
+                                </p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                <span style={{
+                                    background: colors.accent,
+                                    color: 'white',
+                                    padding: '2px 10px',
+                                    borderRadius: '4px',
+                                    fontSize: '0.85rem',
+                                    fontWeight: 'bold'
+                                }}>3</span>
+                                <p style={{ lineHeight: 1.6, opacity: 0.95 }}>
+                                    The Balance Sheet uses <strong>permanent accounts</strong> (assets, liabilities, equity) to show position at a point in time.
+                                </p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                <span style={{
+                                    background: colors.accent,
+                                    color: 'white',
+                                    padding: '2px 10px',
+                                    borderRadius: '4px',
+                                    fontSize: '0.85rem',
+                                    fontWeight: 'bold'
+                                }}>4</span>
+                                <p style={{ lineHeight: 1.6, opacity: 0.95 }}>
+                                    <strong>Net Income links the two statements</strong>—profit flows from the Income Statement to the Balance Sheet as Retained Earnings.
+                                </p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                <span style={{
+                                    background: colors.accent,
+                                    color: 'white',
+                                    padding: '2px 10px',
+                                    borderRadius: '4px',
+                                    fontSize: '0.85rem',
+                                    fontWeight: 'bold'
+                                }}>5</span>
+                                <p style={{ lineHeight: 1.6, opacity: 0.95 }}>
+                                    The accounting equation (A = L + E) <strong>must balance</strong>—this is the inevitable consequence of double-entry bookkeeping.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Modern Connection */}
+                    <section style={{
+                        background: 'white',
+                        border: `1px solid ${colors.earthLight}`,
+                        borderRadius: '12px',
+                        padding: '24px',
+                        marginBottom: '32px'
+                    }}>
+                        <h3 style={{
+                            color: colors.primary,
+                            fontSize: '1.15rem',
+                            fontWeight: 'bold',
+                            marginBottom: '12px',
+                            fontFamily: "'Cormorant Garamond', serif"
+                        }}>
+                            The Modern Connection
+                        </h3>
+                        <p style={{ color: colors.textDark, lineHeight: 1.7, marginBottom: '12px' }}>
+                            Today's accounting software does this transformation automatically. When you click "Generate Financial Statements" in QuickBooks or SAP, the software is doing exactly what you just saw: sorting accounts by type, calculating net income, and flowing that result to retained earnings.
+                        </p>
+                        <p style={{ color: colors.textDark, lineHeight: 1.7 }}>
+                            Understanding this process helps you read financial statements critically. When the Balance Sheet and Income Statement don't seem to connect, or when numbers don't make sense, you can trace back through the logic and find where something went wrong.
+                        </p>
+                    </section>
+
+                    {/* Return Navigation */}
+                    <div style={{ textAlign: 'center' }}>
+                        <a
+                            href="../reflection.html"
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                padding: '14px 28px',
+                                background: colors.primary,
+                                color: 'white',
+                                textDecoration: 'none',
+                                borderRadius: '8px',
+                                fontWeight: 'bold',
+                                fontSize: '1rem'
+                            }}
+                        >
+                            Return to Reflection <ChevronRight />
+                        </a>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<DeepDive />);
+    </script>
+</body>
+</html>

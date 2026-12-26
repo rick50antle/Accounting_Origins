@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 1: The Unstable Standard | The Nature of Money</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            accentWarm: '#d4a84b',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            error: '#dc2626',
+            errorBg: '#fef2f2',
+        };
+
+        const createAudioContext = () => {
+            return new (window.AudioContext || window.webkitAudioContext)();
+        };
+
+        const playSuccessTone = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [523.25, 659.25, 783.99];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.1);
+                    const noteEnd = noteStart + 0.15;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.3, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.1);
+                });
+                setTimeout(() => ctx.close(), 600);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        const playSoftNope = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [400, 300];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.12);
+                    const noteEnd = noteStart + 0.12;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.2, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.05);
+                });
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        const playBuzzer = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 150;
+                oscillator.type = 'sawtooth';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0.25, startTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.35);
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        const playContinueClick = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 600;
+                oscillator.type = 'sine';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0, startTime);
+                gainNode.gain.linearRampToValueAtTime(0.15, startTime + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.1);
+                setTimeout(() => ctx.close(), 150);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        const CheckIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <path d="M22 4L12 14.01l-3-3" />
+            </svg>
+        );
+
+        function Experience1() {
+            const [phase, setPhase] = useState('intro');
+            const phases = ['intro', 'problem', 'q1', 'q1_result', 'q2', 'q2_result', 'bridge', 'complete'];
+
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [devMode, setDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+
+            // Question 1: What's the problem?
+            const [q1Answer, setQ1Answer] = useState('');
+            const [q1Attempts, setQ1Attempts] = useState(0);
+            const [q1Submitted, setQ1Submitted] = useState(false);
+            const [q1Feedback, setQ1Feedback] = useState('');
+
+            // Question 2: Why does this matter for money?
+            const [q2Answer, setQ2Answer] = useState('');
+            const [q2Attempts, setQ2Attempts] = useState(0);
+            const [q2Submitted, setQ2Submitted] = useState(false);
+            const [q2Feedback, setQ2Feedback] = useState('');
+
+            const glossaryTerms = [
+                { term: 'Numeraire', definition: 'A good used as a standard for measuring value. Money serves this function.' },
+                { term: 'Measure', definition: 'A standard against which other things are compared in value. A good numeraire keeps its measure still.' },
+                { term: 'Store of value', definition: 'A good that retains its purchasing power over time. Barley fails at this; metals succeed.' },
+                { term: 'Supply shock', definition: 'A sudden change in the amount of something available, which can cause inflation or deflation.' },
+            ];
+
+            const handleHeaderClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) {
+                    setDevMode(!devMode);
+                    setHeaderClickCount(0);
+                }
+            };
+
+            const handleQ1Submit = () => {
+                const ans = q1Answer.toLowerCase().trim();
+                // Accept answers about price changing, value changing, or unstable measure
+                if (ans.includes('price') || ans.includes('unstable') || ans.includes('value') || ans.includes('measure') || ans.includes('changes') || ans.includes('changes length')) {
+                    playSuccessTone();
+                    setQ1Submitted(true);
+                } else {
+                    const newAttempts = q1Attempts + 1;
+                    setQ1Attempts(newAttempts);
+                    if (newAttempts >= 3) {
+                        playBuzzer();
+                        setQ1Submitted(true);
+                    } else {
+                        playSoftNope();
+                        if (newAttempts === 1) {
+                            setQ1Feedback('Hint: Think about what happens when the supply of barley changes. How does that affect what barley can command in exchange?');
+                        } else {
+                            setQ1Feedback('The key insight: when harvests vary, the "measuring stick" keeps changing length. A good measuring stick should stay still.');
+                        }
+                    }
+                }
+            };
+
+            const handleQ2Submit = () => {
+                const ans = q2Answer.toLowerCase().trim();
+                if (ans.includes('stable') || ans.includes('consistent') || ans.includes('reliable') || ans.includes('predictable') || ans.includes('trust')) {
+                    playSuccessTone();
+                    setQ2Submitted(true);
+                } else {
+                    const newAttempts = q2Attempts + 1;
+                    setQ2Attempts(newAttempts);
+                    if (newAttempts >= 3) {
+                        playBuzzer();
+                        setQ2Submitted(true);
+                    } else {
+                        playSoftNope();
+                        if (newAttempts === 1) {
+                            setQ2Feedback('Hint: If you\'re using barley to measure value, what do you need from barley for people to trust the comparison?');
+                        } else {
+                            setQ2Feedback('The quantity of money must be stable—if the supply keeps changing, you can\\'t tell whether prices moved or the measuring stick did.');
+                        }
+                    }
+                }
+            };
+
+            const handleKeyDown = (e, submitFn) => {
+                if (e.key === 'Enter' && !e.shiftKey && (e.target.value.trim())) {
+                    e.preventDefault();
+                    submitFn();
+                }
+            };
+
+            const handleRestart = () => {
+                playContinueClick();
+                setPhase('intro');
+                setQ1Answer('');
+                setQ1Attempts(0);
+                setQ1Submitted(false);
+                setQ1Feedback('');
+                setQ2Answer('');
+                setQ2Attempts(0);
+                setQ2Submitted(false);
+                setQ2Feedback('');
+                setShowGlossary(false);
+                setDevMode(false);
+                window.scrollTo(0, 0);
+            };
+
+            const handleContinue = () => {
+                playContinueClick();
+                if (phase === 'intro') setPhase('problem');
+                else if (phase === 'problem') setPhase('q1');
+                else if (phase === 'q1' && q1Submitted) setPhase('q1_result');
+                else if (phase === 'q1_result') setPhase('q2');
+                else if (phase === 'q2' && q2Submitted) setPhase('q2_result');
+                else if (phase === 'q2_result') setPhase('bridge');
+                else if (phase === 'bridge') setPhase('complete');
+                window.scrollTo(0, 0);
+            };
+
+            const progress = (phases.indexOf(phase) / (phases.length - 1)) * 100;
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)` }}>
+                    {/* Header */}
+                    <header style={{
+                        background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                        color: 'white',
+                        padding: '16px 24px',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                    }}>
+                        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <div>
+                                    <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '4px', cursor: 'pointer' }} onClick={handleHeaderClick}>
+                                        Experience 1: The Unstable Standard
+                                    </h1>
+                                    <p style={{ fontSize: '0.875rem', opacity: 0.85 }}>When the measuring stick keeps changing length</p>
+                                </div>
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <button onClick={() => setShowGlossary(!showGlossary)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer' }}>📖</button>
+                                    <button onClick={handleRestart} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer' }}>↻</button>
+                                </div>
+                            </div>
+                            <div style={{ marginTop: '16px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.7, marginBottom: '4px' }}>
+                                    <span>Progress</span>
+                                    <span>{Math.round(progress)}%</span>
+                                </div>
+                                <div style={{ height: '8px', background: 'rgba(255,255,255,0.2)', borderRadius: '4px', overflow: 'hidden' }}>
+                                    <div style={{ height: '100%', width: `${progress}%`, background: colors.accent, transition: 'width 0.3s ease' }} />
+                                </div>
+                            </div>
+                            {devMode && (
+                                <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                                    <p style={{ fontSize: '0.75rem', opacity: 0.7, marginBottom: '8px' }}>Dev Mode: Skip to phase</p>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                                        {phases.map(p => (
+                                            <button key={p} onClick={() => setPhase(p)} style={{ padding: '4px 8px', fontSize: '0.75rem', borderRadius: '4px', border: 'none', background: phase === p ? 'white' : 'rgba(255,255,255,0.2)', color: phase === p ? colors.primary : 'white', cursor: 'pointer' }}>
+                                                {p}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </header>
+
+                    {/* Content */}
+                    <div style={{ flex: 1, maxWidth: '800px', width: '100%', margin: '0 auto', padding: '24px', paddingTop: '32px' }}>
+                        {phase === 'intro' && (
+                            <div className="fade-in" style={{ marginBottom: '24px' }}>
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h2 className="narrative-font" style={{ fontSize: '1.5rem', marginBottom: '16px', color: colors.primary }}>The Valley, around 3000 BCE</h2>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8, fontSize: '1.05rem' }}>You live in a river valley with your family. Your fields have been good to you—better than good. Your storage jars are full of barley.</p>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8, fontSize: '1.05rem' }}>In your community, barley serves as the common measure of value. When people trade, they compare what things "command in barley." A sheep commands 40 measures of barley. A fine wool robe commands 100 measures.</p>
+                                    <p style={{ lineHeight: 1.8, fontSize: '1.05rem' }}>This works well—or so you've thought.</p>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'problem' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>The Problem Emerges</h3>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>This year, something unexpected happens. The rains are heavy. The neighboring villages' harvests have been extraordinary—barley is everywhere.</p>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>Suddenly, what you thought was a stable measure is moving. A shepherd who once would have accepted 40 measures of barley for a sheep now says, "The market is flooded with barley. I need 50 measures—or a finer one."</p>
+                                    <p style={{ lineHeight: 1.8 }}>Your measuring stick just got longer. And next year, if drought hits, it will get shorter again.</p>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'q1' && !q1Submitted && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>The Core Problem</h3>
+                                    <p style={{ marginBottom: '24px', lineHeight: 1.8 }}>You realize something troubling: barley doesn't work as a stable measure because its supply is unpredictable. When supply changes, the value of barley itself changes.</p>
+                                    <p style={{ marginBottom: '20px', fontWeight: '500', color: colors.primary }}>What's the fundamental problem here? Why does barley fail as a measuring stick?</p>
+
+                                    <textarea
+                                        value={q1Answer}
+                                        onChange={(e) => setQ1Answer(e.target.value)}
+                                        onKeyDown={(e) => handleKeyDown(e, handleQ1Submit)}
+                                        disabled={q1Submitted}
+                                        placeholder="Your answer..."
+                                        rows={3}
+                                        style={{ width: '100%', padding: '12px', marginBottom: '12px', border: `2px solid ${colors.earthLight}`, borderRadius: '6px', fontFamily: 'Source Sans 3', fontSize: '1rem', resize: 'none' }}
+                                    />
+
+                                    {q1Feedback && (
+                                        <div style={{ background: colors.warningBg, border: `1px solid ${colors.warning}`, color: colors.earthDark, padding: '12px', borderRadius: '6px', marginBottom: '16px', fontSize: '0.95rem' }}>
+                                            {q1Feedback}
+                                        </div>
+                                    )}
+
+                                    <button onClick={handleQ1Submit} disabled={q1Submitted || !q1Answer.trim()} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: q1Submitted || !q1Answer.trim() ? 'default' : 'pointer', fontSize: '1rem', fontWeight: '500', opacity: q1Submitted || !q1Answer.trim() ? 0.5 : 1 }}>
+                                        Submit Answer
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'q1' && q1Submitted && (
+                            <div className="fade-in">
+                                <div style={{ background: colors.successBg, border: `1px solid ${colors.success}`, padding: '24px', borderRadius: '8px', marginBottom: '24px' }}>
+                                    <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                        <div style={{ color: colors.success, marginTop: '2px' }}>
+                                            <CheckIcon />
+                                        </div>
+                                        <div>
+                                            <h4 style={{ color: colors.success, marginBottom: '8px', fontWeight: '600' }}>Exactly</h4>
+                                            <p style={{ color: colors.earthDark, lineHeight: 1.6 }}>When supply is unpredictable, you can't use something as a measure. The measure itself becomes unstable. This is why barley—dependent on harvests—can't serve money's most important function: being a reliable standard for comparison.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'q1_result' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>What Money Needs</h3>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>Now you see the requirement clearly: money's own supply must be stable. Values will always fluctuate — that's fine. But if the unit you're measuring with keeps changing, you can't tell whether values moved or the measuring stick did.</p>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>You need something where the supply isn't tied to the harvest. Something that doesn't rot. Something that won't suddenly flood the market.</p>
+                                    <p style={{ lineHeight: 1.8 }}>Barley won't do. But what else is there?</p>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'q2' && !q2Submitted && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>The Key Insight</h3>
+                                    <p style={{ marginBottom: '24px', lineHeight: 1.8 }}>Now you understand the real challenge: money has to solve an information problem. It's a communication tool—a way to tell other people what something is worth, and for that communication to mean the same thing tomorrow as it means today.</p>
+                                    <p style={{ marginBottom: '20px', fontWeight: '500', color: colors.primary }}>What must money have in order to do this job reliably?</p>
+
+                                    <textarea
+                                        value={q2Answer}
+                                        onChange={(e) => setQ2Answer(e.target.value)}
+                                        onKeyDown={(e) => handleKeyDown(e, handleQ2Submit)}
+                                        disabled={q2Submitted}
+                                        placeholder="Your answer..."
+                                        rows={3}
+                                        style={{ width: '100%', padding: '12px', marginBottom: '12px', border: `2px solid ${colors.earthLight}`, borderRadius: '6px', fontFamily: 'Source Sans 3', fontSize: '1rem', resize: 'none' }}
+                                    />
+
+                                    {q2Feedback && (
+                                        <div style={{ background: colors.warningBg, border: `1px solid ${colors.warning}`, color: colors.earthDark, padding: '12px', borderRadius: '6px', marginBottom: '16px', fontSize: '0.95rem' }}>
+                                            {q2Feedback}
+                                        </div>
+                                    )}
+
+                                    <button onClick={handleQ2Submit} disabled={q2Submitted || !q2Answer.trim()} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: q2Submitted || !q2Answer.trim() ? 'default' : 'pointer', fontSize: '1rem', fontWeight: '500', opacity: q2Submitted || !q2Answer.trim() ? 0.5 : 1 }}>
+                                        Submit Answer
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'q2' && q2Submitted && (
+                            <div className="fade-in">
+                                <div style={{ background: colors.successBg, border: `1px solid ${colors.success}`, padding: '24px', borderRadius: '8px', marginBottom: '24px' }}>
+                                    <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                        <div style={{ color: colors.success, marginTop: '2px' }}>
+                                            <CheckIcon />
+                                        </div>
+                                        <div>
+                                            <h4 style={{ color: colors.success, marginBottom: '8px', fontWeight: '600' }}>Precisely</h4>
+                                            <p style={{ color: colors.earthDark, lineHeight: 1.6 }}>The quantity of money must be stable. If the supply keeps changing, the unit loses meaning. A stable supply is what lets people trust that a price today means the same thing tomorrow.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'q2_result' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>The Unstable Standard</h3>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>This is the core problem money must solve: be a standard of measure that holds still.</p>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>Barley can't do this because its supply depends on the weather. Metal—if you could find the right metal—might be different. Metal doesn't rot, doesn't depend on harvests, and mines produce slowly and predictably.</p>
+                                    <p style={{ lineHeight: 1.8 }}>In the next experience, you'll discover which properties a substance needs to serve this function—and why metals beat barley.</p>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'bridge' && (
+                            <div className="fade-in">
+                                <div style={{ background: colors.sand, padding: '24px', borderRadius: '8px', border: `2px solid ${colors.accent}`, marginBottom: '24px' }}>
+                                    <h3 style={{ color: colors.primary, marginBottom: '12px', fontWeight: '600' }}>Key Insight</h3>
+                                    <p style={{ lineHeight: 1.8, marginBottom: '0' }}>Money carries information — the purchasing power it represents. When the measure keeps changing, that information becomes unreliable. Everything else—portability, divisibility, durability—flows from this one requirement: <strong>the measure must hold still</strong>.</p>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Next Experience →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'complete' && (
+                            <div className="fade-in">
+                                <div style={{ background: colors.successBg, border: `2px solid ${colors.success}`, padding: '24px', borderRadius: '8px', marginBottom: '24px' }}>
+                                    <h3 style={{ color: colors.success, marginBottom: '12px', fontWeight: '600' }}>Experience Complete</h3>
+                                    <p style={{ color: colors.earthDark, lineHeight: 1.8 }}>You've discovered the fundamental problem: a good can't serve as money if its supply is unpredictable. The quantity must hold still.</p>
+                                </div>
+
+                                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                                    <a href="experience-2.html" style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', textDecoration: 'none', fontWeight: '500', cursor: 'pointer' }}>
+                                        Experience 2: Properties of Good Money →
+                                    </a>
+                                    <a href="arrival.html" style={{ background: 'white', color: colors.primary, border: `2px solid ${colors.primary}`, padding: '12px 24px', borderRadius: '8px', textDecoration: 'none', fontWeight: '500', cursor: 'pointer' }}>
+                                        Back to Start
+                                    </a>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Glossary Modal */}
+                    {showGlossary && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '12px', maxWidth: '500px', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 20px 25px rgba(0,0,0,0.15)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                    <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: colors.primary }}>Glossary</h2>
+                                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: colors.textMuted }}>✕</button>
+                                </div>
+                                <div style={{ display: 'grid', gap: '16px' }}>
+                                    {glossaryTerms.map((item, idx) => (
+                                        <div key={idx}>
+                                            <h4 style={{ color: colors.primary, fontWeight: '600', marginBottom: '4px' }}>{item.term}</h4>
+                                            <p style={{ color: colors.textMuted, fontSize: '0.95rem', lineHeight: 1.6 }}>{item.definition}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Experience1 />);
+    </script>
+</body>
+</html>

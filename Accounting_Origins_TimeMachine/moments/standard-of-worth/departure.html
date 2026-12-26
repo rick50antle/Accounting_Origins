@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departure | A Standard of Worth</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', sans-serif; background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%); min-height: 100vh; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const colors = {
+            primary: '#00356b', primaryLight: '#1a4a7a', sand: '#f5f1e8', sandLight: '#faf8f3',
+            earth: '#8b7355', earthLight: '#d4c4a8', earthDark: '#5c4d3d',
+            accent: '#c9a227', accentWarm: '#d4a84b', textDark: '#2c2416', textMuted: '#6b5d4d',
+            success: '#22c55e', successBg: '#f0fdf4',
+        };
+
+        const playContinueClick = () => { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = 600; osc.type = 'sine'; gain.gain.setValueAtTime(0, ctx.currentTime); gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.01); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08); osc.start(); osc.stop(ctx.currentTime + 0.1); setTimeout(() => ctx.close(), 150); } catch (e) {} };
+
+        function DeparturePage() {
+            const [showGlossary, setShowGlossary] = useState(false);
+
+            const glossaryTerms = [
+                { term: 'Monetary Unit Assumption', definition: 'The accounting principle that all transactions must be recorded in a stable monetary unit.' },
+                { term: 'Unit of Account', definition: 'The standard in which prices are expressed and economic value is calculated.' },
+                { term: 'Store of Value', definition: 'The ability to preserve purchasing power over time.' },
+                { term: 'Double-Entry', definition: 'A bookkeeping method recording each transaction as both a debit and credit.' },
+                { term: 'Information Technology', definition: 'In this context: money as a system for encoding, storing, and communicating economic value.' },
+            ];
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                    {/* Header */}
+                    <header style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '20px 24px' }}>
+                        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div>
+                                    <div style={{ fontSize: '0.85rem', opacity: 0.8, marginBottom: '4px' }}>Departure</div>
+                                    <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>A Standard of Worth</h1>
+                                </div>
+                                <button onClick={() => setShowGlossary(true)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>📖 Glossary</button>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main style={{ maxWidth: '800px', margin: '0 auto', padding: '32px 24px', flex: 1 }}>
+
+                        {/* What You Witnessed */}
+                        <section className="fade-in" style={{ marginBottom: '40px' }}>
+                            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.75rem', color: colors.primary, marginBottom: '20px' }}>What You Witnessed</h2>
+
+                            <div style={{ background: 'white', padding: '28px', borderRadius: '12px', border: `1px solid ${colors.earthLight}` }}>
+                                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.85, marginBottom: '20px' }}>
+                                    In ancient Sardis, around 550 BCE, you worked alongside the merchant Lyra as she grappled with a fundamental problem: how to express wealth in a way that could be recorded, compared, and preserved across time.
+                                </p>
+                                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.85, marginBottom: '20px' }}>
+                                    You saw why barley failed as a standard—its value shifted with every harvest, it spoiled in storage, and it couldn't be divided precisely. You discovered how silver, with its durability, divisibility, and fungibility, emerged as a superior standard. And you witnessed the revolutionary innovation of coined money, where King Croesus's stamp transformed raw metal into certified packages of economic information.
+                                </p>
+                                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.85 }}>
+                                    Most importantly, you understood why accounting depends on money. Without a common standard, Lyra had scattered quantity records. With silver as her unit of account, she could aggregate her assets, calculate her profits, verify her trades, and understand her true financial position. That transformation—from quantities to monetary expression—is the foundation of all accounting.
+                                </p>
+                            </div>
+                        </section>
+
+                        {/* Why It Matters */}
+                        <section className="fade-in" style={{ marginBottom: '40px', animationDelay: '0.1s' }}>
+                            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.75rem', color: colors.primary, marginBottom: '20px' }}>Why It Matters Today</h2>
+
+                            <div style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '28px', borderRadius: '12px', marginBottom: '20px' }}>
+                                <p style={{ fontSize: '1.1rem', lineHeight: 1.8, marginBottom: '16px' }}>
+                                    Every balance sheet, income statement, and cash flow statement you'll ever encounter rests on the principle you discovered in Sardis: the <strong>monetary unit assumption</strong>.
+                                </p>
+                                <p style={{ fontSize: '1rem', lineHeight: 1.7, opacity: 0.9 }}>
+                                    When a company reports "Total Assets: $10 billion," they're doing exactly what Lyra did—expressing diverse holdings (buildings, equipment, inventory, cash, receivables) in a single monetary language that allows comparison and aggregation.
+                                </p>
+                            </div>
+
+                            <div style={{ display: 'grid', gap: '16px' }}>
+                                <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: `1px solid ${colors.earthLight}` }}>
+                                    <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '8px' }}>Financial Statements</div>
+                                    <p style={{ fontSize: '0.95rem', color: colors.textMuted }}>
+                                        Balance sheets and income statements work because everything is expressed in dollars, euros, or yen—just as Lyra expressed everything in silver. Without this, financial analysis would be impossible.
+                                    </p>
+                                </div>
+                                <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: `1px solid ${colors.earthLight}` }}>
+                                    <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '8px' }}>Auditing</div>
+                                    <p style={{ fontSize: '0.95rem', color: colors.textMuted }}>
+                                        The built-in verification you saw in Experience 5—where both sides of a trade must balance—is the foundation of double-entry bookkeeping and modern auditing. Imbalances reveal errors or fraud.
+                                    </p>
+                                </div>
+                                <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: `1px solid ${colors.earthLight}` }}>
+                                    <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '8px' }}>Inflation Accounting</div>
+                                    <p style={{ fontSize: '0.95rem', color: colors.textMuted }}>
+                                        Remember Lyra's concern about silver's value changing? This is why accountants track inflation carefully. When purchasing power fluctuates too much, the monetary unit assumption breaks down.
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Related Moments */}
+                        <section className="fade-in" style={{ marginBottom: '40px', animationDelay: '0.2s' }}>
+                            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.75rem', color: colors.primary, marginBottom: '20px' }}>Continue Your Journey</h2>
+
+                            <div style={{ display: 'grid', gap: '16px' }}>
+                                <a href="../nature-of-money/arrival.html" onClick={playContinueClick} style={{ textDecoration: 'none' }}>
+                                    <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `2px solid ${colors.accent}`, cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)'; }} onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                            <span style={{ color: colors.accent, fontWeight: '600', fontSize: '0.85rem' }}>RELATED MOMENT</span>
+                                            <span style={{ color: colors.textMuted, fontSize: '0.85rem' }}>~2100 BCE</span>
+                                        </div>
+                                        <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.35rem', color: colors.primary, marginBottom: '8px' }}>The Nature of Money</div>
+                                        <p style={{ color: colors.textMuted, fontSize: '0.95rem' }}>
+                                            Explore how money emerged as an information technology in ancient Mesopotamia. This moment provides deeper context for why money's properties matter and how it solved coordination problems that barter couldn't.
+                                        </p>
+                                    </div>
+                                </a>
+
+                                <a href="../before-the-markets/arrival.html" onClick={playContinueClick} style={{ textDecoration: 'none' }}>
+                                    <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)'; }} onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                            <span style={{ color: colors.earth, fontWeight: '600', fontSize: '0.85rem' }}>FOUNDATION</span>
+                                            <span style={{ color: colors.textMuted, fontSize: '0.85rem' }}>~3000 BCE</span>
+                                        </div>
+                                        <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.35rem', color: colors.primary, marginBottom: '8px' }}>Before the Markets</div>
+                                        <p style={{ color: colors.textMuted, fontSize: '0.95rem' }}>
+                                            Understand the exchange frictions that money was invented to solve. See why barter systems struggle and what problems accounting evolved to address.
+                                        </p>
+                                    </div>
+                                </a>
+
+                                <div style={{ background: colors.sandLight, padding: '24px', borderRadius: '12px', border: `1px dashed ${colors.earthLight}` }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                        <span style={{ color: colors.textMuted, fontWeight: '600', fontSize: '0.85rem' }}>COMING SOON</span>
+                                        <span style={{ color: colors.textMuted, fontSize: '0.85rem' }}>Medieval Italy</span>
+                                    </div>
+                                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.35rem', color: colors.textMuted, marginBottom: '8px' }}>The Merchant's Books</div>
+                                    <p style={{ color: colors.textMuted, fontSize: '0.95rem', opacity: 0.8 }}>
+                                        See how double-entry bookkeeping evolved as another solution to the verification problems you encountered. Coming in a future update.
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Key Takeaway */}
+                        <section className="fade-in" style={{ marginBottom: '40px', animationDelay: '0.3s' }}>
+                            <div style={{ background: colors.successBg, padding: '24px', borderRadius: '12px', border: `2px solid ${colors.success}`, textAlign: 'center' }}>
+                                <div style={{ fontSize: '2rem', marginBottom: '12px' }}>💡</div>
+                                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.textDark, lineHeight: 1.7 }}>
+                                    <strong>Money is not just for trade.</strong> Money is an information technology that encodes value in a standardized, portable, durable form—making accounting possible.
+                                </p>
+                            </div>
+                        </section>
+
+                        {/* Return Home */}
+                        <section className="fade-in" style={{ textAlign: 'center', animationDelay: '0.4s' }}>
+                            <a href="../../index.html" onClick={playContinueClick} style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '16px 32px', borderRadius: '8px', fontSize: '1.1rem', fontWeight: '600', textDecoration: 'none', transition: 'transform 0.2s' }} onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseLeave={e => e.currentTarget.style.transform = 'none'}>
+                                <span style={{ fontSize: '1.2rem' }}>⏱️</span>
+                                Return to the Time Machine
+                            </a>
+                            <p style={{ marginTop: '16px', color: colors.textMuted, fontSize: '0.9rem' }}>
+                                Explore other moments in accounting history
+                            </p>
+                        </section>
+                    </main>
+
+                    <footer style={{ padding: '24px', textAlign: 'center', borderTop: `1px solid ${colors.earthLight}` }}>
+                        <p style={{ color: colors.textMuted, fontSize: '0.85rem' }}>
+                            A Standard of Worth • ~550 BCE • Sardis, Lydia
+                        </p>
+                    </footer>
+
+                    {/* Glossary Modal */}
+                    {showGlossary && (
+                        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowGlossary(false)}>
+                            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '500px', width: '100%', maxHeight: '80vh', overflow: 'auto' }} onClick={e => e.stopPropagation()}>
+                                <div style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.35rem', fontWeight: '600' }}>Glossary</span>
+                                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '24px', cursor: 'pointer' }}>×</button>
+                                </div>
+                                <div style={{ padding: '24px' }}>
+                                    {glossaryTerms.map((item, i) => (<div key={i} style={{ marginBottom: '20px' }}><div style={{ fontWeight: '600', color: colors.primary, marginBottom: '4px' }}>{item.term}</div><div style={{ fontSize: '0.95rem', color: colors.textMuted }}>{item.definition}</div></div>))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<DeparturePage />);
+    </script>
+</body>
+</html>

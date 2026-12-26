@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 3: The Discipline of Balance | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', sans-serif; background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%); min-height: 100vh; }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+/**
+ * Experience 3: The Discipline of Balance
+ * Scribes of Babylon — The Accounting Time Machine
+ *
+ * Learning goal: Records can agree with each other across departments
+ * and still disagree with physical reality. The response is NOT to
+ * silently adjust — it is to record the unexplained difference as a
+ * real flow to a named destination (a Losses account). This turns
+ * mysteries into data, and patterns emerge from what would have been
+ * erased.
+ *
+ * Arc:
+ *   Phase 1 — Success: the coordinated system works, all records agree
+ *   Phase 2 — The Count: physical grain doesn't match records
+ *   Phase 3 — Investigation: find the cause (rats)
+ *   Phase 4 — The Choice: silently adjust, or record the loss?
+ *   Phase 5 — Insight: the discipline of balance, patterns from data
+ */
+
+const { useState } = React;
+
+// ─── Color Palette (matches Experience 1 & 2) ──────────────
+const colors = {
+    primary: '#00356b', primaryLight: '#1a4a7a',
+    sand: '#f5f1e8', sandLight: '#faf8f3',
+    earth: '#8b7355', earthLight: '#d4c4a8', earthDark: '#5c4d3d',
+    accent: '#c9a227', accentWarm: '#d4a84b',
+    textDark: '#2c2416', textMuted: '#6b5d4d',
+    clay: '#c4a574', clayLight: '#e8dcc8', clayDark: '#a08050',
+    success: '#22c55e', successBg: '#f0fdf4',
+    warning: '#f59e0b', warningBg: '#fffbeb',
+    error: '#dc2626', errorBg: '#fef2f2',
+    received: '#0369a1', receivedBg: '#e0f2fe',
+    distributed: '#9a3412', distributedBg: '#fff7ed',
+};
+
+// ─── Sound Functions ────────────────────────────────────────
+const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+const playSuccessTone = () => { try { const ctx = createAudioContext(); [523.25,659.25,783.99].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.1; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.15); o.start(t);o.stop(t+0.25); }); setTimeout(()=>ctx.close(),600); } catch(e){} };
+const playSoftNope = () => { try { const ctx = createAudioContext(); [400,300].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.12; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.12); o.start(t);o.stop(t+0.17); }); setTimeout(()=>ctx.close(),400); } catch(e){} };
+const playBuzzer = () => { try { const ctx = createAudioContext(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=150;o.type='sawtooth'; const t=ctx.currentTime; g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.3); o.start(t);o.stop(t+0.35); setTimeout(()=>ctx.close(),400); } catch(e){} };
+const playContinueClick = () => { try { const ctx = createAudioContext(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=600;o.type='sine'; const t=ctx.currentTime; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.01);g.gain.exponentialRampToValueAtTime(0.01,t+0.08); o.start(t);o.stop(t+0.1); setTimeout(()=>ctx.close(),150); } catch(e){} };
+const playRabbitHoleSound = () => { try { const ctx = createAudioContext(); [392,494,588].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.08; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.2); o.start(t);o.stop(t+0.3); }); setTimeout(()=>ctx.close(),500); } catch(e){} };
+
+// ─── SVG Icons ──────────────────────────────────────────────
+const ChevronRight = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 5l7 7-7 7"/></svg>);
+const BookIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>);
+const RestartIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>);
+const VolumeIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>);
+const VolumeOffIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>);
+const CheckCircleIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>);
+const RabbitIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2 1 2 1"/><path d="M10 3c-.5 2.5-2.5 4-2.5 6 0 1.5 1.5 2 2.5 2s2.5-.5 2.5-2c0-2-2-3.5-2.5-6z"/><path d="M14 3c.5 2.5 2.5 4 2.5 6 0 1.5-1.5 2-2.5 2"/></svg>);
+const SearchIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>);
+
+// ─── Glossary ───────────────────────────────────────────────
+const GLOSSARY = [
+    { term: 'Verification', def: 'Comparing a record to physical reality to check for accuracy.' },
+    { term: 'Losses Account', def: 'A record that treats unexplained disappearances as real flows to a named destination, rather than silently erasing them.' },
+    { term: 'Adjustment', def: 'Changing a record to match reality. A silent adjustment erases information; a recorded adjustment preserves it.' },
+    { term: 'Conservation Principle', def: 'Every outflow from one account must be an inflow to another. Grain does not appear from nothing or vanish into nothing.' },
+    { term: 'Discipline of Balance', def: 'The practice of refusing unexplained adjustments. Every change to a record must be a named transaction with a source and a destination.' },
+];
+
+// ─── Rabbit Holes ───────────────────────────────────────────
+const RABBIT_HOLES = {
+    shrinkage: {
+        id: 'shrinkage',
+        title: 'Shrinkage in Modern Retail',
+        content: [
+            "Modern retailers call this exact problem \u201cshrinkage\u201d \u2014 the difference between what inventory records say should be on the shelves and what\u2019s actually there.",
+            "The causes are the same ones you encountered in the granary: theft (by employees or customers), damage, administrative errors, and spoilage. The National Retail Federation estimates that shrinkage costs U.S. retailers tens of billions of dollars every year.",
+            "And the solution is the same one Master Nabu taught you: don\u2019t silently adjust. Record the loss, categorize it, and look for patterns. Retailers who track shrinkage by location, time, and product category can identify whether the problem is theft, process failure, or something else entirely.",
+        ],
+    },
+    materialityAndAudit: {
+        id: 'materialityAndAudit',
+        title: 'Why Auditors Count Inventory',
+        content: [
+            "Every year, public companies must have their financial statements audited. One of the oldest audit procedures is the physical inventory count \u2014 sending people to warehouses and stores to count what\u2019s actually there and compare it to what the records say.",
+            "This is exactly what happened in the granary: the records agreed with each other across departments, but only a physical count revealed the gap between records and reality.",
+            "Auditors know that records can be internally consistent and still wrong. The physical count is the moment of truth \u2014 the point where the recorded world meets the real one.",
+        ],
+    },
+};
+
+// ─── Shared Styles ──────────────────────────────────────────
+const s = {
+    container: { minHeight: '100vh', background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)` },
+    main: { padding: '16px', maxWidth: '720px', margin: '0 auto' },
+    card: { background: 'white', borderRadius: '12px', padding: '20px', marginBottom: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' },
+    narrativeBlock: { padding: '20px', borderRadius: '12px', borderLeft: `4px solid ${colors.accent}`, background: colors.sand, marginBottom: '16px', fontFamily: "'Cormorant Garamond', serif", fontSize: '18px', lineHeight: 1.7, color: colors.textDark, fontStyle: 'italic' },
+    btn: { width: '100%', padding: '14px', borderRadius: '12px', border: 'none', fontWeight: 600, fontSize: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.2s' },
+    primaryBtn: { background: colors.primary, color: 'white' },
+    hintBox: { padding: '14px', borderRadius: '10px', background: colors.warningBg, marginTop: '10px', fontSize: '14px', color: '#92400e' },
+    successBox: { padding: '14px', borderRadius: '10px', background: colors.successBg, border: `1px solid ${colors.success}`, marginTop: '10px', fontSize: '14px', color: '#166534' },
+    insightBox: { padding: '20px', borderRadius: '12px', border: `2px solid ${colors.accent}`, background: '#fef9e7', marginBottom: '16px', fontSize: '15px', color: colors.earthDark, lineHeight: 1.6 },
+};
+
+// ─── Main Component ─────────────────────────────────────────
+function Experience3() {
+    const phaseOrder = ['success', 'count', 'choice', 'investigation', 'insight'];
+    const [phase, setPhase] = useState('success');
+
+    // UI state
+    const [showGlossary, setShowGlossary] = useState(false);
+    const [soundEnabled, setSoundEnabled] = useState(true);
+    const [devMode, setDevMode] = useState(false);
+    const [headerClickCount, setHeaderClickCount] = useState(0);
+    const [activeRabbitHole, setActiveRabbitHole] = useState(null);
+    const [exploredRabbitHoles, setExploredRabbitHoles] = useState([]);
+
+    // Phase 2: Count
+    const [countAnswer, setCountAnswer] = useState('');
+    const [countAttempts, setCountAttempts] = useState(0);
+    const [countCorrect, setCountCorrect] = useState(false);
+
+    // Phase 3: Investigation
+    const [searchedAreas, setSearchedAreas] = useState([]);
+    const [foundClue, setFoundClue] = useState(false);
+
+    // Phase 4: Choice
+    const [choiceMade, setChoiceMade] = useState(null); // 'adjust' or 'record'
+    const [adjustStep, setAdjustStep] = useState(0);
+    const [reconsidered, setReconsidered] = useState(false);
+
+    // Phase 5: Pattern matching
+    const [patternAnswer, setPatternAnswer] = useState('');
+    const [patternAttempts, setPatternAttempts] = useState(0);
+    const [patternCorrect, setPatternCorrect] = useState(false);
+
+    const handleHeaderClick = () => {
+        const n = headerClickCount + 1;
+        setHeaderClickCount(n);
+        setTimeout(() => setHeaderClickCount(0), 500);
+        if (n >= 3) { setDevMode(!devMode); setHeaderClickCount(0); }
+    };
+
+    const advancePhase = () => {
+        if (soundEnabled) playContinueClick();
+        const idx = phaseOrder.indexOf(phase);
+        if (idx < phaseOrder.length - 1) {
+            setPhase(phaseOrder[idx + 1]);
+            window.scrollTo(0, 0);
+        }
+    };
+
+    const handleRabbitHoleClick = (holeId) => {
+        if (soundEnabled) playRabbitHoleSound();
+        setActiveRabbitHole(RABBIT_HOLES[holeId]);
+        if (!exploredRabbitHoles.includes(holeId)) {
+            setExploredRabbitHoles([...exploredRabbitHoles, holeId]);
+        }
+    };
+
+    const handleRestart = () => {
+        setPhase('success');
+        setCountAnswer(''); setCountAttempts(0); setCountCorrect(false);
+        setSearchedAreas([]); setFoundClue(false);
+        setChoiceMade(null); setAdjustStep(0); setReconsidered(false);
+        setPatternAnswer(''); setPatternAttempts(0); setPatternCorrect(false);
+        window.scrollTo(0, 0);
+    };
+
+    const progress = Math.round(((phaseOrder.indexOf(phase) + 1) / phaseOrder.length) * 100);
+
+    // ─── Phase 1: Success ───────────────────────────────────
+    const successPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                Weeks pass. The coordinated system you helped build is working beautifully. Every transaction is recorded on two tablets. Every evening, the records are compared. Every morning, the reports to the king match perfectly.
+            </div>
+            <div style={s.narrativeBlock}>
+                The king's morning reports now agree with the granary's evening count. The officials are calm. No angry summons. No surrendered seals. Master Nabu is proud of your work — and you can feel it.
+            </div>
+            <div style={{ ...s.card, border: `2px solid ${colors.success}` }}>
+                <p style={{ fontWeight: 700, color: colors.success, fontSize: '16px', marginBottom: '10px' }}>System Status: All Records Agree</p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    {[
+                        { route: 'Fields \u2192 Granary', sent: 150, received: 150 },
+                        { route: 'Granary \u2192 Army', sent: 80, received: 80 },
+                        { route: 'Granary \u2192 Construction', sent: 45, received: 45 },
+                        { route: 'Villages \u2192 Granary', sent: 60, received: 60 },
+                    ].map((r, i) => (
+                        <div key={i} style={{ padding: '10px', borderRadius: '8px', background: colors.successBg, border: `1px solid ${colors.success}`, fontSize: '13px' }}>
+                            <p style={{ fontWeight: 600, color: colors.textDark, marginBottom: '4px' }}>{r.route}</p>
+                            <p style={{ color: colors.success }}>Sent: {r.sent} = Received: {r.received} {'\u2713'}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <div style={{ ...s.narrativeBlock, borderLeftColor: colors.error }}>
+                Then one evening, the Granary Chief sends a runner to Master Nabu. "The records all agree," the message says. "But the grain does not."
+            </div>
+            <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>
+                Continue <ChevronRight />
+            </button>
+        </div>
+    );
+
+    // ─── Phase 2: The Count ─────────────────────────────────
+    const countPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                You arrive at the granary with Master Nabu. The Granary Chief is pacing. "Look at the tablets," he says. "Everything matches. Every shipment in, every shipment out, every department agrees. But when we counted the grain this evening..."
+            </div>
+
+            <div style={{ ...s.card, background: colors.clayLight, border: `2px solid ${colors.clayDark}` }}>
+                <p style={{ fontWeight: 700, fontSize: '14px', color: colors.earthDark, marginBottom: '12px' }}>Granary Records — This Week</p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                    <div style={{ background: colors.receivedBg, padding: '12px', borderRadius: '8px', border: `1px solid ${colors.received}` }}>
+                        <p style={{ fontSize: '12px', fontWeight: 600, color: colors.received, marginBottom: '6px' }}>RECEIVED</p>
+                        <p style={{ fontSize: '13px', color: colors.textDark }}>From Fields: 150</p>
+                        <p style={{ fontSize: '13px', color: colors.textDark }}>From Villages: 60</p>
+                        <p style={{ fontSize: '14px', fontWeight: 700, color: colors.received, marginTop: '6px', borderTop: `1px solid ${colors.received}`, paddingTop: '6px' }}>Total: 210</p>
+                    </div>
+                    <div style={{ background: colors.distributedBg, padding: '12px', borderRadius: '8px', border: `1px solid ${colors.distributed}` }}>
+                        <p style={{ fontSize: '12px', fontWeight: 600, color: colors.distributed, marginBottom: '6px' }}>DISTRIBUTED</p>
+                        <p style={{ fontSize: '13px', color: colors.textDark }}>To Army: 80</p>
+                        <p style={{ fontSize: '13px', color: colors.textDark }}>To Construction: 45</p>
+                        <p style={{ fontSize: '14px', fontWeight: 700, color: colors.distributed, marginTop: '6px', borderTop: `1px solid ${colors.distributed}`, paddingTop: '6px' }}>Total: 125</p>
+                    </div>
+                </div>
+                <div style={{ background: 'white', padding: '12px', borderRadius: '8px', textAlign: 'center' }}>
+                    <p style={{ fontSize: '13px', color: colors.textMuted }}>Opening balance: 500 + Received: 210 {'\u2212'} Distributed: 125</p>
+                    <p style={{ fontSize: '20px', fontWeight: 700, color: colors.primary, marginTop: '4px' }}>Expected balance: 585 measures</p>
+                </div>
+            </div>
+
+            <div style={{ ...s.card, border: `2px solid ${colors.error}` }}>
+                <p style={{ fontWeight: 700, color: colors.error, fontSize: '16px', marginBottom: '8px' }}>Physical Count</p>
+                <p style={{ fontSize: '14px', color: colors.textDark, marginBottom: '4px' }}>The grain was measured this evening.</p>
+                <p style={{ fontSize: '28px', fontWeight: 700, color: colors.error }}>577 measures</p>
+                <p style={{ fontSize: '14px', color: colors.textMuted, marginTop: '4px' }}>Every department's records agree with each other. But the grain doesn't agree with the records.</p>
+            </div>
+
+            <div style={s.card}>
+                <p style={{ fontWeight: 600, fontSize: '15px', color: colors.primary, marginBottom: '10px' }}>How many measures are missing?</p>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <input type="text" inputMode="numeric" value={countAnswer}
+                        onChange={e => setCountAnswer(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter' && countAnswer.trim()) checkCount(); }}
+                        disabled={countCorrect || countAttempts >= 3}
+                        placeholder="?"
+                        style={{ padding: '10px', fontSize: '16px', width: '80px', textAlign: 'center', border: `2px solid ${colors.earthLight}`, borderRadius: '8px', fontFamily: 'Source Sans 3' }} />
+                    <span style={{ fontSize: '14px', color: colors.textMuted }}>measures</span>
+                    {!countCorrect && countAttempts < 3 && (
+                        <button onClick={checkCount} disabled={!countAnswer.trim()}
+                            style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: colors.primary, color: 'white', fontWeight: 600, fontSize: '14px', cursor: 'pointer', opacity: countAnswer.trim() ? 1 : 0.5 }}>
+                            Check
+                        </button>
+                    )}
+                </div>
+                {countCorrect && <div style={s.successBox}><CheckCircleIcon /> Correct. 585 expected, 577 counted. 8 measures have vanished — but no record shows them leaving.</div>}
+                {!countCorrect && countAttempts > 0 && countAttempts < 3 && (
+                    <div style={s.hintBox}>Expected 585, counted 577. What's the difference?</div>
+                )}
+                {!countCorrect && countAttempts >= 3 && (
+                    <div style={{ ...s.hintBox, background: colors.errorBg, color: colors.error }}>
+                        The answer is <strong>8</strong>. Expected 585, counted 577.
+                    </div>
+                )}
+            </div>
+
+            {(countCorrect || countAttempts >= 3) && (
+                <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                    <div style={s.narrativeBlock}>
+                        Master Nabu stares at the tablets. "Every department's records agree. Every shipment balances. Yet 8 measures are gone, and no tablet records their departure."
+                    </div>
+                    <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>
+                        Face the Choice <ChevronRight />
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+
+    function checkCount() {
+        const num = parseInt(countAnswer);
+        if (num === 8) {
+            setCountCorrect(true);
+            if (soundEnabled) playSuccessTone();
+        } else {
+            const next = countAttempts + 1;
+            setCountAttempts(next);
+            if (next >= 3) { if (soundEnabled) playBuzzer(); }
+            else { if (soundEnabled) playSoftNope(); }
+        }
+    }
+
+    // ─── Phase 3: Investigation ─────────────────────────────
+    const SEARCH_AREAS = [
+        { id: 'main', name: 'Main Storage Hall', desc: 'The central chamber where most grain is kept in large clay jars.', result: 'The jars are sealed and full. Nothing unusual. The grain here matches the jar labels.' },
+        { id: 'loading', name: 'Loading Bay', desc: 'Where grain is measured and loaded onto carts for distribution.', result: 'The measuring vessels are clean and properly calibrated. The loading records match the distribution tablets. No spillage to speak of.' },
+        { id: 'corner', name: 'Northwest Corner', desc: 'A darker section of the granary, further from the main entrance.', result: 'You notice small holes in the base of the wall. Dark droppings on the floor. A trail of scattered grain leads from a cracked jar to the holes. Rats.', isClue: true },
+        { id: 'scribes', name: "Scribe\u2019s Station", desc: 'The counting table near the entrance where the scribe records each delivery and distribution.', result: "The tablets are orderly. The stylus marks are clean. The scribe\u2019s arithmetic is correct. No errors here." },
+    ];
+
+    const investigationPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                You search the granary with your lamp. Your Losses tablet — marked "cause unknown" — sits waiting to be updated.
+            </div>
+
+            <div style={s.card}>
+                <p style={{ fontWeight: 600, fontSize: '15px', color: colors.primary, marginBottom: '12px' }}>Search the granary. Select each area to investigate.</p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    {SEARCH_AREAS.map(area => {
+                        const searched = searchedAreas.includes(area.id);
+                        return (
+                            <button key={area.id}
+                                onClick={() => {
+                                    if (!searched) {
+                                        setSearchedAreas([...searchedAreas, area.id]);
+                                        if (area.isClue) {
+                                            setFoundClue(true);
+                                            if (soundEnabled) playSuccessTone();
+                                        } else {
+                                            if (soundEnabled) playContinueClick();
+                                        }
+                                    }
+                                }}
+                                style={{
+                                    padding: '14px', borderRadius: '10px', textAlign: 'left', fontSize: '14px',
+                                    cursor: searched ? 'default' : 'pointer',
+                                    border: `2px solid ${searched ? (area.isClue ? colors.warning : colors.earthLight) : colors.primary}`,
+                                    background: searched ? (area.isClue ? colors.warningBg : colors.sandLight) : 'white',
+                                    color: colors.textDark, transition: 'all 0.2s',
+                                }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                                    <SearchIcon />
+                                    <span style={{ fontWeight: 600 }}>{area.name}</span>
+                                </div>
+                                <p style={{ fontSize: '12px', color: colors.textMuted }}>{area.desc}</p>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
+            {searchedAreas.map(areaId => {
+                const area = SEARCH_AREAS.find(a => a.id === areaId);
+                return (
+                    <div key={areaId} style={{
+                        ...s.card,
+                        border: area.isClue ? `2px solid ${colors.warning}` : `1px solid ${colors.earthLight}`,
+                        background: area.isClue ? colors.warningBg : 'white',
+                        animation: 'fadeIn 0.4s ease-out',
+                    }}>
+                        <p style={{ fontWeight: 600, fontSize: '14px', color: area.isClue ? '#92400e' : colors.textMuted, marginBottom: '6px' }}>{area.name}</p>
+                        <p style={{ fontSize: '14px', color: colors.textDark, lineHeight: 1.6 }}>{area.result}</p>
+                    </div>
+                );
+            })}
+
+            {foundClue && (
+                <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                    <div style={s.narrativeBlock}>
+                        You report to Master Nabu. "Rats. They gnawed through a jar in the northwest corner. The grain left the granary — but not through any door a scribe could see."
+                    </div>
+                    <div style={s.narrativeBlock}>
+                        You update your Losses tablet. Strike out "cause unknown" and write: "Rats — northwest corner." Now the record tells the full story.
+                    </div>
+                    <div style={s.narrativeBlock}>
+                        Master Nabu nods. "The conservation principle holds. The Granary says 8 measures went to Losses. The Losses tablet now says where and why. The tablets speak with one voice, and we have not erased a single mark."
+                    </div>
+                    <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>
+                        Continue <ChevronRight />
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+
+    // ─── Phase 3: The Choice ────────────────────────────────
+    const choicePhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                You have found a discrepancy. 585 measures expected, 577 measures counted. 8 measures are missing.
+            </div>
+            <div style={s.narrativeBlock}>
+                The Granary Chief wants to change the number. Just replace 585 with 577 and the records will match reality again. Simple. Clean. No one needs to know.
+            </div>
+            <div style={s.narrativeBlock}>
+                Master Nabu turns to you. "What do you think? Should we simply adjust the number? Or should we record the loss and investigate?"
+            </div>
+
+            {choiceMade === null && (
+                <div style={s.card}>
+                    <p style={{ fontWeight: 600, fontSize: '15px', color: colors.primary, marginBottom: '12px' }}>What should we do?</p>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <button onClick={() => { setChoiceMade('adjust'); if (soundEnabled) playContinueClick(); }}
+                            style={{ padding: '14px 16px', borderRadius: '10px', border: `2px solid ${colors.earthLight}`, background: 'white', cursor: 'pointer', textAlign: 'left', fontSize: '14px', color: colors.textDark }}>
+                            <strong>Adjust the record.</strong> Change 585 to 577. The numbers will match.
+                        </button>
+                        <button onClick={() => { setChoiceMade('record'); if (soundEnabled) playContinueClick(); }}
+                            style={{ padding: '14px 16px', borderRadius: '10px', border: `2px solid ${colors.earthLight}`, background: 'white', cursor: 'pointer', textAlign: 'left', fontSize: '14px', color: colors.textDark }}>
+                            <strong>Record the loss and investigate.</strong> Write the 8 measures to a Losses tablet, find out why, then investigate the cause.
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* Wrong path: silent adjustment */}
+            {choiceMade === 'adjust' && !reconsidered && (
+                <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                    {adjustStep === 0 && (
+                        <>
+                            <div style={{ ...s.card, border: `2px solid ${colors.warning}` }}>
+                                <p style={{ fontWeight: 600, color: '#92400e', marginBottom: '8px' }}>Month 1</p>
+                                <p style={{ fontSize: '14px', color: colors.textDark, lineHeight: 1.6 }}>
+                                    You adjust the record. 585 becomes 577. The tablets balance again. The Granary Chief is satisfied.
+                                </p>
+                            </div>
+                            <button onClick={() => { setAdjustStep(1); if (soundEnabled) playContinueClick(); }}
+                                style={{ ...s.btn, background: colors.earth, color: 'white' }}>
+                                Two months later... <ChevronRight />
+                            </button>
+                        </>
+                    )}
+                    {adjustStep === 1 && (
+                        <>
+                            <div style={{ ...s.card, border: `2px solid ${colors.warning}` }}>
+                                <p style={{ fontWeight: 600, color: '#92400e', marginBottom: '8px' }}>Month 3</p>
+                                <p style={{ fontSize: '14px', color: colors.textDark, lineHeight: 1.6 }}>
+                                    Another discrepancy. 12 measures missing this time. The Granary Chief shrugs. "Rats again, probably. Adjust it." You change the number.
+                                </p>
+                            </div>
+                            <button onClick={() => { setAdjustStep(2); if (soundEnabled) playContinueClick(); }}
+                                style={{ ...s.btn, background: colors.earth, color: 'white' }}>
+                                Three months later... <ChevronRight />
+                            </button>
+                        </>
+                    )}
+                    {adjustStep === 2 && (
+                        <>
+                            <div style={{ ...s.card, border: `2px solid ${colors.error}` }}>
+                                <p style={{ fontWeight: 600, color: colors.error, marginBottom: '8px' }}>Month 6</p>
+                                <p style={{ fontSize: '14px', color: colors.textDark, lineHeight: 1.6, marginBottom: '10px' }}>
+                                    The losses are accelerating. 8, then 12, then 20, then 35. The king notices the granary's stores are far lower than expected and demands an explanation.
+                                </p>
+                                <p style={{ fontSize: '14px', color: colors.textDark, lineHeight: 1.6 }}>
+                                    Master Nabu asks you: "How much grain have we lost in total? When did the losses start? Where in the granary? Is the problem getting worse?"
+                                </p>
+                                <p style={{ fontSize: '15px', fontWeight: 600, color: colors.error, marginTop: '10px' }}>
+                                    You cannot answer a single question. Every adjustment erased the information you would need.
+                                </p>
+                            </div>
+                            <div style={s.narrativeBlock}>
+                                "You see the problem," Master Nabu says quietly. "Each time we changed the number, we erased a piece of the story. Now the story is gone, and so is 75 measures of the king's grain."
+                            </div>
+                            <button onClick={() => { setReconsidered(true); if (soundEnabled) playContinueClick(); }}
+                                style={{ ...s.btn, ...s.primaryBtn }}>
+                                Reconsider: record the loss instead <ChevronRight />
+                            </button>
+                        </>
+                    )}
+                </div>
+            )}
+
+            {/* Right path: record the loss */}
+            {(choiceMade === 'record' || reconsidered) && (
+                <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                    {reconsidered && (
+                        <div style={{ ...s.card, background: colors.warningBg, border: `2px solid ${colors.warning}` }}>
+                            <p style={{ fontSize: '14px', color: '#92400e', lineHeight: 1.6 }}>
+                                You see what happens when losses are silently erased. Let's go back and try the other approach.
+                            </p>
+                        </div>
+                    )}
+
+                    <div style={s.narrativeBlock}>
+                        Master Nabu nods. "The grain left the granary. It may go nowhere in particular — but it went <em>somewhere</em>. So record it. Create a Losses tablet."
+                    </div>
+
+                    <div style={{ ...s.card, border: `2px solid ${colors.accent}` }}>
+                        <p style={{ fontWeight: 700, color: colors.primary, fontSize: '16px', marginBottom: '12px' }}>The First Losses Entry</p>
+                        <p style={{ fontSize: '14px', color: colors.textDark, marginBottom: '14px' }}>
+                            You take a fresh tablet and write:
+                        </p>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: '8px', alignItems: 'center' }}>
+                            {/* Granary tablet — two-sided T-account */}
+                            <div style={{ background: colors.distributedBg, border: `2px solid ${colors.distributed}`, borderRadius: '10px', overflow: 'hidden' }}>
+                                <div style={{ background: colors.distributed, padding: '6px', textAlign: 'center' }}>
+                                    <p style={{ fontSize: '10px', fontWeight: 700, color: 'white' }}>GRANARY TABLET</p>
+                                </div>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                                    <div style={{ padding: '8px 4px', textAlign: 'center', borderRight: `1px solid ${colors.distributed}` }}>
+                                        <p style={{ fontSize: '10px', color: colors.textMuted }}>Received</p>
+                                    </div>
+                                    <div style={{ padding: '8px 4px', textAlign: 'center', background: 'rgba(255,255,255,0.7)' }}>
+                                        <p style={{ fontSize: '10px', color: colors.textMuted }}>Distributed</p>
+                                        <p style={{ fontSize: '18px', fontWeight: 700, color: colors.distributed }}>8</p>
+                                        <p style={{ fontSize: '10px', color: colors.textMuted }}>(to Losses)</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style={{ color: colors.accent, fontWeight: 700, fontSize: '16px' }}>{'\u2192'}</div>
+                            {/* Losses tablet — two-sided like every other tablet */}
+                            <div style={{ background: colors.receivedBg, border: `2px solid ${colors.received}`, borderRadius: '10px', overflow: 'hidden' }}>
+                                <div style={{ background: colors.received, padding: '6px', textAlign: 'center' }}>
+                                    <p style={{ fontSize: '10px', fontWeight: 700, color: 'white' }}>LOSSES TABLET</p>
+                                </div>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                                    <div style={{ padding: '8px 4px', textAlign: 'center', borderRight: `1px solid ${colors.received}`, background: 'rgba(255,255,255,0.7)' }}>
+                                        <p style={{ fontSize: '10px', color: colors.textMuted }}>Received</p>
+                                        <p style={{ fontSize: '18px', fontWeight: 700, color: colors.received }}>8</p>
+                                        <p style={{ fontSize: '10px', color: colors.textMuted }}>unknown</p>
+                                    </div>
+                                    <div style={{ padding: '8px 4px', textAlign: 'center' }}>
+                                        <p style={{ fontSize: '10px', color: colors.textMuted }}>Distributed</p>
+                                        <p style={{ fontSize: '10px', color: colors.textMuted, fontStyle: 'italic', marginTop: '6px' }}>(empty)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p style={{ fontSize: '14px', color: colors.textDark, marginTop: '14px', lineHeight: 1.6 }}>
+                            The Granary's balance now drops by 8 — matching the physical count. But instead of erasing the discrepancy, you have preserved it. Now you must find out <em>why</em>.
+                        </p>
+                    </div>
+
+                    <div style={s.narrativeBlock}>
+                        Master Nabu hands you a lamp. "Search the granary. The tablets cannot tell us where the grain went. Only the granary itself can."
+                    </div>
+
+                    <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>
+                        Investigate the Granary <ChevronRight />
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+
+    // ─── Phase 5: Insight ───────────────────────────────────
+    const insightPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                Months pass. The Losses tablet accumulates entries. One evening, Master Nabu lays the records out before you.
+            </div>
+
+            <div style={{ ...s.card, background: colors.clayLight, border: `2px solid ${colors.clayDark}` }}>
+                <p style={{ fontWeight: 700, fontSize: '14px', color: colors.earthDark, marginBottom: '12px' }}>Losses Tablet — Six Months of Records</p>
+                <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', fontSize: '13px', borderCollapse: 'collapse', minWidth: '400px' }}>
+                        <thead>
+                            <tr style={{ borderBottom: `2px solid ${colors.clayDark}` }}>
+                                <th style={{ textAlign: 'left', padding: '6px', color: colors.earthDark }}>Month</th>
+                                <th style={{ textAlign: 'left', padding: '6px', color: colors.earthDark }}>Amount</th>
+                                <th style={{ textAlign: 'left', padding: '6px', color: colors.earthDark }}>Location</th>
+                                <th style={{ textAlign: 'left', padding: '6px', color: colors.earthDark }}>Cause</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {[
+                                { month: '1', amount: 8, location: 'NW corner', cause: 'Rats' },
+                                { month: '2', amount: 3, location: 'Loading bay', cause: 'Spillage' },
+                                { month: '3', amount: 12, location: 'NW corner', cause: 'Rats' },
+                                { month: '4', amount: 2, location: 'Main hall', cause: 'Spillage' },
+                                { month: '5', amount: 20, location: 'NW corner', cause: 'Rats' },
+                                { month: '6', amount: 4, location: 'Loading bay', cause: 'Spillage' },
+                            ].map((row, i) => (
+                                <tr key={i} style={{ borderBottom: `1px solid ${colors.clay}`, background: row.cause === 'Rats' ? 'rgba(245, 158, 11, 0.1)' : 'transparent' }}>
+                                    <td style={{ padding: '8px 6px' }}>{row.month}</td>
+                                    <td style={{ padding: '8px 6px', fontWeight: 600 }}>{row.amount}</td>
+                                    <td style={{ padding: '8px 6px' }}>{row.location}</td>
+                                    <td style={{ padding: '8px 6px' }}>{row.cause}</td>
+                                </tr>
+                            ))}
+                            <tr style={{ borderTop: `2px solid ${colors.clayDark}`, fontWeight: 700 }}>
+                                <td style={{ padding: '8px 6px' }}>Total</td>
+                                <td style={{ padding: '8px 6px' }}>49</td>
+                                <td colSpan={2}></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style={s.card}>
+                <p style={{ fontWeight: 600, fontSize: '15px', color: colors.primary, marginBottom: '10px' }}>Look at the six months of data. What can you see in these records that would have been invisible if the numbers had been silently adjusted each month?</p>
+                <textarea value={patternAnswer}
+                    onChange={e => setPatternAnswer(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && patternAnswer.trim().length >= 10) { e.preventDefault(); checkPattern(); }}}
+                    disabled={patternCorrect || patternAttempts >= 3}
+                    placeholder="What does the data reveal that silent adjustment would have hidden?"
+                    rows={3}
+                    style={{ width: '100%', padding: '10px', fontSize: '14px', border: `2px solid ${colors.earthLight}`, borderRadius: '8px', fontFamily: 'Source Sans 3', resize: 'none', marginBottom: '8px' }} />
+                {!patternCorrect && patternAttempts < 3 && (
+                    <button onClick={checkPattern}
+                        disabled={patternAnswer.trim().length < 10}
+                        style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: colors.primary, color: 'white', fontWeight: 600, fontSize: '14px', cursor: 'pointer', opacity: patternAnswer.trim().length >= 10 ? 1 : 0.5 }}>
+                        Submit
+                    </button>
+                )}
+                {patternCorrect && <div style={s.successBox}><CheckCircleIcon /> Right. The records reveal the location, the cause, and the trend (rat losses growing: 8, 12, 20). None of that survives a silent adjustment.</div>}
+                {!patternCorrect && patternAttempts > 0 && patternAttempts < 3 && (
+                    <div style={s.hintBox}>If the numbers had been silently adjusted, you'd have a clean balance and nothing else. Look at the columns: location, cause, amount. What patterns do those columns reveal?</div>
+                )}
+                {!patternCorrect && patternAttempts >= 3 && (
+                    <div style={{ ...s.hintBox, background: colors.errorBg, color: colors.error }}>
+                        The records reveal the location (NW corner), the cause (rats vs. spillage), and the trend: rat losses are accelerating (8, 12, 20) while spillage is steady. You can see where to act and how urgent it is. A silent adjustment erases all of this.
+                    </div>
+                )}
+            </div>
+
+            {(patternCorrect || patternAttempts >= 3) && (
+                <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                    <div style={s.narrativeBlock}>
+                        "If we had simply adjusted the numbers," Master Nabu says, "we would see nothing. A round number on the Granary tablet, and silence. No location, no cause, no trend. The problem would have grown invisible until the granary was half empty."
+                    </div>
+
+                    <div style={s.insightBox}>
+                        <p style={{ fontWeight: 700, color: colors.primary, marginBottom: '8px', fontSize: '16px' }}>The Discipline of Balance</p>
+                        <p style={{ marginBottom: '10px' }}>
+                            We refuse unexplained adjustments. Every change to a record must be a named transaction — with a source, a destination, and a reason. If grain left the granary, it went <em>somewhere</em>, even if that somewhere is "Losses."
+                        </p>
+                        <p style={{ marginBottom: '10px' }}>
+                            Notice something about the Losses tablet: it has two columns like every other tablet, but so far only the left side has entries. Nothing has been distributed out of Losses yet. For now, it is where grain goes when it leaves the system through no one's door. Whether anything ever leaves the Losses account is a question for a more complete system — but the record is there, waiting.
+                        </p>
+                        <p style={{ marginBottom: '10px' }}>
+                            This discipline serves two purposes. First, the conservation principle still holds: every outflow is an inflow, even to a losses account. The system remains internally consistent.
+                        </p>
+                        <p>
+                            Second — and this is the deeper point — recording losses turns mysteries into data. Patterns emerge. Problems that would have been invisible become visible, traceable, and fixable.
+                        </p>
+                    </div>
+
+                    {/* Then and Now */}
+                    <div style={{ ...s.card, border: `2px solid ${colors.primary}` }}>
+                        <p style={{ fontWeight: 700, color: colors.primary, marginBottom: '12px', fontSize: '16px' }}>Then and Now</p>
+                        <p style={{ fontSize: '15px', color: colors.textDark, lineHeight: 1.7, marginBottom: '12px' }}>
+                            Modern accountants follow the same discipline. When physical inventory doesn't match the records, they don't silently change the number. They record an adjusting entry — a journal entry that debits a "Shrinkage" or "Inventory Loss" account and credits the inventory account.
+                        </p>
+                        <p style={{ fontSize: '15px', color: colors.textDark, lineHeight: 1.7 }}>
+                            This preserves the trail. Auditors can see how much was lost, when, and where. The discipline Nabu taught you — never erase, always record — is the foundation of the audit trail that every modern organization depends on.
+                        </p>
+                        <div style={{ marginTop: '16px', textAlign: 'center' }}>
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Cuneiform_tablet-_promissory_note_for_barley_and_wheat%2C_Esagilaya_archive_MET_ME86_11_386.jpg/400px-Cuneiform_tablet-_promissory_note_for_barley_and_wheat%2C_Esagilaya_archive_MET_ME86_11_386.jpg"
+                                 alt="Cuneiform promissory note for barley and wheat from the Esagilaya archive"
+                                 style={{ maxWidth: '240px', width: '100%', borderRadius: '10px', boxShadow: '0 4px 16px rgba(0,0,0,0.12)' }}
+                                 loading="lazy" />
+                            <p style={{ fontSize: '11px', color: colors.textMuted, marginTop: '8px', lineHeight: 1.4 }}>
+                                Promissory note for barley and wheat, Esagilaya archive. Met, CC0
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Continue */}
+                    <button onClick={() => window.location.href = 'reflection.html'}
+                        style={{ ...s.btn, ...s.primaryBtn, marginTop: '4px' }}>
+                        Continue to Reflection <ChevronRight />
+                    </button>
+
+                    {/* Rabbit Holes */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '16px' }}>
+                        {[
+                            { id: 'shrinkage', label: 'Shrinkage in Modern Retail' },
+                            { id: 'materialityAndAudit', label: 'Why Auditors Count Inventory' },
+                        ].map(rh => (
+                            <button key={rh.id} onClick={() => handleRabbitHoleClick(rh.id)}
+                                style={{
+                                    display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px',
+                                    border: '2px dashed #7c3aed', borderRadius: '8px',
+                                    background: exploredRabbitHoles.includes(rh.id) ? '#ede9fe' : 'white',
+                                    color: '#7c3aed', cursor: 'pointer', width: '100%', textAlign: 'left',
+                                    fontFamily: 'Source Sans 3', fontSize: '14px', fontWeight: 500,
+                                }}>
+                                <RabbitIcon />
+                                <span style={{ flex: 1 }}><strong>Rabbit Hole:</strong> {rh.label}</span>
+                                {exploredRabbitHoles.includes(rh.id) && <CheckCircleIcon />}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+
+    function checkPattern() {
+        const lower = patternAnswer.toLowerCase();
+        // Accept answers about patterns, trends, location, cause, what would be lost
+        const keywords = ['pattern', 'trend', 'location', 'cause', 'where', 'why', 'growing', 'increasing', 'corner', 'nw', 'northwest', 'rat', 'spillage', 'invisible', 'hidden', 'lost', 'erase'];
+        const found = keywords.filter(k => lower.includes(k)).length;
+        if (found >= 1) {
+            setPatternCorrect(true);
+            if (soundEnabled) playSuccessTone();
+        } else {
+            const next = patternAttempts + 1;
+            setPatternAttempts(next);
+            if (next >= 3) { if (soundEnabled) playBuzzer(); }
+            else { if (soundEnabled) playSoftNope(); }
+        }
+    }
+
+    // ─── Glossary Modal ─────────────────────────────────────
+    const GlossaryModal = () => showGlossary && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 1000 }}>
+            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '500px', width: '100%', maxHeight: '80vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+                <div style={{ background: colors.primary, color: 'white', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '16px 16px 0 0' }}>
+                    <strong style={{ fontSize: '16px' }}>Glossary</strong>
+                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: 'white' }}>&times;</button>
+                </div>
+                <div style={{ padding: '16px 20px' }}>
+                    {GLOSSARY.map((item, i) => (
+                        <div key={i} style={{ marginBottom: i < GLOSSARY.length - 1 ? '14px' : 0, paddingBottom: i < GLOSSARY.length - 1 ? '14px' : 0, borderBottom: i < GLOSSARY.length - 1 ? `1px solid ${colors.earthLight}` : 'none' }}>
+                            <p style={{ fontWeight: 700, fontSize: '14px', color: colors.primary, marginBottom: '4px' }}>{item.term}</p>
+                            <p style={{ fontSize: '13px', color: colors.textMuted }}>{item.def}</p>
+                        </div>
+                    ))}
+                </div>
+                <div style={{ padding: '12px 20px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                    <button onClick={() => setShowGlossary(false)} style={{ padding: '8px 20px', borderRadius: '8px', border: 'none', background: colors.primary, color: 'white', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>Close</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    // ─── Rabbit Hole Modal ──────────────────────────────────
+    const RabbitHoleModal = () => activeRabbitHole && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 1001 }}>
+            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '500px', width: '100%', maxHeight: '80vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+                <div style={{ background: '#7c3aed', color: 'white', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '16px 16px 0 0' }}>
+                    <strong>{activeRabbitHole.title}</strong>
+                    <button onClick={() => setActiveRabbitHole(null)} style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: 'white' }}>&times;</button>
+                </div>
+                <div style={{ padding: '20px' }}>
+                    {activeRabbitHole.content.map((p, i) => (
+                        <p key={i} style={{ fontSize: '14px', lineHeight: 1.6, color: colors.textDark, marginBottom: i < activeRabbitHole.content.length - 1 ? '12px' : 0 }}>{p}</p>
+                    ))}
+                </div>
+                <div style={{ padding: '12px 20px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                    <button onClick={() => setActiveRabbitHole(null)} style={{ padding: '8px 20px', borderRadius: '8px', border: 'none', background: '#7c3aed', color: 'white', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>Back to Experience</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    // ─── Render ─────────────────────────────────────────────
+    return (
+        <div style={s.container}>
+            <header style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '16px', cursor: 'pointer' }}
+                onClick={handleHeaderClick}>
+                <div style={{ maxWidth: '720px', margin: '0 auto' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div>
+                            <h1 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '4px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                Experience 3: The Discipline of Balance
+                            </h1>
+                            <p style={{ fontSize: '13px', opacity: 0.85 }}>When records agree but reality does not</p>
+                        </div>
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                            <button onClick={e => { e.stopPropagation(); setSoundEnabled(!soundEnabled); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '6px', borderRadius: '6px', display: 'flex' }}
+                                title={soundEnabled ? 'Mute' : 'Unmute'}>
+                                {soundEnabled ? <VolumeIcon /> : <VolumeOffIcon />}
+                            </button>
+                            <button onClick={e => { e.stopPropagation(); setShowGlossary(true); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '6px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px' }}>
+                                <BookIcon /> Glossary
+                            </button>
+                            <button onClick={e => { e.stopPropagation(); handleRestart(); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '6px', borderRadius: '6px', display: 'flex' }}
+                                title="Restart">
+                                <RestartIcon />
+                            </button>
+                        </div>
+                    </div>
+                    <div style={{ marginTop: '10px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', opacity: 0.7, marginBottom: '4px' }}>
+                            <span>Progress</span><span>{progress}%</span>
+                        </div>
+                        <div style={{ height: '6px', background: 'rgba(255,255,255,0.2)', borderRadius: '3px' }}>
+                            <div style={{ height: '100%', width: `${progress}%`, background: colors.accent, borderRadius: '3px', transition: 'width 0.3s ease' }} />
+                        </div>
+                    </div>
+                    {devMode && (
+                        <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                            <p style={{ fontSize: '11px', opacity: 0.7, marginBottom: '6px' }}>Dev Mode: Skip to phase</p>
+                            <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                                {phaseOrder.map(p => (
+                                    <button key={p} onClick={e => { e.stopPropagation(); setPhase(p); window.scrollTo(0,0); }}
+                                        style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px', border: 'none', background: phase === p ? 'white' : 'rgba(255,255,255,0.2)', color: phase === p ? colors.primary : 'white', cursor: 'pointer' }}>
+                                        {p}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </header>
+
+            <main style={s.main}>
+                {phase === 'success' && successPhaseJSX}
+                {phase === 'count' && countPhaseJSX}
+                {phase === 'choice' && choicePhaseJSX}
+                {phase === 'investigation' && investigationPhaseJSX}
+                {phase === 'insight' && insightPhaseJSX}
+            </main>
+
+            <div style={{ textAlign: 'center', padding: '24px 16px 40px', borderTop: `1px solid ${colors.earthLight}`, maxWidth: '720px', margin: '0 auto' }}>
+                <a href="experience-2.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '13px', fontWeight: 500 }}>
+                    {'\u2190'} Back to Experience 2
+                </a>
+                <span style={{ margin: '0 12px', color: colors.earthLight }}>|</span>
+                <a href="../../index.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '13px', fontWeight: 500 }}>
+                    Return to Time Machine
+                </a>
+            </div>
+
+            <GlossaryModal />
+            <RabbitHoleModal />
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Experience3 />);
+    </script>
+</body>
+</html>

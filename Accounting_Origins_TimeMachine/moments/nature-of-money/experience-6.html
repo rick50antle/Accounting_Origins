@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 6: The Connection to Accounting | The Nature of Money</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+        };
+
+        const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+        const playSuccessTone = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [523.25, 659.25, 783.99];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.1);
+                    const noteEnd = noteStart + 0.15;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.3, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.1);
+                });
+                setTimeout(() => ctx.close(), 600);
+            } catch (e) { }
+        };
+        const playSoftNope = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [400, 300];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.12);
+                    const noteEnd = noteStart + 0.12;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.2, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.05);
+                });
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { }
+        };
+        const playBuzzer = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 150;
+                oscillator.type = 'sawtooth';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0.25, startTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.35);
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { }
+        };
+        const playContinueClick = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 600;
+                oscillator.type = 'sine';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0, startTime);
+                gainNode.gain.linearRampToValueAtTime(0.15, startTime + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.1);
+                setTimeout(() => ctx.close(), 150);
+            } catch (e) { }
+        };
+
+        const CheckIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <path d="M22 4L12 14.01l-3-3" />
+            </svg>
+        );
+
+        function Experience6() {
+            const [phase, setPhase] = useState('intro');
+            const phases = ['intro', 'ledgers', 'q1', 'q1_result', 'twins', 'bridge', 'complete'];
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [devMode, setDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+
+            const [q1Answer, setQ1Answer] = useState('');
+            const [q1Attempts, setQ1Attempts] = useState(0);
+            const [q1Submitted, setQ1Submitted] = useState(false);
+            const [q1Feedback, setQ1Feedback] = useState('');
+
+            const glossaryTerms = [
+                { term: 'Ledger', definition: 'A record of transactions or accounts. A way to encode economic information so it can be stored, verified, and transmitted.' },
+                { term: 'Double-entry bookkeeping', definition: 'An accounting system where each transaction is recorded twice (as a source and as a use), so the ledger verifies itself.' },
+                { term: 'Trust', definition: 'For both money and accounting: the confidence that the information is accurate and will be honored.' },
+                { term: 'Information technology', definition: 'Tools designed to encode, store, verify, and transmit information. Money and accounting are both information technologies.' },
+            ];
+
+            const handleHeaderClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) {
+                    setDevMode(!devMode);
+                    setHeaderClickCount(0);
+                }
+            };
+
+            const handleQ1Submit = () => {
+                const ans = q1Answer.toLowerCase().trim();
+                if (ans.includes('record') || ans.includes('transaction') || ans.includes('information') || ans.includes('verify') || ans.includes('encode') || ans.includes('track')) {
+                    playSuccessTone();
+                    setQ1Submitted(true);
+                } else {
+                    const newAttempts = q1Attempts + 1;
+                    setQ1Attempts(newAttempts);
+                    if (newAttempts >= 3) {
+                        playBuzzer();
+                        setQ1Submitted(true);
+                    } else {
+                        playSoftNope();
+                        if (newAttempts === 1) {
+                            setQ1Feedback('Hint: What does accounting do that money doesn\'t—or that money needs accounting to do?');
+                        } else {
+                            setQ1Feedback('Accounting records who owes what, and verifies the information is consistent. Money communicates value; accounting proves the truth of that value.');
+                        }
+                    }
+                }
+            };
+
+            const handleKeyDown = (e, submitFn) => {
+                if (e.key === 'Enter' && !e.shiftKey && e.target.value.trim()) {
+                    e.preventDefault();
+                    submitFn();
+                }
+            };
+
+            const handleContinue = () => {
+                playContinueClick();
+                const phaseIndex = phases.indexOf(phase);
+                if (phaseIndex < phases.length - 1) setPhase(phases[phaseIndex + 1]);
+                window.scrollTo(0, 0);
+            };
+
+            const handleRestart = () => {
+                playContinueClick();
+                setPhase('intro');
+                setQ1Answer('');
+                setQ1Attempts(0);
+                setQ1Submitted(false);
+                setQ1Feedback('');
+                setShowGlossary(false);
+                setDevMode(false);
+                window.scrollTo(0, 0);
+            };
+
+            const progress = (phases.indexOf(phase) / (phases.length - 1)) * 100;
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)` }}>
+                    <header style={{
+                        background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                        color: 'white',
+                        padding: '16px 24px',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                    }}>
+                        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <div>
+                                    <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '4px', cursor: 'pointer' }} onClick={handleHeaderClick}>
+                                        Experience 6: The Connection to Accounting
+                                    </h1>
+                                    <p style={{ fontSize: '0.875rem', opacity: 0.85 }}>Two technologies, one problem, one solution</p>
+                                </div>
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <button onClick={() => setShowGlossary(!showGlossary)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer' }}>📖</button>
+                                    <button onClick={handleRestart} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer' }}>↻</button>
+                                </div>
+                            </div>
+                            <div style={{ marginTop: '16px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.7, marginBottom: '4px' }}>
+                                    <span>Progress</span>
+                                    <span>{Math.round(progress)}%</span>
+                                </div>
+                                <div style={{ height: '8px', background: 'rgba(255,255,255,0.2)', borderRadius: '4px', overflow: 'hidden' }}>
+                                    <div style={{ height: '100%', width: `${progress}%`, background: colors.accent, transition: 'width 0.3s ease' }} />
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div style={{ flex: 1, maxWidth: '800px', width: '100%', margin: '0 auto', padding: '24px', paddingTop: '32px' }}>
+                        {phase === 'intro' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h2 className="narrative-font" style={{ fontSize: '1.5rem', marginBottom: '16px', color: colors.primary }}>The Parallel Story</h2>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>While money was solving the problem of how to store and communicate value, accounting was solving a related problem: how to verify the truth of those values.</p>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>Money and accounting evolved together, for a reason. They're twin technologies.</p>
+                                    <p style={{ lineHeight: 1.8 }}>Let's see why.</p>
+                                </div>
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'ledgers' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>The Information Problem</h3>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>Think about it: when I give you money, you need assurance. Is it real? Is it what I say it is? Will you be able to spend it tomorrow?</p>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>Money answers the first question: "Yes, this is real." But accounting answers the second: "Yes, here's how much I have, here's where it came from, here's where it went."</p>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>Accounting is the ledger that proves money's promises. It's the record that verifies the information.</p>
+                                    <p style={{ lineHeight: 1.8 }}>Both are technologies for encoding, storing, and transmitting information about economic value. Both require trust. Both can be forged. Both need verification.</p>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'q1' && !q1Submitted && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>What Accounting Does</h3>
+                                    <p style={{ marginBottom: '24px', lineHeight: 1.8 }}>Here's a crucial insight: money by itself doesn't tell the truth. A coin doesn't prove where it came from. A digital entry doesn't prove it's legitimate.</p>
+                                    <p style={{ marginBottom: '20px', fontWeight: '500', color: colors.primary }}>What is the primary function of accounting that money cannot provide?</p>
+
+                                    <textarea
+                                        value={q1Answer}
+                                        onChange={(e) => setQ1Answer(e.target.value)}
+                                        onKeyDown={(e) => handleKeyDown(e, handleQ1Submit)}
+                                        disabled={q1Submitted}
+                                        placeholder="Your answer..."
+                                        rows={3}
+                                        style={{ width: '100%', padding: '12px', marginBottom: '12px', border: `2px solid ${colors.earthLight}`, borderRadius: '6px', fontFamily: 'Source Sans 3', fontSize: '1rem', resize: 'none' }}
+                                    />
+
+                                    {q1Feedback && (
+                                        <div style={{ background: colors.warningBg, border: `1px solid ${colors.warning}`, color: colors.earthDark, padding: '12px', borderRadius: '6px', marginBottom: '16px', fontSize: '0.95rem' }}>
+                                            {q1Feedback}
+                                        </div>
+                                    )}
+
+                                    <button onClick={handleQ1Submit} disabled={q1Submitted || !q1Answer.trim()} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: q1Submitted || !q1Answer.trim() ? 'default' : 'pointer', fontSize: '1rem', fontWeight: '500', opacity: q1Submitted || !q1Answer.trim() ? 0.5 : 1 }}>
+                                        Submit Answer
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'q1' && q1Submitted && (
+                            <div className="fade-in">
+                                <div style={{ background: colors.successBg, border: `1px solid ${colors.success}`, padding: '24px', borderRadius: '8px', marginBottom: '24px' }}>
+                                    <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                        <div style={{ color: colors.success, marginTop: '2px' }}>
+                                            <CheckIcon />
+                                        </div>
+                                        <div>
+                                            <h4 style={{ color: colors.success, marginBottom: '8px', fontWeight: '600' }}>Exactly</h4>
+                                            <p style={{ color: colors.earthDark, lineHeight: 1.6 }}>Accounting records and verifies. A ledger shows where money came from, where it went, and that the accounts balance. It's the proof that money is honest.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'q1_result' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>The Twin Technologies</h3>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}><strong>Money:</strong> "Here is value. You can exchange it."</p>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}><strong>Accounting:</strong> "Here is proof that the value is real, and here is where it went."</p>
+                                    <p style={{ lineHeight: 1.8 }}>Neither works fully without the other. Money needs accounting to provide credibility. Accounting needs money to give value a common measure. They're twin solutions to the same challenge: making economic information reliable, transferable, and trustworthy.</p>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'twins' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>Why They Evolved Together</h3>
+                                    <ul style={{ marginLeft: '20px', lineHeight: 2 }}>
+                                        <li><strong>Problem:</strong> How do you record economic truth reliably across time and distance?</li>
+                                        <li style={{ marginTop: '12px' }}><strong>Money's solution:</strong> A token that carries value and can be exchanged</li>
+                                        <li style={{ marginTop: '12px' }}><strong>Accounting's solution:</strong> A record that documents what happened and verifies consistency</li>
+                                        <li style={{ marginTop: '12px' }}><strong>Together:</strong> A complete system where value flows through verified records</li>
+                                    </ul>
+                                    <p style={{ marginTop: '24px', lineHeight: 1.8 }}>This is why every civiliz ation with commerce also developed record-keeping. The two problems are inseparable.</p>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'bridge' && (
+                            <div className="fade-in">
+                                <div style={{ background: colors.sand, padding: '24px', borderRadius: '8px', border: `2px solid ${colors.accent}`, marginBottom: '24px' }}>
+                                    <h3 style={{ color: colors.primary, marginBottom: '12px', fontWeight: '600' }}>The Big Picture</h3>
+                                    <p style={{ lineHeight: 1.8, marginBottom: '12px' }}>You've now understood the architecture of the entire system. Money and accounting aren't separate. They're complementary systems solving related problems:</p>
+                                    <ul style={{ marginLeft: '20px' }}>
+                                        <li style={{ marginBottom: '8px' }}><strong>Money:</strong> How do we transmit value?</li>
+                                        <li><strong>Accounting:</strong> How do we verify the value is real?</li>
+                                    </ul>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Synthesis →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'complete' && (
+                            <div className="fade-in">
+                                <div style={{ background: colors.successBg, border: `2px solid ${colors.success}`, padding: '24px', borderRadius: '8px', marginBottom: '24px' }}>
+                                    <h3 style={{ color: colors.success, marginBottom: '12px', fontWeight: '600' }}>The Moment Complete</h3>
+                                    <p style={{ color: colors.earthDark, lineHeight: 1.8, marginBottom: '12px' }}>You've journeyed from barley to Bitcoin. You've seen how money evolved as humanity invented better technologies for storing and transmitting value.</p>
+                                    <p style={{ color: colors.earthDark, lineHeight: 1.8 }}>And you've discovered that accounting is the twin technology—the system that verifies the truth of that value. Together, they solve the core information problem that all commerce faces.</p>
+                                </div>
+
+                                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                                    <a href="reflection.html" style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', textDecoration: 'none', fontWeight: '500', cursor: 'pointer' }}>
+                                        Reflection & Synthesis →
+                                    </a>
+                                    <a href="arrival.html" style={{ background: 'white', color: colors.primary, border: `2px solid ${colors.primary}`, padding: '12px 24px', borderRadius: '8px', textDecoration: 'none', fontWeight: '500', cursor: 'pointer' }}>
+                                        Back to Start
+                                    </a>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {showGlossary && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '12px', maxWidth: '500px', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 20px 25px rgba(0,0,0,0.15)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                    <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: colors.primary }}>Glossary</h2>
+                                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: colors.textMuted }}>✕</button>
+                                </div>
+                                <div style={{ display: 'grid', gap: '16px' }}>
+                                    {glossaryTerms.map((item, idx) => (
+                                        <div key={idx}>
+                                            <h4 style={{ color: colors.primary, fontWeight: '600', marginBottom: '4px' }}>{item.term}</h4>
+                                            <p style={{ color: colors.textMuted, fontSize: '0.95rem', lineHeight: 1.6 }}>{item.definition}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Experience6 />);
+    </script>
+</body>
+</html>

@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 2: Properties of Good Money | A Standard of Worth</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            accentWarm: '#d4a84b',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            error: '#dc2626',
+            errorBg: '#fef2f2',
+            rabbitHole: '#7c3aed',
+            rabbitHoleLight: '#ede9fe',
+            rabbitHoleBorder: '#a78bfa',
+        };
+
+        // Sound functions
+        const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+        const playSuccessTone = () => { try { const ctx = createAudioContext(); [523.25, 659.25, 783.99].forEach((freq, i) => { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = freq; osc.type = 'sine'; const start = ctx.currentTime + (i * 0.1); gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.3, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.01, start + 0.15); osc.start(start); osc.stop(start + 0.25); }); setTimeout(() => ctx.close(), 600); } catch (e) {} };
+        const playSoftNope = () => { try { const ctx = createAudioContext(); [400, 300].forEach((freq, i) => { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = freq; osc.type = 'sine'; const start = ctx.currentTime + (i * 0.12); gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.2, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.01, start + 0.12); osc.start(start); osc.stop(start + 0.17); }); setTimeout(() => ctx.close(), 400); } catch (e) {} };
+        const playBuzzer = () => { try { const ctx = createAudioContext(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = 150; osc.type = 'sawtooth'; gain.gain.setValueAtTime(0.25, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3); osc.start(); osc.stop(ctx.currentTime + 0.35); setTimeout(() => ctx.close(), 400); } catch (e) {} };
+        const playContinueClick = () => { try { const ctx = createAudioContext(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = 600; osc.type = 'sine'; gain.gain.setValueAtTime(0, ctx.currentTime); gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.01); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08); osc.start(); osc.stop(ctx.currentTime + 0.1); setTimeout(() => ctx.close(), 150); } catch (e) {} };
+        const playRabbitHoleSound = () => { try { const ctx = createAudioContext(); [392, 494, 588].forEach((freq, i) => { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = freq; osc.type = 'sine'; const start = ctx.currentTime + (i * 0.08); gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.2, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.01, start + 0.2); osc.start(start); osc.stop(start + 0.3); }); setTimeout(() => ctx.close(), 500); } catch (e) {} };
+
+        const glossaryTerms = [
+            { term: 'Durability', definition: 'The ability to resist decay or damage over time. Silver lasts; barley spoils.' },
+            { term: 'Divisibility', definition: 'The ability to be split into smaller units without losing value. Silver can be divided; a sheep cannot.' },
+            { term: 'Fungibility', definition: 'The property of units being identical and interchangeable. One piece of silver is the same as another of equal weight.' },
+            { term: 'Portability', definition: 'High value relative to weight, making it practical to transport. Silver is portable; barley is not.' },
+        ];
+
+        const RABBIT_HOLES = {
+            silverOrigins: {
+                id: 'silverOrigins',
+                title: 'Where did silver come from in the ancient world?',
+                content: (
+                    <div>
+                        <p style={{ marginBottom: '12px' }}>
+                            In the 6th century BCE, silver came primarily from mines in Anatolia (modern Turkey), the Greek islands, and later from the famous mines at Laurion near Athens.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            Mining silver was labor-intensive and dangerous. This scarcity was actually a feature, not a bug: because silver couldn't be easily produced in large quantities, its supply remained relatively stable—unlike grain after a bumper harvest.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            The difficulty of producing silver is precisely what made it a good standard. If anyone could create more silver easily, it would lose the stability that made it valuable for comparison.
+                        </p>
+                        <p style={{ fontStyle: 'italic', color: colors.textMuted }}>
+                            This same principle applies to modern money: central banks carefully control the money supply to maintain stability.
+                        </p>
+                    </div>
+                )
+            },
+            whyNotGold: {
+                id: 'whyNotGold',
+                title: 'What about gold?',
+                content: (
+                    <div>
+                        <p style={{ marginBottom: '12px' }}>
+                            Gold was used as money too—in fact, King Croesus of Lydia minted both gold and silver coins. But gold had a practical problem: it was <em>too</em> valuable for everyday transactions.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            A tiny gold coin might be worth a month's wages. How would you buy a loaf of bread? You'd need to shave off an impossibly small amount of gold.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            Silver struck a better balance: valuable enough to be portable, but not so valuable that small transactions became impossible. Many societies used a bimetallic system: gold for large transactions, silver for daily commerce.
+                        </p>
+                        <p style={{ fontStyle: 'italic', color: colors.textMuted }}>
+                            This is why we still have different denominations of currency today—dollars for large purchases, cents for small ones.
+                        </p>
+                    </div>
+                )
+            },
+            socialConvention: {
+                id: 'socialConvention',
+                title: 'Could you use anything as money?',
+                content: (
+                    <div>
+                        <p style={{ marginBottom: '12px' }}>
+                            In principle, yes—and societies have used an remarkable variety of things: cowrie shells, salt, tobacco, giant stone wheels, even cigarettes in prisons.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            What matters is that <strong>everyone agrees</strong> to accept it. Money works because of a shared social convention, not because of any intrinsic magic in the material.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            But some materials work better than others. Anything that spoils, fluctuates wildly in supply, or can't be divided creates problems. The physical properties matter because they affect how well the money can serve as a stable standard over time.
+                        </p>
+                        <p style={{ fontStyle: 'italic', color: colors.textMuted }}>
+                            Modern fiat currency takes this to its logical conclusion: the money has no intrinsic value at all. It works purely because everyone agrees to accept it—backed by the authority and stability of the issuing government.
+                        </p>
+                    </div>
+                )
+            }
+        };
+
+        const commodities = [
+            { name: 'Barley', durability: 'Spoils within a year', divisibility: 'Easy to measure', fungibility: 'Variable quality', portability: 'Heavy, bulky', verdict: 'Poor' },
+            { name: 'Wool', durability: 'Durable if kept dry', divisibility: 'Hard to divide', fungibility: 'Varies by source', portability: 'Moderate', verdict: 'Fair' },
+            { name: 'Olive Oil', durability: 'Goes rancid', divisibility: 'Liquid—hard to handle', fungibility: 'Varies by quality', portability: 'Heavy, spillable', verdict: 'Poor' },
+            { name: 'Silver', durability: 'Doesn\'t spoil', divisibility: 'Can be divided exactly', fungibility: 'Identical if weighed', portability: 'Very high value/weight', verdict: 'Excellent' },
+            { name: 'Copper', durability: 'Corrodes in salt air', divisibility: 'Can be divided', fungibility: 'Fairly uniform', portability: 'Low value/weight', verdict: 'Fair' },
+            { name: 'Linen', durability: 'Durable', divisibility: 'Can\'t cut into thirds', fungibility: 'Varies in quality', portability: 'Moderate', verdict: 'Fair' },
+        ];
+
+        function Experience2() {
+            const phases = ['intro', 'commodities', 'q1', 'divisibility', 'q2', 'fungibility', 'q3', 'portability', 'q4', 'insight', 'complete'];
+            const [phase, setPhase] = useState('intro');
+
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [devMode, setDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+            const [exploredRabbitHoles, setExploredRabbitHoles] = useState([]);
+            const [activeRabbitHole, setActiveRabbitHole] = useState(null);
+            const [showRabbitHoleList, setShowRabbitHoleList] = useState(false);
+
+            // Q1: Two-choice (durability)
+            const [q1Selected, setQ1Selected] = useState(null);
+            const [q1Submitted, setQ1Submitted] = useState(false);
+            const [q1Correct, setQ1Correct] = useState(false);
+            const [q1Attempts, setQ1Attempts] = useState(0);
+            const [q1Feedback, setQ1Feedback] = useState('');
+
+            // Q2: Text (divisibility)
+            const [q2Answer, setQ2Answer] = useState('');
+            const [q2Submitted, setQ2Submitted] = useState(false);
+            const [q2Correct, setQ2Correct] = useState(false);
+            const [q2Attempts, setQ2Attempts] = useState(0);
+            const [q2Feedback, setQ2Feedback] = useState('');
+
+            // Q3: Two-choice (fungibility)
+            const [q3Selected, setQ3Selected] = useState(null);
+            const [q3Submitted, setQ3Submitted] = useState(false);
+            const [q3Correct, setQ3Correct] = useState(false);
+            const [q3Attempts, setQ3Attempts] = useState(0);
+            const [q3Feedback, setQ3Feedback] = useState('');
+
+            // Q4: Text (portability)
+            const [q4Answer, setQ4Answer] = useState('');
+            const [q4Submitted, setQ4Submitted] = useState(false);
+            const [q4Correct, setQ4Correct] = useState(false);
+            const [q4Attempts, setQ4Attempts] = useState(0);
+            const [q4Feedback, setQ4Feedback] = useState('');
+
+            const handleHeaderClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) { setDevMode(!devMode); setHeaderClickCount(0); }
+            };
+
+            const handleRabbitHoleClick = (id) => {
+                playRabbitHoleSound();
+                setActiveRabbitHole(RABBIT_HOLES[id]);
+                if (!exploredRabbitHoles.includes(id)) setExploredRabbitHoles(prev => [...prev, id]);
+            };
+
+            const handleSubmitQ1 = () => {
+                if (!q1Selected) return;
+                if (q1Selected === 'silver') {
+                    playSuccessTone();
+                    setQ1Submitted(true);
+                    setQ1Correct(true);
+                } else {
+                    const newAttempts = q1Attempts + 1;
+                    setQ1Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ1Submitted(true); setQ1Correct(false); }
+                    else { playSoftNope(); setQ1Feedback(newAttempts === 1 ? 'Hint: What happens to barley in storage over a year?' : 'Hint: Metals don\'t rot or decay like organic goods do.'); }
+                }
+            };
+
+            const handleSubmitQ2 = () => {
+                if (!q2Answer.trim()) return;
+                const lower = q2Answer.toLowerCase();
+                const patterns = ['small', 'exact', 'precise', 'any', 'different', 'amount', 'size', 'split', 'divide', 'fraction', 'portion', 'part', 'piece', 'change', 'transaction'];
+                if (patterns.some(p => lower.includes(p))) {
+                    playSuccessTone();
+                    setQ2Submitted(true);
+                    setQ2Correct(true);
+                } else {
+                    const newAttempts = q2Attempts + 1;
+                    setQ2Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ2Submitted(true); setQ2Correct(false); }
+                    else { playSoftNope(); setQ2Feedback(newAttempts === 1 ? 'Hint: Think about a purchase where you don\'t want to trade a whole bolt of linen...' : 'Hint: Money needs to be divisible so people can make any size trade...'); }
+                }
+            };
+
+            const handleSubmitQ3 = () => {
+                if (!q3Selected) return;
+                if (q3Selected === 'silver') {
+                    playSuccessTone();
+                    setQ3Submitted(true);
+                    setQ3Correct(true);
+                } else {
+                    const newAttempts = q3Attempts + 1;
+                    setQ3Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ3Submitted(true); setQ3Correct(false); }
+                    else { playSoftNope(); setQ3Feedback(newAttempts === 1 ? 'Hint: Fungible means each unit is exactly like the others.' : 'Hint: One bolt of linen might be loosely woven; another tightly woven. But silver of the same weight is silver.'); }
+                }
+            };
+
+            const handleSubmitQ4 = () => {
+                if (!q4Answer.trim()) return;
+                const lower = q4Answer.toLowerCase();
+                const patterns = ['carry', 'transport', 'move', 'travel', 'weight', 'heavy', 'light', 'dense', 'value', 'small', 'space', 'pocket', 'hand', 'fit', '10000', 'baskets', 'impossible', 'impractical'];
+                if (patterns.some(p => lower.includes(p))) {
+                    playSuccessTone();
+                    setQ4Submitted(true);
+                    setQ4Correct(true);
+                } else {
+                    const newAttempts = q4Attempts + 1;
+                    setQ4Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ4Submitted(true); setQ4Correct(false); }
+                    else { playSoftNope(); setQ4Feedback(newAttempts === 1 ? 'Hint: How would you physically move 10,000 baskets of barley?' : 'Hint: Money should be dense—high value in a small, portable form.'); }
+                }
+            };
+
+            const handleKeyDown = (e, submitFn) => {
+                if (e.key === 'Enter' && !e.shiftKey && e.target.value.trim()) { e.preventDefault(); submitFn(); }
+            };
+
+            const handleContinue = () => {
+                playContinueClick();
+                const idx = phases.indexOf(phase);
+                if (idx < phases.length - 1) { setPhase(phases[idx + 1]); window.scrollTo(0, 0); }
+            };
+
+            const handleRestart = () => {
+                playContinueClick();
+                setPhase('intro');
+                setQ1Selected(null); setQ1Submitted(false); setQ1Correct(false); setQ1Attempts(0); setQ1Feedback('');
+                setQ2Answer(''); setQ2Submitted(false); setQ2Correct(false); setQ2Attempts(0); setQ2Feedback('');
+                setQ3Selected(null); setQ3Submitted(false); setQ3Correct(false); setQ3Attempts(0); setQ3Feedback('');
+                setQ4Answer(''); setQ4Submitted(false); setQ4Correct(false); setQ4Attempts(0); setQ4Feedback('');
+                setExploredRabbitHoles([]);
+                setShowGlossary(false);
+                setDevMode(false);
+                window.scrollTo(0, 0);
+            };
+
+            const progress = Math.round((phases.indexOf(phase) / (phases.length - 1)) * 100);
+
+            const RabbitHoleButton = ({ id, title }) => (
+                <button onClick={() => handleRabbitHoleClick(id)} style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px',
+                    border: `2px dashed ${exploredRabbitHoles.includes(id) ? colors.rabbitHoleBorder : colors.rabbitHole}`,
+                    borderRadius: '8px', background: exploredRabbitHoles.includes(id) ? colors.rabbitHoleLight : 'white',
+                    color: colors.rabbitHole, cursor: 'pointer', width: '100%', textAlign: 'left', marginTop: '16px', fontSize: '0.95rem',
+                }}>
+                    <span style={{ fontSize: '1.2rem' }}>🐰</span>
+                    <span style={{ flex: 1 }}><strong>Rabbit Hole:</strong> {title}</span>
+                    {exploredRabbitHoles.includes(id) && <span>✓</span>}
+                </button>
+            );
+
+            const ChoiceButton = ({ label, value, selected, onSelect, disabled }) => (
+                <button onClick={() => !disabled && onSelect(value)} disabled={disabled} style={{
+                    padding: '16px 20px', border: `2px solid ${selected ? colors.primary : colors.earthLight}`,
+                    borderRadius: '8px', background: selected ? colors.sand : 'white',
+                    cursor: disabled ? 'default' : 'pointer', fontSize: '1rem', fontWeight: selected ? '600' : '400',
+                    color: colors.textDark, transition: 'all 0.2s', opacity: disabled ? 0.7 : 1,
+                }}>{label}</button>
+            );
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                    {/* Header */}
+                    <header style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '16px 24px' }}>
+                        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <div>
+                                    <h1 onClick={handleHeaderClick} style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '4px', cursor: 'pointer' }}>
+                                        Experience 2: Properties of Good Money
+                                    </h1>
+                                    <p style={{ fontSize: '0.875rem', opacity: 0.85 }}>Why silver works better than barley</p>
+                                </div>
+                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                    <button onClick={() => setShowRabbitHoleList(true)} style={{ display: 'flex', alignItems: 'center', gap: '4px', background: colors.rabbitHoleLight, color: colors.rabbitHole, padding: '6px 10px', borderRadius: '12px', fontSize: '0.8rem', fontWeight: '500', border: 'none', cursor: 'pointer' }}>
+                                        🐰 {exploredRabbitHoles.length}/{Object.keys(RABBIT_HOLES).length}
+                                    </button>
+                                    <button onClick={() => setShowGlossary(true)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>📖 Glossary</button>
+                                    <button onClick={handleRestart} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer' }}>↻</button>
+                                </div>
+                            </div>
+                            <div style={{ marginTop: '16px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.7, marginBottom: '4px' }}>
+                                    <span>Progress</span><span>{progress}%</span>
+                                </div>
+                                <div style={{ height: '8px', background: 'rgba(255,255,255,0.2)', borderRadius: '4px', overflow: 'hidden' }}>
+                                    <div style={{ height: '100%', width: `${progress}%`, background: colors.accent, transition: 'width 0.3s ease' }} />
+                                </div>
+                            </div>
+                            {devMode && (
+                                <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                                    <p style={{ fontSize: '0.75rem', opacity: 0.7, marginBottom: '8px' }}>Dev Mode</p>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                                        {phases.map(p => (
+                                            <button key={p} onClick={() => setPhase(p)} style={{ padding: '4px 8px', fontSize: '0.75rem', borderRadius: '4px', border: 'none', background: phase === p ? 'white' : 'rgba(255,255,255,0.2)', color: phase === p ? colors.primary : 'white', cursor: 'pointer' }}>{p}</button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </header>
+
+                    {/* Main Content */}
+                    <main style={{ maxWidth: '800px', margin: '0 auto', padding: '24px', flex: 1 }}>
+
+                        {phase === 'intro' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8, marginBottom: '16px' }}>
+                                        Lyra leads you through the marketplace of Sardis. Merchants shout their wares: barley, wool, olive oil, silver ingots, copper pieces, bolts of fine linen.
+                                    </p>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8, marginBottom: '16px' }}>
+                                        <em>"All of these can be traded,"</em> she says. <em>"But not all are equally good for keeping accounts. Some spoil. Some are hard to divide. Some vary in quality. Why might some work better as a standard than others?"</em>
+                                    </p>
+                                </div>
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'commodities' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>Evaluating Commodities</h2>
+                                <p style={{ marginBottom: '20px', color: colors.textMuted }}>Consider what traders use to settle accounts:</p>
+                                <div style={{ display: 'grid', gap: '12px', marginBottom: '24px' }}>
+                                    {commodities.map(c => (
+                                        <div key={c.name} style={{ background: 'white', padding: '16px', borderRadius: '8px', border: `1px solid ${colors.earthLight}` }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                                <strong style={{ color: colors.primary }}>{c.name}</strong>
+                                                <span style={{ fontSize: '0.85rem', padding: '4px 10px', borderRadius: '12px', background: c.verdict === 'Excellent' ? colors.successBg : c.verdict === 'Poor' ? colors.errorBg : colors.warningBg, color: c.verdict === 'Excellent' ? '#166534' : c.verdict === 'Poor' ? colors.error : '#92400e' }}>{c.verdict}</span>
+                                            </div>
+                                            <div style={{ fontSize: '0.9rem', color: colors.textMuted, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
+                                                <span>• {c.durability}</span>
+                                                <span>• {c.divisibility}</span>
+                                                <span>• {c.fungibility}</span>
+                                                <span>• {c.portability}</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <RabbitHoleButton id="silverOrigins" title="Where did silver come from in the ancient world?" />
+                                <button onClick={handleContinue} style={{ marginTop: '24px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q1' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Question</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>A merchant wants to store their wealth and retrieve it next year unchanged. Which commodity is most reliable for that?</p>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+                                        <ChoiceButton label="Barley" value="barley" selected={q1Selected === 'barley'} onSelect={setQ1Selected} disabled={q1Submitted} />
+                                        <ChoiceButton label="Silver" value="silver" selected={q1Selected === 'silver'} onSelect={setQ1Selected} disabled={q1Submitted} />
+                                    </div>
+                                    {q1Feedback && !q1Submitted && <div style={{ padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e', marginBottom: '16px' }}>{q1Feedback}</div>}
+                                    {q1Submitted && !q1Correct && <div style={{ padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px', marginBottom: '16px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>The answer was: Silver</p><p>Barley spoils within a year and its exchange rate fluctuates with harvests. Silver doesn't decay and maintains its worth more consistently over time.</p></div>}
+                                    {q1Submitted && q1Correct && <div style={{ padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px', marginBottom: '16px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Correct! Silver doesn't spoil and holds its worth over time.</p></div>}
+                                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q1Submitted ? handleContinue : handleSubmitQ1} disabled={!q1Selected && !q1Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q1Selected && !q1Submitted) ? 0.5 : 1 }}>
+                                            {q1Submitted ? (q1Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'divisibility' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>The Divisibility Test</h2>
+                                <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '20px' }}>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', lineHeight: 1.8 }}>
+                                        Lyra poses a scenario: <em>"I want to sell 2 baskets of barley, but I only need 0.3 bolts of linen in return. The trader has full bolts. What do I do?"</em>
+                                    </p>
+                                </div>
+                                <p style={{ marginBottom: '16px', color: colors.textMuted }}>
+                                    You can't easily cut a bolt of linen into thirds without ruining it. But you could melt silver and divide it into any amount needed.
+                                </p>
+                                <RabbitHoleButton id="whyNotGold" title="What about gold?" />
+                                <button onClick={handleContinue} style={{ marginTop: '24px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q2' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Question</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>Why is divisibility important for money? Give an example.</p>
+                                    <textarea value={q2Answer} onChange={(e) => setQ2Answer(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleSubmitQ2)} disabled={q2Submitted} placeholder="Your answer..." rows={4} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: `2px solid ${colors.earthLight}`, fontSize: '1rem', fontFamily: 'inherit', resize: 'none', background: q2Submitted ? colors.sandLight : 'white' }} />
+                                    {q2Feedback && !q2Submitted && <div style={{ marginTop: '12px', padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e' }}>{q2Feedback}</div>}
+                                    {q2Submitted && !q2Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>The answer was:</p><p>Divisibility matters because you need to make transactions of any size. You can't cut a bolt of linen into thirds, but you can divide silver into any amount—allowing for exact payment without wasting value.</p></div>}
+                                    {q2Submitted && q2Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Exactly right!</p></div>}
+                                    <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q2Submitted ? handleContinue : handleSubmitQ2} disabled={!q2Answer.trim() && !q2Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q2Answer.trim() && !q2Submitted) ? 0.5 : 1 }}>
+                                            {q2Submitted ? (q2Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'fungibility' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>Fungibility</h2>
+                                <p style={{ marginBottom: '20px', color: colors.textMuted }}>Consider three bolts of linen side by side. One is tightly woven, one is loose, one has a slight discoloration. Now consider three piles of silver, each of equal weight.</p>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
+                                    <div style={{ background: 'white', padding: '16px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, textAlign: 'center' }}>
+                                        <div style={{ fontSize: '2rem', marginBottom: '8px' }}>🧵🧵🧵</div>
+                                        <p style={{ fontWeight: '500', marginBottom: '4px' }}>Three bolts of linen</p>
+                                        <p style={{ fontSize: '0.9rem', color: colors.textMuted }}>All different quality</p>
+                                    </div>
+                                    <div style={{ background: 'white', padding: '16px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, textAlign: 'center' }}>
+                                        <div style={{ fontSize: '2rem', marginBottom: '8px' }}>⬜⬜⬜</div>
+                                        <p style={{ fontWeight: '500', marginBottom: '4px' }}>Three piles of silver</p>
+                                        <p style={{ fontSize: '0.9rem', color: colors.textMuted }}>All identical if weighed</p>
+                                    </div>
+                                </div>
+                                <RabbitHoleButton id="socialConvention" title="Could you use anything as money?" />
+                                <button onClick={handleContinue} style={{ marginTop: '24px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q3' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Question</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>If you're a merchant, which is easier to trust as payment: three different-quality bolts of linen or three equal-weight piles of silver?</p>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+                                        <ChoiceButton label="Linen (variable quality)" value="linen" selected={q3Selected === 'linen'} onSelect={setQ3Selected} disabled={q3Submitted} />
+                                        <ChoiceButton label="Silver (identical if verified)" value="silver" selected={q3Selected === 'silver'} onSelect={setQ3Selected} disabled={q3Submitted} />
+                                    </div>
+                                    {q3Feedback && !q3Submitted && <div style={{ padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e', marginBottom: '16px' }}>{q3Feedback}</div>}
+                                    {q3Submitted && !q3Correct && <div style={{ padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px', marginBottom: '16px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>The answer was: Silver</p><p>Silver is fungible—each unit of equal weight is identical to any other. Linen varies in quality, creating disputes and requiring inspection.</p></div>}
+                                    {q3Submitted && q3Correct && <div style={{ padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px', marginBottom: '16px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Correct! Silver's fungibility eliminates quality disputes.</p></div>}
+                                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q3Submitted ? handleContinue : handleSubmitQ3} disabled={!q3Selected && !q3Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q3Selected && !q3Submitted) ? 0.5 : 1 }}>
+                                            {q3Submitted ? (q3Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'portability' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>Portability vs. Value</h2>
+                                <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '20px' }}>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', lineHeight: 1.8 }}>
+                                        Lyra describes a problem: <em>"A merchant needs to travel to Babylon—900 kilometers away—to settle a debt worth 10,000 baskets of barley."</em>
+                                    </p>
+                                </div>
+                                <p style={{ marginBottom: '16px', color: colors.textMuted }}>
+                                    Carrying 10,000 baskets of barley would require dozens of donkeys, weeks of travel time, and the barley might spoil en route. But the equivalent worth in silver might fit in a small pouch.
+                                </p>
+                                <button onClick={handleContinue} style={{ marginTop: '16px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q4' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Question</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>Explain why portability matters for money using the Babylon example.</p>
+                                    <textarea value={q4Answer} onChange={(e) => setQ4Answer(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleSubmitQ4)} disabled={q4Submitted} placeholder="Your answer..." rows={4} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: `2px solid ${colors.earthLight}`, fontSize: '1rem', fontFamily: 'inherit', resize: 'none', background: q4Submitted ? colors.sandLight : 'white' }} />
+                                    {q4Feedback && !q4Submitted && <div style={{ marginTop: '12px', padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e' }}>{q4Feedback}</div>}
+                                    {q4Submitted && !q4Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>The answer was:</p><p>You can't practically carry 10,000 baskets of barley to Babylon—it's too heavy, bulky, and would spoil. Silver packs high value into small space and weight, making it possible to transport significant wealth over long distances.</p></div>}
+                                    {q4Submitted && q4Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Exactly right!</p></div>}
+                                    <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q4Submitted ? handleContinue : handleSubmitQ4} disabled={!q4Answer.trim() && !q4Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q4Answer.trim() && !q4Submitted) ? 0.5 : 1 }}>
+                                            {q4Submitted ? (q4Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'insight' && (
+                            <div className="fade-in">
+                                <div style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '28px', borderRadius: '12px', marginBottom: '24px' }}>
+                                    <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', marginBottom: '16px' }}>Insight</h2>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8, marginBottom: '16px' }}>
+                                        Lyra points to a merchant opening a clay pot filled with silver ingots. <em>"You see? Silver is slow to mine, so its supply holds relatively stable. It doesn't spoil like grain. It can be melted and divided into exact amounts. Everyone recognizes it. It travels well."</em>
+                                    </p>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8, fontStyle: 'italic', opacity: 0.9 }}>
+                                        <em>"It's everything barley isn't. That's why silver is becoming the merchant's standard for comparing worth."</em>
+                                    </p>
+                                </div>
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'complete' && (
+                            <div className="fade-in" style={{ textAlign: 'center' }}>
+                                <div style={{ marginBottom: '32px' }}>
+                                    <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: colors.successBg, border: `3px solid ${colors.success}`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '2rem' }}>✓</div>
+                                    <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.75rem', color: colors.primary, marginBottom: '12px' }}>Experience 2 Complete</h2>
+                                    <p style={{ color: colors.textMuted, maxWidth: '500px', margin: '0 auto' }}>
+                                        You've learned what properties make something a good standard for worth. In the next experience, you'll see how King Croesus's innovation—coined money—changed everything.
+                                    </p>
+                                </div>
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px', textAlign: 'left' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>What You Learned</h3>
+                                    <ul style={{ paddingLeft: '20px', color: colors.textDark }}>
+                                        <li style={{ marginBottom: '8px' }}><strong>Durability:</strong> A good standard doesn't spoil or decay.</li>
+                                        <li style={{ marginBottom: '8px' }}><strong>Divisibility:</strong> It can be split into any amount needed.</li>
+                                        <li style={{ marginBottom: '8px' }}><strong>Fungibility:</strong> Each unit is identical to any other of equal weight.</li>
+                                        <li><strong>Portability:</strong> High value in small, transportable form.</li>
+                                    </ul>
+                                </div>
+                                {exploredRabbitHoles.length > 0 && (
+                                    <div style={{ background: colors.rabbitHoleLight, padding: '16px', borderRadius: '12px', marginBottom: '24px', textAlign: 'left' }}>
+                                        <p style={{ color: colors.rabbitHole, fontWeight: '500' }}>🐰 You explored {exploredRabbitHoles.length} of {Object.keys(RABBIT_HOLES).length} rabbit holes</p>
+                                    </div>
+                                )}
+                                <a href="experience-3.html" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', fontSize: '1rem', fontWeight: '600', textDecoration: 'none' }}>
+                                    Continue to Experience 3 →
+                                </a>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* Footer */}
+                    <footer style={{ padding: '24px', textAlign: 'center', borderTop: `1px solid ${colors.earthLight}` }}>
+                        <a href="../../index.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '0.9rem' }}>← Return to Time Machine</a>
+                    </footer>
+
+                    {/* Modals */}
+                    {showGlossary && (
+                        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowGlossary(false)}>
+                            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '500px', width: '100%', maxHeight: '80vh', overflow: 'auto' }} onClick={e => e.stopPropagation()}>
+                                <div style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.35rem', fontWeight: '600' }}>Glossary</span>
+                                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '24px', cursor: 'pointer' }}>×</button>
+                                </div>
+                                <div style={{ padding: '24px' }}>
+                                    {glossaryTerms.map((item, i) => (
+                                        <div key={i} style={{ marginBottom: '20px' }}>
+                                            <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '4px' }}>{item.term}</div>
+                                            <div style={{ fontSize: '0.95rem', color: colors.textMuted }}>{item.definition}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeRabbitHole && (
+                        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setActiveRabbitHole(null)}>
+                            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '500px', width: '100%', maxHeight: '80vh', overflow: 'auto' }} onClick={e => e.stopPropagation()}>
+                                <div style={{ background: colors.rabbitHole, color: 'white', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                    <span style={{ fontSize: '1.5rem' }}>🐰</span>
+                                    <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '600', flex: 1 }}>{activeRabbitHole.title}</h2>
+                                    <button onClick={() => setActiveRabbitHole(null)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '24px', cursor: 'pointer' }}>×</button>
+                                </div>
+                                <div style={{ padding: '24px', lineHeight: 1.7 }}>{activeRabbitHole.content}</div>
+                                <div style={{ padding: '16px 24px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                                    <button onClick={() => setActiveRabbitHole(null)} style={{ padding: '10px 24px', border: 'none', borderRadius: '8px', background: colors.rabbitHole, color: 'white', fontSize: '0.95rem', fontWeight: '500', cursor: 'pointer' }}>Back to Experience</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {showRabbitHoleList && (
+                        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowRabbitHoleList(false)}>
+                            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '400px', width: '100%', overflow: 'hidden' }} onClick={e => e.stopPropagation()}>
+                                <div style={{ background: colors.rabbitHole, color: 'white', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <span style={{ fontWeight: '600' }}>🐰 Rabbit Holes</span>
+                                    <button onClick={() => setShowRabbitHoleList(false)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '20px', cursor: 'pointer' }}>×</button>
+                                </div>
+                                <div style={{ padding: '16px' }}>
+                                    {Object.values(RABBIT_HOLES).map(rh => (
+                                        <button key={rh.id} onClick={() => { setShowRabbitHoleList(false); handleRabbitHoleClick(rh.id); }} style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '12px', marginBottom: '8px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, background: exploredRabbitHoles.includes(rh.id) ? colors.rabbitHoleLight : 'white', cursor: 'pointer', textAlign: 'left' }}>
+                                            <span style={{ color: colors.rabbitHole }}>{exploredRabbitHoles.includes(rh.id) ? '✓' : '○'}</span>
+                                            <span style={{ flex: 1, fontSize: '0.95rem' }}>{rh.title}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Experience2 />);
+    </script>
+</body>
+</html>

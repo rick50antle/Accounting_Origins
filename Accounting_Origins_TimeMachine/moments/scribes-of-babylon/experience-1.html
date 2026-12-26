@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 1: The Scribe's Craft | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', sans-serif; background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%); min-height: 100vh; }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+/**
+ * Experience 1: The Scribe's Craft
+ * Scribes of Babylon — The Accounting Time Machine
+ *
+ * Learning goal: The apprentice learns the two-column convention (received on
+ * left, distributed on right) and applies it by sorting grain transactions.
+ * Then tallies each column and computes the remainder.
+ *
+ * Pedagogical note: At this stage the convention is purely physical — grain
+ * comes in the door, mark it on the left; grain goes out, mark it on the
+ * right. No theory about why this structure works. That emerges in later
+ * experiences when records disagree and tablets connect across departments.
+ */
+
+const { useState } = React;
+
+// ─── Color Palette ──────────────────────────────────────────
+const colors = {
+    primary: '#00356b', primaryLight: '#1a4a7a',
+    sand: '#f5f1e8', sandLight: '#faf8f3',
+    earth: '#8b7355', earthLight: '#d4c4a8', earthDark: '#5c4d3d',
+    accent: '#c9a227', accentWarm: '#d4a84b',
+    textDark: '#2c2416', textMuted: '#6b5d4d',
+    clay: '#c4a574', clayLight: '#e8dcc8', clayDark: '#a08050',
+    success: '#22c55e', successBg: '#f0fdf4',
+    warning: '#f59e0b', warningBg: '#fffbeb',
+    error: '#dc2626', errorBg: '#fef2f2',
+    received: '#0369a1', receivedBg: '#e0f2fe',
+    distributed: '#9a3412', distributedBg: '#fff7ed',
+};
+
+// ─── Sound Functions ────────────────────────────────────────
+const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+const playSuccessTone = () => { try { const ctx = createAudioContext(); [523.25,659.25,783.99].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.1; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.15); o.start(t);o.stop(t+0.25); }); setTimeout(()=>ctx.close(),600); } catch(e){} };
+const playSoftNope = () => { try { const ctx = createAudioContext(); [400,300].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.12; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.12); o.start(t);o.stop(t+0.17); }); setTimeout(()=>ctx.close(),400); } catch(e){} };
+const playBuzzer = () => { try { const ctx = createAudioContext(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=150;o.type='sawtooth'; const t=ctx.currentTime; g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.3); o.start(t);o.stop(t+0.35); setTimeout(()=>ctx.close(),400); } catch(e){} };
+const playContinueClick = () => { try { const ctx = createAudioContext(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=600;o.type='sine'; const t=ctx.currentTime; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.01);g.gain.exponentialRampToValueAtTime(0.01,t+0.08); o.start(t);o.stop(t+0.1); setTimeout(()=>ctx.close(),150); } catch(e){} };
+const playRabbitHoleSound = () => { try { const ctx = createAudioContext(); [392,494,588].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.08; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.2); o.start(t);o.stop(t+0.3); }); setTimeout(()=>ctx.close(),500); } catch(e){} };
+
+// ─── SVG Icons ──────────────────────────────────────────────
+const ChevronRight = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 5l7 7-7 7"/></svg>);
+const BookIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>);
+const RestartIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>);
+const VolumeIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>);
+const VolumeOffIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>);
+const CheckCircleIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>);
+const ArrowInIcon = () => (<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>);
+const ArrowOutIcon = () => (<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>);
+const RabbitIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2 1 2 1"/><path d="M10 3c-.5 2.5-2.5 4-2.5 6 0 1.5 1.5 2 2.5 2s2.5-.5 2.5-2c0-2-2-3.5-2.5-6z"/><path d="M14 3c.5 2.5 2.5 4 2.5 6 0 1.5-1.5 2-2.5 2"/></svg>);
+
+// ─── Transaction Data ───────────────────────────────────────
+// The first transaction is demonstrated by Nabu. The rest are sorted by the student.
+const DEMO_TRANSACTION = {
+    id: 0, desc: 'Delivered by canal boat from the southern farms', amount: 120, side: 'received'
+};
+
+const STUDENT_TRANSACTIONS = [
+    { id: 1,  desc: 'Distributed to the army garrison',                      amount: 60,  side: 'distributed' },
+    { id: 2,  desc: 'Offering sent to the temple for the festival',          amount: 30,  side: 'distributed' },
+    { id: 3,  desc: 'Tax collection from the eastern villages',              amount: 80,  side: 'received' },
+    { id: 4,  desc: 'Seed grain issued to the spring planters',              amount: 45,  side: 'distributed' },
+    { id: 5,  desc: 'Payment to the canal workers',                          amount: 20,  side: 'distributed' },
+    { id: 6,  desc: 'Returned by the army \u2014 excess from last shipment', amount: 15,  side: 'received' },
+    { id: 7,  desc: 'Given to the king\u2019s household',                    amount: 35,  side: 'distributed' },
+    { id: 8,  desc: 'Brought from the northern farms by cart',               amount: 50,  side: 'received' },
+    { id: 9,  desc: 'Distributed to the construction crews at the new canal',amount: 25,  side: 'distributed' },
+];
+
+const ALL_TRANSACTIONS = [DEMO_TRANSACTION, ...STUDENT_TRANSACTIONS];
+const TOTAL_RECEIVED = ALL_TRANSACTIONS.filter(t => t.side === 'received').reduce((s,t) => s + t.amount, 0);    // 265
+const TOTAL_DISTRIBUTED = ALL_TRANSACTIONS.filter(t => t.side === 'distributed').reduce((s,t) => s + t.amount, 0); // 215
+const REMAINDER = TOTAL_RECEIVED - TOTAL_DISTRIBUTED; // 50
+
+// ─── Glossary ───────────────────────────────────────────────
+const GLOSSARY_ITEMS = [
+    { term: 'Cuneiform', def: 'Wedge-shaped marks pressed into clay. One of the oldest writing systems.' },
+    { term: 'Tablet', def: 'A flat piece of clay used for writing records.' },
+    { term: 'Master Nabu', def: 'Your mentor, the king\u2019s head scribe.' },
+    { term: 'Granary', def: 'A large storage building for grain.' },
+    { term: 'Measures', def: 'Units of grain volume used throughout these experiences.' },
+    { term: 'Received', def: 'Grain that enters the granary. Recorded on the left side of the tablet.' },
+    { term: 'Distributed', def: 'Grain that leaves the granary. Recorded on the right side of the tablet.' },
+    { term: 'Debit', def: 'The modern name for the left side of an account. From the Latin debere, "to owe."' },
+    { term: 'Credit', def: 'The modern name for the right side of an account. From the Latin credere, "to trust" or "to believe."' },
+];
+
+// ─── Rabbit Holes ───────────────────────────────────────────
+const RABBIT_HOLES = {
+    cuneiform: {
+        id: 'cuneiform',
+        title: 'How Cuneiform Works',
+        content: [
+            'Cuneiform means "wedge-shaped." Babylonian scribes pressed a reed stylus into soft clay to create distinctive marks. Each symbol could represent a sound, a word, or a number.',
+            'Why did cuneiform survive? When a clay tablet is left in the sun or fired in an oven, it hardens like ceramic pottery. Over 500,000 cuneiform tablets have been found, many thousands of years old.',
+            'Many of these tablets are accounting records: lists of grain stored, workers paid, or taxes collected. We know more about Babylonian commerce from these tablets than we know about many recent historical periods.',
+        ],
+    },
+    debitCredit: {
+        id: 'debitCredit',
+        title: 'Why "Debit" and "Credit"?',
+        content: [
+            '"Debit" comes from the Latin debere, meaning "to owe." "Credit" comes from credere, meaning "to trust" or "to entrust." If you are staring at these words right now thinking they make no sense, you are right. On a single tablet, they don\u2019t.',
+            'The names only earn their meaning when two accounts are connected. Suppose the granary distributes grain to a construction crew. The grain leaves the granary\u2019s right side. The same grain appears on the left side of the construction crew\u2019s tablet. Now the construction account "has" the grain \u2014 it is responsible for it. That\u2019s a debit. The granary "entrusted" it \u2014 that\u2019s a credit.',
+            'For now, left and right is all you need. The names will earn their meaning when we connect tablets together in a later lesson.',
+        ],
+    },
+};
+
+// ─── Shared Styles ──────────────────────────────────────────
+const s = {
+    container: { minHeight: '100vh', background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)` },
+    main: { padding: '16px', maxWidth: '720px', margin: '0 auto' },
+    card: { background: 'white', borderRadius: '12px', padding: '20px', marginBottom: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' },
+    narrativeBlock: { padding: '20px', borderRadius: '12px', borderLeft: `4px solid ${colors.accent}`, background: colors.sand, marginBottom: '16px', fontFamily: "'Cormorant Garamond', serif", fontSize: '18px', lineHeight: 1.7, color: colors.textDark, fontStyle: 'italic' },
+    btn: { width: '100%', padding: '14px', borderRadius: '12px', border: 'none', fontWeight: 600, fontSize: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.2s' },
+    primaryBtn: { background: colors.primary, color: 'white' },
+    disabledBtn: { opacity: 0.5, cursor: 'default' },
+    hintBox: { padding: '14px', borderRadius: '10px', background: colors.warningBg, marginTop: '10px', fontSize: '14px', color: '#92400e' },
+    successBox: { padding: '14px', borderRadius: '10px', background: colors.successBg, border: `1px solid ${colors.success}`, marginTop: '10px', fontSize: '14px', color: '#166534' },
+    revealBox: { padding: '14px', borderRadius: '10px', background: colors.warningBg, border: `1px solid ${colors.warning}`, marginTop: '10px', fontSize: '14px', color: '#92400e' },
+    insightBox: { padding: '20px', borderRadius: '12px', border: `2px solid ${colors.accent}`, background: '#fef9e7', marginBottom: '16px', fontSize: '15px', color: colors.earthDark, lineHeight: 1.6 },
+};
+
+// ─── Main Component ─────────────────────────────────────────
+function Experience1() {
+    const phaseOrder = ['teaching', 'sorting', 'tallying', 'insight'];
+    const [phase, setPhase] = useState('teaching');
+
+    // UI state
+    const [showGlossary, setShowGlossary] = useState(false);
+    const [soundEnabled, setSoundEnabled] = useState(true);
+    const [devMode, setDevMode] = useState(false);
+    const [headerClickCount, setHeaderClickCount] = useState(0);
+    const [activeRabbitHole, setActiveRabbitHole] = useState(null);
+    const [exploredRabbitHoles, setExploredRabbitHoles] = useState([]);
+
+    // Teaching phase state
+    const [teachingStep, setTeachingStep] = useState(0); // 0 = intro, 1 = convention, 2 = demo, 3 = ready
+
+    // Sorting phase state
+    const [assignments, setAssignments] = useState({});
+    const [sortSubmitted, setSortSubmitted] = useState(false);
+    const [sortAttempts, setSortAttempts] = useState(0);
+
+    // Tallying phase state
+    const [recAnswer, setRecAnswer] = useState('');
+    const [distAnswer, setDistAnswer] = useState('');
+    const [remAnswer, setRemAnswer] = useState('');
+    const [tallySubmitted, setTallySubmitted] = useState(false);
+    const [tallyAttempts, setTallyAttempts] = useState(0);
+
+    // Progress
+    const currentPhaseIndex = phaseOrder.indexOf(phase);
+    const progress = Math.round((currentPhaseIndex / (phaseOrder.length - 1)) * 100);
+
+    // Handlers
+    const handleHeaderClick = () => {
+        const n = headerClickCount + 1;
+        setHeaderClickCount(n);
+        setTimeout(() => setHeaderClickCount(0), 500);
+        if (n >= 3) { setDevMode(!devMode); setHeaderClickCount(0); }
+    };
+
+    const handleRestart = () => {
+        if (soundEnabled) playContinueClick();
+        setPhase('teaching'); setTeachingStep(0);
+        setAssignments({}); setSortSubmitted(false); setSortAttempts(0);
+        setRecAnswer(''); setDistAnswer(''); setRemAnswer('');
+        setTallySubmitted(false); setTallyAttempts(0);
+        setActiveRabbitHole(null);
+        window.scrollTo(0, 0);
+    };
+
+    const advancePhase = () => {
+        if (soundEnabled) playContinueClick();
+        const idx = phaseOrder.indexOf(phase);
+        if (idx < phaseOrder.length - 1) {
+            setPhase(phaseOrder[idx + 1]);
+            window.scrollTo(0, 0);
+        }
+    };
+
+    const handleRabbitHoleClick = (holeId) => {
+        if (soundEnabled) playRabbitHoleSound();
+        setActiveRabbitHole(RABBIT_HOLES[holeId]);
+        if (!exploredRabbitHoles.includes(holeId)) {
+            setExploredRabbitHoles([...exploredRabbitHoles, holeId]);
+        }
+    };
+
+    // Sorting handlers
+    const assignTransaction = (id, dir) => {
+        if (sortSubmitted) return;
+        setAssignments(prev => ({ ...prev, [id]: prev[id] === dir ? null : dir }));
+    };
+
+    const handleSortSubmit = () => {
+        const allAssigned = STUDENT_TRANSACTIONS.every(t => assignments[t.id]);
+        if (!allAssigned) return;
+        const allCorrect = STUDENT_TRANSACTIONS.every(t => assignments[t.id] === t.side);
+        if (allCorrect) {
+            if (soundEnabled) playSuccessTone();
+            setSortSubmitted(true);
+        } else {
+            const n = sortAttempts + 1;
+            setSortAttempts(n);
+            if (n >= 3) {
+                if (soundEnabled) playBuzzer();
+                setSortSubmitted(true);
+                const correct = {};
+                STUDENT_TRANSACTIONS.forEach(t => { correct[t.id] = t.side; });
+                setAssignments(correct);
+            } else {
+                if (soundEnabled) playSoftNope();
+            }
+        }
+    };
+
+    // Tallying handlers
+    const handleTallySubmit = () => {
+        const rv = parseInt(recAnswer.replace(/[^0-9]/g, ''), 10);
+        const dv = parseInt(distAnswer.replace(/[^0-9]/g, ''), 10);
+        const rmv = parseInt(remAnswer.replace(/[^0-9]/g, ''), 10);
+        if (rv === TOTAL_RECEIVED && dv === TOTAL_DISTRIBUTED && rmv === REMAINDER) {
+            if (soundEnabled) playSuccessTone();
+            setTallySubmitted(true);
+        } else {
+            const n = tallyAttempts + 1;
+            setTallyAttempts(n);
+            if (n >= 3) {
+                if (soundEnabled) playBuzzer();
+                setTallySubmitted(true);
+            } else {
+                if (soundEnabled) playSoftNope();
+            }
+        }
+    };
+
+    const handleTallyKeyDown = (e) => {
+        if (e.key === 'Enter' && recAnswer && distAnswer && remAnswer) {
+            e.preventDefault();
+            handleTallySubmit();
+        }
+    };
+
+    const allSortCorrect = STUDENT_TRANSACTIONS.every(t => assignments[t.id] === t.side);
+    const allTallyCorrect = tallySubmitted && tallyAttempts < 3;
+
+    const ContinueButton = ({ onClick, children = "Continue", disabled = false }) => (
+        <button onClick={() => { if (!disabled) { playContinueClick(); onClick(); } }}
+            style={{ ...s.btn, ...s.primaryBtn, marginTop: '16px', ...(disabled ? s.disabledBtn : {}) }}>
+            {children} <ChevronRight />
+        </button>
+    );
+
+    // ─── PHASE: Teaching ────────────────────────────────────
+    const renderTeaching = () => (
+        <div className="fade-in">
+            {teachingStep === 0 && (
+                <div>
+                    <div style={s.narrativeBlock}>
+                        <p>Master Nabu leads you into the granary courtyard. Workers haul sacks from canal boats. Others load grain onto carts headed for the army camps.</p>
+                        <p style={{ marginTop: '12px' }}>He hands you a fresh clay tablet and a reed stylus. "Today you learn to keep the king's grain."</p>
+                    </div>
+                    <ContinueButton onClick={() => setTeachingStep(1)} />
+                </div>
+            )}
+
+            {teachingStep === 1 && (
+                <div className="fade-in">
+                    <div style={s.narrativeBlock}>
+                        <p>Nabu draws a line down the center of a practice tablet, dividing it into two halves.</p>
+                    </div>
+
+                    {/* Visual: the blank tablet with flow arrows outside */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+                        {/* Arrow: grain flowing IN to the tablet */}
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', color: colors.received, flexShrink: 0 }}>
+                            <ArrowInIcon />
+                            <span style={{ fontSize: '11px', fontWeight: 600, marginTop: '2px' }}>IN</span>
+                        </div>
+
+                        {/* The tablet itself */}
+                        <div style={{
+                            flex: 1, background: colors.clay, borderRadius: '12px', border: `3px solid ${colors.clayDark}`,
+                            overflow: 'hidden'
+                        }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', minHeight: '120px' }}>
+                                <div style={{
+                                    padding: '16px', borderRight: `2px solid ${colors.clayDark}`,
+                                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                                }}>
+                                    <span style={{ fontWeight: 700, fontSize: '15px', color: colors.earthDark, marginBottom: '8px' }}>RECEIVED</span>
+                                    <p style={{ fontSize: '13px', color: colors.earthDark, textAlign: 'center', lineHeight: 1.4 }}>
+                                        What enters the granary
+                                    </p>
+                                </div>
+                                <div style={{
+                                    padding: '16px',
+                                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                                }}>
+                                    <span style={{ fontWeight: 700, fontSize: '15px', color: colors.earthDark, marginBottom: '8px' }}>DISTRIBUTED</span>
+                                    <p style={{ fontSize: '13px', color: colors.earthDark, textAlign: 'center', lineHeight: 1.4 }}>
+                                        What leaves the granary
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Arrow: grain flowing OUT of the tablet */}
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', color: colors.distributed, flexShrink: 0 }}>
+                            <ArrowOutIcon />
+                            <span style={{ fontSize: '11px', fontWeight: 600, marginTop: '2px' }}>OUT</span>
+                        </div>
+                    </div>
+
+                    <div style={s.card}>
+                        <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '17px', lineHeight: 1.7, color: colors.textDark }}>
+                            "This side," he taps the left, "for what enters the granary. This side," he taps the right, "for what leaves. Every grain that moves gets marked."
+                        </p>
+                    </div>
+
+                    <ContinueButton onClick={() => setTeachingStep(2)} />
+                </div>
+            )}
+
+            {teachingStep === 2 && (
+                <div className="fade-in">
+                    <div style={s.narrativeBlock}>
+                        <p>A canal boat arrives at the dock. Workers begin unloading sacks. The foreman calls out: "One hundred and twenty measures from the southern farms!"</p>
+                    </div>
+
+                    <div style={s.card}>
+                        <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '17px', lineHeight: 1.7, color: colors.textDark, marginBottom: '14px' }}>
+                            Nabu nods at you. "The grain enters our granary. So it goes..."  He takes your stylus and presses marks into the left side of the tablet.
+                        </p>
+                    </div>
+
+                    {/* Tablet with first entry placed */}
+                    <div style={{
+                        background: colors.clay, borderRadius: '12px', border: `3px solid ${colors.clayDark}`,
+                        overflow: 'hidden', marginBottom: '16px'
+                    }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                            <div style={{ padding: '12px 16px', borderRight: `2px solid ${colors.clayDark}`, borderBottom: `1px solid ${colors.clayDark}` }}>
+                                <span style={{ fontWeight: 700, fontSize: '14px', color: colors.earthDark }}>RECEIVED</span>
+                            </div>
+                            <div style={{ padding: '12px 16px', borderBottom: `1px solid ${colors.clayDark}` }}>
+                                <span style={{ fontWeight: 700, fontSize: '14px', color: colors.earthDark }}>DISTRIBUTED</span>
+                            </div>
+                            <div style={{ padding: '12px 16px', borderRight: `2px solid ${colors.clayDark}`, minHeight: '60px' }}>
+                                <div style={{ fontSize: '14px', color: colors.textDark }}>
+                                    <span>Canal boat, southern farms</span>
+                                    <span style={{ fontWeight: 700, float: 'right' }}>120</span>
+                                </div>
+                            </div>
+                            <div style={{ padding: '12px 16px', minHeight: '60px', color: colors.clayDark, fontSize: '13px', fontStyle: 'italic' }}>
+                                (empty)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={s.card}>
+                        <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '17px', lineHeight: 1.7, color: colors.textDark }}>
+                            He hands the stylus back. "The rest are yours. Listen to each report. Decide: does the grain enter or leave? Then mark it on the correct side."
+                        </p>
+                    </div>
+
+                    <ContinueButton onClick={advancePhase}>Begin Sorting</ContinueButton>
+                </div>
+            )}
+        </div>
+    );
+
+    // ─── PHASE: Sorting ─────────────────────────────────────
+    const renderSorting = () => {
+        const assignedCount = Object.values(assignments).filter(v => v).length;
+        const allAssigned = assignedCount === STUDENT_TRANSACTIONS.length;
+
+        return (
+            <div className="fade-in">
+                <div style={s.narrativeBlock}>
+                    <p>Reports arrive throughout the morning. For each one, decide: does the grain enter or leave the granary?</p>
+                </div>
+
+                {/* Column legend */}
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '14px', fontSize: '13px', fontWeight: 600 }}>
+                    <div style={{ flex: 1, textAlign: 'center', padding: '8px', borderRadius: '8px', background: colors.receivedBg, color: colors.received, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                        <ArrowInIcon /> Received (Left)
+                    </div>
+                    <div style={{ flex: 1, textAlign: 'center', padding: '8px', borderRadius: '8px', background: colors.distributedBg, color: colors.distributed, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                        Distributed (Right) <ArrowOutIcon />
+                    </div>
+                </div>
+
+                {/* The demo entry shown as already placed */}
+                <div style={{
+                    border: `2px solid ${colors.success}`, borderRadius: '10px', padding: '10px 12px',
+                    marginBottom: '8px', background: colors.successBg
+                }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ flex: 1 }}>
+                            <span style={{ fontSize: '14px', color: colors.textDark }}>{DEMO_TRANSACTION.desc}</span>
+                        </div>
+                        <span style={{ fontWeight: 700, color: colors.earthDark, fontSize: '15px', marginLeft: '8px', whiteSpace: 'nowrap' }}>{DEMO_TRANSACTION.amount}</span>
+                    </div>
+                    <div style={{ fontSize: '13px', fontWeight: 600, color: colors.success, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <CheckCircleIcon /> Received (Nabu placed this)
+                    </div>
+                </div>
+
+                {/* Student transactions */}
+                {STUDENT_TRANSACTIONS.map(t => {
+                    const a = assignments[t.id];
+                    let cardBorder = colors.earthLight;
+                    let cardBg = 'white';
+                    if (sortSubmitted) {
+                        cardBorder = a === t.side ? colors.success : colors.error;
+                        cardBg = a === t.side ? colors.successBg : colors.errorBg;
+                    } else if (a === 'received') {
+                        cardBorder = colors.received; cardBg = colors.receivedBg;
+                    } else if (a === 'distributed') {
+                        cardBorder = colors.distributed; cardBg = colors.distributedBg;
+                    }
+
+                    return (
+                        <div key={t.id} style={{
+                            border: `2px solid ${cardBorder}`, borderRadius: '10px',
+                            padding: '10px 12px', marginBottom: '8px', background: cardBg,
+                            transition: 'all 0.15s'
+                        }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                <div style={{ flex: 1 }}>
+                                    <span style={{ fontSize: '14px', color: colors.textDark }}>{t.desc}</span>
+                                </div>
+                                <span style={{ fontWeight: 700, color: colors.earthDark, fontSize: '15px', marginLeft: '8px', whiteSpace: 'nowrap' }}>{t.amount}</span>
+                            </div>
+                            {!sortSubmitted && (
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <button onClick={() => assignTransaction(t.id, 'received')}
+                                        style={{
+                                            flex: 1, padding: '8px', borderRadius: '8px',
+                                            border: `2px solid ${a === 'received' ? colors.received : colors.earthLight}`,
+                                            background: a === 'received' ? colors.receivedBg : 'white',
+                                            cursor: 'pointer', fontWeight: 600, fontSize: '13px',
+                                            color: a === 'received' ? colors.received : colors.textMuted,
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px'
+                                        }}>
+                                        <ArrowInIcon /> Received
+                                    </button>
+                                    <button onClick={() => assignTransaction(t.id, 'distributed')}
+                                        style={{
+                                            flex: 1, padding: '8px', borderRadius: '8px',
+                                            border: `2px solid ${a === 'distributed' ? colors.distributed : colors.earthLight}`,
+                                            background: a === 'distributed' ? colors.distributedBg : 'white',
+                                            cursor: 'pointer', fontWeight: 600, fontSize: '13px',
+                                            color: a === 'distributed' ? colors.distributed : colors.textMuted,
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px'
+                                        }}>
+                                        Distributed <ArrowOutIcon />
+                                    </button>
+                                </div>
+                            )}
+                            {sortSubmitted && (
+                                <div style={{ fontSize: '13px', fontWeight: 600, color: a === t.side ? colors.success : colors.error, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                    {a === t.side ? <><CheckCircleIcon /> {t.side === 'received' ? 'Received' : 'Distributed'}</> :
+                                        <><span style={{ fontSize: '14px' }}>\u2717</span> Should be: {t.side === 'received' ? 'Received' : 'Distributed'}</>}
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+
+                {/* Submit / feedback */}
+                {!sortSubmitted && (
+                    <button onClick={handleSortSubmit} disabled={!allAssigned}
+                        style={{ ...s.btn, ...s.primaryBtn, marginTop: '14px', ...(!allAssigned ? s.disabledBtn : {}) }}>
+                        Check ({assignedCount}/{STUDENT_TRANSACTIONS.length} sorted)
+                    </button>
+                )}
+
+                {sortAttempts > 0 && sortAttempts < 3 && !sortSubmitted && (
+                    <div style={s.hintBox}>
+                        <strong>Hint {sortAttempts}/2: </strong>
+                        {sortAttempts === 1 && "Read each description carefully. If the grain is coming to the granary, it's received. If it's leaving the granary, it's distributed. Watch for words like 'returned' \u2014 that's grain coming back in."}
+                        {sortAttempts === 2 && "Only three of these nine transactions are received (grain entering). The tricky ones: 'Returned by the army' means the grain came back \u2014 that's received. 'Brought from the northern farms' \u2014 grain arriving, also received."}
+                    </div>
+                )}
+
+                {sortSubmitted && allSortCorrect && (
+                    <div style={s.successBox}>
+                        <span style={{ color: colors.success, marginRight: '6px' }}><CheckCircleIcon /></span>
+                        All sorted correctly. Four entries on the left, six on the right. The tablet is taking shape.
+                    </div>
+                )}
+
+                {sortSubmitted && !allSortCorrect && (
+                    <div style={s.revealBox}>
+                        The correct placements are shown above. The tricky ones: "Returned by the army" means grain came <em>back</em> to the granary (received), and "Brought from the northern farms" is grain <em>arriving</em> (also received).
+                    </div>
+                )}
+
+                {sortSubmitted && <ContinueButton onClick={advancePhase}>Tally the Tablet</ContinueButton>}
+            </div>
+        );
+    };
+
+    // ─── PHASE: Tallying ────────────────────────────────────
+    const renderTallying = () => {
+        const recEntries = ALL_TRANSACTIONS.filter(t => t.side === 'received');
+        const distEntries = ALL_TRANSACTIONS.filter(t => t.side === 'distributed');
+
+        return (
+            <div className="fade-in">
+                <div style={s.narrativeBlock}>
+                    <p>The day draws to a close. Master Nabu peers over your shoulder. "Now tally each side. Then tell me: how much grain should remain in the granary?"</p>
+                </div>
+
+                {/* Show the completed tablet */}
+                <div style={{
+                    background: colors.clay, borderRadius: '12px', border: `3px solid ${colors.clayDark}`,
+                    overflow: 'hidden', marginBottom: '16px'
+                }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                        {/* Headers */}
+                        <div style={{ padding: '12px 16px', borderRight: `2px solid ${colors.clayDark}`, borderBottom: `1px solid ${colors.clayDark}` }}>
+                            <span style={{ fontWeight: 700, fontSize: '14px', color: colors.earthDark }}>RECEIVED</span>
+                        </div>
+                        <div style={{ padding: '12px 16px', borderBottom: `1px solid ${colors.clayDark}` }}>
+                            <span style={{ fontWeight: 700, fontSize: '14px', color: colors.earthDark }}>DISTRIBUTED</span>
+                        </div>
+                        {/* Entries */}
+                        <div style={{ padding: '12px 16px', borderRight: `2px solid ${colors.clayDark}` }}>
+                            {recEntries.map(t => (
+                                <div key={t.id} style={{ fontSize: '13px', color: colors.textDark, marginBottom: '6px', display: 'flex', justifyContent: 'space-between' }}>
+                                    <span style={{ marginRight: '8px' }}>{t.desc.length > 30 ? t.desc.slice(0, 28) + '\u2026' : t.desc}</span>
+                                    <span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{t.amount}</span>
+                                </div>
+                            ))}
+                            <div style={{ borderTop: `2px solid ${colors.clayDark}`, marginTop: '8px', paddingTop: '8px', fontWeight: 700, fontSize: '14px', color: colors.earthDark, display: 'flex', justifyContent: 'space-between' }}>
+                                <span>Total</span><span>?</span>
+                            </div>
+                        </div>
+                        <div style={{ padding: '12px 16px' }}>
+                            {distEntries.map(t => (
+                                <div key={t.id} style={{ fontSize: '13px', color: colors.textDark, marginBottom: '6px', display: 'flex', justifyContent: 'space-between' }}>
+                                    <span style={{ marginRight: '8px' }}>{t.desc.length > 30 ? t.desc.slice(0, 28) + '\u2026' : t.desc}</span>
+                                    <span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{t.amount}</span>
+                                </div>
+                            ))}
+                            <div style={{ borderTop: `2px solid ${colors.clayDark}`, marginTop: '8px', paddingTop: '8px', fontWeight: 700, fontSize: '14px', color: colors.earthDark, display: 'flex', justifyContent: 'space-between' }}>
+                                <span>Total</span><span>?</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Input fields */}
+                <div style={s.card}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                        <div>
+                            <label style={{ fontSize: '13px', fontWeight: 600, color: colors.received, display: 'block', marginBottom: '4px' }}>Total received (left side)</label>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <input type="text" inputMode="numeric" value={recAnswer}
+                                    onChange={e => setRecAnswer(e.target.value)}
+                                    onKeyDown={handleTallyKeyDown}
+                                    disabled={tallySubmitted} placeholder="?"
+                                    style={{ width: '100px', padding: '10px', border: `2px solid ${tallySubmitted ? colors.success : colors.earthLight}`, borderRadius: '8px', textAlign: 'center', fontSize: '16px', fontFamily: 'monospace' }} />
+                                <span style={{ fontSize: '14px', color: colors.textMuted }}>measures</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label style={{ fontSize: '13px', fontWeight: 600, color: colors.distributed, display: 'block', marginBottom: '4px' }}>Total distributed (right side)</label>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <input type="text" inputMode="numeric" value={distAnswer}
+                                    onChange={e => setDistAnswer(e.target.value)}
+                                    onKeyDown={handleTallyKeyDown}
+                                    disabled={tallySubmitted} placeholder="?"
+                                    style={{ width: '100px', padding: '10px', border: `2px solid ${tallySubmitted ? colors.success : colors.earthLight}`, borderRadius: '8px', textAlign: 'center', fontSize: '16px', fontFamily: 'monospace' }} />
+                                <span style={{ fontSize: '14px', color: colors.textMuted }}>measures</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label style={{ fontSize: '13px', fontWeight: 600, color: colors.primary, display: 'block', marginBottom: '4px' }}>Grain remaining (received minus distributed)</label>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <input type="text" inputMode="numeric" value={remAnswer}
+                                    onChange={e => setRemAnswer(e.target.value)}
+                                    onKeyDown={handleTallyKeyDown}
+                                    disabled={tallySubmitted} placeholder="?"
+                                    style={{ width: '100px', padding: '10px', border: `2px solid ${tallySubmitted ? colors.success : colors.earthLight}`, borderRadius: '8px', textAlign: 'center', fontSize: '16px', fontFamily: 'monospace' }} />
+                                <span style={{ fontSize: '14px', color: colors.textMuted }}>measures</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {!tallySubmitted && (
+                        <button onClick={handleTallySubmit} disabled={!recAnswer || !distAnswer || !remAnswer}
+                            style={{ ...s.btn, ...s.primaryBtn, marginTop: '14px', ...(!recAnswer || !distAnswer || !remAnswer ? s.disabledBtn : {}) }}>
+                            Check
+                        </button>
+                    )}
+
+                    {tallyAttempts > 0 && tallyAttempts < 3 && !tallySubmitted && (
+                        <div style={s.hintBox}>
+                            <strong>Hint {tallyAttempts}/2: </strong>
+                            {tallyAttempts === 1 && "Add up all the entries on the left side. Then all the entries on the right side. The remainder is the difference."}
+                            {tallyAttempts === 2 && `Left side: 120 + 80 + 15 + 50 = ? Right side: 60 + 30 + 45 + 20 + 35 + 25 = ? Then subtract.`}
+                        </div>
+                    )}
+
+                    {tallySubmitted && tallyAttempts < 3 && (
+                        <div style={s.successBox}>
+                            <span style={{ color: colors.success, marginRight: '6px' }}><CheckCircleIcon /></span>
+                            <strong>{TOTAL_RECEIVED} received, {TOTAL_DISTRIBUTED} distributed, {REMAINDER} remaining.</strong> The tablet tells the complete story of today's grain.
+                        </div>
+                    )}
+
+                    {tallySubmitted && tallyAttempts >= 3 && (
+                        <div style={s.revealBox}>
+                            <strong>{TOTAL_RECEIVED} received. {TOTAL_DISTRIBUTED} distributed. {REMAINDER} remaining.</strong>
+                            <br />(Left: 120 + 80 + 15 + 50 = {TOTAL_RECEIVED}. Right: 60 + 30 + 45 + 20 + 35 + 25 = {TOTAL_DISTRIBUTED}. Difference: {TOTAL_RECEIVED} &minus; {TOTAL_DISTRIBUTED} = {REMAINDER}.)
+                        </div>
+                    )}
+                </div>
+
+                {tallySubmitted && <ContinueButton onClick={advancePhase} />}
+            </div>
+        );
+    };
+
+    // ─── PHASE: Insight ─────────────────────────────────────
+    const renderInsight = () => (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                <p>Master Nabu examines your tablet. He nods slowly.</p>
+                <p style={{ marginTop: '12px' }}>"Good. The tablet tells the complete story of today: what entered, what left, and what should remain. Tomorrow morning, we count what is actually in the granary. If the count matches your tablet, we know the record is true."</p>
+            </div>
+
+            {/* Completed tablet with totals */}
+            <div style={{
+                background: colors.clay, borderRadius: '12px', border: `3px solid ${colors.clayDark}`,
+                overflow: 'hidden', marginBottom: '16px'
+            }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                    <div style={{ padding: '12px 16px', borderRight: `2px solid ${colors.clayDark}`, borderBottom: `1px solid ${colors.clayDark}` }}>
+                        <span style={{ fontWeight: 700, fontSize: '14px', color: colors.earthDark }}>RECEIVED</span>
+                    </div>
+                    <div style={{ padding: '12px 16px', borderBottom: `1px solid ${colors.clayDark}` }}>
+                        <span style={{ fontWeight: 700, fontSize: '14px', color: colors.earthDark }}>DISTRIBUTED</span>
+                    </div>
+                    <div style={{ padding: '12px 16px', borderRight: `2px solid ${colors.clayDark}` }}>
+                        {ALL_TRANSACTIONS.filter(t => t.side === 'received').map(t => (
+                            <div key={t.id} style={{ fontSize: '13px', color: colors.textDark, marginBottom: '4px', display: 'flex', justifyContent: 'space-between' }}>
+                                <span>{t.desc.length > 28 ? t.desc.slice(0, 26) + '\u2026' : t.desc}</span>
+                                <span style={{ fontWeight: 600 }}>{t.amount}</span>
+                            </div>
+                        ))}
+                        <div style={{ borderTop: `2px solid ${colors.clayDark}`, marginTop: '8px', paddingTop: '8px', fontWeight: 700, fontSize: '15px', color: colors.earthDark, display: 'flex', justifyContent: 'space-between' }}>
+                            <span>Total</span><span>{TOTAL_RECEIVED}</span>
+                        </div>
+                    </div>
+                    <div style={{ padding: '12px 16px' }}>
+                        {ALL_TRANSACTIONS.filter(t => t.side === 'distributed').map(t => (
+                            <div key={t.id} style={{ fontSize: '13px', color: colors.textDark, marginBottom: '4px', display: 'flex', justifyContent: 'space-between' }}>
+                                <span>{t.desc.length > 28 ? t.desc.slice(0, 26) + '\u2026' : t.desc}</span>
+                                <span style={{ fontWeight: 600 }}>{t.amount}</span>
+                            </div>
+                        ))}
+                        <div style={{ borderTop: `2px solid ${colors.clayDark}`, marginTop: '8px', paddingTop: '8px', fontWeight: 700, fontSize: '15px', color: colors.earthDark, display: 'flex', justifyContent: 'space-between' }}>
+                            <span>Total</span><span>{TOTAL_DISTRIBUTED}</span>
+                        </div>
+                    </div>
+                </div>
+                {/* Remainder row */}
+                <div style={{ borderTop: `3px solid ${colors.clayDark}`, padding: '12px 16px', textAlign: 'center' }}>
+                    <span style={{ fontWeight: 700, fontSize: '15px', color: colors.earthDark }}>
+                        Remaining in granary: {REMAINDER} measures
+                    </span>
+                </div>
+            </div>
+
+            <div style={s.insightBox}>
+                <p>Your first tablet is complete. You recorded every movement of grain through the granary: what entered on the left, what left on the right, and what should remain at the end of the day.</p>
+                <p style={{ marginTop: '10px' }}>Tomorrow, Nabu says, you will attend the king's morning reports — where officials from across Babylon bring their tablets to be compared.</p>
+            </div>
+
+            {/* Modern connection: Debit and Credit */}
+            <div style={{ ...s.card, border: `2px solid ${colors.primary}` }}>
+                <p style={{ fontWeight: 700, color: colors.primary, marginBottom: '12px', fontSize: '16px' }}>Then and Now</p>
+                <p style={{ fontSize: '15px', color: colors.textDark, lineHeight: 1.7, marginBottom: '12px' }}>
+                    This simple method — left side, right side — persists to this day. Accountants still record on two sides. They just use different names:
+                </p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                    <div style={{ padding: '14px', borderRadius: '10px', background: colors.receivedBg, border: `2px solid ${colors.received}`, textAlign: 'center' }}>
+                        <p style={{ fontSize: '13px', color: colors.received, fontWeight: 600, marginBottom: '4px' }}>LEFT SIDE</p>
+                        <p style={{ fontSize: '22px', fontWeight: 700, color: colors.primary }}>Debit</p>
+                    </div>
+                    <div style={{ padding: '14px', borderRadius: '10px', background: colors.distributedBg, border: `2px solid ${colors.distributed}`, textAlign: 'center' }}>
+                        <p style={{ fontSize: '13px', color: colors.distributed, fontWeight: 600, marginBottom: '4px' }}>RIGHT SIDE</p>
+                        <p style={{ fontSize: '22px', fontWeight: 700, color: colors.primary }}>Credit</p>
+                    </div>
+                </div>
+                <button onClick={() => handleRabbitHoleClick('debitCredit')}
+                    style={{
+                        display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px',
+                        border: '2px dashed #7c3aed', borderRadius: '8px',
+                        background: exploredRabbitHoles.includes('debitCredit') ? '#ede9fe' : 'white',
+                        color: '#7c3aed', cursor: 'pointer', width: '100%', textAlign: 'left',
+                        marginBottom: '14px', fontFamily: 'Source Sans 3', fontSize: '14px', fontWeight: 500
+                    }}>
+                    <RabbitIcon />
+                    <span style={{ flex: 1 }}><strong>Rabbit Hole:</strong> Why "Debit" and "Credit"?</span>
+                    {exploredRabbitHoles.includes('debitCredit') && <CheckCircleIcon />}
+                </button>
+                <p style={{ fontSize: '15px', color: colors.textDark, lineHeight: 1.7 }}>
+                    And it applies to far more than the physical movement of grain. The same left-right structure tracks money, promises, debts, ownership — anything an organization needs to account for. What began as marks on clay in a Babylonian granary became the foundation of all modern accounting.
+                </p>
+                <div style={{ marginTop: '16px', textAlign: 'center' }}>
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Cuneiform_tablet-_administrative_account_with_entries_concerning_malt_and_barley_groats_MET_DP293251.jpg/400px-Cuneiform_tablet-_administrative_account_with_entries_concerning_malt_and_barley_groats_MET_DP293251.jpg"
+                         alt="Cuneiform tablet with administrative entries concerning malt and barley groats, circa 3100 BCE"
+                         style={{ maxWidth: '240px', width: '100%', borderRadius: '10px', boxShadow: '0 4px 16px rgba(0,0,0,0.12)' }}
+                         loading="lazy" />
+                    <p style={{ fontSize: '11px', color: colors.textMuted, marginTop: '8px', lineHeight: 1.4 }}>
+                        Administrative tablet recording malt and barley groats, ~3100 BCE. Met, CC0
+                    </p>
+                </div>
+            </div>
+
+            {/* Continue to Experience 2 */}
+            <button onClick={() => { const d = localStorage.getItem('timeMachineDevice'); window.location.href = d === 'desktop' ? 'experience-2-desktop.html' : 'experience-2.html'; }}
+                style={{ ...s.btn, ...s.primaryBtn, marginTop: '4px' }}>
+                Continue to Experience 2: Tablets That Speak with One Voice <ChevronRight />
+            </button>
+
+            {/* Rabbit Hole */}
+            <button onClick={() => handleRabbitHoleClick('cuneiform')}
+                style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px',
+                    border: `2px dashed #7c3aed`, borderRadius: '8px',
+                    background: exploredRabbitHoles.includes('cuneiform') ? '#ede9fe' : 'white',
+                    color: '#7c3aed', cursor: 'pointer', width: '100%', textAlign: 'left',
+                    marginTop: '16px', fontFamily: 'Source Sans 3', fontSize: '14px', fontWeight: 500
+                }}>
+                <RabbitIcon />
+                <span style={{ flex: 1 }}><strong>Rabbit Hole:</strong> How Cuneiform Works</span>
+                {exploredRabbitHoles.includes('cuneiform') && <CheckCircleIcon />}
+            </button>
+        </div>
+    );
+
+    // ─── Header ─────────────────────────────────────────────
+    const Header = () => (
+        <div style={{ background: colors.primary, borderRadius: '12px', padding: '16px', marginBottom: '16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div onClick={handleHeaderClick} style={{ cursor: 'pointer' }}>
+                    <span style={{ color: 'white', fontWeight: 700, fontSize: '17px', fontFamily: "'Cormorant Garamond', serif" }}>Experience 1: The Scribe's Craft</span>
+                    <p style={{ color: colors.earthLight, fontSize: '13px', marginTop: '4px' }}>Recording what flows in and out &bull; ~10 min</p>
+                </div>
+                <div style={{ display: 'flex', gap: '4px' }}>
+                    <button onClick={() => setSoundEnabled(!soundEnabled)}
+                        style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', color: 'white' }}
+                        title={soundEnabled ? 'Mute sounds' : 'Enable sounds'}>
+                        {soundEnabled ? <VolumeIcon /> : <VolumeOffIcon />}
+                    </button>
+                    <button onClick={() => setShowGlossary(true)}
+                        style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', color: 'white' }}
+                        title="Glossary">
+                        <BookIcon />
+                    </button>
+                    <button onClick={handleRestart}
+                        style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', color: 'white' }}
+                        title="Restart">
+                        <RestartIcon />
+                    </button>
+                </div>
+            </div>
+            <div style={{ marginTop: '14px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'rgba(255,255,255,0.7)', marginBottom: '4px' }}>
+                    <span>Progress</span><span>{progress}%</span>
+                </div>
+                <div style={{ height: '8px', borderRadius: '4px', background: 'rgba(255,255,255,0.2)' }}>
+                    <div style={{ height: '100%', borderRadius: '4px', background: colors.accent, width: `${progress}%`, transition: 'width 0.5s ease' }} />
+                </div>
+            </div>
+            {devMode && (
+                <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                    <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)', marginBottom: '8px' }}>Dev Mode: Skip to phase</p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                        {phaseOrder.map(p => (
+                            <button key={p} onClick={() => setPhase(p)}
+                                style={{ padding: '4px 10px', borderRadius: '6px', border: 'none', fontSize: '12px', cursor: 'pointer', background: phase === p ? 'white' : 'rgba(255,255,255,0.2)', color: phase === p ? colors.primary : 'white' }}>
+                                {p}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+
+    // ─── Glossary Modal ─────────────────────────────────────
+    const GlossaryModal = () => (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', zIndex: 50 }}>
+            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '420px', width: '100%', maxHeight: '80vh', overflow: 'auto' }}>
+                <div style={{ padding: '16px', borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, background: 'white', borderRadius: '16px 16px 0 0' }}>
+                    <strong style={{ color: colors.primary }}>Glossary</strong>
+                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: '#999' }}>&times;</button>
+                </div>
+                <div style={{ padding: '16px' }}>
+                    {GLOSSARY_ITEMS.map((item, i) => (
+                        <div key={i} style={{ marginBottom: i < GLOSSARY_ITEMS.length - 1 ? '14px' : 0, paddingBottom: i < GLOSSARY_ITEMS.length - 1 ? '14px' : 0, borderBottom: i < GLOSSARY_ITEMS.length - 1 ? `1px solid ${colors.earthLight}` : 'none' }}>
+                            <p style={{ fontWeight: 600, color: colors.primary, fontSize: '14px', marginBottom: '4px' }}>{item.term}</p>
+                            <p style={{ fontSize: '13px', color: colors.textMuted, lineHeight: 1.5 }}>{item.def}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+
+    // ─── Rabbit Hole Modal ──────────────────────────────────
+    const RabbitHoleModal = () => activeRabbitHole && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', zIndex: 51 }}>
+            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '500px', width: '100%', maxHeight: '80vh', overflow: 'auto' }}>
+                <div style={{ padding: '16px', background: '#7c3aed', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '16px 16px 0 0' }}>
+                    <strong>{activeRabbitHole.title}</strong>
+                    <button onClick={() => setActiveRabbitHole(null)} style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: 'white' }}>&times;</button>
+                </div>
+                <div style={{ padding: '20px' }}>
+                    {activeRabbitHole.content.map((p, i) => (
+                        <p key={i} style={{ fontSize: '14px', lineHeight: 1.6, color: colors.textDark, marginBottom: i < activeRabbitHole.content.length - 1 ? '12px' : 0 }}>{p}</p>
+                    ))}
+                </div>
+                <div style={{ padding: '12px 20px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                    <button onClick={() => setActiveRabbitHole(null)}
+                        style={{ padding: '10px 24px', border: 'none', borderRadius: '8px', background: '#7c3aed', color: 'white', fontSize: '13px', fontWeight: 500, cursor: 'pointer' }}>
+                        Back to Experience
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+
+    // ─── Render ─────────────────────────────────────────────
+    const renderPhase = () => {
+        switch (phase) {
+            case 'teaching': return renderTeaching();
+            case 'sorting': return renderSorting();
+            case 'tallying': return renderTallying();
+            case 'insight': return renderInsight();
+            default: return null;
+        }
+    };
+
+    return (
+        <div style={s.container}>
+            <div style={s.main}>
+                <Header />
+                {renderPhase()}
+
+                {/* Return link */}
+                <div style={{ textAlign: 'center', marginTop: '32px', paddingTop: '24px', borderTop: `1px solid ${colors.earthLight}` }}>
+                    <a href="arrival.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '13px', fontWeight: 500, marginRight: '24px' }}>
+                        &larr; Back to Arrival
+                    </a>
+                    <a href="../../index.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '13px', fontWeight: 500 }}>
+                        &larr; Return to Time Machine
+                    </a>
+                </div>
+            </div>
+
+            {showGlossary && <GlossaryModal />}
+            <RabbitHoleModal />
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Experience1 />);
+    </script>
+</body>
+</html>

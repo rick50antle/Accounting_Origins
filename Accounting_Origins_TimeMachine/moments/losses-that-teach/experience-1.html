@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 1: The Missing Grain | Losses That Teach | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            accentWarm: '#d4a84b',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            clay: '#c4a574',
+            clayLight: '#e8dcc8',
+            clayDark: '#a08050',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            error: '#dc2626',
+            errorBg: '#fef2f2',
+            rabbitHole: '#7c3aed',
+            rabbitHoleLight: '#ede9fe',
+            rabbitHoleBorder: '#a78bfa',
+        };
+
+        const createAudioContext = () => {
+            return new (window.AudioContext || window.webkitAudioContext)();
+        };
+
+        const playSuccessTone = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [523.25, 659.25, 783.99];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.1);
+                    const noteEnd = noteStart + 0.15;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.3, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.1);
+                });
+                setTimeout(() => ctx.close(), 600);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        const playSoftNope = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [400, 300];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.12);
+                    const noteEnd = noteStart + 0.12;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.2, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.05);
+                });
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        const playBuzzer = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 150;
+                oscillator.type = 'sawtooth';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0.25, startTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.35);
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        const playContinueClick = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 600;
+                oscillator.type = 'sine';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0, startTime);
+                gainNode.gain.linearRampToValueAtTime(0.15, startTime + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.1);
+                setTimeout(() => ctx.close(), 150);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        const BookIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+        );
+
+        const RestartIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16" />
+            </svg>
+        );
+
+        const VolumeIcon = ({ muted }) => (
+            muted ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M12 3v18M4.27 4.27L19.73 19.73M9 9v6m6-6v6" />
+                </svg>
+            ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M3 9v6m0-6L5.89 7.11m0 9.78L3 15v6h6l7-7v0M12 3v18m9-13v10m0-10l-2 2m4-2l-2 2" />
+                </svg>
+            )
+        );
+
+        const ChevronRight = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        function Experience1() {
+            const [phase, setPhase] = useState('intro');
+            const phases = ['intro', 'count', 'mystery', 'complete'];
+
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [devMode, setDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+            const [soundEnabled, setSoundEnabled] = useState(true);
+            const [fadeIn, setFadeIn] = useState(true);
+
+            // Question 1 state
+            const [q1Answer, setQ1Answer] = useState('');
+            const [q1Attempts, setQ1Attempts] = useState(0);
+            const [q1Submitted, setQ1Submitted] = useState(false);
+            const [q1Feedback, setQ1Feedback] = useState('');
+            const [q1Correct, setQ1Correct] = useState(false);
+
+            // Question 2 state
+            const [q2Answer, setQ2Answer] = useState('');
+            const [q2Attempts, setQ2Attempts] = useState(0);
+            const [q2Submitted, setQ2Submitted] = useState(false);
+            const [q2Feedback, setQ2Feedback] = useState('');
+            const [q2Correct, setQ2Correct] = useState(false);
+
+            const glossaryTerms = [
+                { term: 'Discrepancy', definition: 'A difference between what records say should be true and what reality shows. In this case, 60 measures of grain are missing.' },
+                { term: 'Physical Count', definition: 'Physically counting and verifying actual goods in storage—the ultimate check on whether records match reality.' },
+                { term: 'Reconciliation', definition: 'The process of checking whether recorded balances match physical counts, and investigating any differences.' },
+            ];
+
+            const handleTitleClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) {
+                    setDevMode(!devMode);
+                    setHeaderClickCount(0);
+                }
+            };
+
+            const goToPhase = (newPhase) => {
+                if (soundEnabled) playContinueClick();
+                setFadeIn(false);
+                setTimeout(() => {
+                    setPhase(newPhase);
+                    setQ1Answer('');
+                    setQ1Attempts(0);
+                    setQ1Submitted(false);
+                    setQ1Feedback('');
+                    setQ1Correct(false);
+                    setQ2Answer('');
+                    setQ2Attempts(0);
+                    setQ2Submitted(false);
+                    setQ2Feedback('');
+                    setQ2Correct(false);
+                    setFadeIn(true);
+                    window.scrollTo(0, 0);
+                }, 200);
+            };
+
+            const handleRestart = () => {
+                if (soundEnabled) playContinueClick();
+                setPhase('intro');
+                setQ1Answer('');
+                setQ1Attempts(0);
+                setQ1Submitted(false);
+                setQ1Feedback('');
+                setQ1Correct(false);
+                setQ2Answer('');
+                setQ2Attempts(0);
+                setQ2Submitted(false);
+                setQ2Feedback('');
+                setQ2Correct(false);
+                setShowGlossary(false);
+                setDevMode(false);
+                window.scrollTo(0, 0);
+            };
+
+            const getProgress = () => {
+                const idx = phases.indexOf(phase);
+                return Math.round((idx / (phases.length - 1)) * 100);
+            };
+
+            const evaluateQ1 = (answer) => {
+                const lowerAnswer = answer.toLowerCase();
+                const validResponses = [
+                    'theft', 'rats', 'pests', 'spoilage', 'moisture', 'damage',
+                    'spillage', 'counting error', 'evaporation', 'eaten', 'insects',
+                    'hidden', 'stolen', 'lost', 'wet', 'mold', 'bugs', 'spilled',
+                    'workers', 'ate', 'missing', 'pest'
+                ];
+
+                for (let resp of validResponses) {
+                    if (lowerAnswer.includes(resp)) {
+                        return { isCorrect: true, feedback: '' };
+                    }
+                }
+                return { isCorrect: false, feedback: '' };
+            };
+
+            const evaluateQ2 = (answer) => {
+                const lowerAnswer = answer.toLowerCase();
+                // Accept any answer that shows understanding: the gap means something real happened
+                const validResponses = [
+                    'something happened', 'something real', 'real event', 'actually happened',
+                    'went somewhere', 'left', 'moved', 'gone', 'disappeared',
+                    'not recorded', 'wasn\'t recorded', 'unrecorded', 'no record',
+                    'didn\'t see', 'didn\'t witness', 'no one saw', 'nobody saw',
+                    'lost', 'taken', 'stolen', 'eaten', 'spilled', 'spoiled',
+                    'evidence', 'proof', 'shows', 'tells us', 'means',
+                    'missing', 'gap', 'difference'
+                ];
+
+                for (let resp of validResponses) {
+                    if (lowerAnswer.includes(resp)) {
+                        return { isCorrect: true, feedback: '' };
+                    }
+                }
+                return { isCorrect: false, feedback: '' };
+            };
+
+            const handleSubmit = (question, answer, evaluator, setAttempts, attempts, setSubmitted, setFeedback, setCorrect) => {
+                const result = evaluator(answer);
+                if (result.isCorrect) {
+                    if (soundEnabled) playSuccessTone();
+                    setSubmitted(true);
+                    setCorrect(true);
+                    setFeedback('');
+                } else {
+                    const newAttempts = attempts + 1;
+                    setAttempts(newAttempts);
+                    if (newAttempts >= 3) {
+                        if (soundEnabled) playBuzzer();
+                        setSubmitted(true);
+                        setCorrect(false);
+                    } else {
+                        if (soundEnabled) playSoftNope();
+                        const hints = question === 1 ?
+                            ['Grain can disappear in many ways.', 'Think about what might happen over a year in a granary.'] :
+                            ['The gap isn\'t an error—it\'s information.', 'What does the difference between records and reality reveal?'];
+                        setFeedback(hints[newAttempts - 1] || 'Try again.');
+                    }
+                }
+            };
+
+            const handleKeyDown = (e, question, answer, evaluator, setAttempts, attempts, setSubmitted, setFeedback, setCorrect) => {
+                if (e.key === 'Enter' && !e.shiftKey && answer.trim()) {
+                    e.preventDefault();
+                    if (!q1Submitted && question === 1) {
+                        handleSubmit(question, answer, evaluator, setAttempts, attempts, setSubmitted, setFeedback, setCorrect);
+                    } else if (!q2Submitted && question === 2) {
+                        handleSubmit(question, answer, evaluator, setAttempts, attempts, setSubmitted, setFeedback, setCorrect);
+                    }
+                }
+            };
+
+            return (
+                <div style={{ maxWidth: '900px', margin: '0 auto', padding: '24px', opacity: fadeIn ? 1 : 0.5, transition: 'opacity 0.2s' }}>
+                    {/* Header */}
+                    <header style={{
+                        background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                        color: 'white',
+                        padding: '16px',
+                        borderRadius: '12px',
+                        marginBottom: '24px'
+                    }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                            <div onClick={handleTitleClick} style={{ cursor: 'pointer' }}>
+                                <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '4px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                    The Missing Grain
+                                </h1>
+                                <p style={{ fontSize: '0.875rem', opacity: 0.85 }}>When counts don't match</p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                                <button
+                                    onClick={() => setSoundEnabled(!soundEnabled)}
+                                    title={soundEnabled ? "Mute sounds" : "Enable sounds"}
+                                    style={{
+                                        background: 'rgba(255,255,255,0.2)',
+                                        border: 'none',
+                                        color: 'white',
+                                        cursor: 'pointer',
+                                        padding: '8px',
+                                        borderRadius: '6px',
+                                        display: 'flex',
+                                        alignItems: 'center'
+                                    }}
+                                >
+                                    <VolumeIcon muted={!soundEnabled} />
+                                </button>
+                                <button
+                                    onClick={() => setShowGlossary(!showGlossary)}
+                                    title="Glossary"
+                                    style={{
+                                        background: 'rgba(255,255,255,0.2)',
+                                        border: 'none',
+                                        color: 'white',
+                                        cursor: 'pointer',
+                                        padding: '8px 12px',
+                                        borderRadius: '6px',
+                                        fontSize: '0.9rem',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px'
+                                    }}
+                                >
+                                    <BookIcon /> Glossary
+                                </button>
+                                <button
+                                    onClick={handleRestart}
+                                    title="Restart"
+                                    style={{
+                                        background: 'rgba(255,255,255,0.2)',
+                                        border: 'none',
+                                        color: 'white',
+                                        cursor: 'pointer',
+                                        padding: '8px',
+                                        borderRadius: '6px',
+                                        display: 'flex',
+                                        alignItems: 'center'
+                                    }}
+                                >
+                                    <RestartIcon />
+                                </button>
+                            </div>
+                        </div>
+                        <div style={{ marginTop: '16px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.7, marginBottom: '4px' }}>
+                                <span>Progress</span>
+                                <span>{getProgress()}%</span>
+                            </div>
+                            <div style={{ height: '8px', background: 'rgba(255,255,255,0.2)', borderRadius: '4px' }}>
+                                <div style={{
+                                    height: '100%',
+                                    width: `${getProgress()}%`,
+                                    background: colors.accent,
+                                    borderRadius: '4px',
+                                    transition: 'width 0.3s ease'
+                                }} />
+                            </div>
+                        </div>
+                        {devMode && (
+                            <div style={{
+                                marginTop: '12px',
+                                paddingTop: '12px',
+                                borderTop: '1px solid rgba(255,255,255,0.2)'
+                            }}>
+                                <p style={{ fontSize: '0.75rem', opacity: 0.7, marginBottom: '8px' }}>Dev Mode</p>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                                    {phases.map(p => (
+                                        <button
+                                            key={p}
+                                            onClick={() => goToPhase(p)}
+                                            style={{
+                                                padding: '4px 8px',
+                                                fontSize: '0.75rem',
+                                                borderRadius: '4px',
+                                                border: 'none',
+                                                background: phase === p ? 'white' : 'rgba(255,255,255,0.2)',
+                                                color: phase === p ? colors.primary : 'white',
+                                                cursor: 'pointer'
+                                            }}
+                                        >
+                                            {p}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </header>
+
+                    {/* Glossary Modal */}
+                    {showGlossary && (
+                        <div style={{
+                            position: 'fixed',
+                            inset: 0,
+                            background: 'rgba(0,0,0,0.5)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '20px',
+                            zIndex: 1000
+                        }}>
+                            <div style={{
+                                background: 'white',
+                                borderRadius: '16px',
+                                maxWidth: '500px',
+                                width: '100%',
+                                maxHeight: '80vh',
+                                overflow: 'auto',
+                                boxShadow: '0 20px 60px rgba(0,0,0,0.3)'
+                            }}>
+                                <div style={{
+                                    background: colors.primary,
+                                    color: 'white',
+                                    padding: '20px 24px',
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center'
+                                }}>
+                                    <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '600' }}>Glossary</h2>
+                                    <button onClick={() => setShowGlossary(false)} style={{
+                                        background: 'none',
+                                        border: 'none',
+                                        color: 'white',
+                                        cursor: 'pointer',
+                                        fontSize: '24px'
+                                    }}>×</button>
+                                </div>
+                                <div style={{ padding: '24px' }}>
+                                    {glossaryTerms.map((item, idx) => (
+                                        <div key={idx} style={{ marginBottom: '16px' }}>
+                                            <h3 style={{ fontWeight: 'bold', color: colors.primary, marginBottom: '6px' }}>
+                                                {item.term}
+                                            </h3>
+                                            <p style={{ fontSize: '0.95rem', lineHeight: 1.5, color: colors.textMuted }}>
+                                                {item.definition}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Content by Phase */}
+                    {phase === 'intro' && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                            <section style={{
+                                background: colors.clay,
+                                padding: '24px',
+                                borderRadius: '8px',
+                                marginBottom: '24px',
+                                border: `2px solid ${colors.clayDark}`
+                            }}>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.1rem',
+                                    lineHeight: 1.8,
+                                    color: colors.textDark,
+                                    marginBottom: '16px'
+                                }}>
+                                    You stand in Granary Three with the Granary Chief and two workers. The room smells of dust and barley. According to your tablets, there should be 2,400 measures of grain here—the sum of everything received minus everything distributed over the past year.
+                                </p>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.1rem',
+                                    lineHeight: 1.8,
+                                    color: colors.textDark
+                                }}>
+                                    The workers count. You verify. The count is 2,340.
+                                </p>
+                            </section>
+
+                            <div style={{
+                                background: colors.warningBg,
+                                border: `2px solid ${colors.warning}`,
+                                borderRadius: '8px',
+                                padding: '20px',
+                                marginBottom: '24px'
+                            }}>
+                                <p style={{ fontSize: '0.9rem', fontWeight: 'bold', color: colors.warning, marginBottom: '8px' }}>
+                                    INVENTORY RECONCILIATION
+                                </p>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px' }}>
+                                    <div>
+                                        <p style={{ fontSize: '0.85rem', color: colors.textMuted }}>According to Records</p>
+                                        <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: colors.textDark }}>2,400</p>
+                                        <p style={{ fontSize: '0.85rem', color: colors.textMuted }}>measures</p>
+                                    </div>
+                                    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                                        <p style={{ fontSize: '2rem' }}>−</p>
+                                    </div>
+                                    <div>
+                                        <p style={{ fontSize: '0.85rem', color: colors.textMuted }}>Physical Count</p>
+                                        <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: colors.textDark }}>2,340</p>
+                                        <p style={{ fontSize: '0.85rem', color: colors.textMuted }}>measures</p>
+                                    </div>
+                                </div>
+                                <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: `1px solid ${colors.warning}` }}>
+                                    <p style={{ fontSize: '0.9rem', color: colors.textMuted }}>Difference (Missing)</p>
+                                    <p style={{ fontSize: '1.8rem', fontWeight: 'bold', color: colors.error }}>60 measures</p>
+                                </div>
+                            </div>
+
+                            <button
+                                onClick={() => goToPhase('count')}
+                                style={{
+                                    width: '100%',
+                                    padding: '16px',
+                                    background: colors.primary,
+                                    color: 'white',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    fontWeight: 'bold',
+                                    fontSize: '1rem',
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '8px'
+                                }}
+                            >
+                                Continue <ChevronRight />
+                            </button>
+                        </div>
+                    )}
+
+                    {phase === 'count' && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                            <section style={{
+                                background: colors.clay,
+                                padding: '24px',
+                                borderRadius: '8px',
+                                marginBottom: '24px',
+                                border: `2px solid ${colors.clayDark}`
+                            }}>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.1rem',
+                                    lineHeight: 1.8,
+                                    color: colors.textDark
+                                }}>
+                                    60 measures of grain have vanished. The tablets can't explain where. Something is missing from the record of what happened.
+                                </p>
+                            </section>
+
+                            <div style={{
+                                background: colors.sand,
+                                padding: '20px',
+                                borderRadius: '8px',
+                                marginBottom: '24px',
+                                border: `1px solid ${colors.earthLight}`
+                            }}>
+                                <p style={{ fontWeight: 'bold', color: colors.textDark, marginBottom: '12px' }}>
+                                    Question: What are some possible explanations for where the missing grain went?
+                                </p>
+                                <textarea
+                                    value={q1Answer}
+                                    onChange={(e) => setQ1Answer(e.target.value)}
+                                    onKeyDown={(e) => handleKeyDown(e, 1, q1Answer, evaluateQ1, setQ1Attempts, q1Attempts, setQ1Submitted, setQ1Feedback, setQ1Correct)}
+                                    disabled={q1Submitted}
+                                    placeholder="Your answer..."
+                                    rows={3}
+                                    style={{
+                                        width: '100%',
+                                        padding: '12px',
+                                        fontSize: '1rem',
+                                        fontFamily: 'Source Sans 3',
+                                        border: `2px solid ${colors.earthLight}`,
+                                        borderRadius: '6px',
+                                        resize: 'none',
+                                        marginBottom: '12px'
+                                    }}
+                                />
+                                {q1Feedback && (
+                                    <p style={{ fontSize: '0.9rem', color: colors.warning, marginBottom: '12px' }}>
+                                        {q1Feedback}
+                                    </p>
+                                )}
+                                <button
+                                    onClick={() => handleSubmit(1, q1Answer, evaluateQ1, setQ1Attempts, q1Attempts, setQ1Submitted, setQ1Feedback, setQ1Correct)}
+                                    disabled={q1Submitted || !q1Answer.trim()}
+                                    style={{
+                                        padding: '12px 24px',
+                                        background: q1Submitted ? (q1Correct ? colors.success : colors.warning) : colors.primary,
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: '6px',
+                                        fontWeight: 'bold',
+                                        cursor: q1Submitted ? 'default' : 'pointer',
+                                        opacity: q1Submitted || !q1Answer.trim() ? 0.7 : 1
+                                    }}
+                                >
+                                    {q1Submitted ? (q1Correct ? '✓ Correct' : '→ Continue') : 'Submit'}
+                                </button>
+                                {q1Submitted && !q1Correct && (
+                                    <div style={{
+                                        background: colors.warningBg,
+                                        border: `2px solid ${colors.warning}`,
+                                        borderRadius: '8px',
+                                        padding: '16px',
+                                        marginTop: '16px'
+                                    }}>
+                                        <p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>
+                                            The answer was:
+                                        </p>
+                                        <p style={{ color: colors.textDark }}>
+                                            The grain could have gone many ways: it may have been stolen by workers or outsiders, eaten by rats or other pests, spilled or lost during storage, damaged by moisture and mold, or simply miscounted in the original count. The point is that 60 measures of grain left the storeroom somehow, but no one recorded exactly how or when.
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {q1Submitted && (
+                                <button
+                                    onClick={() => goToPhase('mystery')}
+                                    style={{
+                                        width: '100%',
+                                        padding: '16px',
+                                        background: colors.primary,
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: '8px',
+                                        fontWeight: 'bold',
+                                        fontSize: '1rem',
+                                        cursor: 'pointer',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: '8px'
+                                    }}
+                                >
+                                    Continue <ChevronRight />
+                                </button>
+                            )}
+                        </div>
+                    )}
+
+                    {phase === 'mystery' && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                            <section style={{
+                                background: colors.clay,
+                                padding: '24px',
+                                borderRadius: '8px',
+                                marginBottom: '24px',
+                                border: `2px solid ${colors.clayDark}`
+                            }}>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.1rem',
+                                    lineHeight: 1.8,
+                                    color: colors.textDark,
+                                    marginBottom: '16px'
+                                }}>
+                                    The Granary Chief looks worried. "The grain went somewhere," Master Nabu says quietly. "The question is: do we know where?"
+                                </p>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.1rem',
+                                    lineHeight: 1.8,
+                                    color: colors.textDark
+                                }}>
+                                    You examine the storeroom. No holes in the walls. No signs of flooding. No obvious theft. The grain simply... isn't there.
+                                </p>
+                            </section>
+
+                            <div style={{
+                                background: colors.sand,
+                                padding: '20px',
+                                borderRadius: '8px',
+                                marginBottom: '24px',
+                                border: `1px solid ${colors.earthLight}`
+                            }}>
+                                <p style={{ fontWeight: 'bold', color: colors.textDark, marginBottom: '12px' }}>
+                                    Question: The records say 2,400. Reality shows 2,340. What does that 60-measure gap tell us?
+                                </p>
+                                <textarea
+                                    value={q2Answer}
+                                    onChange={(e) => setQ2Answer(e.target.value)}
+                                    onKeyDown={(e) => handleKeyDown(e, 2, q2Answer, evaluateQ2, setQ2Attempts, q2Attempts, setQ2Submitted, setQ2Feedback, setQ2Correct)}
+                                    disabled={q2Submitted}
+                                    placeholder="Your answer..."
+                                    rows={3}
+                                    style={{
+                                        width: '100%',
+                                        padding: '12px',
+                                        fontSize: '1rem',
+                                        fontFamily: 'Source Sans 3',
+                                        border: `2px solid ${colors.earthLight}`,
+                                        borderRadius: '6px',
+                                        resize: 'none',
+                                        marginBottom: '12px'
+                                    }}
+                                />
+                                {q2Feedback && (
+                                    <p style={{ fontSize: '0.9rem', color: colors.warning, marginBottom: '12px' }}>
+                                        {q2Feedback}
+                                    </p>
+                                )}
+                                <button
+                                    onClick={() => handleSubmit(2, q2Answer, evaluateQ2, setQ2Attempts, q2Attempts, setQ2Submitted, setQ2Feedback, setQ2Correct)}
+                                    disabled={q2Submitted || !q2Answer.trim()}
+                                    style={{
+                                        padding: '12px 24px',
+                                        background: q2Submitted ? (q2Correct ? colors.success : colors.warning) : colors.primary,
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: '6px',
+                                        fontWeight: 'bold',
+                                        cursor: q2Submitted ? 'default' : 'pointer',
+                                        opacity: q2Submitted || !q2Answer.trim() ? 0.7 : 1
+                                    }}
+                                >
+                                    {q2Submitted ? (q2Correct ? '✓ Correct' : '→ Continue') : 'Submit'}
+                                </button>
+                                {q2Submitted && !q2Correct && (
+                                    <div style={{
+                                        background: colors.warningBg,
+                                        border: `2px solid ${colors.warning}`,
+                                        borderRadius: '8px',
+                                        padding: '16px',
+                                        marginTop: '16px'
+                                    }}>
+                                        <p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>
+                                            The answer was:
+                                        </p>
+                                        <p style={{ color: colors.textDark }}>
+                                            The gap tells us that <strong>something real happened</strong>. Grain doesn't vanish—it goes somewhere. The 60 measures left the granary somehow (rats, theft, spillage, spoilage), but no one recorded it leaving. The discrepancy is evidence of a real event that the records didn't capture.
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {q2Submitted && (
+                                <div>
+                                    <div style={{
+                                        background: colors.successBg,
+                                        border: `2px solid ${colors.success}`,
+                                        borderRadius: '8px',
+                                        padding: '20px',
+                                        marginBottom: '24px'
+                                    }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.success, marginBottom: '8px' }}>
+                                            Discrepancies Are Information
+                                        </p>
+                                        <p style={{ color: colors.textDark, lineHeight: 1.6 }}>
+                                            When records and reality don't match, it means something happened that wasn't recorded. Grain doesn't vanish—it goes somewhere. Rats ate it. Workers spilled it. Someone took it. The granary just didn't see it leave.
+                                        </p>
+                                        <p style={{ color: colors.textDark, lineHeight: 1.6, marginTop: '12px' }}>
+                                            The gap between 2,400 and 2,340 isn't just a number—it's evidence of a real event.
+                                        </p>
+                                    </div>
+
+                                    <div style={{
+                                        background: colors.clay,
+                                        padding: '20px',
+                                        borderRadius: '8px',
+                                        marginBottom: '24px',
+                                        border: `2px solid ${colors.clayDark}`,
+                                        fontStyle: 'italic'
+                                    }}>
+                                        <p style={{
+                                            fontFamily: "'Cormorant Garamond', serif",
+                                            fontSize: '1.05rem',
+                                            lineHeight: 1.7,
+                                            color: colors.textDark
+                                        }}>
+                                            The Granary Chief shifts uncomfortably. "What will the temple administrators think when they see this discrepancy on my record?"
+                                        </p>
+                                    </div>
+
+                                    <button
+                                        onClick={() => goToPhase('complete')}
+                                        style={{
+                                            width: '100%',
+                                            padding: '16px',
+                                            background: colors.primary,
+                                            color: 'white',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            fontWeight: 'bold',
+                                            fontSize: '1rem',
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: '8px'
+                                        }}
+                                    >
+                                        Continue to Experience 2 <ChevronRight />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {phase === 'complete' && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out', textAlign: 'center', paddingBottom: '24px' }}>
+                            <div style={{ fontSize: '3rem', marginBottom: '16px' }}>✓</div>
+                            <h2 style={{ fontSize: '1.3rem', fontWeight: 'bold', color: colors.primary, marginBottom: '12px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                Experience 1 Complete
+                            </h2>
+                            <p style={{ color: colors.textMuted, marginBottom: '24px' }}>
+                                You've discovered that discrepancies are evidence of real events.
+                            </p>
+                            <a
+                                href="./experience-2.html"
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '12px',
+                                    padding: '16px 32px',
+                                    background: colors.primary,
+                                    color: 'white',
+                                    textDecoration: 'none',
+                                    borderRadius: '8px',
+                                    fontWeight: 'bold',
+                                    fontSize: '1.05rem'
+                                }}
+                            >
+                                Next: The Temptation <ChevronRight />
+                            </a>
+                        </div>
+                    )}
+
+                    {/* Return to Time Machine */}
+                    <div style={{ textAlign: 'center', marginTop: '32px' }}>
+                        <a
+                            href="../index.html"
+                            style={{
+                                color: colors.primary,
+                                textDecoration: 'none',
+                                fontSize: '0.95rem',
+                                fontWeight: '500'
+                            }}
+                        >
+                            ← Return to Time Machine
+                        </a>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Experience1 />);
+    </script>
+</body>
+</html>

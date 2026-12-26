@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arrival: The Nature of Money | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #00356b;
+            --primary-light: #1a4a7a;
+            --sand: #f5f1e8;
+            --sand-light: #faf8f3;
+            --earth: #8b7355;
+            --earth-light: #d4c4a8;
+            --earth-dark: #5c4d3d;
+            --accent: #c9a227;
+            --accent-warm: #d4a84b;
+            --text-dark: #2c2416;
+            --text-muted: #6b5d4d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+            color: var(--text-dark);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        #root {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px;
+            flex: 1;
+        }
+
+        .nav-bar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .nav-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 16px;
+            font-size: 0.875rem;
+            opacity: 0.9;
+            transition: opacity 0.2s;
+        }
+
+        .nav-links a:hover {
+            opacity: 1;
+        }
+
+        .section {
+            margin-bottom: 48px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.75rem;
+            color: var(--primary);
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .accounting-connection {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .accounting-connection p {
+            margin-bottom: 12px;
+        }
+
+        .accounting-connection strong {
+            font-weight: 600;
+        }
+
+        .historical-note {
+            background: var(--sand);
+            border-left: 4px solid var(--accent);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .historical-note p {
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        .experience-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .experience-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: white;
+            border: 2px solid var(--earth-light);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .experience-item:hover {
+            border-color: var(--accent);
+            background: var(--sand-light);
+        }
+
+        .experience-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: 600;
+            flex-shrink: 0;
+            font-size: 1.1rem;
+        }
+
+        .experience-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .experience-title {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .experience-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .experience-note {
+            margin-top: 16px;
+            padding: 12px;
+            background: var(--sand-light);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .narrative-block {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            border: 1px solid var(--earth-light);
+            margin-bottom: 16px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .narrative-block p {
+            margin-bottom: 12px;
+        }
+
+        .narrative-block p:last-child {
+            margin-bottom: 0;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,53,107,0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,53,107,0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--sand-light);
+        }
+
+        .dev-mode {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .dev-mode-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .dev-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .dev-btn {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            background: var(--sand);
+            border: 1px solid var(--earth-light);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dev-btn:hover {
+            background: var(--earth-light);
+        }
+
+        .dev-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .section {
+                margin-bottom: 32px;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .narrative-block {
+                font-size: 1rem;
+            }
+
+            .experience-item {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function ArrivalPage() {
+            const [showDevMode, setShowDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+
+            const handleTitleClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) {
+                    setShowDevMode(!showDevMode);
+                    setHeaderClickCount(0);
+                }
+            };
+
+            return (
+                <>
+                    <nav className="nav-bar">
+                        <div className="nav-title" onClick={handleTitleClick}>
+                            The Nature of Money
+                        </div>
+                        <div className="nav-links">
+                            <a href="../../index.html">Return to Time Machine</a>
+                        </div>
+                    </nav>
+
+                    <div className="container">
+                        {/* Accounting Connection */}
+                        <section className="section">
+                            <div className="accounting-connection">
+                                <p><strong>Why This Matters</strong></p>
+                                <p>Money carries information — it encodes economic value so it can travel across time and space. But information alone isn't enough. Money must also be <em>transferable</em> between parties and <em>accepted</em> in exchange.</p>
+                                <p>When we understand money this way, we understand why accounting evolved alongside it—both were invented to solve the same problem: how do you record, verify, and communicate economic facts?</p>
+                            </div>
+                        </section>
+
+                        {/* What You'll Experience */}
+                        <section className="section">
+                            <h2 className="section-title">What You'll Experience</h2>
+                            <p>This moment contains six experiences. Each takes 10–15 minutes.</p>
+
+                            <div className="experience-list">
+                                <div className="experience-item">
+                                    <span className="experience-number">1</span>
+                                    <div className="experience-details">
+                                        <span className="experience-title">The Unstable Standard</span>
+                                        <span className="experience-subtitle">When the measuring stick keeps changing length</span>
+                                    </div>
+                                </div>
+                                <div className="experience-item">
+                                    <span className="experience-number">2</span>
+                                    <div className="experience-details">
+                                        <span className="experience-title">Properties of Good Money</span>
+                                        <span className="experience-subtitle">What makes something work as a medium of exchange</span>
+                                    </div>
+                                </div>
+                                <div className="experience-item">
+                                    <span className="experience-number">3</span>
+                                    <div className="experience-details">
+                                        <span className="experience-title">The Metals</span>
+                                        <span className="experience-subtitle">How stability and portability solved the money problem</span>
+                                    </div>
+                                </div>
+                                <div className="experience-item">
+                                    <span className="experience-number">4</span>
+                                    <div className="experience-details">
+                                        <span className="experience-title">Separating Information from Substance</span>
+                                        <span className="experience-subtitle">When the token matters more than the material</span>
+                                    </div>
+                                </div>
+                                <div className="experience-item">
+                                    <span className="experience-number">5</span>
+                                    <div className="experience-details">
+                                        <span className="experience-title">Pure Information</span>
+                                        <span className="experience-subtitle">Money becomes nothing but a record</span>
+                                    </div>
+                                </div>
+                                <div className="experience-item">
+                                    <span className="experience-number">6</span>
+                                    <div className="experience-details">
+                                        <span className="experience-title">The Connection to Accounting</span>
+                                        <span className="experience-subtitle">Two technologies, one problem, one solution</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p className="experience-note">You can pause and return anytime. Your progress is yours.</p>
+                        </section>
+
+                        {/* Historical Note */}
+                        <section className="section">
+                            <h2 className="section-title">A Note on History and Imagination</h2>
+                            <div className="historical-note">
+                                <p><strong>What's true:</strong> The properties we describe—durability, portability, divisibility, fungibility, scarcity, stability of supply—are real requirements for money to function. History shows money evolving in this direction: from grain to metals to stamped coins to paper to digital.</p>
+                                <p><strong>What's imagined:</strong> The specific scenarios, characters, and dialogues. We're using historical grounding to explore real ideas, not documenting exactly what happened.</p>
+                                <p><strong>Why this approach:</strong> By stripping away distraction and focusing on the core mechanism—how properties of money reduce information friction—we can see the principle clearly. Think of it as a thought experiment in historical costume.</p>
+                            </div>
+                        </section>
+
+                        {/* The Concept: Money as Information */}
+                        <section className="section">
+                            <h2 className="section-title">The Central Idea</h2>
+                            <div className="narrative-block">
+                                <p>Every improvement in money reduces information friction. Money's properties aren't arbitrary—they determine how well it carries economic information.</p>
+                                <p><strong>Durability</strong> means information persists across time. <strong>Portability</strong> means information travels across space. <strong>Divisibility</strong> means information scales to any transaction size. <strong>Fungibility</strong> means information is standardized with no ambiguity.</p>
+                                <p>A system where value is stable, verifiable, and acceptable lets information flow freely. A system where these fail creates friction, overhead, and lost opportunity.</p>
+                                <p>This is the story of how humanity invented a technology—money—that solved the information problem one feature at a time.</p>
+                            </div>
+                        </section>
+
+                        {/* Navigation */}
+                        <section className="section">
+                            <div className="navigation-buttons">
+                                <a href="experience-1.html" className="btn btn-primary">
+                                    Begin: The Unstable Standard →
+                                </a>
+                            </div>
+
+                            {showDevMode && (
+                                <div className="dev-mode">
+                                    <div className="dev-mode-label">Dev Mode: Jump to Experience</div>
+                                    <div className="dev-buttons">
+                                        <a href="experience-1.html" className="dev-btn">Exp 1</a>
+                                        <a href="experience-2.html" className="dev-btn">Exp 2</a>
+                                        <a href="experience-3.html" className="dev-btn">Exp 3</a>
+                                        <a href="experience-4.html" className="dev-btn">Exp 4</a>
+                                        <a href="experience-5.html" className="dev-btn">Exp 5</a>
+                                        <a href="experience-6.html" className="dev-btn">Exp 6</a>
+                                        <a href="reflection.html" className="dev-btn">Reflection</a>
+                                        <a href="departure.html" className="dev-btn">Departure</a>
+                                    </div>
+                                </div>
+                            )}
+                        </section>
+                    </div>
+                </>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<ArrivalPage />);
+    </script>
+</body>
+</html>

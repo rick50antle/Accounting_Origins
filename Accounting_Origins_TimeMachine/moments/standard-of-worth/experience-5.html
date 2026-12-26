@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 5: Why Accounting Depends on Money | A Standard of Worth</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', sans-serif; background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%); min-height: 100vh; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const colors = {
+            primary: '#00356b', primaryLight: '#1a4a7a', sand: '#f5f1e8', sandLight: '#faf8f3',
+            earth: '#8b7355', earthLight: '#d4c4a8', earthDark: '#5c4d3d',
+            accent: '#c9a227', accentWarm: '#d4a84b', textDark: '#2c2416', textMuted: '#6b5d4d',
+            success: '#22c55e', successBg: '#f0fdf4', warning: '#f59e0b', warningBg: '#fffbeb',
+            error: '#dc2626', errorBg: '#fef2f2',
+            rabbitHole: '#7c3aed', rabbitHoleLight: '#ede9fe', rabbitHoleBorder: '#a78bfa',
+        };
+
+        // Sound functions
+        const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+        const playSuccessTone = () => { try { const ctx = createAudioContext(); [523.25, 659.25, 783.99].forEach((freq, i) => { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = freq; osc.type = 'sine'; const start = ctx.currentTime + (i * 0.1); gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.3, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.01, start + 0.15); osc.start(start); osc.stop(start + 0.25); }); setTimeout(() => ctx.close(), 600); } catch (e) {} };
+        const playSoftNope = () => { try { const ctx = createAudioContext(); [400, 300].forEach((freq, i) => { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = freq; osc.type = 'sine'; const start = ctx.currentTime + (i * 0.12); gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.2, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.01, start + 0.12); osc.start(start); osc.stop(start + 0.17); }); setTimeout(() => ctx.close(), 400); } catch (e) {} };
+        const playBuzzer = () => { try { const ctx = createAudioContext(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = 150; osc.type = 'sawtooth'; gain.gain.setValueAtTime(0.25, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3); osc.start(); osc.stop(ctx.currentTime + 0.35); setTimeout(() => ctx.close(), 400); } catch (e) {} };
+        const playContinueClick = () => { try { const ctx = createAudioContext(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = 600; osc.type = 'sine'; gain.gain.setValueAtTime(0, ctx.currentTime); gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.01); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08); osc.start(); osc.stop(ctx.currentTime + 0.1); setTimeout(() => ctx.close(), 150); } catch (e) {} };
+        const playRabbitHoleSound = () => { try { const ctx = createAudioContext(); [392, 494, 588].forEach((freq, i) => { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = freq; osc.type = 'sine'; const start = ctx.currentTime + (i * 0.08); gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.2, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.01, start + 0.2); osc.start(start); osc.stop(start + 0.3); }); setTimeout(() => ctx.close(), 500); } catch (e) {} };
+
+        const glossaryTerms = [
+            { term: 'Aggregation', definition: 'Combining different items into a meaningful total. Requires a common unit—you can\'t add barley to linen without converting to something shared.' },
+            { term: 'Double-Entry', definition: 'A bookkeeping method where every transaction is recorded twice—once as a debit and once as a credit. Ensures the books always balance.' },
+            { term: 'Balance Sheet', definition: 'A financial statement showing what an entity owns (assets), owes (liabilities), and is worth (equity) at a point in time.' },
+            { term: 'Verification', definition: 'Checking that records accurately reflect reality. Monetary accounting enables verification by making both sides of a transaction comparable.' },
+        ];
+
+        const RABBIT_HOLES = {
+            templeEconomy: {
+                id: 'templeEconomy',
+                title: 'How did ancient temples manage their wealth?',
+                content: (
+                    <div>
+                        <p style={{ marginBottom: '12px' }}>
+                            Mesopotamian temples were massive economic institutions—part granary, part bank, part employer. They received taxes in kind (grain, wool, oil), stored surplus, made loans to farmers, and paid workers in rations.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            Temple scribes kept meticulous quantity records on clay tablets. They tracked thousands of items: bushels of barley, jars of oil, heads of cattle, bolts of cloth. Some tablets list dozens of different commodities.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            But here's the challenge: how do you know if the temple is "richer" than last year when you have more grain but fewer cattle? Without a common standard, scribes could describe inventory but couldn't summarize wealth.
+                        </p>
+                        <p style={{ fontStyle: 'italic', color: colors.textMuted }}>
+                            The shift to silver as a standard of account helped solve this—but full monetary accounting took centuries to develop.
+                        </p>
+                    </div>
+                )
+            },
+            fraudDetection: {
+                id: 'fraudDetection',
+                title: 'How did ancient people catch dishonest stewards?',
+                content: (
+                    <div>
+                        <p style={{ marginBottom: '12px' }}>
+                            Without unified accounting, catching fraud was difficult. If the grain steward says "we have 500 baskets" and the textile steward says "we traded 100 baskets for 20 bolts," who checks whether these stories match?
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            Ancient societies used several methods: physical audits (counting the actual grain), sealed containers (breaking the seal reveals tampering), and witness requirements (multiple people had to verify transactions).
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            But the invention of double-entry bookkeeping in medieval Italy created something more powerful: built-in error detection. If debits don't equal credits, something is wrong. Every transaction creates its own check.
+                        </p>
+                        <p style={{ fontStyle: 'italic', color: colors.textMuted }}>
+                            Double-entry only works because everything is expressed in the same monetary unit. You can't check that "100 barley out = 20 linen in" without converting both to silver.
+                        </p>
+                    </div>
+                )
+            },
+            modernParallel: {
+                id: 'modernParallel',
+                title: 'Do modern companies face similar problems?',
+                content: (
+                    <div>
+                        <p style={{ marginBottom: '12px' }}>
+                            Absolutely. Consider a multinational corporation with factories on three continents. Each location tracks different things: the US factory counts units produced, the German office tracks employee hours, and the Japanese division monitors quality metrics.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            How does headquarters know if the company is doing well? They need to translate everything into the same language—money. Revenue, costs, profits, and assets all get expressed in a common currency.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            This is why financial consolidation is so important (and complex). Converting different subsidiaries' records into one unified statement requires careful attention to exchange rates, accounting standards, and timing.
+                        </p>
+                        <p style={{ fontStyle: 'italic', color: colors.textMuted }}>
+                            The challenge Lyra faces—aggregating different goods into a meaningful whole—is the same challenge faced by modern CFOs, just with more sophisticated tools.
+                        </p>
+                    </div>
+                )
+            }
+        };
+
+        function Experience5() {
+            const phases = ['intro', 'aggregation', 'q1', 'multiple', 'q2', 'doubleEntry', 'q3', 'synthesis', 'q4', 'insight', 'complete'];
+            const [phase, setPhase] = useState('intro');
+
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [devMode, setDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+            const [exploredRabbitHoles, setExploredRabbitHoles] = useState([]);
+            const [activeRabbitHole, setActiveRabbitHole] = useState(null);
+            const [showRabbitHoleList, setShowRabbitHoleList] = useState(false);
+
+            // Questions
+            const [q1Answer, setQ1Answer] = useState('');
+            const [q1Submitted, setQ1Submitted] = useState(false);
+            const [q1Correct, setQ1Correct] = useState(false);
+            const [q1Attempts, setQ1Attempts] = useState(0);
+            const [q1Feedback, setQ1Feedback] = useState('');
+
+            const [q2Answer, setQ2Answer] = useState('');
+            const [q2Submitted, setQ2Submitted] = useState(false);
+            const [q2Correct, setQ2Correct] = useState(false);
+            const [q2Attempts, setQ2Attempts] = useState(0);
+            const [q2Feedback, setQ2Feedback] = useState('');
+
+            const [q3Answer, setQ3Answer] = useState('');
+            const [q3Submitted, setQ3Submitted] = useState(false);
+            const [q3Correct, setQ3Correct] = useState(false);
+            const [q3Attempts, setQ3Attempts] = useState(0);
+            const [q3Feedback, setQ3Feedback] = useState('');
+
+            const [q4Answer, setQ4Answer] = useState('');
+            const [q4Submitted, setQ4Submitted] = useState(false);
+            const [q4Correct, setQ4Correct] = useState(false);
+            const [q4Attempts, setQ4Attempts] = useState(0);
+            const [q4Feedback, setQ4Feedback] = useState('');
+
+            const handleHeaderClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) { setDevMode(!devMode); setHeaderClickCount(0); }
+            };
+
+            const handleRabbitHoleClick = (id) => {
+                playRabbitHoleSound();
+                setActiveRabbitHole(RABBIT_HOLES[id]);
+                if (!exploredRabbitHoles.includes(id)) setExploredRabbitHoles(prev => [...prev, id]);
+            };
+
+            // Evaluators
+            const handleSubmitQ1 = () => {
+                if (!q1Answer.trim()) return;
+                const lower = q1Answer.toLowerCase();
+                const patterns = ['no', 'can\'t', 'cannot', 'impossible', 'need', 'price', 'common', 'standard', 'convert', 'same', 'unit', 'different', 'compare', 'aggregate', 'add', 'together'];
+                if (patterns.some(p => lower.includes(p))) {
+                    playSuccessTone(); setQ1Submitted(true); setQ1Correct(true);
+                } else {
+                    const newAttempts = q1Attempts + 1;
+                    setQ1Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ1Submitted(true); setQ1Correct(false); }
+                    else { playSoftNope(); setQ1Feedback(newAttempts === 1 ? 'Hint: You have six different kinds of goods. How do you combine them into "total wealth"?' : 'Hint: To compare then-vs-now, you need everything in the same units...'); }
+                }
+            };
+
+            const handleSubmitQ2 = () => {
+                if (!q2Answer.trim()) return;
+                const lower = q2Answer.toLowerCase();
+                const patterns = ['can\'t', 'cannot', 'no way', 'impossible', 'inconsisten', 'contradict', 'unified', 'common', 'check', 'verify', 'denominator', 'single', 'one', 'same', 'different', 'disagree', 'reconcil'];
+                if (patterns.some(p => lower.includes(p))) {
+                    playSuccessTone(); setQ2Submitted(true); setQ2Correct(true);
+                } else {
+                    const newAttempts = q2Attempts + 1;
+                    setQ2Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ2Submitted(true); setQ2Correct(false); }
+                    else { playSoftNope(); setQ2Feedback(newAttempts === 1 ? 'Hint: What if the grain steward and treasurer have different views of reality?' : 'Hint: You\'d need a way to check: is our total wealth up or down?'); }
+                }
+            };
+
+            const handleSubmitQ3 = () => {
+                if (!q3Answer.trim()) return;
+                const lower = q3Answer.toLowerCase();
+                const patterns = ['equal', 'balance', 'match', 'same', 'check', 'verify', 'detect', 'imbalanc', 'discrepanc', 'fraud', 'theft', 'cheat', 'both sides', 'two sides', '50', 'fair'];
+                if (patterns.some(p => lower.includes(p))) {
+                    playSuccessTone(); setQ3Submitted(true); setQ3Correct(true);
+                } else {
+                    const newAttempts = q3Attempts + 1;
+                    setQ3Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ3Submitted(true); setQ3Correct(false); }
+                    else { playSoftNope(); setQ3Feedback(newAttempts === 1 ? 'Hint: If you record both sides in silver, what should be true about the numbers?' : 'Hint: Money creates a way to verify that both sides of a trade are balanced...'); }
+                }
+            };
+
+            const handleSubmitQ4 = () => {
+                if (!q4Answer.trim()) return;
+                const lower = q4Answer.toLowerCase();
+                const patterns = ['common', 'single', 'one', 'unified', 'same', 'aggregate', 'add', 'compare', 'language', 'denominator', 'standard', 'express', 'convert', 'total', 'together'];
+                if (patterns.some(p => lower.includes(p))) {
+                    playSuccessTone(); setQ4Submitted(true); setQ4Correct(true);
+                } else {
+                    const newAttempts = q4Attempts + 1;
+                    setQ4Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ4Submitted(true); setQ4Correct(false); }
+                    else { playSoftNope(); setQ4Feedback(newAttempts === 1 ? 'Hint: Think about why quantity records alone aren\'t enough...' : 'Hint: Money solves what problems we\'ve encountered throughout this moment?'); }
+                }
+            };
+
+            const handleKeyDown = (e, submitFn) => {
+                if (e.key === 'Enter' && !e.shiftKey && e.target.value.trim()) { e.preventDefault(); submitFn(); }
+            };
+
+            const handleContinue = () => {
+                playContinueClick();
+                const idx = phases.indexOf(phase);
+                if (idx < phases.length - 1) { setPhase(phases[idx + 1]); window.scrollTo(0, 0); }
+            };
+
+            const handleRestart = () => {
+                playContinueClick();
+                setPhase('intro');
+                setQ1Answer(''); setQ1Submitted(false); setQ1Correct(false); setQ1Attempts(0); setQ1Feedback('');
+                setQ2Answer(''); setQ2Submitted(false); setQ2Correct(false); setQ2Attempts(0); setQ2Feedback('');
+                setQ3Answer(''); setQ3Submitted(false); setQ3Correct(false); setQ3Attempts(0); setQ3Feedback('');
+                setQ4Answer(''); setQ4Submitted(false); setQ4Correct(false); setQ4Attempts(0); setQ4Feedback('');
+                setExploredRabbitHoles([]);
+                setShowGlossary(false); setDevMode(false);
+                window.scrollTo(0, 0);
+            };
+
+            const progress = Math.round((phases.indexOf(phase) / (phases.length - 1)) * 100);
+
+            const RabbitHoleButton = ({ id, title }) => (
+                <button onClick={() => handleRabbitHoleClick(id)} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', border: `2px dashed ${exploredRabbitHoles.includes(id) ? colors.rabbitHoleBorder : colors.rabbitHole}`, borderRadius: '8px', background: exploredRabbitHoles.includes(id) ? colors.rabbitHoleLight : 'white', color: colors.rabbitHole, cursor: 'pointer', width: '100%', textAlign: 'left', marginTop: '16px', fontSize: '0.95rem' }}>
+                    <span style={{ fontSize: '1.2rem' }}>🐰</span>
+                    <span style={{ flex: 1 }}><strong>Rabbit Hole:</strong> {title}</span>
+                    {exploredRabbitHoles.includes(id) && <span>✓</span>}
+                </button>
+            );
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                    {/* Header */}
+                    <header style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '16px 24px' }}>
+                        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <div>
+                                    <h1 onClick={handleHeaderClick} style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '4px', cursor: 'pointer' }}>Experience 5: Why Accounting Depends on Money</h1>
+                                    <p style={{ fontSize: '0.875rem', opacity: 0.85 }}>The power of unified records</p>
+                                </div>
+                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                    <button onClick={() => setShowRabbitHoleList(true)} style={{ display: 'flex', alignItems: 'center', gap: '4px', background: colors.rabbitHoleLight, color: colors.rabbitHole, padding: '6px 10px', borderRadius: '12px', fontSize: '0.8rem', fontWeight: '500', border: 'none', cursor: 'pointer' }}>🐰 {exploredRabbitHoles.length}/{Object.keys(RABBIT_HOLES).length}</button>
+                                    <button onClick={() => setShowGlossary(true)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>📖 Glossary</button>
+                                    <button onClick={handleRestart} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer' }}>↻</button>
+                                </div>
+                            </div>
+                            <div style={{ marginTop: '16px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.7, marginBottom: '4px' }}><span>Progress</span><span>{progress}%</span></div>
+                                <div style={{ height: '8px', background: 'rgba(255,255,255,0.2)', borderRadius: '4px', overflow: 'hidden' }}><div style={{ height: '100%', width: `${progress}%`, background: colors.accent, transition: 'width 0.3s ease' }} /></div>
+                            </div>
+                            {devMode && (
+                                <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                                    <p style={{ fontSize: '0.75rem', opacity: 0.7, marginBottom: '8px' }}>Dev Mode</p>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                                        {phases.map(p => (<button key={p} onClick={() => setPhase(p)} style={{ padding: '4px 8px', fontSize: '0.75rem', borderRadius: '4px', border: 'none', background: phase === p ? 'white' : 'rgba(255,255,255,0.2)', color: phase === p ? colors.primary : 'white', cursor: 'pointer' }}>{p}</button>))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </header>
+
+                    <main style={{ maxWidth: '800px', margin: '0 auto', padding: '24px', flex: 1 }}>
+
+                        {phase === 'intro' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8, marginBottom: '16px' }}>
+                                        A traveling merchant from Babylon visits Lyra's counting house. He brings news of the challenges scribes face in the great temples of Mesopotamia.
+                                    </p>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8, marginBottom: '16px' }}>
+                                        <em>"Our temple has 10,000 baskets of grain,"</em> he explains, <em>"500 bolts of linen, 200 head of cattle, jars of oil, ingots of silver, recorded debts from farmers..."</em>
+                                    </p>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8 }}>
+                                        He sighs. <em>"How do you know if the temple is growing or shrinking in wealth?"</em>
+                                    </p>
+                                </div>
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'aggregation' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>The Aggregation Problem</h2>
+                                <p style={{ marginBottom: '20px', color: colors.textMuted }}>The Babylonian merchant shows you his inventory records:</p>
+
+                                <div style={{ display: 'grid', gap: '12px', marginBottom: '20px' }}>
+                                    <div style={{ background: 'white', padding: '16px', borderRadius: '12px', border: `1px solid ${colors.earthLight}` }}>
+                                        <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '8px' }}>This Year's Inventory</div>
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', fontSize: '0.95rem' }}>
+                                            <div>• 500 baskets barley</div>
+                                            <div>• 50 bolts linen</div>
+                                            <div>• 300 baskets barley</div>
+                                            <div>• 20 jars olive oil</div>
+                                            <div>• 200 silver ingots</div>
+                                            <div>&nbsp;</div>
+                                        </div>
+                                    </div>
+                                    <div style={{ background: colors.sandLight, padding: '16px', borderRadius: '12px', border: `1px solid ${colors.earthLight}` }}>
+                                        <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '8px' }}>Last Year's Inventory</div>
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', fontSize: '0.95rem' }}>
+                                            <div>• 600 baskets barley</div>
+                                            <div>• 40 bolts linen</div>
+                                            <div>• 150 silver ingots</div>
+                                            <div>• No olive oil</div>
+                                            <div>&nbsp;</div>
+                                            <div>&nbsp;</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style={{ background: 'white', padding: '16px', borderRadius: '12px', border: `2px solid ${colors.warning}`, marginBottom: '20px' }}>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', color: colors.textDark }}>
+                                        The king asks: <em>"Are we wealthier this year than last?"</em>
+                                    </p>
+                                </div>
+
+                                <RabbitHoleButton id="templeEconomy" title="How did ancient temples manage their wealth?" />
+                                <button onClick={handleContinue} style={{ marginTop: '24px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q1' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Question</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '12px' }}>You're the king's accountant. The king asks: "Are we wealthier this year than last?"</p>
+                                    <div style={{ background: colors.sandLight, padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '0.9rem' }}>
+                                        <p><strong>This year:</strong> 800 baskets barley, 50 bolts linen, 20 jars oil, 200 silver ingots</p>
+                                        <p><strong>Last year:</strong> 600 baskets barley, 40 bolts linen, 0 jars oil, 150 silver ingots</p>
+                                    </div>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>Can you answer yes or no without knowing prices?</p>
+                                    <textarea value={q1Answer} onChange={(e) => setQ1Answer(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleSubmitQ1)} disabled={q1Submitted} placeholder="Your answer..." rows={4} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: `2px solid ${colors.earthLight}`, fontSize: '1rem', fontFamily: 'inherit', resize: 'none', background: q1Submitted ? colors.sandLight : 'white' }} />
+                                    {q1Feedback && !q1Submitted && <div style={{ marginTop: '12px', padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e' }}>{q1Feedback}</div>}
+                                    {q1Submitted && !q1Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>The answer was:</p><p>No, you can't answer without prices. You have different goods in different quantities—how do you compare "more barley and oil, but the same linen, and more silver"? Without converting everything to a common standard, there's no way to aggregate "total wealth."</p></div>}
+                                    {q1Submitted && q1Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Exactly right!</p></div>}
+                                    <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q1Submitted ? handleContinue : handleSubmitQ1} disabled={!q1Answer.trim() && !q1Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q1Answer.trim() && !q1Submitted) ? 0.5 : 1 }}>
+                                            {q1Submitted ? (q1Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'multiple' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>Multiple Recording Systems</h2>
+                                <p style={{ marginBottom: '20px', color: colors.textMuted }}>The Babylonian merchant describes the chaos in the temple administration:</p>
+
+                                <div style={{ display: 'grid', gap: '12px', marginBottom: '20px' }}>
+                                    <div style={{ background: 'white', padding: '16px', borderRadius: '12px', border: `1px solid ${colors.earthLight}` }}>
+                                        <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '8px' }}>📜 Grain Ledger (managed by grain steward)</div>
+                                        <div style={{ fontSize: '0.95rem', color: colors.textMuted }}>
+                                            <p>In: 200 baskets (tax), 100 baskets (purchase)</p>
+                                            <p>Out: 50 baskets (rations), 30 baskets (trade)</p>
+                                        </div>
+                                    </div>
+                                    <div style={{ background: 'white', padding: '16px', borderRadius: '12px', border: `1px solid ${colors.earthLight}` }}>
+                                        <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '8px' }}>🧵 Textile Ledger (managed by textile steward)</div>
+                                        <div style={{ fontSize: '0.95rem', color: colors.textMuted }}>
+                                            <p>In: 20 bolts (tax), 15 bolts (trade)</p>
+                                            <p>Out: 40 bolts (robes for soldiers)</p>
+                                        </div>
+                                    </div>
+                                    <div style={{ background: 'white', padding: '16px', borderRadius: '12px', border: `1px solid ${colors.earthLight}` }}>
+                                        <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '8px' }}>⚖️ Silver Ledger (managed by treasurer)</div>
+                                        <div style={{ fontSize: '0.95rem', color: colors.textMuted }}>
+                                            <p>In: 50 ingots (sale of surplus grain)</p>
+                                            <p>Out: 30 ingots (payment for linen)</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style={{ background: colors.warningBg, padding: '16px', borderRadius: '12px', marginBottom: '20px' }}>
+                                    <p style={{ color: '#92400e', fontSize: '0.95rem' }}>
+                                        <strong>The problem:</strong> Three different people keeping records in three different commodities. How do you know the records are consistent? How do you verify the kingdom's true financial position?
+                                    </p>
+                                </div>
+
+                                <RabbitHoleButton id="fraudDetection" title="How did ancient people catch dishonest stewards?" />
+                                <button onClick={handleContinue} style={{ marginTop: '24px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q2' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Question</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>If three different people keep records in three different commodities (grain, linen, silver), how do you verify the kingdom's true financial position?</p>
+                                    <textarea value={q2Answer} onChange={(e) => setQ2Answer(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleSubmitQ2)} disabled={q2Submitted} placeholder="Your answer..." rows={4} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: `2px solid ${colors.earthLight}`, fontSize: '1rem', fontFamily: 'inherit', resize: 'none', background: q2Submitted ? colors.sandLight : 'white' }} />
+                                    {q2Feedback && !q2Submitted && <div style={{ marginTop: '12px', padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e' }}>{q2Feedback}</div>}
+                                    {q2Submitted && !q2Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>The answer was:</p><p>You can't easily verify the position. Each steward's records are in different units. If the grain steward says "we traded 30 baskets" and the textile steward says "we received 15 bolts," there's no way to check if these match. You'd need a unified system with a common denominator to reconcile and verify the records.</p></div>}
+                                    {q2Submitted && q2Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Exactly right!</p></div>}
+                                    <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q2Submitted ? handleContinue : handleSubmitQ2} disabled={!q2Answer.trim() && !q2Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q2Answer.trim() && !q2Submitted) ? 0.5 : 1 }}>
+                                            {q2Submitted ? (q2Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'doubleEntry' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>The Double-Entry Preview</h2>
+                                <p style={{ marginBottom: '20px', color: colors.textMuted }}>Lyra shows the merchant how expressing trades in silver creates a built-in check:</p>
+
+                                <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '20px' }}>
+                                    <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '12px' }}>A Trade Example</div>
+                                    <p style={{ marginBottom: '12px' }}>A merchant trades 100 barrels of oil (worth 50 silver) for 25 bolts of linen (worth 50 silver).</p>
+
+                                    <div style={{ display: 'grid', gap: '12px', marginTop: '16px' }}>
+                                        <div style={{ background: colors.errorBg, padding: '12px', borderRadius: '8px' }}>
+                                            <div style={{ fontWeight: '600', color: colors.error, marginBottom: '4px' }}>In Quantities:</div>
+                                            <p style={{ fontSize: '0.95rem' }}>Oil ledger: -100 barrels | Linen ledger: +25 bolts</p>
+                                            <p style={{ fontSize: '0.85rem', fontStyle: 'italic', color: colors.textMuted, marginTop: '8px' }}>How do you know this was a fair trade?</p>
+                                        </div>
+                                        <div style={{ background: colors.successBg, padding: '12px', borderRadius: '8px' }}>
+                                            <div style={{ fontWeight: '600', color: colors.success, marginBottom: '4px' }}>In Silver:</div>
+                                            <p style={{ fontSize: '0.95rem' }}>Oil out: 50 silver | Linen in: 50 silver</p>
+                                            <p style={{ fontSize: '0.85rem', fontStyle: 'italic', color: colors.textMuted, marginTop: '8px' }}>Both sides balance—the trade was fair.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style={{ background: colors.sandLight, padding: '16px', borderRadius: '12px', marginBottom: '20px' }}>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', lineHeight: 1.7 }}>
+                                        <em>"When both sides are expressed in the same units,"</em> Lyra explains, <em>"you can verify that nothing was lost or stolen. If the numbers don't match, something is wrong."</em>
+                                    </p>
+                                </div>
+
+                                <RabbitHoleButton id="modernParallel" title="Do modern companies face similar problems?" />
+                                <button onClick={handleContinue} style={{ marginTop: '24px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q3' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Question</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '12px' }}>A merchant trades 100 barrels of oil (worth 50 silver) for 25 bolts of linen (worth 50 silver).</p>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>How would recording this trade in monetary terms (silver out, silver in) help prevent theft or fraud?</p>
+                                    <textarea value={q3Answer} onChange={(e) => setQ3Answer(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleSubmitQ3)} disabled={q3Submitted} placeholder="Your answer..." rows={4} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: `2px solid ${colors.earthLight}`, fontSize: '1rem', fontFamily: 'inherit', resize: 'none', background: q3Submitted ? colors.sandLight : 'white' }} />
+                                    {q3Feedback && !q3Submitted && <div style={{ marginTop: '12px', padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e' }}>{q3Feedback}</div>}
+                                    {q3Submitted && !q3Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>The answer was:</p><p>When both sides of the trade are expressed in silver, they must equal out (50 silver out = 50 silver in). If someone skimmed oil or under-recorded linen, the numbers wouldn't balance. Money provides a built-in check—any imbalance signals an error or fraud.</p></div>}
+                                    {q3Submitted && q3Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Exactly right!</p></div>}
+                                    <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q3Submitted ? handleContinue : handleSubmitQ3} disabled={!q3Answer.trim() && !q3Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q3Answer.trim() && !q3Submitted) ? 0.5 : 1 }}>
+                                            {q3Submitted ? (q3Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'synthesis' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>The Synthesis</h2>
+                                <p style={{ marginBottom: '20px', color: colors.textMuted }}>Lyra summarizes everything for the Babylonian merchant:</p>
+
+                                <div style={{ display: 'grid', gap: '16px', marginBottom: '24px' }}>
+                                    <div style={{ background: colors.errorBg, padding: '20px', borderRadius: '12px', border: `2px solid ${colors.error}` }}>
+                                        <div style={{ fontWeight: '700', color: colors.error, marginBottom: '12px', fontSize: '1.1rem' }}>WITHOUT MONEY (Quantity system)</div>
+                                        <p style={{ fontFamily: 'monospace', marginBottom: '12px', color: colors.textDark' }}>
+                                            "Our wealth is 500 baskets + 40 bolts + 200 ingots + X other items"
+                                        </p>
+                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                            <span style={{ background: 'white', padding: '4px 10px', borderRadius: '12px', fontSize: '0.85rem', color: colors.error }}>❌ Can't aggregate</span>
+                                            <span style={{ background: 'white', padding: '4px 10px', borderRadius: '12px', fontSize: '0.85rem', color: colors.error }}>❌ Can't compare</span>
+                                            <span style={{ background: 'white', padding: '4px 10px', borderRadius: '12px', fontSize: '0.85rem', color: colors.error }}>❌ Can't detect fraud</span>
+                                            <span style={{ background: 'white', padding: '4px 10px', borderRadius: '12px', fontSize: '0.85rem', color: colors.error }}>❌ Multiple systems</span>
+                                        </div>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'center' }}>
+                                        <span style={{ color: colors.accent, fontSize: '2rem' }}>↓</span>
+                                    </div>
+                                    <div style={{ background: colors.successBg, padding: '20px', borderRadius: '12px', border: `2px solid ${colors.success}` }}>
+                                        <div style={{ fontWeight: '700', color: colors.success, marginBottom: '12px', fontSize: '1.1rem' }}>WITH MONEY (Monetary system)</div>
+                                        <p style={{ fontFamily: 'monospace', marginBottom: '12px', color: colors.textDark }}>
+                                            "Our wealth is 1,000 silver coins equivalent"
+                                        </p>
+                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                            <span style={{ background: 'white', padding: '4px 10px', borderRadius: '12px', fontSize: '0.85rem', color: colors.success }}>✓ Can aggregate</span>
+                                            <span style={{ background: 'white', padding: '4px 10px', borderRadius: '12px', fontSize: '0.85rem', color: colors.success }}>✓ Can compare</span>
+                                            <span style={{ background: 'white', padding: '4px 10px', borderRadius: '12px', fontSize: '0.85rem', color: colors.success }}>✓ Detects imbalances</span>
+                                            <span style={{ background: 'white', padding: '4px 10px', borderRadius: '12px', fontSize: '0.85rem', color: colors.success }}>✓ Single ledger</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q4' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Final Reflection</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>In 2-3 sentences, explain why money is essential for accounting, using what you've learned in this experience.</p>
+                                    <textarea value={q4Answer} onChange={(e) => setQ4Answer(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleSubmitQ4)} disabled={q4Submitted} placeholder="Your answer..." rows={5} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: `2px solid ${colors.earthLight}`, fontSize: '1rem', fontFamily: 'inherit', resize: 'none', background: q4Submitted ? colors.sandLight : 'white' }} />
+                                    {q4Feedback && !q4Submitted && <div style={{ marginTop: '12px', padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e' }}>{q4Feedback}</div>}
+                                    {q4Submitted && !q4Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>Key points to include:</p><p>Money is essential because it provides a common denominator—a single language for expressing different goods and transactions. Without money, you have scattered quantity records that can't be added together or compared over time. Money enables aggregation (total wealth), comparison (richer or poorer?), and verification (do the records balance?).</p></div>}
+                                    {q4Submitted && q4Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Well said!</p></div>}
+                                    <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q4Submitted ? handleContinue : handleSubmitQ4} disabled={!q4Answer.trim() && !q4Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q4Answer.trim() && !q4Submitted) ? 0.5 : 1 }}>
+                                            {q4Submitted ? (q4Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'insight' && (
+                            <div className="fade-in">
+                                <div style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '28px', borderRadius: '12px', marginBottom: '24px' }}>
+                                    <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', marginBottom: '16px' }}>Insight</h2>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8, marginBottom: '16px' }}>
+                                        <em>"Now you see,"</em> Lyra says to both you and the Babylonian merchant. <em>"Accounting exists because exchange is complicated. Money solves that complication."</em>
+                                    </p>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8, fontStyle: 'italic', opacity: 0.9 }}>
+                                        <em>"By expressing everything in one language—money—we can track wealth, calculate profit, verify integrity, and understand the true position of the enterprise. Without money, you have scattered records. With money, you have a unified account of reality. That's what accounting is."</em>
+                                    </p>
+                                </div>
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'complete' && (
+                            <div className="fade-in" style={{ textAlign: 'center' }}>
+                                <div style={{ marginBottom: '32px' }}>
+                                    <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: colors.successBg, border: `3px solid ${colors.success}`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '2rem' }}>✓</div>
+                                    <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.75rem', color: colors.primary, marginBottom: '12px' }}>Experience 5 Complete</h2>
+                                    <p style={{ color: colors.textMuted, maxWidth: '500px', margin: '0 auto' }}>
+                                        You've discovered why accounting fundamentally depends on money. Now it's time to reflect on everything you've learned in this Moment.
+                                    </p>
+                                </div>
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px', textAlign: 'left' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>What You Learned</h3>
+                                    <ul style={{ paddingLeft: '20px', color: colors.textDark }}>
+                                        <li style={{ marginBottom: '8px' }}>The <strong>aggregation problem</strong>: you can't combine different goods into "total wealth" without a common standard.</li>
+                                        <li style={{ marginBottom: '8px' }}><strong>Multiple recording systems</strong> create inconsistency and make verification impossible.</li>
+                                        <li style={{ marginBottom: '8px' }}>Monetary accounting enables <strong>built-in fraud detection</strong>: both sides of every trade must balance.</li>
+                                        <li>Money provides the <strong>unified language</strong> that makes accounting possible.</li>
+                                    </ul>
+                                </div>
+                                {exploredRabbitHoles.length > 0 && (
+                                    <div style={{ background: colors.rabbitHoleLight, padding: '16px', borderRadius: '12px', marginBottom: '24px', textAlign: 'left' }}>
+                                        <p style={{ color: colors.rabbitHole, fontWeight: '500' }}>🐰 You explored {exploredRabbitHoles.length} of {Object.keys(RABBIT_HOLES).length} rabbit holes</p>
+                                    </div>
+                                )}
+                                <a href="reflection.html" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', fontSize: '1rem', fontWeight: '600', textDecoration: 'none' }}>
+                                    Continue to Reflection →
+                                </a>
+                            </div>
+                        )}
+                    </main>
+
+                    <footer style={{ padding: '24px', textAlign: 'center', borderTop: `1px solid ${colors.earthLight}` }}>
+                        <a href="../../index.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '0.9rem' }}>← Return to Time Machine</a>
+                    </footer>
+
+                    {/* Modals */}
+                    {showGlossary && (
+                        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowGlossary(false)}>
+                            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '500px', width: '100%', maxHeight: '80vh', overflow: 'auto' }} onClick={e => e.stopPropagation()}>
+                                <div style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.35rem', fontWeight: '600' }}>Glossary</span>
+                                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '24px', cursor: 'pointer' }}>×</button>
+                                </div>
+                                <div style={{ padding: '24px' }}>
+                                    {glossaryTerms.map((item, i) => (<div key={i} style={{ marginBottom: '20px' }}><div style={{ fontWeight: '600', color: colors.primary, marginBottom: '4px' }}>{item.term}</div><div style={{ fontSize: '0.95rem', color: colors.textMuted }}>{item.definition}</div></div>))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeRabbitHole && (
+                        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setActiveRabbitHole(null)}>
+                            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '500px', width: '100%', maxHeight: '80vh', overflow: 'auto' }} onClick={e => e.stopPropagation()}>
+                                <div style={{ background: colors.rabbitHole, color: 'white', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                    <span style={{ fontSize: '1.5rem' }}>🐰</span>
+                                    <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '600', flex: 1 }}>{activeRabbitHole.title}</h2>
+                                    <button onClick={() => setActiveRabbitHole(null)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '24px', cursor: 'pointer' }}>×</button>
+                                </div>
+                                <div style={{ padding: '24px', lineHeight: 1.7 }}>{activeRabbitHole.content}</div>
+                                <div style={{ padding: '16px 24px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                                    <button onClick={() => setActiveRabbitHole(null)} style={{ padding: '10px 24px', border: 'none', borderRadius: '8px', background: colors.rabbitHole, color: 'white', fontSize: '0.95rem', fontWeight: '500', cursor: 'pointer' }}>Back to Experience</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {showRabbitHoleList && (
+                        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowRabbitHoleList(false)}>
+                            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '400px', width: '100%', overflow: 'hidden' }} onClick={e => e.stopPropagation()}>
+                                <div style={{ background: colors.rabbitHole, color: 'white', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <span style={{ fontWeight: '600' }}>🐰 Rabbit Holes</span>
+                                    <button onClick={() => setShowRabbitHoleList(false)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '20px', cursor: 'pointer' }}>×</button>
+                                </div>
+                                <div style={{ padding: '16px' }}>
+                                    {Object.values(RABBIT_HOLES).map(rh => (
+                                        <button key={rh.id} onClick={() => { setShowRabbitHoleList(false); handleRabbitHoleClick(rh.id); }} style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '12px', marginBottom: '8px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, background: exploredRabbitHoles.includes(rh.id) ? colors.rabbitHoleLight : 'white', cursor: 'pointer', textAlign: 'left' }}>
+                                            <span style={{ color: colors.rabbitHole }}>{exploredRabbitHoles.includes(rh.id) ? '✓' : '○'}</span>
+                                            <span style={{ flex: 1, fontSize: '0.95rem' }}>{rh.title}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Experience5 />);
+    </script>
+</body>
+</html>

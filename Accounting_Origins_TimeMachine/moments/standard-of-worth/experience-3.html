@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 3: The Shift to Coined Money | A Standard of Worth</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', sans-serif; background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%); min-height: 100vh; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const colors = {
+            primary: '#00356b', primaryLight: '#1a4a7a', sand: '#f5f1e8', sandLight: '#faf8f3',
+            earth: '#8b7355', earthLight: '#d4c4a8', earthDark: '#5c4d3d',
+            accent: '#c9a227', accentWarm: '#d4a84b', textDark: '#2c2416', textMuted: '#6b5d4d',
+            success: '#22c55e', successBg: '#f0fdf4', warning: '#f59e0b', warningBg: '#fffbeb',
+            error: '#dc2626', errorBg: '#fef2f2',
+            rabbitHole: '#7c3aed', rabbitHoleLight: '#ede9fe', rabbitHoleBorder: '#a78bfa',
+        };
+
+        // Sound functions (condensed)
+        const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+        const playSuccessTone = () => { try { const ctx = createAudioContext(); [523.25, 659.25, 783.99].forEach((freq, i) => { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = freq; osc.type = 'sine'; const start = ctx.currentTime + (i * 0.1); gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.3, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.01, start + 0.15); osc.start(start); osc.stop(start + 0.25); }); setTimeout(() => ctx.close(), 600); } catch (e) {} };
+        const playSoftNope = () => { try { const ctx = createAudioContext(); [400, 300].forEach((freq, i) => { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = freq; osc.type = 'sine'; const start = ctx.currentTime + (i * 0.12); gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.2, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.01, start + 0.12); osc.start(start); osc.stop(start + 0.17); }); setTimeout(() => ctx.close(), 400); } catch (e) {} };
+        const playBuzzer = () => { try { const ctx = createAudioContext(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = 150; osc.type = 'sawtooth'; gain.gain.setValueAtTime(0.25, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3); osc.start(); osc.stop(ctx.currentTime + 0.35); setTimeout(() => ctx.close(), 400); } catch (e) {} };
+        const playContinueClick = () => { try { const ctx = createAudioContext(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = 600; osc.type = 'sine'; gain.gain.setValueAtTime(0, ctx.currentTime); gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.01); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08); osc.start(); osc.stop(ctx.currentTime + 0.1); setTimeout(() => ctx.close(), 150); } catch (e) {} };
+        const playRabbitHoleSound = () => { try { const ctx = createAudioContext(); [392, 494, 588].forEach((freq, i) => { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = freq; osc.type = 'sine'; const start = ctx.currentTime + (i * 0.08); gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.2, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.01, start + 0.2); osc.start(start); osc.stop(start + 0.3); }); setTimeout(() => ctx.close(), 500); } catch (e) {} };
+
+        const glossaryTerms = [
+            { term: 'Coinage', definition: 'Standardized metal pieces stamped by an authority to certify weight and purity.' },
+            { term: 'Authentication', definition: 'The process of verifying that something is genuine. Coins reduce the authentication burden.' },
+            { term: 'Bullion', definition: 'Precious metal in bulk form (bars, ingots) rather than minted coins. Requires weighing and testing.' },
+            { term: 'Fiat', definition: 'Money that has value because an authority declares it so, not because of intrinsic worth.' },
+        ];
+
+        const RABBIT_HOLES = {
+            croesusCoins: {
+                id: 'croesusCoins',
+                title: 'What did Croesus\'s coins look like?',
+                content: (
+                    <div>
+                        <p style={{ marginBottom: '12px' }}>
+                            The earliest Lydian coins, minted under King Croesus around 550 BCE, featured a lion and bull facing each other—symbols of royal power. The design was simple but distinctive, making counterfeiting difficult.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            These coins were made of nearly pure gold or silver (previous coins had used electrum, a natural gold-silver alloy). The standardization of purity was itself a major innovation.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            Over 500 of these coins have been found by archaeologists, testament to how quickly the technology spread through the Mediterranean trade networks.
+                        </p>
+                        <p style={{ fontStyle: 'italic', color: colors.textMuted }}>
+                            The word "mint" comes from the Roman goddess Juno Moneta, in whose temple coins were later produced—but the innovation itself was Lydian.
+                        </p>
+                    </div>
+                )
+            },
+            coinFraud: {
+                id: 'coinFraud',
+                title: 'Did people ever fake coins?',
+                content: (
+                    <div>
+                        <p style={{ marginBottom: '12px' }}>
+                            Absolutely—and the methods were ingenious. "Coin clipping" involved shaving tiny amounts of metal from the edges of coins, accumulating the shavings to melt into new coins. This is why later coins developed ridged edges (you can still see this on modern quarters).
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            Counterfeiters also produced coins with base metal cores plated in silver or gold. "Sweating" coins in a bag wore off metal that could be collected. Some even drilled holes in coins, extracted metal, and filled the holes.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            These frauds created a constant tension: the coin's value depended on people trusting it, but that trust could be exploited. Governments responded with harsh penalties—counterfeiting was often punishable by death.
+                        </p>
+                        <p style={{ fontStyle: 'italic', color: colors.textMuted }}>
+                            This cat-and-mouse game between issuers and counterfeiters continues today with modern currency security features.
+                        </p>
+                    </div>
+                )
+            },
+            croesusEnd: {
+                id: 'croesusEnd',
+                title: 'What happened to Croesus?',
+                content: (
+                    <div>
+                        <p style={{ marginBottom: '12px' }}>
+                            Croesus's story ends dramatically. According to Herodotus, before attacking the Persian Empire, Croesus consulted the Oracle at Delphi, who said that if he attacked Persia, he would destroy a great empire.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            Encouraged, Croesus invaded—and lost. The "great empire" destroyed was his own. In 546 BCE, the Persian king Cyrus captured Sardis and Croesus with it.
+                        </p>
+                        <p style={{ marginBottom: '12px' }}>
+                            But here's what matters for our story: the Persians kept using Lydian coinage. The technology was too useful to abandon. Coins outlived the king who popularized them.
+                        </p>
+                        <p style={{ fontStyle: 'italic', color: colors.textMuted }}>
+                            This illustrates a key point about money: it depends on trust in the issuing authority. When that authority falls, the coin's acceptability faces a test.
+                        </p>
+                    </div>
+                )
+            }
+        };
+
+        function Experience3() {
+            const phases = ['intro', 'authentication', 'q1', 'separation', 'q2', 'trust', 'q3', 'stack', 'q4', 'insight', 'complete'];
+            const [phase, setPhase] = useState('intro');
+
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [devMode, setDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+            const [exploredRabbitHoles, setExploredRabbitHoles] = useState([]);
+            const [activeRabbitHole, setActiveRabbitHole] = useState(null);
+            const [showRabbitHoleList, setShowRabbitHoleList] = useState(false);
+
+            // Q1: Text (authentication risks)
+            const [q1Answer, setQ1Answer] = useState('');
+            const [q1Submitted, setQ1Submitted] = useState(false);
+            const [q1Correct, setQ1Correct] = useState(false);
+            const [q1Attempts, setQ1Attempts] = useState(0);
+            const [q1Feedback, setQ1Feedback] = useState('');
+
+            // Q2: Two-choice (what stamp accomplishes)
+            const [q2Selected, setQ2Selected] = useState(null);
+            const [q2Submitted, setQ2Submitted] = useState(false);
+            const [q2Correct, setQ2Correct] = useState(false);
+            const [q2Attempts, setQ2Attempts] = useState(0);
+            const [q2Feedback, setQ2Feedback] = useState('');
+
+            // Q3: Text (new risk from coinage)
+            const [q3Answer, setQ3Answer] = useState('');
+            const [q3Submitted, setQ3Submitted] = useState(false);
+            const [q3Correct, setQ3Correct] = useState(false);
+            const [q3Attempts, setQ3Attempts] = useState(0);
+            const [q3Feedback, setQ3Feedback] = useState('');
+
+            // Q4: Text (information burden)
+            const [q4Answer, setQ4Answer] = useState('');
+            const [q4Submitted, setQ4Submitted] = useState(false);
+            const [q4Correct, setQ4Correct] = useState(false);
+            const [q4Attempts, setQ4Attempts] = useState(0);
+            const [q4Feedback, setQ4Feedback] = useState('');
+
+            const handleHeaderClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) { setDevMode(!devMode); setHeaderClickCount(0); }
+            };
+
+            const handleRabbitHoleClick = (id) => {
+                playRabbitHoleSound();
+                setActiveRabbitHole(RABBIT_HOLES[id]);
+                if (!exploredRabbitHoles.includes(id)) setExploredRabbitHoles(prev => [...prev, id]);
+            };
+
+            // Evaluators
+            const handleSubmitQ1 = () => {
+                if (!q1Answer.trim()) return;
+                const lower = q1Answer.toLowerCase();
+                // Accept: weight, purity, fake, lead, verification, testing, scales, trust, authentic
+                const patterns = ['weight', 'purity', 'fake', 'lead', 'verif', 'test', 'scale', 'trust', 'authentic', 'genuine', 'real', 'uncertain', 'quality', 'measure', 'weigh', 'cheat', 'fraud'];
+                const matches = patterns.filter(p => lower.includes(p));
+                if (matches.length >= 1) { // At least one concept mentioned
+                    playSuccessTone(); setQ1Submitted(true); setQ1Correct(true);
+                } else {
+                    const newAttempts = q1Attempts + 1;
+                    setQ1Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ1Submitted(true); setQ1Correct(false); }
+                    else { playSoftNope(); setQ1Feedback(newAttempts === 1 ? 'Hint: What could someone cheat about with loose silver?' : 'Hint: Think about weight, purity, and authenticity—what needs to be verified?'); }
+                }
+            };
+
+            const handleSubmitQ2 = () => {
+                if (!q2Selected) return;
+                if (q2Selected === 'certifies') {
+                    playSuccessTone(); setQ2Submitted(true); setQ2Correct(true);
+                } else {
+                    const newAttempts = q2Attempts + 1;
+                    setQ2Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ2Submitted(true); setQ2Correct(false); }
+                    else { playSoftNope(); setQ2Feedback(newAttempts === 1 ? 'Hint: The stamp isn\'t about decoration...' : 'Hint: The stamp replaces individual verification with a guarantee.'); }
+                }
+            };
+
+            const handleSubmitQ3 = () => {
+                if (!q3Answer.trim()) return;
+                const lower = q3Answer.toLowerCase();
+                const patterns = ['trust', 'authority', 'state', 'king', 'government', 'political', 'war', 'fall', 'collapse', 'confidence', 'accept', 'faith', 'depend', 'rely', 'belief', 'network'];
+                if (patterns.some(p => lower.includes(p))) {
+                    playSuccessTone(); setQ3Submitted(true); setQ3Correct(true);
+                } else {
+                    const newAttempts = q3Attempts + 1;
+                    setQ3Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ3Submitted(true); setQ3Correct(false); }
+                    else { playSoftNope(); setQ3Feedback(newAttempts === 1 ? 'Hint: What could make people stop accepting Croesus\'s coins?' : 'Hint: Unlike bullion, coins depend on people\'s confidence in the issuing authority.'); }
+                }
+            };
+
+            const handleSubmitQ4 = () => {
+                if (!q4Answer.trim()) return;
+                const lower = q4Answer.toLowerCase();
+                const patterns = ['stamp', 'verify', 'weigh', 'test', 'check', 'pre-', 'already', 'guarantee', 'certif', 'standard', 'trust', 'don\'t have to', 'don\'t need', 'doesn\'t need', 'no need', 'eliminat', 'reduc', 'faster', 'easier', 'simpler'];
+                if (patterns.some(p => lower.includes(p))) {
+                    playSuccessTone(); setQ4Submitted(true); setQ4Correct(true);
+                } else {
+                    const newAttempts = q4Attempts + 1;
+                    setQ4Attempts(newAttempts);
+                    if (newAttempts >= 3) { playBuzzer(); setQ4Submitted(true); setQ4Correct(false); }
+                    else { playSoftNope(); setQ4Feedback(newAttempts === 1 ? 'Hint: Without coinage, what does every merchant have to do for every transaction?' : 'Hint: Coinage pre-verifies information so you don\'t have to...'); }
+                }
+            };
+
+            const handleKeyDown = (e, submitFn) => {
+                if (e.key === 'Enter' && !e.shiftKey && e.target.value.trim()) { e.preventDefault(); submitFn(); }
+            };
+
+            const handleContinue = () => {
+                playContinueClick();
+                const idx = phases.indexOf(phase);
+                if (idx < phases.length - 1) { setPhase(phases[idx + 1]); window.scrollTo(0, 0); }
+            };
+
+            const handleRestart = () => {
+                playContinueClick();
+                setPhase('intro');
+                setQ1Answer(''); setQ1Submitted(false); setQ1Correct(false); setQ1Attempts(0); setQ1Feedback('');
+                setQ2Selected(null); setQ2Submitted(false); setQ2Correct(false); setQ2Attempts(0); setQ2Feedback('');
+                setQ3Answer(''); setQ3Submitted(false); setQ3Correct(false); setQ3Attempts(0); setQ3Feedback('');
+                setQ4Answer(''); setQ4Submitted(false); setQ4Correct(false); setQ4Attempts(0); setQ4Feedback('');
+                setExploredRabbitHoles([]);
+                setShowGlossary(false); setDevMode(false);
+                window.scrollTo(0, 0);
+            };
+
+            const progress = Math.round((phases.indexOf(phase) / (phases.length - 1)) * 100);
+
+            const RabbitHoleButton = ({ id, title }) => (
+                <button onClick={() => handleRabbitHoleClick(id)} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', border: `2px dashed ${exploredRabbitHoles.includes(id) ? colors.rabbitHoleBorder : colors.rabbitHole}`, borderRadius: '8px', background: exploredRabbitHoles.includes(id) ? colors.rabbitHoleLight : 'white', color: colors.rabbitHole, cursor: 'pointer', width: '100%', textAlign: 'left', marginTop: '16px', fontSize: '0.95rem' }}>
+                    <span style={{ fontSize: '1.2rem' }}>🐰</span>
+                    <span style={{ flex: 1 }}><strong>Rabbit Hole:</strong> {title}</span>
+                    {exploredRabbitHoles.includes(id) && <span>✓</span>}
+                </button>
+            );
+
+            const ChoiceButton = ({ label, value, selected, onSelect, disabled }) => (
+                <button onClick={() => !disabled && onSelect(value)} disabled={disabled} style={{ padding: '16px 20px', border: `2px solid ${selected ? colors.primary : colors.earthLight}`, borderRadius: '8px', background: selected ? colors.sand : 'white', cursor: disabled ? 'default' : 'pointer', fontSize: '1rem', fontWeight: selected ? '600' : '400', color: colors.textDark, transition: 'all 0.2s', opacity: disabled ? 0.7 : 1 }}>{label}</button>
+            );
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                    {/* Header */}
+                    <header style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '16px 24px' }}>
+                        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <div>
+                                    <h1 onClick={handleHeaderClick} style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '4px', cursor: 'pointer' }}>Experience 3: The Shift to Coined Money</h1>
+                                    <p style={{ fontSize: '0.875rem', opacity: 0.85 }}>How the state's stamp changes everything</p>
+                                </div>
+                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                    <button onClick={() => setShowRabbitHoleList(true)} style={{ display: 'flex', alignItems: 'center', gap: '4px', background: colors.rabbitHoleLight, color: colors.rabbitHole, padding: '6px 10px', borderRadius: '12px', fontSize: '0.8rem', fontWeight: '500', border: 'none', cursor: 'pointer' }}>🐰 {exploredRabbitHoles.length}/{Object.keys(RABBIT_HOLES).length}</button>
+                                    <button onClick={() => setShowGlossary(true)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>📖 Glossary</button>
+                                    <button onClick={handleRestart} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer' }}>↻</button>
+                                </div>
+                            </div>
+                            <div style={{ marginTop: '16px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.7, marginBottom: '4px' }}><span>Progress</span><span>{progress}%</span></div>
+                                <div style={{ height: '8px', background: 'rgba(255,255,255,0.2)', borderRadius: '4px', overflow: 'hidden' }}><div style={{ height: '100%', width: `${progress}%`, background: colors.accent, transition: 'width 0.3s ease' }} /></div>
+                            </div>
+                            {devMode && (
+                                <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                                    <p style={{ fontSize: '0.75rem', opacity: 0.7, marginBottom: '8px' }}>Dev Mode</p>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                                        {phases.map(p => (<button key={p} onClick={() => setPhase(p)} style={{ padding: '4px 8px', fontSize: '0.75rem', borderRadius: '4px', border: 'none', background: phase === p ? 'white' : 'rgba(255,255,255,0.2)', color: phase === p ? colors.primary : 'white', cursor: 'pointer' }}>{p}</button>))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </header>
+
+                    <main style={{ maxWidth: '800px', margin: '0 auto', padding: '24px', flex: 1 }}>
+
+                        {phase === 'intro' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8, marginBottom: '16px' }}>
+                                        Lyra takes you to the royal mint, where craftsmen hammer glowing metal into flat discs. Each disc is then pressed between iron dies, leaving a distinctive mark: the lion and bull of King Croesus.
+                                    </p>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8 }}>
+                                        <em>"The king has solved something crucial,"</em> she says. <em>"Before, merchants had to weigh every transaction and test the purity. Now the stamp guarantees weight and purity. That changes everything."</em>
+                                    </p>
+                                </div>
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'authentication' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>The Authentication Problem</h2>
+                                <p style={{ marginBottom: '20px', color: colors.textMuted }}>Consider what happens when a merchant receives payment:</p>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px' }}>
+                                    <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: `2px solid ${colors.warning}` }}>
+                                        <h3 style={{ color: colors.primary, marginBottom: '12px', fontSize: '1.1rem' }}>Before Coins: Raw Silver</h3>
+                                        <ul style={{ paddingLeft: '20px', color: colors.textDark, fontSize: '0.95rem' }}>
+                                            <li style={{ marginBottom: '8px' }}>Is it actually silver—or lead coated in silver?</li>
+                                            <li style={{ marginBottom: '8px' }}>Is the weight correct?</li>
+                                            <li style={{ marginBottom: '8px' }}>Is the purity what I expect?</li>
+                                            <li>Do I have scales and testing equipment?</li>
+                                        </ul>
+                                    </div>
+                                    <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: `2px solid ${colors.success}` }}>
+                                        <h3 style={{ color: colors.primary, marginBottom: '12px', fontSize: '1.1rem' }}>After Coins: Stamped Money</h3>
+                                        <ul style={{ paddingLeft: '20px', color: colors.textDark, fontSize: '0.95rem' }}>
+                                            <li style={{ marginBottom: '8px' }}>The king's stamp guarantees purity</li>
+                                            <li style={{ marginBottom: '8px' }}>Standard weight is certified</li>
+                                            <li style={{ marginBottom: '8px' }}>Counterfeiting is punished by death</li>
+                                            <li>Just count the coins</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <RabbitHoleButton id="croesusCoins" title="What did Croesus's coins look like?" />
+                                <button onClick={handleContinue} style={{ marginTop: '24px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q1' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Question</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>List two reasons why an uncoined silver ingot is riskier than a coined one.</p>
+                                    <textarea value={q1Answer} onChange={(e) => setQ1Answer(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleSubmitQ1)} disabled={q1Submitted} placeholder="Your answer..." rows={4} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: `2px solid ${colors.earthLight}`, fontSize: '1rem', fontFamily: 'inherit', resize: 'none', background: q1Submitted ? colors.sandLight : 'white' }} />
+                                    {q1Feedback && !q1Submitted && <div style={{ marginTop: '12px', padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e' }}>{q1Feedback}</div>}
+                                    {q1Submitted && !q1Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>The answer was:</p><p>Uncoined ingots require verification of: (1) weight—you need accurate scales, (2) purity—it could be alloyed with cheaper metals, and (3) authenticity—it could be lead with a silver coating. Coins certify all of this with the stamp.</p></div>}
+                                    {q1Submitted && q1Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Exactly right!</p></div>}
+                                    <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q1Submitted ? handleContinue : handleSubmitQ1} disabled={!q1Answer.trim() && !q1Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q1Answer.trim() && !q1Submitted) ? 0.5 : 1 }}>
+                                            {q1Submitted ? (q1Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'separation' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>Information Separation</h2>
+                                <p style={{ marginBottom: '20px', color: colors.textMuted }}>The innovation of coinage separates two tasks that were previously combined:</p>
+                                <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '20px' }}>
+                                    <div style={{ marginBottom: '16px' }}>
+                                        <strong style={{ color: colors.primary }}>Pre-coinage:</strong>
+                                        <p style={{ marginTop: '4px' }}>You store value AND verify value yourself. Every transaction requires weighing, testing, trusting.</p>
+                                    </div>
+                                    <div style={{ borderTop: `1px solid ${colors.earthLight}`, paddingTop: '16px' }}>
+                                        <strong style={{ color: colors.primary }}>With coins:</strong>
+                                        <p style={{ marginTop: '4px' }}>The state has pre-verified value for you. The stamp is a <em>guarantee</em>. You don't need scales for small transactions.</p>
+                                    </div>
+                                </div>
+                                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', lineHeight: 1.8, fontStyle: 'italic', color: colors.textMuted }}>
+                                    The stamp encodes information once—at the mint—and that information travels with the metal.
+                                </p>
+                                <RabbitHoleButton id="coinFraud" title="Did people ever fake coins?" />
+                                <button onClick={handleContinue} style={{ marginTop: '24px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q2' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Question</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>What does a coin's stamp primarily accomplish?</p>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', marginBottom: '16px' }}>
+                                        <ChoiceButton label="It makes silver prettier and more decorative" value="pretty" selected={q2Selected === 'pretty'} onSelect={setQ2Selected} disabled={q2Submitted} />
+                                        <ChoiceButton label="It certifies weight, purity, and the state's backing" value="certifies" selected={q2Selected === 'certifies'} onSelect={setQ2Selected} disabled={q2Submitted} />
+                                    </div>
+                                    {q2Feedback && !q2Submitted && <div style={{ padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e', marginBottom: '16px' }}>{q2Feedback}</div>}
+                                    {q2Submitted && !q2Correct && <div style={{ padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px', marginBottom: '16px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>The answer was:</p><p>The stamp certifies weight, purity, and the state's backing. It's functional, not decorative—it replaces individual verification.</p></div>}
+                                    {q2Submitted && q2Correct && <div style={{ padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px', marginBottom: '16px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Correct! The stamp is a certification, not decoration.</p></div>}
+                                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q2Submitted ? handleContinue : handleSubmitQ2} disabled={!q2Selected && !q2Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q2Selected && !q2Submitted) ? 0.5 : 1 }}>
+                                            {q2Submitted ? (q2Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'trust' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>The Trust Dimension</h2>
+                                <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '20px' }}>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', lineHeight: 1.8, marginBottom: '12px' }}>
+                                        Lyra poses a scenario: <em>"A merchant offers to pay you in coins stamped with King Croesus's mark. You accept gladly—the coins are trusted throughout the realm."</em>
+                                    </p>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', lineHeight: 1.8, marginBottom: '12px' }}>
+                                        <em>"But then..."</em> she pauses dramatically, <em>"a week later, war breaks out between Lydia and Persia. Rumors spread that Croesus may fall."</em>
+                                    </p>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', lineHeight: 1.8, fontStyle: 'italic' }}>
+                                        <em>"Do the coins still have the same value?"</em>
+                                    </p>
+                                </div>
+                                <RabbitHoleButton id="croesusEnd" title="What happened to Croesus?" />
+                                <button onClick={handleContinue} style={{ marginTop: '24px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q3' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Question</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>Explain how coinage introduces a new kind of risk that raw bullion didn't have.</p>
+                                    <textarea value={q3Answer} onChange={(e) => setQ3Answer(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleSubmitQ3)} disabled={q3Submitted} placeholder="Your answer..." rows={4} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: `2px solid ${colors.earthLight}`, fontSize: '1rem', fontFamily: 'inherit', resize: 'none', background: q3Submitted ? colors.sandLight : 'white' }} />
+                                    {q3Feedback && !q3Submitted && <div style={{ marginTop: '12px', padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e' }}>{q3Feedback}</div>}
+                                    {q3Submitted && !q3Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>The answer was:</p><p>Coins depend on trust in the issuing authority. If the state falls or people lose confidence in the king, the coin's acceptance is threatened. Raw bullion, by contrast, has value based on the metal itself—it doesn't rely on political stability.</p></div>}
+                                    {q3Submitted && q3Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Exactly right!</p></div>}
+                                    <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q3Submitted ? handleContinue : handleSubmitQ3} disabled={!q3Answer.trim() && !q3Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q3Answer.trim() && !q3Submitted) ? 0.5 : 1 }}>
+                                            {q3Submitted ? (q3Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'stack' && (
+                            <div className="fade-in">
+                                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', color: colors.primary, marginBottom: '16px' }}>The Information Stack</h2>
+                                <p style={{ marginBottom: '20px', color: colors.textMuted }}>Consider how the information burden changes at each stage:</p>
+                                <div style={{ display: 'grid', gap: '16px', marginBottom: '24px' }}>
+                                    <div style={{ background: 'white', padding: '16px', borderRadius: '8px', border: `1px solid ${colors.earthLight}` }}>
+                                        <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '8px' }}>1. Barter</div>
+                                        <p style={{ color: colors.textMuted, fontSize: '0.95rem' }}>No standard. Information scattered across many individual exchange rates. High friction.</p>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'center' }}>
+                                        <span style={{ color: colors.accent, fontSize: '1.5rem' }}>↓</span>
+                                    </div>
+                                    <div style={{ background: 'white', padding: '16px', borderRadius: '8px', border: `1px solid ${colors.earthLight}` }}>
+                                        <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '8px' }}>2. Bullion (raw silver)</div>
+                                        <p style={{ color: colors.textMuted, fontSize: '0.95rem' }}>Silver as standard. Requires verification at each transaction. Still high information friction.</p>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'center' }}>
+                                        <span style={{ color: colors.accent, fontSize: '1.5rem' }}>↓</span>
+                                    </div>
+                                    <div style={{ background: 'white', padding: '16px', borderRadius: '8px', border: `2px solid ${colors.success}` }}>
+                                        <div style={{ fontWeight: '600', color: colors.primary, marginBottom: '8px' }}>3. Coinage</div>
+                                        <p style={{ color: colors.textMuted, fontSize: '0.95rem' }}>Verified units. Stamp reduces verification burden. Creates "standard information packages."</p>
+                                    </div>
+                                </div>
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'q4' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>Question</h3>
+                                    <p style={{ fontSize: '1.05rem', marginBottom: '20px' }}>How does coinage reduce the information burden compared to bullion?</p>
+                                    <textarea value={q4Answer} onChange={(e) => setQ4Answer(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleSubmitQ4)} disabled={q4Submitted} placeholder="Your answer..." rows={4} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: `2px solid ${colors.earthLight}`, fontSize: '1rem', fontFamily: 'inherit', resize: 'none', background: q4Submitted ? colors.sandLight : 'white' }} />
+                                    {q4Feedback && !q4Submitted && <div style={{ marginTop: '12px', padding: '12px', background: colors.warningBg, borderRadius: '8px', color: '#92400e' }}>{q4Feedback}</div>}
+                                    {q4Submitted && !q4Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.warningBg, border: `2px solid ${colors.warning}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>The answer was:</p><p>The stamp eliminates the need for weighing and testing at each transaction. Verification is done once at the mint, and that certification travels with the coin. Transactions become faster because you just count coins instead of testing metal.</p></div>}
+                                    {q4Submitted && q4Correct && <div style={{ marginTop: '12px', padding: '16px', background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px' }}><p style={{ fontWeight: 'bold', color: '#166534' }}>✓ Exactly right!</p></div>}
+                                    <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+                                        <button onClick={q4Submitted ? handleContinue : handleSubmitQ4} disabled={!q4Answer.trim() && !q4Submitted} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer', opacity: (!q4Answer.trim() && !q4Submitted) ? 0.5 : 1 }}>
+                                            {q4Submitted ? (q4Correct ? '✓ Correct — Continue →' : '→ Continue') : 'Submit'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'insight' && (
+                            <div className="fade-in">
+                                <div style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '28px', borderRadius: '12px', marginBottom: '24px' }}>
+                                    <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', marginBottom: '16px' }}>Insight</h2>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8, marginBottom: '16px' }}>
+                                        <em>"The stamp is genius,"</em> Lyra says. <em>"It separates the information from the substance. The state guarantees the weight and purity, so traders don't need scales for every small transaction."</em>
+                                    </p>
+                                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.15rem', lineHeight: 1.8, fontStyle: 'italic', opacity: 0.9 }}>
+                                        <em>"One coin equals another coin equals another coin. Information is encoded once—in the stamped mark—and travels with the metal. That's what makes coinage revolutionary."</em>
+                                    </p>
+                                </div>
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', border: 'none', fontSize: '1rem', fontWeight: '600', cursor: 'pointer' }}>Continue →</button>
+                            </div>
+                        )}
+
+                        {phase === 'complete' && (
+                            <div className="fade-in" style={{ textAlign: 'center' }}>
+                                <div style={{ marginBottom: '32px' }}>
+                                    <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: colors.successBg, border: `3px solid ${colors.success}`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '2rem' }}>✓</div>
+                                    <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.75rem', color: colors.primary, marginBottom: '12px' }}>Experience 3 Complete</h2>
+                                    <p style={{ color: colors.textMuted, maxWidth: '500px', margin: '0 auto' }}>
+                                        You've seen how coinage transforms money from a commodity to an information technology. In the next experience, you'll discover how this enables a new kind of record-keeping.
+                                    </p>
+                                </div>
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px', textAlign: 'left' }}>
+                                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', color: colors.primary, marginBottom: '16px' }}>What You Learned</h3>
+                                    <ul style={{ paddingLeft: '20px', color: colors.textDark }}>
+                                        <li style={{ marginBottom: '8px' }}>Raw bullion requires <strong>verification</strong> at every transaction—weight, purity, authenticity.</li>
+                                        <li style={{ marginBottom: '8px' }}>The coin's <strong>stamp</strong> certifies this information in advance, reducing transaction friction.</li>
+                                        <li style={{ marginBottom: '8px' }}>Coinage introduces <strong>political risk</strong>—its value depends on trust in the issuing authority.</li>
+                                        <li>Each stage (barter → bullion → coinage) <strong>reduces information burden</strong> at the cost of new dependencies.</li>
+                                    </ul>
+                                </div>
+                                {exploredRabbitHoles.length > 0 && (
+                                    <div style={{ background: colors.rabbitHoleLight, padding: '16px', borderRadius: '12px', marginBottom: '24px', textAlign: 'left' }}>
+                                        <p style={{ color: colors.rabbitHole, fontWeight: '500' }}>🐰 You explored {exploredRabbitHoles.length} of {Object.keys(RABBIT_HOLES).length} rabbit holes</p>
+                                    </div>
+                                )}
+                                <a href="experience-4.html" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '14px 28px', borderRadius: '8px', fontSize: '1rem', fontWeight: '600', textDecoration: 'none' }}>
+                                    Continue to Experience 4 →
+                                </a>
+                            </div>
+                        )}
+                    </main>
+
+                    <footer style={{ padding: '24px', textAlign: 'center', borderTop: `1px solid ${colors.earthLight}` }}>
+                        <a href="../../index.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '0.9rem' }}>← Return to Time Machine</a>
+                    </footer>
+
+                    {/* Modals */}
+                    {showGlossary && (
+                        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowGlossary(false)}>
+                            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '500px', width: '100%', maxHeight: '80vh', overflow: 'auto' }} onClick={e => e.stopPropagation()}>
+                                <div style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.35rem', fontWeight: '600' }}>Glossary</span>
+                                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '24px', cursor: 'pointer' }}>×</button>
+                                </div>
+                                <div style={{ padding: '24px' }}>
+                                    {glossaryTerms.map((item, i) => (<div key={i} style={{ marginBottom: '20px' }}><div style={{ fontWeight: '600', color: colors.primary, marginBottom: '4px' }}>{item.term}</div><div style={{ fontSize: '0.95rem', color: colors.textMuted }}>{item.definition}</div></div>))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeRabbitHole && (
+                        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setActiveRabbitHole(null)}>
+                            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '500px', width: '100%', maxHeight: '80vh', overflow: 'auto' }} onClick={e => e.stopPropagation()}>
+                                <div style={{ background: colors.rabbitHole, color: 'white', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                    <span style={{ fontSize: '1.5rem' }}>🐰</span>
+                                    <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '600', flex: 1 }}>{activeRabbitHole.title}</h2>
+                                    <button onClick={() => setActiveRabbitHole(null)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '24px', cursor: 'pointer' }}>×</button>
+                                </div>
+                                <div style={{ padding: '24px', lineHeight: 1.7 }}>{activeRabbitHole.content}</div>
+                                <div style={{ padding: '16px 24px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                                    <button onClick={() => setActiveRabbitHole(null)} style={{ padding: '10px 24px', border: 'none', borderRadius: '8px', background: colors.rabbitHole, color: 'white', fontSize: '0.95rem', fontWeight: '500', cursor: 'pointer' }}>Back to Experience</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {showRabbitHoleList && (
+                        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={() => setShowRabbitHoleList(false)}>
+                            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '400px', width: '100%', overflow: 'hidden' }} onClick={e => e.stopPropagation()}>
+                                <div style={{ background: colors.rabbitHole, color: 'white', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <span style={{ fontWeight: '600' }}>🐰 Rabbit Holes</span>
+                                    <button onClick={() => setShowRabbitHoleList(false)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '20px', cursor: 'pointer' }}>×</button>
+                                </div>
+                                <div style={{ padding: '16px' }}>
+                                    {Object.values(RABBIT_HOLES).map(rh => (
+                                        <button key={rh.id} onClick={() => { setShowRabbitHoleList(false); handleRabbitHoleClick(rh.id); }} style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '12px', marginBottom: '8px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, background: exploredRabbitHoles.includes(rh.id) ? colors.rabbitHoleLight : 'white', cursor: 'pointer', textAlign: 'left' }}>
+                                            <span style={{ color: colors.rabbitHole }}>{exploredRabbitHoles.includes(rh.id) ? '✓' : '○'}</span>
+                                            <span style={{ flex: 1, fontSize: '0.95rem' }}>{rh.title}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Experience3 />);
+    </script>
+</body>
+</html>

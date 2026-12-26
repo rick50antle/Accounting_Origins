@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Dive: What Makes a Standard Work? | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Color palette
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            error: '#dc2626',
+            errorBg: '#fef2f2',
+            deepDive: '#7c3aed',
+            deepDiveBg: '#f5f3ff',
+        };
+
+        // Sound functions
+        const playContinueClick = () => {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 600;
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.1);
+                setTimeout(() => ctx.close(), 150);
+            } catch (e) {}
+        };
+
+        const playSuccessTone = () => {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                [523.25, 659.25, 783.99].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.value = freq;
+                    osc.type = 'sine';
+                    const start = ctx.currentTime + (i * 0.1);
+                    gain.gain.setValueAtTime(0, start);
+                    gain.gain.linearRampToValueAtTime(0.3, start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.01, start + 0.15);
+                    osc.start(start);
+                    osc.stop(start + 0.25);
+                });
+                setTimeout(() => ctx.close(), 600);
+            } catch (e) {}
+        };
+
+        const playSoftNope = () => {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                [400, 300].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.value = freq;
+                    osc.type = 'sine';
+                    const start = ctx.currentTime + (i * 0.12);
+                    gain.gain.setValueAtTime(0, start);
+                    gain.gain.linearRampToValueAtTime(0.2, start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.01, start + 0.12);
+                    osc.start(start);
+                    osc.stop(start + 0.17);
+                });
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) {}
+        };
+
+        // Icons
+        const ChevronRight = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        const DeepDiveIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+        );
+
+        const RulerIcon = () => (
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M21.21 6.5l-3.54-3.54a1 1 0 00-1.41 0l-13.2 13.2a1 1 0 000 1.41l3.54 3.54a1 1 0 001.41 0l13.2-13.2a1 1 0 000-1.41z" />
+                <path d="M14 9l-1 1M17 6l-1 1M9 14l-1 1M6 17l-1 1" />
+            </svg>
+        );
+
+        // Main Component
+        function WhatMakesAStandard() {
+            const [phase, setPhase] = useState('intro');
+            const phases = ['intro', 'stickAnalogy', 'brokenStandard', 'barleyProblem', 'check', 'complete'];
+            const [fadeIn, setFadeIn] = useState(true);
+
+            // Interactive state
+            const [selectedStick, setSelectedStick] = useState(null);
+            const [measurements, setMeasurements] = useState([]);
+
+            // Question state
+            const [answer, setAnswer] = useState('');
+            const [attempts, setAttempts] = useState(0);
+            const [submitted, setSubmitted] = useState(false);
+            const [feedback, setFeedback] = useState('');
+
+            const goToPhase = (newPhase) => {
+                playContinueClick();
+                setFadeIn(false);
+                setTimeout(() => {
+                    setPhase(newPhase);
+                    setAnswer('');
+                    setAttempts(0);
+                    setSubmitted(false);
+                    setFeedback('');
+                    setFadeIn(true);
+                    window.scrollTo(0, 0);
+                }, 200);
+            };
+
+            const getProgress = () => {
+                const idx = phases.indexOf(phase);
+                return Math.round((idx / (phases.length - 1)) * 100);
+            };
+
+            const handleSubmit = (evaluator) => {
+                const result = evaluator(answer);
+                if (result.isCorrect) {
+                    playSuccessTone();
+                    setSubmitted(true);
+                    setFeedback('');
+                } else {
+                    const newAttempts = attempts + 1;
+                    setAttempts(newAttempts);
+                    if (newAttempts >= 3) {
+                        setSubmitted(true);
+                    } else {
+                        playSoftNope();
+                        setFeedback(result.feedback || `Not quite. (${3 - newAttempts} attempts remaining)`);
+                    }
+                }
+            };
+
+            const handleKeyDown = (e, evaluator) => {
+                if (e.key === 'Enter' && !e.shiftKey && answer.trim()) {
+                    e.preventDefault();
+                    handleSubmit(evaluator);
+                }
+            };
+
+            // Stick simulation
+            const sticks = [
+                { id: 'short', name: 'Short stick', length: 20, color: '#a16207' },
+                { id: 'medium', name: 'Medium stick', length: 35, color: '#92400e' },
+                { id: 'long', name: 'Long stick', length: 50, color: '#78350f' },
+            ];
+
+            const measureWithStick = (stickId) => {
+                const stick = sticks.find(s => s.id === stickId);
+                const objectLength = 100; // The "rope" is always 100 units
+                const measurementInSticks = Math.round(objectLength / stick.length * 10) / 10;
+                setSelectedStick(stickId);
+                setMeasurements([...measurements, { stick: stick.name, sticks: measurementInSticks }]);
+            };
+
+            // Styles
+            const styles = {
+                container: { minHeight: '100vh', background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)` },
+                header: { background: `linear-gradient(135deg, ${colors.deepDive} 0%, #6d28d9 100%)`, color: 'white', padding: '16px' },
+                headerContent: { maxWidth: '800px', margin: '0 auto' },
+                headerTitle: { fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '8px' },
+                headerSubtitle: { fontSize: '0.875rem', opacity: 0.85 },
+                progressContainer: { marginTop: '12px' },
+                progressLabel: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.7, marginBottom: '4px' },
+                progressBar: { height: '8px', background: 'rgba(255,255,255,0.2)', borderRadius: '4px', overflow: 'hidden' },
+                progressFill: { height: '100%', background: colors.accent, borderRadius: '4px', transition: 'width 0.3s ease' },
+                main: { maxWidth: '800px', margin: '0 auto', padding: '24px 16px' },
+                card: { background: 'white', borderRadius: '12px', boxShadow: '0 4px 6px rgba(0,0,0,0.05)', border: `1px solid ${colors.earthLight}`, overflow: 'hidden' },
+                narrativeBlock: { padding: '20px', background: colors.sand, borderLeft: `4px solid ${colors.deepDive}`, fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', lineHeight: 1.7, color: colors.textDark, fontStyle: 'italic' },
+                contentBlock: { padding: '24px' },
+                buttonRow: { display: 'flex', gap: '12px', marginTop: '20px' },
+                buttonPrimary: { flex: 1, padding: '14px 20px', background: colors.deepDive, color: 'white', border: 'none', borderRadius: '8px', fontSize: '1rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' },
+                buttonSecondary: { flex: 1, padding: '14px 20px', background: colors.sand, color: colors.earthDark, border: 'none', borderRadius: '8px', fontSize: '1rem', fontWeight: 500, cursor: 'pointer' },
+                comparisonGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' },
+                comparisonCard: { padding: '20px', borderRadius: '12px', border: '2px solid' },
+                input: { width: '100%', padding: '12px', border: `2px solid ${colors.earthLight}`, borderRadius: '8px', fontSize: '1rem', fontFamily: "'Source Sans 3', sans-serif", resize: 'none' },
+                hintBox: { padding: '12px', background: colors.warningBg, borderLeft: `3px solid ${colors.warning}`, borderRadius: '0 8px 8px 0', fontSize: '0.875rem', color: '#92400e', marginTop: '12px' },
+                successBox: { padding: '16px', background: colors.successBg, borderLeft: `4px solid ${colors.success}`, borderRadius: '0 8px 8px 0', marginTop: '16px' },
+                stickButton: { padding: '12px 16px', borderRadius: '8px', border: '2px solid', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s' },
+            };
+
+            // Header
+            const Header = () => (
+                <header style={styles.header}>
+                    <div style={styles.headerContent}>
+                        <h1 style={styles.headerTitle}>
+                            <DeepDiveIcon />
+                            Deep Dive: What Makes a Standard Work?
+                        </h1>
+                        <p style={styles.headerSubtitle}>Why your measuring stick needs to hold still</p>
+                        <div style={styles.progressContainer}>
+                            <div style={styles.progressLabel}><span>Progress</span><span>{getProgress()}%</span></div>
+                            <div style={styles.progressBar}><div style={{ ...styles.progressFill, width: `${getProgress()}%` }} /></div>
+                        </div>
+                    </div>
+                </header>
+            );
+
+            // Render phases
+            const renderPhase = () => {
+                switch (phase) {
+                    case 'intro':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={{ padding: '24px', background: `linear-gradient(135deg, ${colors.deepDive} 0%, #6d28d9 100%)`, color: 'white', textAlign: 'center' }}>
+                                    <div style={{ margin: '0 auto 16px', color: colors.accent }}><RulerIcon /></div>
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '8px' }}>The Problem with Changing Standards</h2>
+                                    <p style={{ opacity: 0.9 }}>A simple analogy that reveals a deep truth</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        Imagine you want to measure the length of things. You decide to use "sticks" as your unit of measurement. Simple enough.
+                                    </p>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        But there's a catch: <em>which</em> stick? And what happens if the stick keeps changing?
+                                    </p>
+                                    <div style={{ padding: '16px', background: colors.deepDiveBg, borderLeft: `4px solid ${colors.deepDive}`, borderRadius: '0 8px 8px 0', marginBottom: '16px' }}>
+                                        <p style={{ fontWeight: 600, color: colors.deepDive }}>
+                                            This simple question about sticks reveals why some things work as standards and others fail completely.
+                                        </p>
+                                    </div>
+                                    <button onClick={() => goToPhase('stickAnalogy')} style={styles.buttonPrimary}>
+                                        The Stick Analogy <ChevronRight />
+                                    </button>
+                                </div>
+                            </div>
+                        );
+
+                    case 'stickAnalogy':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>Suppose we want to measure length in "sticks."</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={styles.comparisonGrid}>
+                                        <div style={{ ...styles.comparisonCard, borderColor: colors.success, background: colors.successBg }}>
+                                            <h3 style={{ fontWeight: 'bold', color: '#166534', marginBottom: '12px' }}>
+                                                A Working Standard
+                                            </h3>
+                                            <p style={{ fontSize: '0.95rem', color: colors.textDark, marginBottom: '12px' }}>
+                                                We pick <strong>one specific stick</strong>. We mark it. We keep it safe. We always use that same stick.
+                                            </p>
+                                            <p style={{ fontSize: '0.875rem', color: colors.textMuted }}>
+                                                When someone says "this rope is 3 sticks long," <strong>everyone knows exactly what that means</strong>.
+                                            </p>
+                                        </div>
+                                        <div style={{ ...styles.comparisonCard, borderColor: colors.error, background: colors.errorBg }}>
+                                            <h3 style={{ fontWeight: 'bold', color: '#dc2626', marginBottom: '12px' }}>
+                                                A Broken Standard
+                                            </h3>
+                                            <p style={{ fontSize: '0.95rem', color: colors.textDark, marginBottom: '12px' }}>
+                                                Each day we walk under a tree and pick <strong>a different stick</strong> — whatever falls down.
+                                            </p>
+                                            <p style={{ fontSize: '0.875rem', color: colors.textMuted }}>
+                                                "This rope is 3 sticks long" tells you nothing — <strong>which stick?</strong>
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ padding: '16px', background: colors.sand, borderRadius: '8px', marginBottom: '16px' }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.earthDark, marginBottom: '8px' }}>
+                                            The key insight:
+                                        </p>
+                                        <p style={{ color: colors.textDark, lineHeight: 1.7 }}>
+                                            A measurement is only meaningful if everyone agrees on what the unit refers to. If the unit keeps changing, the measurement becomes <strong>noise, not information</strong>.
+                                        </p>
+                                    </div>
+
+                                    <div style={styles.buttonRow}>
+                                        <button onClick={() => goToPhase('intro')} style={styles.buttonSecondary}>Back</button>
+                                        <button onClick={() => goToPhase('brokenStandard')} style={styles.buttonPrimary}>
+                                            See This in Action <ChevronRight />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    case 'brokenStandard':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>Let's measure the same rope with different sticks.</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={{ padding: '16px', background: '#fef3c7', borderRadius: '8px', marginBottom: '16px', textAlign: 'center' }}>
+                                        <p style={{ fontWeight: 'bold', color: '#92400e' }}>The Rope</p>
+                                        <div style={{ height: '20px', background: '#78350f', borderRadius: '4px', margin: '8px 0' }}></div>
+                                        <p style={{ fontSize: '0.875rem', color: '#92400e' }}>This rope is always the same length.</p>
+                                    </div>
+
+                                    <p style={{ marginBottom: '12px', fontWeight: 500, color: colors.earthDark }}>
+                                        Click each stick to measure the rope:
+                                    </p>
+
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
+                                        {sticks.map(stick => (
+                                            <button
+                                                key={stick.id}
+                                                onClick={() => measureWithStick(stick.id)}
+                                                style={{
+                                                    ...styles.stickButton,
+                                                    borderColor: selectedStick === stick.id ? colors.deepDive : colors.earthLight,
+                                                    background: selectedStick === stick.id ? colors.deepDiveBg : 'white',
+                                                }}
+                                            >
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                    <div style={{
+                                                        width: `${stick.length * 2}px`,
+                                                        height: '12px',
+                                                        background: stick.color,
+                                                        borderRadius: '2px',
+                                                    }}></div>
+                                                    <span style={{ fontWeight: 500, color: colors.textDark }}>{stick.name}</span>
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {measurements.length > 0 && (
+                                        <div style={{ padding: '16px', background: colors.warningBg, borderRadius: '8px', marginBottom: '16px' }}>
+                                            <p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>Measurements recorded:</p>
+                                            {measurements.map((m, i) => (
+                                                <p key={i} style={{ fontSize: '0.9rem', color: '#92400e' }}>
+                                                    "The rope is <strong>{m.sticks} sticks</strong> long" (using {m.stick})
+                                                </p>
+                                            ))}
+                                            {measurements.length >= 2 && (
+                                                <p style={{ marginTop: '12px', fontStyle: 'italic', color: '#78350f' }}>
+                                                    Notice: The same rope has different "lengths" depending on which stick you use!
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {measurements.length >= 3 && (
+                                        <div style={{ padding: '16px', background: colors.deepDiveBg, borderLeft: `4px solid ${colors.deepDive}`, borderRadius: '0 8px 8px 0', marginBottom: '16px' }}>
+                                            <p style={{ fontWeight: 'bold', color: colors.deepDive, marginBottom: '8px' }}>
+                                                The problem is clear:
+                                            </p>
+                                            <p style={{ color: colors.textDark }}>
+                                                If someone tells you "the rope is 5 sticks long" but you don't know which stick they used, the information is useless. You need <strong>additional information</strong> just to interpret the measurement.
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    <div style={styles.buttonRow}>
+                                        <button onClick={() => goToPhase('stickAnalogy')} style={styles.buttonSecondary}>Back</button>
+                                        <button onClick={() => goToPhase('barleyProblem')} style={styles.buttonPrimary}>
+                                            Apply to Money <ChevronRight />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    case 'barleyProblem':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.narrativeBlock}>
+                                    <p>Now consider barley as a standard for expressing exchange value.</p>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        In ancient economies, people often expressed what things could command in terms of barley. "This pot is worth 5 barley." "This wool is worth 10 barley."
+                                    </p>
+                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
+                                        But barley has a problem: <strong>harvests vary</strong>.
+                                    </p>
+
+                                    <div style={styles.comparisonGrid}>
+                                        <div style={{ ...styles.comparisonCard, borderColor: colors.success, background: colors.successBg }}>
+                                            <h3 style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px', fontSize: '0.95rem' }}>
+                                                After a Good Harvest
+                                            </h3>
+                                            <p style={{ fontSize: '0.875rem', color: colors.textDark }}>
+                                                Barley is plentiful. It commands less. The "barley stick" is <strong>short</strong>.
+                                            </p>
+                                        </div>
+                                        <div style={{ ...styles.comparisonCard, borderColor: colors.error, background: colors.errorBg }}>
+                                            <h3 style={{ fontWeight: 'bold', color: '#dc2626', marginBottom: '8px', fontSize: '0.95rem' }}>
+                                                After a Drought
+                                            </h3>
+                                            <p style={{ fontSize: '0.875rem', color: colors.textDark }}>
+                                                Barley is scarce. It commands more. The "barley stick" is <strong>long</strong>.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ padding: '16px', background: colors.warningBg, borderRadius: '8px', marginBottom: '16px' }}>
+                                        <p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>
+                                            The Barley Problem = The Stick Problem
+                                        </p>
+                                        <p style={{ color: '#92400e', fontSize: '0.95rem' }}>
+                                            Saying "this pot is worth 5 barley" is like measuring with a stick that changes length. <strong>Which barley?</strong> Abundant barley or scarce barley? Post-harvest or post-drought?
+                                        </p>
+                                    </div>
+
+                                    <div style={{ padding: '16px', background: colors.deepDiveBg, borderLeft: `4px solid ${colors.deepDive}`, borderRadius: '0 8px 8px 0' }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.deepDive, marginBottom: '8px' }}>
+                                            What makes a good monetary standard:
+                                        </p>
+                                        <p style={{ color: colors.textDark }}>
+                                            The unit must <strong>hold still</strong>. A standard that varies destroys information instead of transmitting it. This is why stable supply is one of the key properties of good money.
+                                        </p>
+                                    </div>
+
+                                    <div style={styles.buttonRow}>
+                                        <button onClick={() => goToPhase('brokenStandard')} style={styles.buttonSecondary}>Back</button>
+                                        <button onClick={() => goToPhase('check')} style={styles.buttonPrimary}>
+                                            Check Understanding <ChevronRight />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    case 'check':
+                        const evaluator = (a) => {
+                            const lower = a.toLowerCase();
+                            if (lower.includes('stable') || lower.includes('fixed') || lower.includes('same') || lower.includes('constant') || lower.includes('doesn\'t change') || lower.includes('hold still') || lower.includes('consistent')) {
+                                return { isCorrect: true };
+                            }
+                            return { isCorrect: false, feedback: 'Think about what the stick analogy taught us about measurement.' };
+                        };
+
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={styles.contentBlock}>
+                                    <h2 style={{ fontWeight: 'bold', color: colors.deepDive, marginBottom: '16px' }}>Quick Check</h2>
+
+                                    <p style={{ marginBottom: '20px', fontWeight: 500, color: colors.earthDark }}>
+                                        Why does gold work better as a monetary standard than barley?
+                                    </p>
+
+                                    {!submitted ? (
+                                        <>
+                                            <textarea
+                                                value={answer}
+                                                onChange={(e) => setAnswer(e.target.value)}
+                                                onKeyDown={(e) => handleKeyDown(e, evaluator)}
+                                                placeholder="Your answer..."
+                                                rows={3}
+                                                style={styles.input}
+                                            />
+                                            {attempts > 0 && (
+                                                <div style={styles.hintBox}>
+                                                    <p>Think about the stick analogy. What's different about how gold's supply changes vs. how barley's supply changes?</p>
+                                                </div>
+                                            )}
+                                            {feedback && <div style={styles.hintBox}>{feedback}</div>}
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('barleyProblem')} style={styles.buttonSecondary}>Back</button>
+                                                <button
+                                                    onClick={() => handleSubmit(evaluator)}
+                                                    disabled={!answer.trim()}
+                                                    style={{ ...styles.buttonPrimary, opacity: answer.trim() ? 1 : 0.5 }}
+                                                >
+                                                    Submit
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div style={styles.successBox}>
+                                            <p style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>Exactly!</p>
+                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
+                                                Gold's supply is <strong>stable</strong>. Mining adds gold slowly and predictably. There are no "gold harvests" that flood the market one year and fail the next.
+                                            </p>
+                                            <p style={{ color: colors.textMuted, fontSize: '0.875rem' }}>
+                                                Gold is a measuring stick that holds still. When you say "this costs 5 gold," everyone knows what that means — regardless of the season or the weather.
+                                            </p>
+                                            <div style={styles.buttonRow}>
+                                                <button onClick={() => goToPhase('check')} style={styles.buttonSecondary}>Back</button>
+                                                <button onClick={() => { playSuccessTone(); goToPhase('complete'); }} style={styles.buttonPrimary}>
+                                                    Complete <ChevronRight />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+
+                    case 'complete':
+                        return (
+                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
+                                <div style={{ padding: '24px', background: `linear-gradient(135deg, ${colors.deepDive} 0%, #6d28d9 100%)`, color: 'white', textAlign: 'center' }}>
+                                    <div style={{ fontSize: '2.5rem', marginBottom: '8px' }}>Deep Dive Complete</div>
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '8px' }}>What Makes a Standard Work?</h2>
+                                </div>
+                                <div style={styles.contentBlock}>
+                                    <div style={{ padding: '16px', background: colors.deepDiveBg, borderLeft: `4px solid ${colors.deepDive}`, borderRadius: '0 8px 8px 0', marginBottom: '20px' }}>
+                                        <h3 style={{ fontWeight: 'bold', color: colors.deepDive, marginBottom: '12px' }}>Key Takeaway</h3>
+                                        <div style={{ padding: '12px', background: 'white', borderRadius: '8px', textAlign: 'center', marginBottom: '12px' }}>
+                                            <p style={{ fontSize: '1.1rem', fontWeight: 600, color: colors.deepDive }}>
+                                                A standard must hold still.
+                                            </p>
+                                        </div>
+                                        <p style={{ color: colors.textDark, marginBottom: '8px' }}>
+                                            Just as you can't measure with a stick that keeps changing length, you can't express exchange value with a unit that keeps changing what it can command.
+                                        </p>
+                                        <p style={{ color: colors.textMuted, fontSize: '0.875rem' }}>
+                                            A variable standard adds noise instead of carrying information. This is why <strong>stable supply</strong> is essential for good money.
+                                        </p>
+                                    </div>
+
+                                    <div style={{ padding: '16px', background: colors.sand, borderRadius: '8px', marginBottom: '20px' }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.earthDark, marginBottom: '8px' }}>The information connection:</p>
+                                        <p style={{ color: colors.textDark, fontSize: '0.95rem' }}>
+                                            Money transmits information about exchange value across time and space. If the unit keeps shifting, the information gets corrupted in transit. Stability is what allows money to function as reliable information technology.
+                                        </p>
+                                    </div>
+
+                                    <a href="../experience-1.html" style={{
+                                        display: 'block',
+                                        padding: '14px 20px',
+                                        background: colors.deepDive,
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: '8px',
+                                        fontSize: '1rem',
+                                        fontWeight: 600,
+                                        textDecoration: 'none',
+                                        textAlign: 'center',
+                                    }}>
+                                        Return to The Nature of Money
+                                    </a>
+                                </div>
+                            </div>
+                        );
+
+                    default:
+                        return null;
+                }
+            };
+
+            return (
+                <div style={styles.container}>
+                    <Header />
+                    <main style={styles.main}>{renderPhase()}</main>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<WhatMakesAStandard />);
+    </script>
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 3: The Metals | The Nature of Money</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            error: '#dc2626',
+            errorBg: '#fef2f2',
+        };
+
+        const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+
+        const playSuccessTone = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [523.25, 659.25, 783.99];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.1);
+                    const noteEnd = noteStart + 0.15;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.3, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.1);
+                });
+                setTimeout(() => ctx.close(), 600);
+            } catch (e) { }
+        };
+
+        const playSoftNope = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [400, 300];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.12);
+                    const noteEnd = noteStart + 0.12;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.2, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.05);
+                });
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { }
+        };
+
+        const playBuzzer = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 150;
+                oscillator.type = 'sawtooth';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0.25, startTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.35);
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { }
+        };
+
+        const playContinueClick = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 600;
+                oscillator.type = 'sine';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0, startTime);
+                gainNode.gain.linearRampToValueAtTime(0.15, startTime + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.1);
+                setTimeout(() => ctx.close(), 150);
+            } catch (e) { }
+        };
+
+        const CheckIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <path d="M22 4L12 14.01l-3-3" />
+            </svg>
+        );
+
+        function Experience3() {
+            const [phase, setPhase] = useState('intro');
+            const phases = ['intro', 'story', 'q1', 'q1_result', 'q2', 'q2_result', 'bridge', 'complete'];
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [devMode, setDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+
+            const [q1Answer, setQ1Answer] = useState('');
+            const [q1Attempts, setQ1Attempts] = useState(0);
+            const [q1Submitted, setQ1Submitted] = useState(false);
+            const [q1Feedback, setQ1Feedback] = useState('');
+
+            const [q2Answer, setQ2Answer] = useState('');
+            const [q2Attempts, setQ2Attempts] = useState(0);
+            const [q2Submitted, setQ2Submitted] = useState(false);
+            const [q2Feedback, setQ2Feedback] = useState('');
+
+            const glossaryTerms = [
+                { term: 'Commodity money', definition: 'Money based on a physical substance that has intrinsic value. Silver and gold have value as metals even beyond their use as money.' },
+                { term: 'Stable supply', definition: 'Supply grows predictably, not subject to sudden shocks. Mines produce steadily; harvests do not.' },
+                { term: 'Information persistence', definition: 'How well a measure of value holds stable meaning across time. A metal maintains its meaning better than a harvest.' },
+            ];
+
+            const handleHeaderClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) {
+                    setDevMode(!devMode);
+                    setHeaderClickCount(0);
+                }
+            };
+
+            const handleQ1Submit = () => {
+                const ans = q1Answer.toLowerCase().trim();
+                if (ans.includes('mine') || ans.includes('slow') || ans.includes('steady') || ans.includes('stable') || ans.includes('predictable')) {
+                    playSuccessTone();
+                    setQ1Submitted(true);
+                } else {
+                    const newAttempts = q1Attempts + 1;
+                    setQ1Attempts(newAttempts);
+                    if (newAttempts >= 3) {
+                        playBuzzer();
+                        setQ1Submitted(true);
+                    } else {
+                        playSoftNope();
+                        if (newAttempts === 1) {
+                            setQ1Feedback('Hint: Think about how metal gets into the world. Compare that to how barley gets into the world.');
+                        } else {
+                            setQ1Feedback('The key: metal is mined at a steady, predictable rate. Nature controls the pace, not the season.');
+                        }
+                    }
+                }
+            };
+
+            const handleQ2Submit = () => {
+                const ans = q2Answer.toLowerCase().trim();
+                if (ans.includes('time') || ans.includes('century') || ans.includes('decay') || ans.includes('last') || ans.includes('thousand')) {
+                    playSuccessTone();
+                    setQ2Submitted(true);
+                } else {
+                    const newAttempts = q2Attempts + 1;
+                    setQ2Attempts(newAttempts);
+                    if (newAttempts >= 3) {
+                        playBuzzer();
+                        setQ2Submitted(true);
+                    } else {
+                        playSoftNope();
+                        if (newAttempts === 1) {
+                            setQ1Feedback('Hint: Metal doesn\'t rot. What does that mean for how long information can travel?');
+                        } else {
+                            setQ2Feedback('Metal lasts for centuries or longer. A coin minted today can still be used in 500 years. Information persists.');
+                        }
+                    }
+                }
+            };
+
+            const handleKeyDown = (e, submitFn) => {
+                if (e.key === 'Enter' && !e.shiftKey && e.target.value.trim()) {
+                    e.preventDefault();
+                    submitFn();
+                }
+            };
+
+            const handleContinue = () => {
+                playContinueClick();
+                const phaseIndex = phases.indexOf(phase);
+                if (phaseIndex < phases.length - 1) setPhase(phases[phaseIndex + 1]);
+                window.scrollTo(0, 0);
+            };
+
+            const handleRestart = () => {
+                playContinueClick();
+                setPhase('intro');
+                setQ1Answer('');
+                setQ1Attempts(0);
+                setQ1Submitted(false);
+                setQ1Feedback('');
+                setQ2Answer('');
+                setQ2Attempts(0);
+                setQ2Submitted(false);
+                setQ2Feedback('');
+                setShowGlossary(false);
+                setDevMode(false);
+                window.scrollTo(0, 0);
+            };
+
+            const progress = (phases.indexOf(phase) / (phases.length - 1)) * 100;
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)` }}>
+                    <header style={{
+                        background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                        color: 'white',
+                        padding: '16px 24px',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                    }}>
+                        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <div>
+                                    <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '4px', cursor: 'pointer' }} onClick={handleHeaderClick}>
+                                        Experience 3: The Metals
+                                    </h1>
+                                    <p style={{ fontSize: '0.875rem', opacity: 0.85 }}>How stability and density solved the money problem</p>
+                                </div>
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <button onClick={() => setShowGlossary(!showGlossary)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer' }}>📖</button>
+                                    <button onClick={handleRestart} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 12px', borderRadius: '6px', cursor: 'pointer' }}>↻</button>
+                                </div>
+                            </div>
+                            <div style={{ marginTop: '16px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.7, marginBottom: '4px' }}>
+                                    <span>Progress</span>
+                                    <span>{Math.round(progress)}%</span>
+                                </div>
+                                <div style={{ height: '8px', background: 'rgba(255,255,255,0.2)', borderRadius: '4px', overflow: 'hidden' }}>
+                                    <div style={{ height: '100%', width: `${progress}%`, background: colors.accent, transition: 'width 0.3s ease' }} />
+                                </div>
+                            </div>
+                            {devMode && (
+                                <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                                    <p style={{ fontSize: '0.75rem', opacity: 0.7, marginBottom: '8px' }}>Dev Mode</p>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                                        {phases.map(p => (
+                                            <button key={p} onClick={() => setPhase(p)} style={{ padding: '4px 8px', fontSize: '0.75rem', borderRadius: '4px', border: 'none', background: phase === p ? 'white' : 'rgba(255,255,255,0.2)', color: phase === p ? colors.primary : 'white', cursor: 'pointer' }}>
+                                                {p}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </header>
+
+                    <div style={{ flex: 1, maxWidth: '800px', width: '100%', margin: '0 auto', padding: '24px', paddingTop: '32px' }}>
+                        {phase === 'intro' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h2 className="narrative-font" style={{ fontSize: '1.5rem', marginBottom: '16px', color: colors.primary }}>A Trader Arrives</h2>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>One day, a merchant from the mountains comes through your valley. She trades in metal—specifically, in silver and gold from deep mines.</p>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>She shows you a palm-sized silver nugget, smooth and dense. "This," she says, "will hold its value for a hundred years. It won't rot. It won't spoil."</p>
+                                    <p style={{ lineHeight: 1.8 }}>You're intrigued. But you wonder: why is metal different from barley?</p>
+                                </div>
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'story' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>Why Metal Solves the Problem</h3>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>The merchant explains: metal comes from mines, deep in the earth. Miners dig steadily—slowly—to extract it. Unlike barley, which depends on rain and season, mining follows a predictable pace.</p>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>"A harvest can be five times larger one year than another," she says. "A mine? Its output varies slowly. That's the difference. Your measuring stick stops changing."</p>
+                                    <p style={{ lineHeight: 1.8 }}>She holds the silver up to the light. "And this will be here in 200 years. Your granddaughter's granddaughter can use it. Barley? It becomes bread, or it rots."</p>
+                                </div>
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'q1' && !q1Submitted && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>The Supply Question</h3>
+                                    <p style={{ marginBottom: '20px', lineHeight: 1.8 }}>You ask: what guarantees that silver supply will stay predictable? What stops a merchant from flooding the market?</p>
+                                    <p style={{ marginBottom: '20px', fontWeight: '500', color: colors.primary }}>Why does metal have a more stable supply than barley?</p>
+
+                                    <textarea
+                                        value={q1Answer}
+                                        onChange={(e) => setQ1Answer(e.target.value)}
+                                        onKeyDown={(e) => handleKeyDown(e, handleQ1Submit)}
+                                        disabled={q1Submitted}
+                                        placeholder="Your answer..."
+                                        rows={3}
+                                        style={{ width: '100%', padding: '12px', marginBottom: '12px', border: `2px solid ${colors.earthLight}`, borderRadius: '6px', fontFamily: 'Source Sans 3', fontSize: '1rem', resize: 'none' }}
+                                    />
+
+                                    {q1Feedback && (
+                                        <div style={{ background: colors.warningBg, border: `1px solid ${colors.warning}`, color: colors.earthDark, padding: '12px', borderRadius: '6px', marginBottom: '16px', fontSize: '0.95rem' }}>
+                                            {q1Feedback}
+                                        </div>
+                                    )}
+
+                                    <button onClick={handleQ1Submit} disabled={q1Submitted || !q1Answer.trim()} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: q1Submitted || !q1Answer.trim() ? 'default' : 'pointer', fontSize: '1rem', fontWeight: '500', opacity: q1Submitted || !q1Answer.trim() ? 0.5 : 1 }}>
+                                        Submit Answer
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'q1' && q1Submitted && (
+                            <div className="fade-in">
+                                <div style={{ background: colors.successBg, border: `1px solid ${colors.success}`, padding: '24px', borderRadius: '8px', marginBottom: '24px' }}>
+                                    <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                        <div style={{ color: colors.success, marginTop: '2px' }}>
+                                            <CheckIcon />
+                                        </div>
+                                        <div>
+                                            <h4 style={{ color: colors.success, marginBottom: '8px', fontWeight: '600' }}>Exactly</h4>
+                                            <p style={{ color: colors.earthDark, lineHeight: 1.6 }}>Metals are mined, and mining is hard, slow work. You can't suddenly mine 10 times more silver because you need it. The earth controls the pace. This gives metals a stable supply—the information holds steady.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'q1_result' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>Across Time</h3>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>And there's another advantage: durability. A coin minted 500 years ago is still a coin today. The information doesn't decay.</p>
+                                    <p style={{ lineHeight: 1.8 }}>When you store value in barley, you're in a race against time and rot. When you store value in metal, time is your friend. The metal just sits there, holding its meaning.</p>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'q2' && !q2Submitted && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>Information Persistence</h3>
+                                    <p style={{ marginBottom: '24px', lineHeight: 1.8 }}>This is what "store of value" really means: the medium itself doesn't degrade. A message stays readable.</p>
+                                    <p style={{ marginBottom: '20px', fontWeight: '500', color: colors.primary }}>How long can information survive in a metal coin vs. a handful of barley?</p>
+
+                                    <textarea
+                                        value={q2Answer}
+                                        onChange={(e) => setQ2Answer(e.target.value)}
+                                        onKeyDown={(e) => handleKeyDown(e, handleQ2Submit)}
+                                        disabled={q2Submitted}
+                                        placeholder="Your answer..."
+                                        rows={3}
+                                        style={{ width: '100%', padding: '12px', marginBottom: '12px', border: `2px solid ${colors.earthLight}`, borderRadius: '6px', fontFamily: 'Source Sans 3', fontSize: '1rem', resize: 'none' }}
+                                    />
+
+                                    {q2Feedback && (
+                                        <div style={{ background: colors.warningBg, border: `1px solid ${colors.warning}`, color: colors.earthDark, padding: '12px', borderRadius: '6px', marginBottom: '16px', fontSize: '0.95rem' }}>
+                                            {q2Feedback}
+                                        </div>
+                                    )}
+
+                                    <button onClick={handleQ2Submit} disabled={q2Submitted || !q2Answer.trim()} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: q2Submitted || !q2Answer.trim() ? 'default' : 'pointer', fontSize: '1rem', fontWeight: '500', opacity: q2Submitted || !q2Answer.trim() ? 0.5 : 1 }}>
+                                        Submit Answer
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {phase === 'q2' && q2Submitted && (
+                            <div className="fade-in">
+                                <div style={{ background: colors.successBg, border: `1px solid ${colors.success}`, padding: '24px', borderRadius: '8px', marginBottom: '24px' }}>
+                                    <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                        <div style={{ color: colors.success, marginTop: '2px' }}>
+                                            <CheckIcon />
+                                        </div>
+                                        <div>
+                                            <h4 style={{ color: colors.success, marginBottom: '8px', fontWeight: '600' }}>Precisely</h4>
+                                            <p style={{ color: colors.earthDark, lineHeight: 1.6 }}>A coin lasts centuries. Barley lasts a season. This is the power of durability: the information medium itself persists. Money becomes a time machine for value.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'q2_result' && (
+                            <div className="fade-in">
+                                <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: `1px solid ${colors.earthLight}`, marginBottom: '24px' }}>
+                                    <h3 className="narrative-font" style={{ fontSize: '1.3rem', marginBottom: '16px', color: colors.primary }}>The Metals Win</h3>
+                                    <p style={{ marginBottom: '12px', lineHeight: 1.8 }}>You decide to adopt silver. Not because it's shiny—though it is. Not because you like it aesthetically. But because it solves the information problem better than anything else you have.</p>
+                                    <p style={{ lineHeight: 1.8 }}>Across thousands of years and hundreds of cultures, people reached the same conclusion independently. Not by accident. By engineering. Metals beat barley because they have the right properties.</p>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'bridge' && (
+                            <div className="fade-in">
+                                <div style={{ background: colors.sand, padding: '24px', borderRadius: '8px', border: `2px solid ${colors.accent}`, marginBottom: '24px' }}>
+                                    <h3 style={{ color: colors.primary, marginBottom: '12px', fontWeight: '600' }}>Next: Separating Information from Substance</h3>
+                                    <p style={{ lineHeight: 1.8, marginBottom: '12px' }}>But here's the twist: once metals become money, something strange happens. People start using metal less for its physical properties, and more for what it represents.</p>
+                                    <p style={{ lineHeight: 1.8, marginBottom: '0' }}>And that opens the door to something completely new: money that is pure information.</p>
+                                </div>
+
+                                <button onClick={handleContinue} style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                                    Next Experience →
+                                </button>
+                            </div>
+                        )}
+
+                        {phase === 'complete' && (
+                            <div className="fade-in">
+                                <div style={{ background: colors.successBg, border: `2px solid ${colors.success}`, padding: '24px', borderRadius: '8px', marginBottom: '24px' }}>
+                                    <h3 style={{ color: colors.success, marginBottom: '12px', fontWeight: '600' }}>Experience Complete</h3>
+                                    <p style={{ color: colors.earthDark, lineHeight: 1.8 }}>You've discovered why metals work: stable supply, durability, and density. These properties let money carry information reliably across time and space.</p>
+                                </div>
+
+                                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                                    <a href="experience-4.html" style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '12px 24px', borderRadius: '8px', textDecoration: 'none', fontWeight: '500', cursor: 'pointer' }}>
+                                        Experience 4: Separating Information from Substance →
+                                    </a>
+                                    <a href="arrival.html" style={{ background: 'white', color: colors.primary, border: `2px solid ${colors.primary}`, padding: '12px 24px', borderRadius: '8px', textDecoration: 'none', fontWeight: '500', cursor: 'pointer' }}>
+                                        Back to Start
+                                    </a>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {showGlossary && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '12px', maxWidth: '500px', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 20px 25px rgba(0,0,0,0.15)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                    <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: colors.primary }}>Glossary</h2>
+                                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: colors.textMuted }}>✕</button>
+                                </div>
+                                <div style={{ display: 'grid', gap: '16px' }}>
+                                    {glossaryTerms.map((item, idx) => (
+                                        <div key={idx}>
+                                            <h4 style={{ color: colors.primary, fontWeight: '600', marginBottom: '4px' }}>{item.term}</h4>
+                                            <p style={{ color: colors.textMuted, fontSize: '0.95rem', lineHeight: 1.6 }}>{item.definition}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Experience3 />);
+    </script>
+</body>
+</html>

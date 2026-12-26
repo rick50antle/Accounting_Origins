@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 1: A Merchant's Memory | The Merchant's Books | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            accentWarm: '#d4a84b',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+            clay: '#c4a574',
+            clayLight: '#e8dcc8',
+            clayDark: '#a08050',
+            success: '#22c55e',
+            successBg: '#f0fdf4',
+            warning: '#f59e0b',
+            warningBg: '#fffbeb',
+            error: '#dc2626',
+            errorBg: '#fef2f2',
+            parchment: '#f4e4c1',
+            parchmentDark: '#d4c4a1',
+            inkBrown: '#3d2914',
+        };
+
+        // Sound functions
+        const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+
+        const playSuccessTone = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [523.25, 659.25, 783.99];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.1);
+                    const noteEnd = noteStart + 0.15;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.3, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.1);
+                });
+                setTimeout(() => ctx.close(), 600);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        const playSoftNope = () => {
+            try {
+                const ctx = createAudioContext();
+                const notes = [400, 300];
+                const startTime = ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    const noteStart = startTime + (i * 0.12);
+                    const noteEnd = noteStart + 0.12;
+                    gainNode.gain.setValueAtTime(0, noteStart);
+                    gainNode.gain.linearRampToValueAtTime(0.2, noteStart + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
+                    oscillator.start(noteStart);
+                    oscillator.stop(noteEnd + 0.05);
+                });
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        const playBuzzer = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 150;
+                oscillator.type = 'sawtooth';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0.25, startTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.35);
+                setTimeout(() => ctx.close(), 400);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        const playContinueClick = () => {
+            try {
+                const ctx = createAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.frequency.value = 600;
+                oscillator.type = 'sine';
+                const startTime = ctx.currentTime;
+                gainNode.gain.setValueAtTime(0, startTime);
+                gainNode.gain.linearRampToValueAtTime(0.15, startTime + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.1);
+                setTimeout(() => ctx.close(), 150);
+            } catch (e) { console.log('Audio not available'); }
+        };
+
+        // Icons
+        const BookIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+        );
+
+        const RestartIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16" />
+            </svg>
+        );
+
+        const VolumeOnIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+        );
+
+        const VolumeOffIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+        );
+
+        const ChevronRight = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        function Experience1() {
+            const phases = ['intro', 'chaos', 'attempt', 'discovery', 'complete'];
+            const [phase, setPhase] = useState('intro');
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [devMode, setDevMode] = useState(false);
+            const [headerClickCount, setHeaderClickCount] = useState(0);
+            const [soundEnabled, setSoundEnabled] = useState(true);
+
+            // Question 1: What do we owe the supplier?
+            const [q1Answer, setQ1Answer] = useState('');
+            const [q1Attempts, setQ1Attempts] = useState(0);
+            const [q1Submitted, setQ1Submitted] = useState(false);
+            const [q1Feedback, setQ1Feedback] = useState('');
+            const [q1Correct, setQ1Correct] = useState(false);
+
+            // Question 2: What two things changed?
+            const [q2Answer, setQ2Answer] = useState('');
+            const [q2Attempts, setQ2Attempts] = useState(0);
+            const [q2Submitted, setQ2Submitted] = useState(false);
+            const [q2Feedback, setQ2Feedback] = useState('');
+            const [q2Correct, setQ2Correct] = useState(false);
+
+            const glossaryTerms = [
+                { term: 'Ducat', definition: 'A gold coin widely used in Renaissance Venice and throughout Europe. The Venetian ducat was prized for its consistent weight and purity.' },
+                { term: 'Factor', definition: 'A merchant\'s agent who conducts business on their behalf, often in distant locations. Factors bought and sold goods, collected payments, and managed relationships with customers.' },
+                { term: 'Credit (buying on)', definition: 'Purchasing goods now with a promise to pay later. The seller extends trust that payment will come.' },
+                { term: 'Accounts Receivable', definition: 'Money owed to you by customers who bought goods on credit. An asset—something of value you expect to receive.' },
+                { term: 'Accounts Payable', definition: 'Money you owe to suppliers who sold goods to you on credit. A liability—an obligation you must fulfill.' },
+            ];
+
+            // The chaotic transaction list
+            const transactions = [
+                { id: 1, desc: 'Received 50 bolts of Flemish cloth from the Lombard supplier', note: 'on credit, 200 ducats' },
+                { id: 2, desc: 'Sold 20 bolts of cloth to a buyer in Padua', note: 'on credit, 100 ducats' },
+                { id: 3, desc: 'Paid the Lombard supplier', note: '100 ducats in cash' },
+                { id: 4, desc: 'Received a credit note from the Lombard supplier', note: 'for 20 ducats (damaged goods returned)' },
+                { id: 5, desc: 'Collected payment from the Padua buyer', note: '60 ducats in cash' },
+                { id: 6, desc: 'Bought spices from a Genoese merchant', note: 'on credit, 80 ducats' },
+            ];
+
+            const handleTitleClick = () => {
+                const newCount = headerClickCount + 1;
+                setHeaderClickCount(newCount);
+                setTimeout(() => setHeaderClickCount(0), 500);
+                if (newCount >= 3) {
+                    setDevMode(!devMode);
+                    setHeaderClickCount(0);
+                }
+            };
+
+            const goToPhase = (newPhase) => {
+                if (soundEnabled) playContinueClick();
+                setPhase(newPhase);
+                window.scrollTo(0, 0);
+            };
+
+            const handleRestart = () => {
+                if (soundEnabled) playContinueClick();
+                setPhase('intro');
+                setQ1Answer(''); setQ1Attempts(0); setQ1Submitted(false); setQ1Feedback(''); setQ1Correct(false);
+                setQ2Answer(''); setQ2Attempts(0); setQ2Submitted(false); setQ2Feedback(''); setQ2Correct(false);
+                setShowGlossary(false);
+                setDevMode(false);
+                window.scrollTo(0, 0);
+            };
+
+            const getProgress = () => {
+                const idx = phases.indexOf(phase);
+                return Math.round((idx / (phases.length - 1)) * 100);
+            };
+
+            // Q1: How much do we owe the Lombard supplier?
+            // Started at 200, paid 100, got 20 credit note = 200 - 100 - 20 = 80
+            const evaluateQ1 = (answer) => {
+                const num = parseInt(answer.replace(/[^0-9]/g, ''));
+                if (num === 80) {
+                    return { isCorrect: true };
+                }
+                return { isCorrect: false };
+            };
+
+            // Q2: What two things changed when selling cloth on credit?
+            const evaluateQ2 = (answer) => {
+                const lower = answer.toLowerCase();
+                // Need to mention both: gained receivable/owed money AND gave up inventory/cloth
+                const hasReceivable = lower.includes('receiv') || lower.includes('owe') || lower.includes('owed') ||
+                                      lower.includes('money coming') || lower.includes('will pay') || lower.includes('payment coming') ||
+                                      lower.includes('credit') || lower.includes('promise') || lower.includes('debt');
+                const hasInventory = lower.includes('cloth') || lower.includes('goods') || lower.includes('inventory') ||
+                                     lower.includes('bolt') || lower.includes('gave') || lower.includes('sold') ||
+                                     lower.includes('lost') || lower.includes('less');
+
+                if (hasReceivable && hasInventory) {
+                    return { isCorrect: true };
+                }
+                return { isCorrect: false };
+            };
+
+            const handleSubmit = (qNum, answer, evaluator, setAttempts, attempts, setSubmitted, setFeedback, setCorrect) => {
+                const result = evaluator(answer);
+                if (result.isCorrect) {
+                    if (soundEnabled) playSuccessTone();
+                    setSubmitted(true);
+                    setCorrect(true);
+                    setFeedback('');
+                } else {
+                    const newAttempts = attempts + 1;
+                    setAttempts(newAttempts);
+                    if (newAttempts >= 3) {
+                        if (soundEnabled) playBuzzer();
+                        setSubmitted(true);
+                        setCorrect(false);
+                    } else {
+                        if (soundEnabled) playSoftNope();
+                        const hints = qNum === 1 ? [
+                            'Start with the original debt (200). What reduced it?',
+                            'You paid 100 ducats. You also got a credit note for 20.'
+                        ] : [
+                            'Think about what you gained and what you gave up.',
+                            'You no longer have the cloth. But you gained something in return...'
+                        ];
+                        setFeedback(hints[newAttempts - 1] || 'Try again.');
+                    }
+                }
+            };
+
+            const handleKeyDown = (e, qNum, answer, evaluator, setAttempts, attempts, setSubmitted, setFeedback, setCorrect, submitted) => {
+                if (e.key === 'Enter' && !e.shiftKey && answer.trim() && !submitted) {
+                    e.preventDefault();
+                    handleSubmit(qNum, answer, evaluator, setAttempts, attempts, setSubmitted, setFeedback, setCorrect);
+                }
+            };
+
+            return (
+                <div style={{ maxWidth: '900px', margin: '0 auto', padding: '24px' }}>
+                    {/* Header */}
+                    <header style={{
+                        background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                        color: 'white',
+                        padding: '16px',
+                        borderRadius: '12px',
+                        marginBottom: '24px'
+                    }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                            <div onClick={handleTitleClick} style={{ cursor: 'pointer' }}>
+                                <div style={{ fontSize: '0.75rem', opacity: 0.7, marginBottom: '4px' }}>Experience 1</div>
+                                <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '4px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                    A Merchant's Memory
+                                </h1>
+                                <p style={{ fontSize: '0.875rem', opacity: 0.85 }}>What happens when you try to keep records in your head</p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                <button
+                                    onClick={() => setSoundEnabled(!soundEnabled)}
+                                    title={soundEnabled ? "Mute sounds" : "Enable sounds"}
+                                    style={{
+                                        background: 'rgba(255,255,255,0.2)',
+                                        border: 'none',
+                                        color: 'white',
+                                        cursor: 'pointer',
+                                        padding: '8px',
+                                        borderRadius: '6px',
+                                        display: 'flex',
+                                        alignItems: 'center'
+                                    }}
+                                >
+                                    {soundEnabled ? <VolumeOnIcon /> : <VolumeOffIcon />}
+                                </button>
+                                <button
+                                    onClick={() => setShowGlossary(!showGlossary)}
+                                    title="Glossary"
+                                    style={{
+                                        background: 'rgba(255,255,255,0.2)',
+                                        border: 'none',
+                                        color: 'white',
+                                        cursor: 'pointer',
+                                        padding: '8px 12px',
+                                        borderRadius: '6px',
+                                        fontSize: '0.9rem',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px'
+                                    }}
+                                >
+                                    <BookIcon /> Glossary
+                                </button>
+                                <button
+                                    onClick={handleRestart}
+                                    title="Restart"
+                                    style={{
+                                        background: 'rgba(255,255,255,0.2)',
+                                        border: 'none',
+                                        color: 'white',
+                                        cursor: 'pointer',
+                                        padding: '8px',
+                                        borderRadius: '6px',
+                                        display: 'flex',
+                                        alignItems: 'center'
+                                    }}
+                                >
+                                    <RestartIcon />
+                                </button>
+                            </div>
+                        </div>
+                        <div style={{ marginTop: '16px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.7, marginBottom: '4px' }}>
+                                <span>Progress</span>
+                                <span>{getProgress()}%</span>
+                            </div>
+                            <div style={{ height: '8px', background: 'rgba(255,255,255,0.2)', borderRadius: '4px' }}>
+                                <div style={{
+                                    height: '100%',
+                                    width: `${getProgress()}%`,
+                                    background: colors.accent,
+                                    borderRadius: '4px',
+                                    transition: 'width 0.3s ease'
+                                }} />
+                            </div>
+                        </div>
+                        {devMode && (
+                            <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                                <p style={{ fontSize: '0.75rem', opacity: 0.7, marginBottom: '8px' }}>Dev Mode</p>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                                    {phases.map(p => (
+                                        <button
+                                            key={p}
+                                            onClick={() => setPhase(p)}
+                                            style={{
+                                                padding: '4px 8px',
+                                                fontSize: '0.75rem',
+                                                borderRadius: '4px',
+                                                border: 'none',
+                                                background: phase === p ? 'white' : 'rgba(255,255,255,0.2)',
+                                                color: phase === p ? colors.primary : 'white',
+                                                cursor: 'pointer'
+                                            }}
+                                        >
+                                            {p}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </header>
+
+                    {/* Glossary Modal */}
+                    {showGlossary && (
+                        <div style={{
+                            position: 'fixed',
+                            inset: 0,
+                            background: 'rgba(0,0,0,0.5)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '20px',
+                            zIndex: 1000
+                        }}>
+                            <div style={{
+                                background: 'white',
+                                borderRadius: '16px',
+                                maxWidth: '500px',
+                                width: '100%',
+                                maxHeight: '80vh',
+                                overflow: 'auto',
+                                boxShadow: '0 20px 60px rgba(0,0,0,0.3)'
+                            }}>
+                                <div style={{
+                                    background: colors.primary,
+                                    color: 'white',
+                                    padding: '20px 24px',
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center'
+                                }}>
+                                    <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '600' }}>Glossary</h2>
+                                    <button onClick={() => setShowGlossary(false)} style={{
+                                        background: 'none',
+                                        border: 'none',
+                                        color: 'white',
+                                        cursor: 'pointer',
+                                        fontSize: '24px'
+                                    }}>×</button>
+                                </div>
+                                <div style={{ padding: '24px' }}>
+                                    {glossaryTerms.map((item, idx) => (
+                                        <div key={idx} style={{ marginBottom: '16px' }}>
+                                            <h3 style={{ fontWeight: 'bold', color: colors.primary, marginBottom: '6px' }}>
+                                                {item.term}
+                                            </h3>
+                                            <p style={{ fontSize: '0.95rem', lineHeight: 1.5, color: colors.textMuted }}>
+                                                {item.definition}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* PHASE: intro */}
+                    {phase === 'intro' && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                            <section style={{
+                                background: colors.parchment,
+                                padding: '28px',
+                                borderRadius: '8px',
+                                marginBottom: '24px',
+                                border: `2px solid ${colors.parchmentDark}`,
+                                boxShadow: 'inset 0 0 20px rgba(0,0,0,0.05)'
+                            }}>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.15rem',
+                                    lineHeight: 1.8,
+                                    color: colors.inkBrown,
+                                    marginBottom: '16px'
+                                }}>
+                                    It's Monday morning in the counting house. Your patron, Signor Morosini, has just returned from a week inspecting his warehouse on the mainland. Business has been good—perhaps too good.
+                                </p>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.15rem',
+                                    lineHeight: 1.8,
+                                    color: colors.inkBrown,
+                                    marginBottom: '16px'
+                                }}>
+                                    "Marco!" he calls. "The Lombard cloth supplier is here. He claims we still owe him money from last month. But I thought we paid him?" He rubs his temples. "I can't remember. There was the original shipment... then we returned those damaged bolts... and we made a payment, I'm sure of it..."
+                                </p>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.15rem',
+                                    lineHeight: 1.8,
+                                    color: colors.inkBrown,
+                                    fontStyle: 'italic'
+                                }}>
+                                    He looks at you. "Can you figure out what we actually owe?"
+                                </p>
+                            </section>
+
+                            <button
+                                onClick={() => goToPhase('chaos')}
+                                style={{
+                                    width: '100%',
+                                    padding: '16px',
+                                    background: colors.primary,
+                                    color: 'white',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    fontWeight: 'bold',
+                                    fontSize: '1rem',
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '8px'
+                                }}
+                            >
+                                Look at what you can find <ChevronRight />
+                            </button>
+                        </div>
+                    )}
+
+                    {/* PHASE: chaos */}
+                    {phase === 'chaos' && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                            <section style={{
+                                background: colors.parchment,
+                                padding: '24px',
+                                borderRadius: '8px',
+                                marginBottom: '24px',
+                                border: `2px solid ${colors.parchmentDark}`
+                            }}>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.1rem',
+                                    lineHeight: 1.8,
+                                    color: colors.inkBrown,
+                                    marginBottom: '16px'
+                                }}>
+                                    You search the counting house. Scattered across the desk, tucked between ledger pages, and crumpled near the inkwell, you find scraps of paper with hastily scribbled notes. They're not in any particular order.
+                                </p>
+                            </section>
+
+                            {/* The chaotic notes */}
+                            <div style={{ marginBottom: '24px' }}>
+                                <h3 style={{ fontWeight: 'bold', color: colors.primary, marginBottom: '12px' }}>
+                                    What you find:
+                                </h3>
+                                <div style={{ display: 'grid', gap: '8px' }}>
+                                    {transactions.map((t, idx) => (
+                                        <div key={t.id} style={{
+                                            background: 'white',
+                                            border: `1px solid ${colors.earthLight}`,
+                                            borderRadius: '6px',
+                                            padding: '12px 16px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '12px',
+                                            transform: `rotate(${(idx % 2 === 0 ? 0.5 : -0.3)}deg)`,
+                                        }}>
+                                            <div style={{
+                                                width: '28px',
+                                                height: '28px',
+                                                borderRadius: '50%',
+                                                background: colors.sand,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                fontSize: '0.85rem',
+                                                color: colors.textMuted,
+                                                flexShrink: 0
+                                            }}>
+                                                {t.id}
+                                            </div>
+                                            <div>
+                                                <p style={{ color: colors.textDark, marginBottom: '2px' }}>{t.desc}</p>
+                                                <p style={{ fontSize: '0.85rem', color: colors.textMuted, fontStyle: 'italic' }}>{t.note}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div style={{
+                                background: colors.sand,
+                                padding: '20px',
+                                borderRadius: '8px',
+                                marginBottom: '24px',
+                                border: `1px solid ${colors.earthLight}`
+                            }}>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.05rem',
+                                    lineHeight: 1.7,
+                                    color: colors.inkBrown,
+                                    fontStyle: 'italic'
+                                }}>
+                                    The Lombard supplier is waiting. What do you owe him?
+                                </p>
+                            </div>
+
+                            <button
+                                onClick={() => goToPhase('attempt')}
+                                style={{
+                                    width: '100%',
+                                    padding: '16px',
+                                    background: colors.primary,
+                                    color: 'white',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    fontWeight: 'bold',
+                                    fontSize: '1rem',
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '8px'
+                                }}
+                            >
+                                Try to figure it out <ChevronRight />
+                            </button>
+                        </div>
+                    )}
+
+                    {/* PHASE: attempt */}
+                    {phase === 'attempt' && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                            <div style={{
+                                background: colors.warningBg,
+                                border: `2px solid ${colors.warning}`,
+                                borderRadius: '8px',
+                                padding: '16px',
+                                marginBottom: '24px'
+                            }}>
+                                <p style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>
+                                    Relevant transactions with the Lombard supplier:
+                                </p>
+                                <ul style={{ paddingLeft: '20px', color: colors.textDark, lineHeight: 1.6 }}>
+                                    <li>Received 50 bolts of cloth <strong>on credit: 200 ducats</strong></li>
+                                    <li>Paid the supplier: <strong>100 ducats</strong></li>
+                                    <li>Received credit note for damaged goods: <strong>20 ducats</strong></li>
+                                </ul>
+                            </div>
+
+                            <div style={{
+                                background: colors.sand,
+                                padding: '20px',
+                                borderRadius: '8px',
+                                marginBottom: '24px',
+                                border: `1px solid ${colors.earthLight}`
+                            }}>
+                                <p style={{ fontWeight: 'bold', color: colors.textDark, marginBottom: '12px' }}>
+                                    How much do you currently owe the Lombard cloth supplier?
+                                </p>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                                    <input
+                                        type="text"
+                                        inputMode="numeric"
+                                        value={q1Answer}
+                                        onChange={(e) => setQ1Answer(e.target.value)}
+                                        onKeyDown={(e) => handleKeyDown(e, 1, q1Answer, evaluateQ1, setQ1Attempts, q1Attempts, setQ1Submitted, setQ1Feedback, setQ1Correct, q1Submitted)}
+                                        disabled={q1Submitted}
+                                        placeholder="?"
+                                        style={{
+                                            width: '100px',
+                                            padding: '12px',
+                                            fontSize: '1.2rem',
+                                            textAlign: 'center',
+                                            border: `2px solid ${colors.earthLight}`,
+                                            borderRadius: '6px'
+                                        }}
+                                    />
+                                    <span style={{ fontSize: '1.1rem', color: colors.textDark }}>ducats</span>
+                                </div>
+                                {q1Feedback && (
+                                    <p style={{ fontSize: '0.9rem', color: colors.warning, marginBottom: '12px' }}>
+                                        {q1Feedback}
+                                    </p>
+                                )}
+                                <button
+                                    onClick={() => handleSubmit(1, q1Answer, evaluateQ1, setQ1Attempts, q1Attempts, setQ1Submitted, setQ1Feedback, setQ1Correct)}
+                                    disabled={q1Submitted || !q1Answer.trim()}
+                                    style={{
+                                        padding: '12px 24px',
+                                        background: q1Submitted ? (q1Correct ? colors.success : colors.warning) : colors.primary,
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: '6px',
+                                        fontWeight: 'bold',
+                                        cursor: q1Submitted ? 'default' : 'pointer',
+                                        opacity: !q1Answer.trim() ? 0.5 : 1
+                                    }}
+                                >
+                                    {q1Submitted ? (q1Correct ? '✓ Correct' : '→ Continue') : 'Submit'}
+                                </button>
+                                {q1Submitted && !q1Correct && (
+                                    <div style={{
+                                        background: colors.warningBg,
+                                        border: `2px solid ${colors.warning}`,
+                                        borderRadius: '8px',
+                                        padding: '16px',
+                                        marginTop: '16px'
+                                    }}>
+                                        <p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>
+                                            The answer was: 80 ducats
+                                        </p>
+                                        <p style={{ color: colors.textDark }}>
+                                            You started owing 200 ducats for the cloth. You paid 100 ducats, reducing it to 100. Then you received a 20-ducat credit for damaged goods, reducing it to 80.
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {q1Submitted && (
+                                <div>
+                                    <div style={{
+                                        background: colors.successBg,
+                                        border: `2px solid ${colors.success}`,
+                                        borderRadius: '8px',
+                                        padding: '20px',
+                                        marginBottom: '24px'
+                                    }}>
+                                        <p style={{ fontWeight: 'bold', color: colors.success, marginBottom: '8px' }}>
+                                            The Problem of Scattered Records
+                                        </p>
+                                        <p style={{ color: colors.textDark, lineHeight: 1.6 }}>
+                                            You got the answer—but it took work. You had to hunt through scattered notes, identify which ones were relevant, and mentally track what increased and decreased the debt.
+                                        </p>
+                                        <p style={{ color: colors.textDark, lineHeight: 1.6, marginTop: '12px' }}>
+                                            Now imagine doing this for dozens of suppliers, hundreds of customers, and thousands of transactions. The merchant's memory isn't enough.
+                                        </p>
+                                    </div>
+
+                                    <button
+                                        onClick={() => goToPhase('discovery')}
+                                        style={{
+                                            width: '100%',
+                                            padding: '16px',
+                                            background: colors.primary,
+                                            color: 'white',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            fontWeight: 'bold',
+                                            fontSize: '1rem',
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: '8px'
+                                        }}
+                                    >
+                                        Continue <ChevronRight />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* PHASE: discovery */}
+                    {phase === 'discovery' && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                            <section style={{
+                                background: colors.parchment,
+                                padding: '24px',
+                                borderRadius: '8px',
+                                marginBottom: '24px',
+                                border: `2px solid ${colors.parchmentDark}`
+                            }}>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.1rem',
+                                    lineHeight: 1.8,
+                                    color: colors.inkBrown,
+                                    marginBottom: '16px'
+                                }}>
+                                    The bookkeeper, Signor Contarini, has been watching. He nods approvingly.
+                                </p>
+                                <p style={{
+                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontSize: '1.1rem',
+                                    lineHeight: 1.8,
+                                    color: colors.inkBrown,
+                                    fontStyle: 'italic'
+                                }}>
+                                    "You did well to find the answer. But tell me—when the Padua buyer purchased 20 bolts of cloth on credit for 100 ducats, what changed in our business? Not just one thing—<strong>two things</strong>."
+                                </p>
+                            </section>
+
+                            <div style={{
+                                background: colors.sand,
+                                padding: '20px',
+                                borderRadius: '8px',
+                                marginBottom: '24px',
+                                border: `1px solid ${colors.earthLight}`
+                            }}>
+                                <p style={{ fontWeight: 'bold', color: colors.textDark, marginBottom: '12px' }}>
+                                    When you sold 20 bolts of cloth for 100 ducats on credit, what two things changed?
+                                </p>
+                                <textarea
+                                    value={q2Answer}
+                                    onChange={(e) => setQ2Answer(e.target.value)}
+                                    onKeyDown={(e) => handleKeyDown(e, 2, q2Answer, evaluateQ2, setQ2Attempts, q2Attempts, setQ2Submitted, setQ2Feedback, setQ2Correct, q2Submitted)}
+                                    disabled={q2Submitted}
+                                    placeholder="Your answer..."
+                                    rows={3}
+                                    style={{
+                                        width: '100%',
+                                        padding: '12px',
+                                        fontSize: '1rem',
+                                        border: `2px solid ${colors.earthLight}`,
+                                        borderRadius: '6px',
+                                        resize: 'none',
+                                        marginBottom: '12px',
+                                        fontFamily: "'Source Sans 3', sans-serif"
+                                    }}
+                                />
+                                {q2Feedback && (
+                                    <p style={{ fontSize: '0.9rem', color: colors.warning, marginBottom: '12px' }}>
+                                        {q2Feedback}
+                                    </p>
+                                )}
+                                <button
+                                    onClick={() => handleSubmit(2, q2Answer, evaluateQ2, setQ2Attempts, q2Attempts, setQ2Submitted, setQ2Feedback, setQ2Correct)}
+                                    disabled={q2Submitted || !q2Answer.trim()}
+                                    style={{
+                                        padding: '12px 24px',
+                                        background: q2Submitted ? (q2Correct ? colors.success : colors.warning) : colors.primary,
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: '6px',
+                                        fontWeight: 'bold',
+                                        cursor: q2Submitted ? 'default' : 'pointer',
+                                        opacity: !q2Answer.trim() ? 0.5 : 1
+                                    }}
+                                >
+                                    {q2Submitted ? (q2Correct ? '✓ Correct' : '→ Continue') : 'Submit'}
+                                </button>
+                                {q2Submitted && !q2Correct && (
+                                    <div style={{
+                                        background: colors.warningBg,
+                                        border: `2px solid ${colors.warning}`,
+                                        borderRadius: '8px',
+                                        padding: '16px',
+                                        marginTop: '16px'
+                                    }}>
+                                        <p style={{ fontWeight: 'bold', color: '#92400e', marginBottom: '8px' }}>
+                                            The answer was:
+                                        </p>
+                                        <p style={{ color: colors.textDark }}>
+                                            <strong>1. You gave up inventory</strong> (20 bolts of cloth left your warehouse)<br />
+                                            <strong>2. You gained a receivable</strong> (the Padua buyer now owes you 100 ducats)
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {q2Submitted && (
+                                <div>
+                                    <div style={{
+                                        background: colors.primary,
+                                        color: 'white',
+                                        borderRadius: '8px',
+                                        padding: '24px',
+                                        marginBottom: '24px'
+                                    }}>
+                                        <p style={{ fontWeight: 'bold', fontSize: '1.1rem', marginBottom: '12px' }}>
+                                            The Fundamental Insight
+                                        </p>
+                                        <p style={{ lineHeight: 1.7, marginBottom: '16px' }}>
+                                            Every transaction touches <strong>two things</strong>. When something goes in, something must come out. When you gain an asset, you either give up another asset, incur a debt, or create a profit.
+                                        </p>
+                                        <p style={{ lineHeight: 1.7 }}>
+                                            This is why scattered notes fail. They record only half the story. A proper system must capture <em>both</em> sides of every transaction—so the pieces always fit together.
+                                        </p>
+                                    </div>
+
+                                    <section style={{
+                                        background: colors.parchment,
+                                        padding: '24px',
+                                        borderRadius: '8px',
+                                        marginBottom: '24px',
+                                        border: `2px solid ${colors.parchmentDark}`
+                                    }}>
+                                        <p style={{
+                                            fontFamily: "'Cormorant Garamond', serif",
+                                            fontSize: '1.1rem',
+                                            lineHeight: 1.8,
+                                            color: colors.inkBrown,
+                                            fontStyle: 'italic'
+                                        }}>
+                                            Signor Contarini smiles. "Tomorrow, I'll show you how we capture both sides of every transaction. The system has two parts: first, we write everything down in order. Then, we organize it so we can find answers quickly. It's called keeping proper books."
+                                        </p>
+                                    </section>
+
+                                    <button
+                                        onClick={() => goToPhase('complete')}
+                                        style={{
+                                            width: '100%',
+                                            padding: '16px',
+                                            background: colors.primary,
+                                            color: 'white',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            fontWeight: 'bold',
+                                            fontSize: '1rem',
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: '8px'
+                                        }}
+                                    >
+                                        Continue to Experience 2 <ChevronRight />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* PHASE: complete */}
+                    {phase === 'complete' && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out', textAlign: 'center', paddingBottom: '24px' }}>
+                            <div style={{ fontSize: '3rem', marginBottom: '16px' }}>✓</div>
+                            <h2 style={{ fontSize: '1.3rem', fontWeight: 'bold', color: colors.primary, marginBottom: '12px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                Experience 1 Complete
+                            </h2>
+                            <p style={{ color: colors.textMuted, marginBottom: '8px' }}>
+                                You've discovered why scattered records fail—and glimpsed the solution.
+                            </p>
+                            <p style={{ color: colors.textMuted, marginBottom: '24px', fontSize: '0.95rem' }}>
+                                <strong>Key insight:</strong> Every transaction has two sides. A system must capture both.
+                            </p>
+                            <a
+                                href="./experience-2.html"
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '12px',
+                                    padding: '16px 32px',
+                                    background: colors.primary,
+                                    color: 'white',
+                                    textDecoration: 'none',
+                                    borderRadius: '8px',
+                                    fontWeight: 'bold',
+                                    fontSize: '1.05rem'
+                                }}
+                            >
+                                Next: The Journal <ChevronRight />
+                            </a>
+                        </div>
+                    )}
+
+                    {/* Return to Time Machine */}
+                    <div style={{ textAlign: 'center', marginTop: '32px' }}>
+                        <a
+                            href="../../index.html"
+                            style={{
+                                color: colors.primary,
+                                textDecoration: 'none',
+                                fontSize: '0.95rem',
+                                fontWeight: '500'
+                            }}
+                        >
+                            ← Return to Time Machine
+                        </a>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Experience1 />);
+    </script>
+</body>
+</html>

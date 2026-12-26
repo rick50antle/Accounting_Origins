@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reflection | Scribes of Babylon | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+            color: #2c2416;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+const { useState } = React;
+
+// ─── Color Palette ───────────────────────────────────────
+const colors = {
+    primary: '#00356b', primaryLight: '#1a4a7a',
+    sand: '#f5f1e8', sandLight: '#faf8f3',
+    earth: '#8b7355', earthLight: '#d4c4a8', earthDark: '#5c4d3d',
+    accent: '#c9a227', accentWarm: '#d4a84b',
+    textDark: '#2c2416', textMuted: '#6b5d4d',
+    clay: '#c4a574', clayLight: '#e8dcc8', clayDark: '#a08050',
+    success: '#22c55e', successBg: '#f0fdf4',
+    warning: '#f59e0b', warningBg: '#fffbeb',
+    received: '#0369a1', receivedBg: '#e0f2fe',
+    distributed: '#9a3412', distributedBg: '#fff7ed',
+};
+
+// ─── Sound Functions ─────────────────────────────────────
+const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+const playSuccessTone = () => { try { const ctx = createAudioContext(); [523.25,659.25,783.99].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.1; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.15); o.start(t);o.stop(t+0.25); }); setTimeout(()=>ctx.close(),600); } catch(e){} };
+const playContinueClick = () => { try { const ctx = createAudioContext(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=600;o.type='sine'; const t=ctx.currentTime; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.01);g.gain.exponentialRampToValueAtTime(0.01,t+0.08); o.start(t);o.stop(t+0.1); setTimeout(()=>ctx.close(),150); } catch(e){} };
+
+// ─── SVG Icons ───────────────────────────────────────────
+const CheckCircleIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>);
+const VolumeIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>);
+const VolumeOffIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>);
+const ChevronRight = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 5l7 7-7 7"/></svg>);
+
+// ─── Insights Data ───────────────────────────────────────
+const INSIGHTS = [
+    {
+        number: 1,
+        experience: 'The Scribe\u2019s Craft',
+        title: 'A Record That Tracks Flow',
+        narrative: 'A single tablet records what came in and what went out. On its own, it doesn\u2019t balance against anything\u2014it simply tracks flows. The power emerges when you combine tablets: what left the Granary should equal what arrived at the Army Garrison. It is the combination of records, not any single one, that reveals whether something went wrong.',
+        modern: 'Modern accounting works the same way. A single ledger account records activity, but verification comes from combining it with other records\u2014bank statements, subledgers, counterparty confirmations. No record verifies itself. Comparison is what reveals errors.',
+    },
+    {
+        number: 2,
+        experience: 'Tablets That Speak with One Voice',
+        title: 'The Conservation Principle',
+        narrative: 'When grain moved from the Granary to the Army Garrison, you marked both tablets at once. What left one account arrived at the other. Nothing appeared from nowhere; nothing vanished into nothing. Every outflow was someone else\u2019s inflow.',
+        modern: 'This is where double-entry bookkeeping begins. The Babylonian system isn\u2019t complete yet\u2014it matches flows transaction by transaction, but the whole ledger won\u2019t balance as a single equation until someone invents equity or net asset accounts to close the books. That refinement takes centuries. But the core idea\u2014one event, two records\u2014starts here.',
+    },
+    {
+        number: 3,
+        experience: 'The Discipline of Balance',
+        title: 'Recording What You Cannot Explain',
+        narrative: 'The hardest lesson came last. When physical reality disagreed with the records, the temptation was to silently adjust\u2014erase the gap and move on. Instead, you recorded the unexplained difference as a real flow to a named destination: the Losses tablet. That discipline turned a mystery into data, and patterns emerged from what would have been erased.',
+        modern: 'Modern businesses face the same choice every day. Shrinkage, write-offs, and impairment charges are all descendants of that Losses tablet\u2014named accounts for things that left the system through no one\u2019s door.',
+    },
+];
+
+// ─── Main Component ──────────────────────────────────────
+function Reflection() {
+    const [revealedInsights, setRevealedInsights] = useState([0]);
+    const [answer, setAnswer] = useState('');
+    const [submitted, setSubmitted] = useState(false);
+    const [soundEnabled, setSoundEnabled] = useState(true);
+
+    const allRevealed = revealedInsights.length >= INSIGHTS.length;
+
+    const revealNext = () => {
+        if (revealedInsights.length < INSIGHTS.length) {
+            if (soundEnabled) playContinueClick();
+            setRevealedInsights(prev => [...prev, prev.length]);
+        }
+    };
+
+    const handleSubmit = () => {
+        if (answer.trim()) {
+            if (soundEnabled) playSuccessTone();
+            setSubmitted(true);
+        }
+    };
+
+    const handleContinue = () => {
+        if (soundEnabled) playContinueClick();
+        window.location.href = 'departure.html';
+    };
+
+    return (
+        <div style={{ minHeight: '100vh', background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)` }}>
+
+            {/* Header */}
+            <header style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '16px' }}>
+                <div style={{ maxWidth: '720px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <div>
+                        <h1 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '4px', fontFamily: "'Cormorant Garamond', serif" }}>
+                            Reflection
+                        </h1>
+                        <p style={{ fontSize: '13px', opacity: 0.85 }}>Scribes of Babylon</p>
+                    </div>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                        <button onClick={() => setSoundEnabled(!soundEnabled)}
+                            style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '6px', borderRadius: '6px', display: 'flex' }}
+                            title={soundEnabled ? 'Mute' : 'Unmute'}>
+                            {soundEnabled ? <VolumeIcon /> : <VolumeOffIcon />}
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            {/* Main Content */}
+            <main style={{ padding: '16px', maxWidth: '720px', margin: '0 auto' }}>
+
+                {/* Opening Narrative */}
+                <div className="fade-in" style={{ padding: '20px', borderRadius: '12px', borderLeft: `4px solid ${colors.accent}`, background: colors.sand, marginBottom: '24px', fontFamily: "'Cormorant Garamond', serif", fontSize: '18px', lineHeight: 1.7, color: colors.textDark, fontStyle: 'italic' }}>
+                    <p>You have walked through the record hall of Babylon. You have held the stylus, pressed the clay, and faced the choices that every scribe faces. Before you leave this place, take a moment to gather what you have learned.</p>
+                </div>
+
+                {/* Artifact Image */}
+                <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Cuneiform_tablet-_administrative_account_with_entries_concerning_malt_and_barley_groats_MET_DP293245.jpg/480px-Cuneiform_tablet-_administrative_account_with_entries_concerning_malt_and_barley_groats_MET_DP293245.jpg"
+                         alt="Cuneiform administrative tablet with entries concerning malt and barley groats, circa 3100 BCE"
+                         style={{ maxWidth: '260px', width: '100%', borderRadius: '10px', boxShadow: '0 6px 20px rgba(0,0,0,0.12)' }}
+                         loading="lazy" />
+                    <p style={{ fontSize: '11px', color: colors.textMuted, marginTop: '8px', lineHeight: 1.4 }}>
+                        Administrative tablet, malt and barley groats, ~3100 BCE. Met, CC0
+                    </p>
+                </div>
+
+                {/* Section Title */}
+                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '22px', color: colors.primary, fontWeight: 600, marginBottom: '20px' }}>
+                    What the Scribes Taught You
+                </h2>
+
+                {/* Insight Cards */}
+                {INSIGHTS.map((insight, i) => {
+                    const isRevealed = revealedInsights.includes(i);
+                    if (!isRevealed) return null;
+
+                    return (
+                        <div key={i} className="fade-in" style={{ background: 'white', borderRadius: '12px', padding: '20px', marginBottom: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: `1px solid ${colors.earthLight}` }}>
+                            {/* Experience label */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+                                <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: colors.accent, color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 700, flexShrink: 0 }}>
+                                    {insight.number}
+                                </div>
+                                <span style={{ fontSize: '12px', fontWeight: 600, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                    {insight.experience}
+                                </span>
+                            </div>
+
+                            {/* Insight title */}
+                            <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '19px', color: colors.primary, fontWeight: 600, marginBottom: '10px' }}>
+                                {insight.title}
+                            </h3>
+
+                            {/* What you learned */}
+                            <p style={{ fontSize: '14px', lineHeight: 1.65, color: colors.textDark, marginBottom: '14px' }}>
+                                {insight.narrative}
+                            </p>
+
+                            {/* Modern connection */}
+                            <div style={{ padding: '12px 14px', borderRadius: '8px', background: colors.warningBg, borderLeft: `3px solid ${colors.accent}` }}>
+                                <p style={{ fontSize: '12px', fontWeight: 600, color: colors.accent, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                    Then and Now
+                                </p>
+                                <p style={{ fontSize: '13px', lineHeight: 1.6, color: colors.earthDark, margin: 0 }}>
+                                    {insight.modern}
+                                </p>
+                            </div>
+                        </div>
+                    );
+                })}
+
+                {/* Reveal next button */}
+                {!allRevealed && (
+                    <div style={{ marginBottom: '24px' }}>
+                        <button onClick={revealNext}
+                            style={{ width: '100%', padding: '14px', borderRadius: '12px', border: 'none', fontWeight: 600, fontSize: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.2s', background: colors.primary, color: 'white' }}>
+                            Continue to Insight {revealedInsights.length + 1} <ChevronRight />
+                        </button>
+                    </div>
+                )}
+
+                {/* Synthesis Section — appears after all insights revealed */}
+                {allRevealed && (
+                    <div className="fade-in">
+                        {/* Connecting narrative */}
+                        <div style={{ padding: '20px', borderRadius: '12px', borderLeft: `4px solid ${colors.accent}`, background: colors.sand, marginBottom: '24px', fontFamily: "'Cormorant Garamond', serif", fontSize: '18px', lineHeight: 1.7, color: colors.textDark, fontStyle: 'italic' }}>
+                            <p>Three lessons, each building on the last. A single tablet tracks flows but proves nothing on its own. Coordinated tablets reveal whether departments agree. And when the combined records disagree with reality, the scribe records the gap rather than hiding it.</p>
+                        </div>
+
+                        <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '22px', color: colors.primary, fontWeight: 600, marginBottom: '16px' }}>
+                            A Final Question
+                        </h2>
+
+                        <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: `2px solid ${colors.earthLight}`, marginBottom: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
+                            <p style={{ fontSize: '15px', lineHeight: 1.65, color: colors.textDark, marginBottom: '16px' }}>
+                                The Babylonian system you just used had no computers, no spreadsheets, no databases. Yet it could verify its own accuracy, detect errors across departments, and turn unexplained losses into visible patterns. What made that possible{"\u2014"}and what, if anything, has fundamentally changed in the 4,000 years since?
+                            </p>
+
+                            <textarea
+                                value={answer}
+                                onChange={(e) => setAnswer(e.target.value)}
+                                disabled={submitted}
+                                placeholder="Take your time..."
+                                rows={5}
+                                style={{
+                                    width: '100%',
+                                    padding: '14px',
+                                    fontSize: '14px',
+                                    border: `2px solid ${submitted ? colors.success : colors.earthLight}`,
+                                    borderRadius: '8px',
+                                    fontFamily: "'Source Sans 3', sans-serif",
+                                    resize: 'vertical',
+                                    marginBottom: '12px',
+                                    lineHeight: 1.5,
+                                    background: submitted ? colors.successBg : 'white',
+                                    transition: 'border-color 0.3s, background 0.3s',
+                                }}
+                            />
+
+                            {submitted && (
+                                <div className="fade-in" style={{ padding: '14px', borderRadius: '10px', background: colors.successBg, border: `1px solid ${colors.success}`, marginBottom: '12px', fontSize: '14px', color: '#166534', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                                    <span style={{ marginTop: '2px', flexShrink: 0 }}><CheckCircleIcon /></span>
+                                    <span>Thank you for reflecting on what you{"\u2019"}ve learned. There{"\u2019"}s no single right answer here{"\u2014"}but the question is one that accounting theorists, auditors, and systems designers have been thinking about for a very long time.</span>
+                                </div>
+                            )}
+
+                            {!submitted && (
+                                <button
+                                    onClick={handleSubmit}
+                                    disabled={!answer.trim()}
+                                    style={{
+                                        padding: '12px 28px',
+                                        background: answer.trim() ? colors.primary : colors.earthLight,
+                                        color: answer.trim() ? 'white' : colors.textMuted,
+                                        border: 'none',
+                                        borderRadius: '8px',
+                                        cursor: answer.trim() ? 'pointer' : 'default',
+                                        fontSize: '14px',
+                                        fontWeight: 600,
+                                        transition: 'all 0.2s',
+                                    }}
+                                >
+                                    Submit
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Continue to Departure */}
+                        {submitted && (
+                            <div className="fade-in" style={{ marginTop: '24px' }}>
+                                <button onClick={handleContinue}
+                                    style={{ width: '100%', padding: '14px', borderRadius: '12px', border: 'none', fontWeight: 600, fontSize: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.2s', background: colors.primary, color: 'white' }}>
+                                    Continue to Departure <ChevronRight />
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {/* Footer Navigation */}
+                <div style={{ textAlign: 'center', padding: '24px 0 40px', borderTop: `1px solid ${colors.earthLight}`, marginTop: '32px' }}>
+                    <a href="experience-3.html" onClick={(e) => { e.preventDefault(); const d = localStorage.getItem('timeMachineDevice'); window.location.href = d === 'desktop' ? 'experience-3-desktop.html' : 'experience-3.html'; }}
+                        style={{ color: colors.primary, textDecoration: 'none', fontSize: '13px', fontWeight: 500 }}>
+                        {"\u2190"} Back to Experience 3
+                    </a>
+                    <span style={{ margin: '0 12px', color: colors.earthLight }}>|</span>
+                    <a href="../../index.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '13px', fontWeight: 500 }}>
+                        Return to Time Machine
+                    </a>
+                </div>
+            </main>
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Reflection />);
+    </script>
+</body>
+</html>

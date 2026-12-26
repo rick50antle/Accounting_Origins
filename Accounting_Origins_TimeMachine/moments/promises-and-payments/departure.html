@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departure | Promises and Payments | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            min-height: 100vh;
+            color: #2c2416;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 48px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #d4c4a8;
+        }
+        .header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            color: #00356b;
+        }
+        .header p {
+            color: #6b5d4d;
+            font-size: 14px;
+        }
+        .return-link {
+            color: #00356b;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .return-link:hover {
+            text-decoration: underline;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 24px;
+            color: #00356b;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        .narrative {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            line-height: 1.8;
+            color: #2c2416;
+            margin-bottom: 16px;
+        }
+        .related-moments {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 600px) {
+            .related-moments {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .moment-link {
+            display: block;
+            padding: 16px;
+            background: white;
+            border: 2px solid #d4c4a8;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #00356b;
+            transition: all 0.3s ease;
+        }
+        .moment-link:hover {
+            border-color: #c9a227;
+            box-shadow: 0 4px 12px rgba(0, 53, 107, 0.1);
+        }
+        .moment-link strong {
+            display: block;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .moment-link p {
+            font-size: 13px;
+            color: #6b5d4d;
+            margin: 0;
+        }
+        .cta-button {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: linear-gradient(135deg, #00356b 0%, #1a4a7a 100%);
+            color: white;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s;
+            font-family: 'Source Sans 3', sans-serif;
+        }
+        .cta-button:hover {
+            transform: translateY(-2px);
+        }
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #d4c4a8;
+        }
+        .footer p {
+            font-size: 13px;
+            color: #8b7355;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>Departure</h1>
+                <p>Promises and Payments</p>
+            </div>
+            <a href="../../index.html" class="return-link">&larr; Time Machine</a>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">What You Witnessed</h2>
+            <p class="narrative">
+                In Babylon, you discovered that the two-column tablet system&mdash;built to track physical grain&mdash;could be extended to track something far more abstract: promises. Obligations that exist only as commitments on clay.
+            </p>
+            <p class="narrative">
+                This was a profound leap. Records no longer just described reality. They described expectations&mdash;what should happen, what&rsquo;s owed, what&rsquo;s outstanding. And when those promises were kept, the opposite-sides discipline ensured that every fulfillment was recorded in two places, from two perspectives, with no possibility of recording one without the other.
+            </p>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 40px;">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Cuneiform_tablet-_administrative_account_concerning_the_distribution_of_barley_and_emmer_MET_DP297601.jpg/480px-Cuneiform_tablet-_administrative_account_concerning_the_distribution_of_barley_and_emmer_MET_DP297601.jpg"
+                 alt="Cuneiform tablet recording the distribution of barley and emmer, circa 3100-2900 BCE"
+                 style="max-width: 280px; width: 100%; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.12);"
+                 loading="lazy" />
+            <p style="font-size: 11px; color: #8b7355; margin-top: 8px; line-height: 1.4;">
+                Barley distribution tablet, ~3100&ndash;2900 BCE. Met, CC0
+            </p>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">Three Ideas That Survived 4,000 Years</h2>
+            <p class="narrative">
+                <strong style="color: #00356b;">The blind spot of physical records.</strong> A granary tablet tracks grain perfectly&mdash;what came in, what went out, what remains. But it says nothing about what should come in tomorrow, or what must go out next week. Promises&mdash;taxes owed, wages committed&mdash;exist only as information. To see the future, scribes had to record commitments, not just cargo.
+            </p>
+            <p class="narrative">
+                <strong style="color: #00356b;">Promises as future flows.</strong> A receivable is a promise received&mdash;something owed to you. A payable is a promise made&mdash;something you owe to others. Both use the same two-column format: promises appear on one side when made, and move to the other side when fulfilled. The same discipline that tracks grain now tracks obligations.
+            </p>
+            <p class="narrative">
+                <strong style="color: #00356b;">The opposite-sides discipline.</strong> When a promise is kept, two tablets update at once, on opposite sides. Grain comes in on the left; the promise is settled on the right. Grain goes out on the right; the obligation is fulfilled on the left. One event, two records, opposite columns. This is the discipline that becomes double-entry bookkeeping&mdash;formalized in Venice seven centuries later, but born here on clay.
+            </p>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">Related Moments</h2>
+            <div class="related-moments">
+                <a href="../scribes-of-babylon/arrival.html" class="moment-link">
+                    <strong>Scribes of Babylon</strong>
+                    <p>Where the two-column tablet and coordinated records began</p>
+                </a>
+                <a href="../losses-that-teach/arrival.html" class="moment-link">
+                    <strong>Losses That Teach</strong>
+                    <p>When records and reality diverge, record the difference</p>
+                </a>
+                <a href="../merchants-books/arrival.html" class="moment-link">
+                    <strong>The Merchant&rsquo;s Books</strong>
+                    <p>Venice, 1494: the system formalized into journal, ledger, and trial balance</p>
+                </a>
+            </div>
+        </div>
+
+        <div class="section">
+            <a href="../../index.html" class="cta-button">Return to Time Machine</a>
+        </div>
+
+        <div class="footer">
+            <p>End of Promises and Payments</p>
+        </div>
+    </div>
+</body>
+</html>

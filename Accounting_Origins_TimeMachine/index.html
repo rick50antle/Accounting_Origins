@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #00356b;
+            --primary-light: #1a4a7a;
+            --sand: #f5f1e8;
+            --sand-light: #faf8f3;
+            --earth: #8b7355;
+            --earth-light: #d4c4a8;
+            --earth-dark: #5c4d3d;
+            --accent: #c9a227;
+            --accent-warm: #d4a84b;
+            --text-dark: #2c2416;
+            --text-muted: #6b5d4d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--sand-light);
+            color: var(--text-dark);
+            line-height: 1.7;
+            font-weight: 400;
+        }
+
+        #root {
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Topic data - the questions that guide exploration
+        const topics = [
+            {
+                id: 'market-prices',
+                question: "Why do accountants care about market prices?",
+                modernContext: "Fair value accounting, mark-to-market adjustments, and debates over historical cost vs. current values all rest on a belief that market prices contain useful information. But what information, exactly? And where does it come from?",
+                exploreText: "Travel to a time before markets existed, and discover what changes when traders can see each other trade. You'll experience firsthand how prices emerge from individual exchanges—and why they encode information that no single person possesses.",
+                moments: ["Before the Markets"],
+                primaryMoment: "before-the-markets",
+                experiences: "Experiences 3–5",
+                alsoTouches: "Why is exchange so complicated?",
+                status: "available",
+                timeEstimate: "45–60 min"
+            },
+            {
+                id: 'double-entry',
+                question: "Why does every transaction get recorded twice?",
+                modernContext: "Double-entry bookkeeping is the foundation of every accounting system. Debits must equal credits. Assets equal liabilities plus equity. But why structure records this way? What problem does this discipline solve?",
+                exploreText: "Travel to ancient Babylon, where scribes managing an empire's grain discovered that recording every flow from two perspectives creates records that verify themselves—and that centralizing records reveals what no single department can see.",
+                moments: ["Scribes of Babylon"],
+                primaryMoment: "scribes-of-babylon",
+                status: "available",
+                timeEstimate: "25–30 min"
+            },
+            {
+                id: 'promises-obligations',
+                question: "Why do accountants record promises, not just cash?",
+                modernContext: "Accounts receivable, accounts payable, accrual accounting—modern accounting tracks obligations that haven't settled yet. Revenue is recorded when earned, not when cash arrives. But why? What's wrong with just tracking what's physically moved?",
+                exploreText: "Travel to Babylon, where a king demands to know the future. Your granary tablets track physical grain perfectly—but they can't answer his question. You'll extend the two-column system to track promises, and discover why every fulfillment updates two tablets on opposite sides.",
+                moments: ["Promises and Payments"],
+                primaryMoment: "promises-and-payments",
+                status: "available",
+                timeEstimate: "25–30 min"
+            },
+            {
+                id: 'exchange-friction',
+                question: "Why is exchange so complicated?",
+                modernContext: "Transaction costs, search frictions, brokers, clearinghouses, payment systems—modern finance is full of infrastructure designed to make trading easier. But easier than what? What would exchange look like without these institutions?",
+                exploreText: "Travel to a world without markets, money, or merchants. You have surplus barley; you need wool. You'll discover why finding a trading partner is hard, why negotiating is harder, and why many beneficial exchanges simply never happen.",
+                moments: ["Before the Markets"],
+                primaryMoment: "before-the-markets",
+                experiences: "Experiences 1–2",
+                alsoTouches: "Why do accountants care about market prices?",
+                status: "available",
+                timeEstimate: "30–45 min"
+            },
+            {
+                id: 'losses-variance',
+                question: "What do you do when records don't match reality?",
+                modernContext: "Inventory shrinkage, unexplained variances, audit adjustments—accounting constantly deals with gaps between what records say and what's actually there. You could quietly fix the numbers. Or you could record the difference and learn from it.",
+                exploreText: "Travel to a Babylonian granary at year-end, where the count doesn't match the tablets. You'll discover the discipline of balance: recording discrepancies as flows to 'Losses'—an abstract destination that isn't a place, but a category. This transforms accounting from mere tracking into an analytical tool.",
+                moments: ["Losses That Teach"],
+                primaryMoment: "losses-that-teach",
+                status: "available",
+                timeEstimate: "30–35 min"
+            },
+            {
+                id: 'monetary-standard',
+                question: "Why do we express everything in money?",
+                modernContext: "Financial statements express assets, liabilities, revenues, and expenses in a single monetary unit. This seems obvious—until you ask why. What does money contribute that physical quantities can't? And what do we lose when we express everything in a common standard?",
+                exploreText: "Travel to the ancient crossroads of Greek and Persian trade, where merchants grappled with a puzzle: the same quantity of barley commands vastly different prices after drought versus after harvest. You'll discover why records of quantities alone can't capture what matters—and how money solves this problem (while creating new ones).",
+                moments: ["A Standard of Worth"],
+                primaryMoment: "standard-of-worth",
+                status: "available",
+                timeEstimate: "45–60 min"
+            },
+            {
+                id: 'accounting-mechanics',
+                question: "How does an accounting system actually work?",
+                modernContext: "Journals, ledgers, trial balances, adjusting entries, closing entries—accounting courses teach procedures that can feel arbitrary. Why this particular sequence? Why separate journals from ledgers? What would go wrong if you skipped a step?",
+                exploreText: "Travel to Renaissance Venice, where merchants developed the procedures still used today. Working alongside a merchant's bookkeeper, you'll see why each step exists—not as arbitrary ritual, but as a solution to problems that emerge when businesses grow beyond what any one person can hold in memory.",
+                moments: ["The Merchant's Books"],
+                primaryMoment: "merchants-books",
+                status: "available",
+                timeEstimate: "60–90 min"
+            },
+            {
+                id: 'full-journey',
+                question: "Take the full journey",
+                modernContext: "For those who want the complete picture: follow the chronological path from pre-market exchange through the invention of writing, money, and double-entry bookkeeping. Each moment builds on the last, revealing how modern accounting emerged piece by piece from practical problems.",
+                exploreText: null,
+                moments: ["Before the Markets", "Scribes of Babylon", "Promises and Payments", "Losses That Teach", "A Standard of Worth", "The Merchant's Books"],
+                primaryMoment: "before-the-markets",
+                status: "available",
+                isJourney: true,
+                timeEstimate: "3–5 hours total"
+            }
+        ];
+
+        // Moment metadata for the timeline view
+        const moments = [
+            {
+                id: 'before-the-markets',
+                title: 'Before the Markets',
+                era: '~3500 BCE',
+                eraName: 'The Dawn of Trade',
+                setting: 'A River Valley',
+                description: 'You are a farmer with surplus barley who needs wool for winter. But there\'s no marketplace, no currency, no posted prices.',
+                evidenceBadge: 'imagined',
+                status: 'available',
+                href: 'moments/before-the-markets/arrival.html'
+            },
+            {
+                id: 'scribes-of-babylon',
+                title: 'Scribes of Babylon',
+                era: '~1800 BCE',
+                eraName: 'The Birth of Records',
+                setting: 'Babylon',
+                description: 'You are an apprentice scribe learning to keep the king\'s grain. When departmental records disagree, you\'ll discover why centralization matters.',
+                evidenceBadge: 'documented',
+                status: 'available',
+                href: 'moments/scribes-of-babylon/arrival.html'
+            },
+            {
+                id: 'promises-and-payments',
+                title: 'Promises and Payments',
+                era: '~1800 BCE',
+                eraName: 'The Birth of Records',
+                setting: 'Babylon',
+                description: 'The two-column tablet tracks what has moved. But the king wants to know what will move. Extend the system to track promises\u2014and discover why fulfillment updates two tablets on opposite sides.',
+                evidenceBadge: 'documented',
+                status: 'available',
+                href: 'moments/promises-and-payments/arrival.html'
+            },
+            {
+                id: 'losses-that-teach',
+                title: 'Losses That Teach',
+                era: '~1800 BCE',
+                eraName: 'The Birth of Records',
+                setting: 'Babylon',
+                description: 'The granary count doesn\'t match your tablets. You could quietly adjust the numbers—or record the discrepancy and learn from it.',
+                evidenceBadge: 'documented',
+                status: 'available',
+                href: 'moments/losses-that-teach/arrival.html'
+            },
+            {
+                id: 'standard-of-worth',
+                title: 'A Standard of Worth',
+                era: '~550 BCE',
+                eraName: 'The Invention of Money',
+                setting: 'Sardis',
+                description: 'You are a merchant\'s apprentice at the crossroads of Greek and Persian trade. Your records track quantities perfectly—but quantities don\'t capture worth.',
+                evidenceBadge: 'moderate',
+                status: 'available',
+                href: 'moments/standard-of-worth/arrival.html'
+            },
+            {
+                id: 'merchants-books',
+                title: 'The Merchant\'s Books',
+                era: '~1494 CE',
+                eraName: 'The Renaissance',
+                setting: 'Venice',
+                description: 'You work in a Venetian merchant house, learning the system of journals and ledgers that will spread across the world.',
+                evidenceBadge: 'documented',
+                status: 'available',
+                href: 'moments/merchants-books/arrival.html'
+            }
+        ];
+
+        function App() {
+            const [selectedTopic, setSelectedTopic] = useState(null);
+            const [view, setView] = useState('topics'); // 'topics' or 'timeline'
+
+            const handleTopicClick = (topic) => {
+                if (topic.status === 'coming-soon') return;
+                setSelectedTopic(selectedTopic?.id === topic.id ? null : topic);
+            };
+
+            const getStatusBadge = (status) => {
+                switch (status) {
+                    case 'available':
+                        return { text: 'Available', className: 'badge-available' };
+                    case 'coming-soon':
+                        return { text: 'Coming Soon', className: 'badge-coming-soon' };
+                    case 'partial':
+                        return { text: 'All 5 moments available', className: 'badge-partial' };
+                    default:
+                        return null;
+                }
+            };
+
+            return (
+                <div style={styles.container}>
+                    {/* Hero Section */}
+                    <header style={styles.hero}>
+                        <div style={styles.heroContent}>
+                            <div style={styles.heroIcon}>
+                                <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 6v6l4 2"/>
+                                </svg>
+                            </div>
+                            <h1 style={styles.heroTitle}>The Accounting Time Machine</h1>
+                            <p style={styles.heroSubtitle}>Travel to the moments that shaped how we record value</p>
+                        </div>
+                    </header>
+
+                    {/* Decorative Border */}
+                    <div style={styles.border}></div>
+
+                    {/* Main Content */}
+                    <main style={styles.main}>
+                        {/* Introduction */}
+                        <section style={styles.intro}>
+                            <h2 style={styles.introTitle}>What do you want to explore?</h2>
+                            <p style={styles.introText}>
+                                Modern accounting practices often seem arbitrary until you understand the problems they solve.
+                                Choose a question below, and travel back to experience the problem firsthand.
+                            </p>
+                        </section>
+
+                        {/* View Toggle */}
+                        <div style={styles.viewToggle}>
+                            <button
+                                onClick={() => setView('topics')}
+                                style={{
+                                    ...styles.viewButton,
+                                    ...(view === 'topics' ? styles.viewButtonActive : {})
+                                }}
+                            >
+                                Explore by Question
+                            </button>
+                            <button
+                                onClick={() => setView('timeline')}
+                                style={{
+                                    ...styles.viewButton,
+                                    ...(view === 'timeline' ? styles.viewButtonActive : {})
+                                }}
+                            >
+                                Browse by Era
+                            </button>
+                        </div>
+
+                        {view === 'topics' ? (
+                            /* Topic Cards */
+                            <section style={styles.topicsGrid}>
+                                {topics.map((topic) => {
+                                    const isSelected = selectedTopic?.id === topic.id;
+                                    const isComingSoon = topic.status === 'coming-soon';
+                                    const badge = getStatusBadge(topic.status);
+
+                                    return (
+                                        <div
+                                            key={topic.id}
+                                            style={{
+                                                ...styles.topicCard,
+                                                ...(isSelected ? styles.topicCardSelected : {}),
+                                                ...(isComingSoon ? styles.topicCardDisabled : {}),
+                                                ...(topic.isJourney ? styles.topicCardJourney : {})
+                                            }}
+                                            onClick={() => handleTopicClick(topic)}
+                                        >
+                                            <div style={styles.topicHeader}>
+                                                <h3 style={{
+                                                    ...styles.topicQuestion,
+                                                    ...(topic.isJourney ? styles.topicQuestionJourney : {})
+                                                }}>
+                                                    {topic.question}
+                                                </h3>
+                                                {badge && (
+                                                    <span style={{
+                                                        ...styles.badge,
+                                                        ...(badge.className === 'badge-available' ? styles.badgeAvailable : {}),
+                                                        ...(badge.className === 'badge-coming-soon' ? styles.badgeComingSoon : {}),
+                                                        ...(badge.className === 'badge-partial' ? styles.badgePartial : {})
+                                                    }}>
+                                                        {badge.text}
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <p style={styles.topicContext}>{topic.modernContext}</p>
+
+                                            {/* Expanded content when selected */}
+                                            {isSelected && !isComingSoon && (
+                                                <div style={styles.topicExpanded}>
+                                                    {topic.exploreText && (
+                                                        <div style={styles.exploreSection}>
+                                                            <p style={styles.exploreText}>{topic.exploreText}</p>
+                                                        </div>
+                                                    )}
+
+                                                    <div style={styles.momentInfo}>
+                                                        <div style={styles.momentInfoLabel}>You'll visit:</div>
+                                                        <div style={styles.momentInfoValue}>
+                                                            {topic.moments.join(' → ')}
+                                                            {topic.experiences && <span style={styles.experienceNote}> ({topic.experiences})</span>}
+                                                        </div>
+                                                    </div>
+
+                                                    {topic.alsoTouches && (
+                                                        <div style={styles.alsoTouches}>
+                                                            <span style={styles.alsoTouchesLabel}>This moment also explores:</span> {topic.alsoTouches}
+                                                        </div>
+                                                    )}
+
+                                                    <div style={styles.topicActions}>
+                                                        <span style={styles.timeEstimate}>
+                                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                                <circle cx="12" cy="12" r="10"/>
+                                                                <path d="M12 6v6l4 2"/>
+                                                            </svg>
+                                                            {topic.timeEstimate}
+                                                        </span>
+                                                        <a
+                                                            href={`moments/${topic.primaryMoment}/arrival.html`}
+                                                            style={styles.beginButton}
+                                                        >
+                                                            Begin
+                                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                                <path d="M9 18l6-6-6-6"/>
+                                                            </svg>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {!isSelected && !isComingSoon && (
+                                                <div style={styles.clickHint}>
+                                                    Click to explore →
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </section>
+                        ) : (
+                            /* Timeline View */
+                            <section style={styles.timeline}>
+                                <div style={styles.timelineLine}></div>
+                                {moments.map((moment, index) => {
+                                    const isComingSoon = moment.status === 'coming-soon';
+                                    return (
+                                        <div key={moment.id} style={styles.timelineItem}>
+                                            <div style={styles.timelineMarker}>
+                                                <span style={styles.timelineYear}>{moment.era}</span>
+                                            </div>
+                                            <div style={{
+                                                ...styles.timelineCard,
+                                                ...(isComingSoon ? styles.timelineCardDisabled : {})
+                                            }}>
+                                                {isComingSoon ? (
+                                                    <div style={styles.timelineCardInner}>
+                                                        <span style={{...styles.badge, ...styles.badgeComingSoon}}>Coming Soon</span>
+                                                        <div style={styles.timelineEra}>{moment.eraName}</div>
+                                                        <h3 style={styles.timelineTitle}>{moment.title}</h3>
+                                                        <p style={styles.timelineSetting}>{moment.setting}</p>
+                                                        <p style={styles.timelineDescription}>{moment.description}</p>
+                                                    </div>
+                                                ) : (
+                                                    <a href={moment.href} style={styles.timelineCardInner}>
+                                                        <span style={{
+                                                            ...styles.badge,
+                                                            ...(moment.evidenceBadge === 'imagined' ? styles.badgeImagined : styles.badgeDocumented)
+                                                        }}>
+                                                            {moment.evidenceBadge === 'imagined' ? 'Imagined scenario' : 'Rich archaeological record'}
+                                                        </span>
+                                                        <div style={styles.timelineEra}>{moment.eraName}</div>
+                                                        <h3 style={styles.timelineTitle}>{moment.title}</h3>
+                                                        <p style={styles.timelineSetting}>{moment.setting}</p>
+                                                        <p style={styles.timelineDescription}>{moment.description}</p>
+                                                        <span style={styles.timelineCta}>
+                                                            Travel to this moment
+                                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                                <path d="M9 18l6-6-6-6"/>
+                                                            </svg>
+                                                        </span>
+                                                    </a>
+                                                )}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </section>
+                        )}
+
+                        {/* Historical Fiction Note */}
+                        <section style={styles.note}>
+                            <div style={styles.noteIcon}>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 16v-4"/>
+                                    <path d="M12 8h.01"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 style={styles.noteTitle}>A Note on History and Fiction</h3>
+                                <p style={styles.noteText}>
+                                    These are imagined scenarios, not documentaries. The specific characters and conversations are invented.
+                                    However, the <em>problems</em> they face are real—the same frictions that shaped how accounting actually developed.
+                                    Each moment's arrival page explains what's known and what's constructed.
+                                </p>
+                            </div>
+                        </section>
+                    </main>
+
+                    {/* Footer */}
+                    <footer style={styles.footer}>
+                        <div style={styles.footerContent}>
+                            <h3 style={styles.footerHeading}>Created by</h3>
+                            <div style={styles.authors}>
+                                <div style={styles.author}>
+                                    <span style={styles.authorName}>Rick Antle</span>
+                                    <span style={styles.authorTitle}>William S. Beinecke Professor of Accounting</span>
+                                </div>
+                                <div style={styles.author}>
+                                    <span style={styles.authorName}>Stanley J. Garstka</span>
+                                    <span style={styles.authorTitle}>Professor in the Practice Emeritus of Management</span>
+                                </div>
+                                <div style={styles.author}>
+                                    <span style={styles.authorName}>Claude</span>
+                                    <span style={styles.authorTitle}>Anthropic</span>
+                                </div>
+                            </div>
+                            <div style={styles.footerMeta}>
+                                <p>For students beginning their study of accounting</p>
+                                <a href="https://github.com/rick50antle/Accounting_Origins" target="_blank" style={styles.footerLink}>View on GitHub</a>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        const styles = {
+            container: {
+                minHeight: '100vh',
+                display: 'flex',
+                flexDirection: 'column',
+            },
+            // Hero
+            hero: {
+                background: 'linear-gradient(135deg, #00356b 0%, #002244 100%)',
+                color: 'white',
+                padding: '4rem 2rem 5rem',
+                textAlign: 'center',
+                position: 'relative',
+            },
+            heroContent: {
+                maxWidth: '800px',
+                margin: '0 auto',
+            },
+            heroIcon: {
+                width: '100px',
+                height: '100px',
+                margin: '0 auto 1.5rem',
+                background: 'rgba(255,255,255,0.1)',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                border: '2px solid rgba(255,255,255,0.2)',
+                color: '#d4a84b',
+            },
+            heroTitle: {
+                fontFamily: "'Cormorant Garamond', serif",
+                fontSize: 'clamp(2.5rem, 6vw, 3.5rem)',
+                fontWeight: '600',
+                marginBottom: '0.5rem',
+            },
+            heroSubtitle: {
+                fontFamily: "'Cormorant Garamond', serif",
+                fontSize: '1.35rem',
+                opacity: '0.9',
+                fontStyle: 'italic',
+            },
+            border: {
+                height: '6px',
+                background: 'linear-gradient(90deg, #d4c4a8 0%, #c9a227 25%, #8b7355 50%, #c9a227 75%, #d4c4a8 100%)',
+                opacity: '0.6',
+            },
+            // Main
+            main: {
+                maxWidth: '1000px',
+                margin: '0 auto',
+                padding: '3rem 1.5rem',
+                flex: '1',
+            },
+            // Intro
+            intro: {
+                textAlign: 'center',
+                marginBottom: '2rem',
+            },
+            introTitle: {
+                fontFamily: "'Cormorant Garamond', serif",
+                fontSize: '2rem',
+                fontWeight: '600',
+                color: '#00356b',
+                marginBottom: '1rem',
+            },
+            introText: {
+                fontSize: '1.1rem',
+                color: '#5c4d3d',
+                maxWidth: '700px',
+                margin: '0 auto',
+                lineHeight: '1.8',
+            },
+            // View Toggle
+            viewToggle: {
+                display: 'flex',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                marginBottom: '2.5rem',
+            },
+            viewButton: {
+                padding: '0.75rem 1.5rem',
+                border: '2px solid #d4c4a8',
+                borderRadius: '8px',
+                background: 'white',
+                color: '#5c4d3d',
+                fontSize: '0.95rem',
+                fontWeight: '500',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+            },
+            viewButtonActive: {
+                background: '#00356b',
+                borderColor: '#00356b',
+                color: 'white',
+            },
+            // Topics Grid
+            topicsGrid: {
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                gap: '1.5rem',
+                marginBottom: '3rem',
+            },
+            topicCard: {
+                background: 'white',
+                borderRadius: '16px',
+                padding: '1.75rem',
+                boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
+                border: '2px solid #e8e4dc',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+            },
+            topicCardSelected: {
+                borderColor: '#00356b',
+                boxShadow: '0 4px 20px rgba(0,53,107,0.15)',
+            },
+            topicCardDisabled: {
+                opacity: '0.7',
+                cursor: 'default',
+            },
+            topicCardJourney: {
+                gridColumn: '1 / -1',
+                background: 'linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%)',
+                borderColor: '#c9a227',
+            },
+            topicHeader: {
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.75rem',
+                marginBottom: '1rem',
+            },
+            topicQuestion: {
+                fontFamily: "'Cormorant Garamond', serif",
+                fontSize: '1.4rem',
+                fontWeight: '600',
+                color: '#00356b',
+                lineHeight: '1.3',
+            },
+            topicQuestionJourney: {
+                fontSize: '1.5rem',
+            },
+            badge: {
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                padding: '0.3rem 0.75rem',
+                borderRadius: '12px',
+                fontSize: '0.8rem',
+                fontWeight: '500',
+                alignSelf: 'flex-start',
+            },
+            badgeAvailable: {
+                background: 'rgba(34, 139, 34, 0.1)',
+                color: '#228b22',
+            },
+            badgeComingSoon: {
+                background: 'rgba(139, 115, 85, 0.15)',
+                color: '#8b7355',
+            },
+            badgePartial: {
+                background: 'rgba(0, 53, 107, 0.1)',
+                color: '#00356b',
+            },
+            badgeImagined: {
+                background: 'rgba(139, 115, 85, 0.1)',
+                color: '#8b7355',
+            },
+            badgeDocumented: {
+                background: 'rgba(0, 53, 107, 0.1)',
+                color: '#00356b',
+            },
+            topicContext: {
+                fontSize: '0.95rem',
+                color: '#5c4d3d',
+                lineHeight: '1.7',
+            },
+            clickHint: {
+                marginTop: '1rem',
+                fontSize: '0.9rem',
+                color: '#00356b',
+                fontWeight: '500',
+            },
+            // Expanded topic content
+            topicExpanded: {
+                marginTop: '1.5rem',
+                paddingTop: '1.5rem',
+                borderTop: '1px solid #e8e4dc',
+            },
+            exploreSection: {
+                background: 'linear-gradient(135deg, #00356b 0%, #1a4a7a 100%)',
+                borderRadius: '12px',
+                padding: '1.5rem',
+                marginBottom: '1.25rem',
+            },
+            exploreText: {
+                color: 'rgba(255,255,255,0.95)',
+                fontSize: '1rem',
+                lineHeight: '1.7',
+                margin: 0,
+            },
+            momentInfo: {
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '0.5rem',
+                alignItems: 'baseline',
+                marginBottom: '0.75rem',
+            },
+            momentInfoLabel: {
+                fontSize: '0.9rem',
+                fontWeight: '600',
+                color: '#5c4d3d',
+            },
+            momentInfoValue: {
+                fontSize: '0.95rem',
+                color: '#00356b',
+                fontWeight: '500',
+            },
+            experienceNote: {
+                color: '#8b7355',
+                fontWeight: '400',
+            },
+            alsoTouches: {
+                fontSize: '0.9rem',
+                color: '#6b5d4d',
+                fontStyle: 'italic',
+                marginBottom: '1.25rem',
+            },
+            alsoTouchesLabel: {
+                fontWeight: '500',
+            },
+            topicActions: {
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginTop: '1rem',
+            },
+            timeEstimate: {
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                fontSize: '0.9rem',
+                color: '#8b7355',
+            },
+            beginButton: {
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                padding: '0.75rem 1.5rem',
+                background: '#00356b',
+                color: 'white',
+                borderRadius: '8px',
+                textDecoration: 'none',
+                fontWeight: '600',
+                fontSize: '0.95rem',
+                transition: 'all 0.2s ease',
+            },
+            // Timeline
+            timeline: {
+                position: 'relative',
+                padding: '2rem 0',
+            },
+            timelineLine: {
+                position: 'absolute',
+                left: '140px',
+                top: '0',
+                bottom: '0',
+                width: '4px',
+                background: 'linear-gradient(to bottom, transparent 0%, #d4c4a8 5%, #d4c4a8 95%, transparent 100%)',
+                borderRadius: '2px',
+            },
+            timelineItem: {
+                display: 'flex',
+                gap: '2rem',
+                marginBottom: '2rem',
+                position: 'relative',
+            },
+            timelineMarker: {
+                width: '120px',
+                flexShrink: 0,
+                textAlign: 'right',
+                paddingTop: '1.5rem',
+            },
+            timelineYear: {
+                display: 'inline-block',
+                background: '#00356b',
+                color: 'white',
+                padding: '0.4rem 1rem',
+                borderRadius: '16px',
+                fontSize: '0.9rem',
+                fontWeight: '600',
+            },
+            timelineCard: {
+                flex: '1',
+                position: 'relative',
+                paddingLeft: '2rem',
+            },
+            timelineCardDisabled: {
+                opacity: '0.75',
+            },
+            timelineCardInner: {
+                display: 'block',
+                background: 'white',
+                borderRadius: '16px',
+                padding: '1.75rem',
+                boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
+                border: '2px solid #e8e4dc',
+                textDecoration: 'none',
+                color: 'inherit',
+                transition: 'all 0.2s ease',
+            },
+            timelineEra: {
+                fontSize: '0.85rem',
+                color: '#c9a227',
+                fontWeight: '600',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                marginTop: '0.75rem',
+                marginBottom: '0.25rem',
+            },
+            timelineTitle: {
+                fontFamily: "'Cormorant Garamond', serif",
+                fontSize: '1.5rem',
+                fontWeight: '600',
+                color: '#00356b',
+                marginBottom: '0.25rem',
+            },
+            timelineSetting: {
+                fontSize: '0.95rem',
+                color: '#8b7355',
+                fontStyle: 'italic',
+                marginBottom: '0.75rem',
+            },
+            timelineDescription: {
+                fontSize: '0.95rem',
+                color: '#2c2416',
+                lineHeight: '1.7',
+                marginBottom: '1rem',
+            },
+            timelineCta: {
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                color: '#00356b',
+                fontWeight: '500',
+                fontSize: '0.95rem',
+            },
+            // Note
+            note: {
+                display: 'flex',
+                gap: '1rem',
+                padding: '1.5rem',
+                background: 'linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%)',
+                borderRadius: '12px',
+                border: '1px solid #d4c4a8',
+            },
+            noteIcon: {
+                color: '#c9a227',
+                flexShrink: 0,
+                marginTop: '0.2rem',
+            },
+            noteTitle: {
+                fontFamily: "'Cormorant Garamond', serif",
+                fontSize: '1.1rem',
+                fontWeight: '600',
+                color: '#5c4d3d',
+                marginBottom: '0.5rem',
+            },
+            noteText: {
+                fontSize: '0.95rem',
+                color: '#6b5d4d',
+                lineHeight: '1.6',
+                margin: 0,
+            },
+            // Footer
+            footer: {
+                background: '#00356b',
+                color: 'white',
+                padding: '3rem 2rem',
+                marginTop: '2rem',
+            },
+            footerContent: {
+                maxWidth: '800px',
+                margin: '0 auto',
+                textAlign: 'center',
+            },
+            footerHeading: {
+                fontFamily: "'Cormorant Garamond', serif",
+                fontSize: '1.35rem',
+                fontWeight: '500',
+                marginBottom: '1.5rem',
+                opacity: '0.9',
+            },
+            authors: {
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.75rem',
+                marginBottom: '2rem',
+            },
+            author: {
+                display: 'flex',
+                flexDirection: 'column',
+            },
+            authorName: {
+                fontWeight: '600',
+            },
+            authorTitle: {
+                opacity: '0.8',
+                fontSize: '0.9rem',
+            },
+            footerMeta: {
+                paddingTop: '1.5rem',
+                borderTop: '1px solid rgba(255,255,255,0.2)',
+                fontSize: '0.9rem',
+                opacity: '0.8',
+            },
+            footerLink: {
+                color: '#d4a84b',
+                textDecoration: 'none',
+                marginTop: '0.5rem',
+                display: 'inline-block',
+            },
+        };
+
+        // Add responsive styles
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = `
+            a:hover {
+                opacity: 0.9;
+            }
+            .timeline-card-inner:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+                border-color: #c9a227;
+            }
+            @media (max-width: 768px) {
+                #root > div > main > section.timeline {
+                    padding-left: 1rem;
+                }
+                #root > div > main > section.timeline > div:first-child {
+                    left: 20px !important;
+                }
+                #root > div > main > section.timeline > div > div:first-child {
+                    width: auto !important;
+                    text-align: left !important;
+                }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>

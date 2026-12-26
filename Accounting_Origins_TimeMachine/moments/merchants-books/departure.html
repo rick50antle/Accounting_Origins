@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departure | The Merchant's Books | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', sans-serif; background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%); min-height: 100vh; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+        const colors = {
+            primary: '#00356b', primaryLight: '#1a4a7a', sand: '#f5f1e8',
+            earth: '#8b7355', earthLight: '#d4c4a8', accent: '#c9a227',
+            textDark: '#2c2416', textMuted: '#6b5d4d',
+            parchment: '#f4e4c1', parchmentDark: '#d4c4a1', inkBrown: '#3d2914',
+        };
+
+        const ChevronRight = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 5l7 7-7 7" /></svg>);
+
+        function Departure() {
+            return (
+                <div style={{ maxWidth: '800px', margin: '0 auto', padding: '24px' }}>
+                    {/* Header */}
+                    <header style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '32px', borderRadius: '12px', marginBottom: '32px', textAlign: 'center' }}>
+                        <div style={{ fontSize: '0.85rem', opacity: 0.8, marginBottom: '8px' }}>The Merchant's Books</div>
+                        <h1 style={{ fontSize: '2rem', fontWeight: 'bold', fontFamily: "'Cormorant Garamond', serif", marginBottom: '8px' }}>Departure</h1>
+                        <p style={{ opacity: 0.9 }}>Venice, 1494 — What you witnessed</p>
+                    </header>
+
+                    {/* What You Witnessed */}
+                    <section style={{ background: 'white', border: `1px solid ${colors.earthLight}`, borderRadius: '12px', padding: '28px', marginBottom: '24px' }}>
+                        <h2 style={{ color: colors.primary, fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '16px', fontFamily: "'Cormorant Garamond', serif" }}>
+                            What You Witnessed
+                        </h2>
+                        <p style={{ color: colors.textDark, lineHeight: 1.7, marginBottom: '16px' }}>
+                            You arrived in a counting house overwhelmed by scattered notes and fading memories. The question seemed simple—<em>How much do we owe the cloth supplier?</em>—but answering it required hunting through scraps of paper, mentally tracking what increased and decreased each debt.
+                        </p>
+                        <p style={{ color: colors.textDark, lineHeight: 1.7, marginBottom: '16px' }}>
+                            Then Signor Contarini showed you the system that every serious merchant house in Venice had adopted: the <strong>journal</strong> for chronological proof, the <strong>ledger</strong> for organized answers, the <strong>trial balance</strong> for verification, and <strong>adjusting and closing entries</strong> for period-end consolidation.
+                        </p>
+                        <p style={{ color: colors.textDark, lineHeight: 1.7 }}>
+                            Each piece solved a real problem. The complexity wasn't arbitrary—it was <strong>earned</strong>, one friction at a time.
+                        </p>
+                    </section>
+
+                    {/* Why It Matters */}
+                    <section style={{ background: colors.primary, color: 'white', borderRadius: '12px', padding: '28px', marginBottom: '24px' }}>
+                        <h2 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '16px', fontFamily: "'Cormorant Garamond', serif" }}>
+                            Why It Matters
+                        </h2>
+                        <p style={{ lineHeight: 1.7, marginBottom: '16px' }}>
+                            The procedures you learned in Venice are still used today. Modern accounting software automates the mechanics, but the underlying structure—journal entries, ledger accounts, trial balances, adjusting entries, closing—remains identical.
+                        </p>
+                        <p style={{ lineHeight: 1.7, marginBottom: '16px' }}>
+                            Understanding <em>why</em> this system works helps you see it not as arbitrary ritual but as an elegant solution to information problems that arise whenever businesses grow beyond what one person can track mentally.
+                        </p>
+                        <p style={{ lineHeight: 1.7 }}>
+                            The next time you encounter debits and credits, trial balances, or year-end closing—you'll know where they came from, and why they persist.
+                        </p>
+                    </section>
+
+                    {/* Related Moments */}
+                    <section style={{ marginBottom: '32px' }}>
+                        <h2 style={{ color: colors.primary, fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '16px', fontFamily: "'Cormorant Garamond', serif" }}>
+                            Related Moments
+                        </h2>
+                        <div style={{ display: 'grid', gap: '16px' }}>
+                            <a href="../scribes-of-babylon/arrival.html" style={{
+                                display: 'block', background: 'white', border: `1px solid ${colors.earthLight}`,
+                                borderRadius: '8px', padding: '20px', textDecoration: 'none'
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                                    <div style={{ background: colors.accent, color: 'white', padding: '4px 10px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 'bold' }}>~1800 BCE</div>
+                                    <h3 style={{ fontWeight: 'bold', color: colors.primary }}>Scribes of Babylon</h3>
+                                </div>
+                                <p style={{ color: colors.textMuted, fontSize: '0.95rem', margin: 0 }}>
+                                    Discover where the double-entry principle originated—clay tablets that record every flow from two perspectives.
+                                </p>
+                            </a>
+
+                            <a href="../before-the-markets/arrival.html" style={{
+                                display: 'block', background: 'white', border: `1px solid ${colors.earthLight}`,
+                                borderRadius: '8px', padding: '20px', textDecoration: 'none'
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                                    <div style={{ background: colors.accent, color: 'white', padding: '4px 10px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 'bold' }}>~3500 BCE</div>
+                                    <h3 style={{ fontWeight: 'bold', color: colors.primary }}>Before the Markets</h3>
+                                </div>
+                                <p style={{ color: colors.textMuted, fontSize: '0.95rem', margin: 0 }}>
+                                    Experience a world without markets or money—and discover why exchange is so complicated without institutions.
+                                </p>
+                            </a>
+
+                            <a href="../standard-of-worth/arrival.html" style={{
+                                display: 'block', background: 'white', border: `1px solid ${colors.earthLight}`,
+                                borderRadius: '8px', padding: '20px', textDecoration: 'none'
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                                    <div style={{ background: colors.accent, color: 'white', padding: '4px 10px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 'bold' }}>~550 BCE</div>
+                                    <h3 style={{ fontWeight: 'bold', color: colors.primary }}>A Standard of Worth</h3>
+                                </div>
+                                <p style={{ color: colors.textMuted, fontSize: '0.95rem', margin: 0 }}>
+                                    Why do we express everything in money? Discover why physical quantities alone can't capture what matters.
+                                </p>
+                            </a>
+                        </div>
+                    </section>
+
+                    {/* Return to Time Machine */}
+                    <div style={{ textAlign: 'center' }}>
+                        <a href="../../index.html" style={{
+                            display: 'inline-flex', alignItems: 'center', gap: '12px', padding: '16px 32px',
+                            background: colors.primary, color: 'white', textDecoration: 'none', borderRadius: '8px',
+                            fontWeight: 'bold', fontSize: '1.05rem'
+                        }}>
+                            Return to Time Machine <ChevronRight />
+                        </a>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Departure />);
+    </script>
+</body>
+</html>

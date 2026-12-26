@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reflection | The Merchant's Books | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', sans-serif; background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%); min-height: 100vh; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const colors = {
+            primary: '#00356b', primaryLight: '#1a4a7a', sand: '#f5f1e8',
+            earth: '#8b7355', earthLight: '#d4c4a8', accent: '#c9a227',
+            textDark: '#2c2416', textMuted: '#6b5d4d', success: '#22c55e', successBg: '#f0fdf4',
+            warning: '#f59e0b', warningBg: '#fffbeb',
+            parchment: '#f4e4c1', parchmentDark: '#d4c4a1', inkBrown: '#3d2914',
+            deepDive: '#7c3aed', deepDiveLight: '#f5f3ff', deepDiveBorder: '#a78bfa',
+        };
+
+        const playContinueClick = () => { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = 600; osc.type = 'sine'; gain.gain.setValueAtTime(0, ctx.currentTime); gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.01); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08); osc.start(); osc.stop(ctx.currentTime + 0.1); setTimeout(() => ctx.close(), 150); } catch (e) {} };
+        const playSuccessTone = () => { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); [523.25, 659.25, 783.99].forEach((freq, i) => { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = freq; osc.type = 'sine'; const start = ctx.currentTime + i * 0.1; gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.3, start + 0.02); gain.gain.exponentialRampToValueAtTime(0.01, start + 0.15); osc.start(start); osc.stop(start + 0.25); }); setTimeout(() => ctx.close(), 600); } catch (e) {} };
+
+        const ChevronRight = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 5l7 7-7 7" /></svg>);
+        const LayersIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" /></svg>);
+
+        function Reflection() {
+            const [phase, setPhase] = useState('summary');
+            const [soundEnabled, setSoundEnabled] = useState(true);
+            const [synthesisDone, setSynthesisDone] = useState(false);
+
+            const goToPhase = (newPhase) => {
+                if (soundEnabled) playContinueClick();
+                setPhase(newPhase);
+                window.scrollTo(0, 0);
+            };
+
+            const handleSynthesisComplete = () => {
+                if (soundEnabled) playSuccessTone();
+                setSynthesisDone(true);
+            };
+
+            return (
+                <div style={{ maxWidth: '800px', margin: '0 auto', padding: '24px' }}>
+                    {/* Header */}
+                    <header style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '24px', borderRadius: '12px', marginBottom: '24px', textAlign: 'center' }}>
+                        <div style={{ fontSize: '0.85rem', opacity: 0.8, marginBottom: '8px' }}>The Merchant's Books</div>
+                        <h1 style={{ fontSize: '1.75rem', fontWeight: 'bold', fontFamily: "'Cormorant Garamond', serif" }}>Reflection</h1>
+                        <p style={{ opacity: 0.9, marginTop: '8px' }}>Bringing it all together</p>
+                    </header>
+
+                    {phase === 'summary' && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                            {/* The Complete Cycle */}
+                            <section style={{ background: 'white', border: `1px solid ${colors.earthLight}`, borderRadius: '12px', padding: '24px', marginBottom: '24px' }}>
+                                <h2 style={{ color: colors.primary, fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '16px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                    The Accounting Cycle
+                                </h2>
+                                <p style={{ color: colors.textDark, lineHeight: 1.7, marginBottom: '16px' }}>
+                                    You've now seen how a complete accounting system works. Every piece exists for a reason:
+                                </p>
+
+                                <div style={{ display: 'grid', gap: '12px', marginBottom: '16px' }}>
+                                    {[
+                                        { step: '1', title: 'Journal', purpose: 'Chronological proof that every transaction was recorded' },
+                                        { step: '2', title: 'Ledger', purpose: 'Organized by account for fast answers' },
+                                        { step: '3', title: 'Trial Balance', purpose: 'Verification that debits equal credits' },
+                                        { step: '4', title: 'Adjustments', purpose: 'Capture non-cash events like depreciation' },
+                                        { step: '5', title: 'Closing', purpose: 'Consolidate to profit, reset for next period' },
+                                    ].map((item, idx) => (
+                                        <div key={idx} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                                            <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: colors.accent, color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.9rem', flexShrink: 0 }}>
+                                                {item.step}
+                                            </div>
+                                            <div>
+                                                <span style={{ fontWeight: 'bold', color: colors.textDark }}>{item.title}:</span>
+                                                <span style={{ color: colors.textMuted, marginLeft: '4px' }}>{item.purpose}</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+
+                            {/* The Fundamental Principle */}
+                            <section style={{ background: colors.primary, color: 'white', borderRadius: '12px', padding: '24px', marginBottom: '24px' }}>
+                                <h2 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '16px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                    The Fundamental Principle
+                                </h2>
+                                <p style={{ lineHeight: 1.7, marginBottom: '16px', fontSize: '1.1rem' }}>
+                                    Every transaction has <strong>two sides</strong>.
+                                </p>
+                                <p style={{ lineHeight: 1.7, marginBottom: '16px' }}>
+                                    When something goes in, something must come out. When you gain an asset, you either give up another asset, incur a liability, or create profit. This discipline—recording both sides of every flow—creates a <strong>self-checking system</strong>.
+                                </p>
+                                <p style={{ lineHeight: 1.7 }}>
+                                    If debits don't equal credits, you know something is wrong. The system doesn't just record—it <strong>verifies</strong>.
+                                </p>
+                            </section>
+
+                            {/* Why This System Persists */}
+                            <section style={{ background: 'white', border: `1px solid ${colors.earthLight}`, borderRadius: '12px', padding: '24px', marginBottom: '24px' }}>
+                                <h2 style={{ color: colors.primary, fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '16px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                    Why This System Still Exists
+                                </h2>
+                                <p style={{ color: colors.textDark, lineHeight: 1.7, marginBottom: '16px' }}>
+                                    We have computers now. Why do modern accountants still use journals, ledgers, trial balances, and closing entries?
+                                </p>
+                                <p style={{ color: colors.textDark, lineHeight: 1.7, marginBottom: '16px' }}>
+                                    Because <strong>the logic is timeless</strong>. The medium changed (ink to digital), but the structure remains because it's fundamentally sound:
+                                </p>
+                                <ul style={{ marginLeft: '20px', color: colors.textDark, lineHeight: 1.8 }}>
+                                    <li>The journal creates an <strong>audit trail</strong></li>
+                                    <li>The ledger enables <strong>fast queries</strong></li>
+                                    <li>The trial balance catches <strong>recording errors</strong></li>
+                                    <li>Adjustments ensure <strong>accrual accuracy</strong></li>
+                                    <li>Closing enables <strong>periodic reporting</strong></li>
+                                </ul>
+                            </section>
+
+                            {/* Deep Dive Link */}
+                            <a href="./deep-dives/trial-balance-to-statements.html" style={{
+                                display: 'block', padding: '20px', border: `2px solid ${colors.deepDiveBorder}`,
+                                borderRadius: '12px', background: colors.deepDiveLight, textDecoration: 'none', marginBottom: '24px'
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                                    <div style={{ color: colors.deepDive }}><LayersIcon /></div>
+                                    <span style={{ fontWeight: 'bold', color: colors.deepDive, fontSize: '1.05rem' }}>Deep Dive: From Trial Balance to Financial Statements</span>
+                                </div>
+                                <p style={{ color: colors.textMuted, fontSize: '0.95rem', margin: 0 }}>
+                                    See how the trial balance becomes the balance sheet and income statement that stakeholders use to evaluate a business.
+                                </p>
+                            </a>
+
+                            <button onClick={() => goToPhase('synthesis')} style={{ width: '100%', padding: '16px', background: colors.primary, color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                Test Your Understanding <ChevronRight />
+                            </button>
+                        </div>
+                    )}
+
+                    {phase === 'synthesis' && (
+                        <div style={{ animation: 'fadeIn 0.4s ease-out' }}>
+                            <section style={{ background: colors.parchment, padding: '24px', borderRadius: '8px', marginBottom: '24px', border: `2px solid ${colors.parchmentDark}` }}>
+                                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', lineHeight: 1.8, color: colors.inkBrown }}>
+                                    A final test: trace through a simple scenario to verify you understand how the pieces fit together.
+                                </p>
+                            </section>
+
+                            <div style={{ background: 'white', border: `1px solid ${colors.earthLight}`, borderRadius: '12px', padding: '24px', marginBottom: '24px' }}>
+                                <h3 style={{ color: colors.primary, fontWeight: 'bold', marginBottom: '16px' }}>Mini Case: A Single Voyage</h3>
+                                <p style={{ color: colors.textDark, lineHeight: 1.7, marginBottom: '16px' }}>
+                                    Imagine a merchant's year consists of just three transactions:
+                                </p>
+                                <ol style={{ marginLeft: '20px', color: colors.textDark, lineHeight: 1.8, marginBottom: '16px' }}>
+                                    <li><strong>Jan 1:</strong> Owner invests 1,000 ducats (Capital)</li>
+                                    <li><strong>Mar 15:</strong> Buy goods for 400 ducats cash</li>
+                                    <li><strong>Oct 1:</strong> Sell all goods for 700 ducats cash</li>
+                                </ol>
+
+                                <div style={{ background: colors.sand, padding: '16px', borderRadius: '8px', marginBottom: '16px' }}>
+                                    <p style={{ fontWeight: 'bold', color: colors.textDark, marginBottom: '8px' }}>Question: After closing, what is the profit?</p>
+                                    <p style={{ color: colors.textMuted, fontSize: '0.95rem' }}>
+                                        (Revenue was 700. The cost of goods sold was 400.)
+                                    </p>
+                                </div>
+
+                                <div style={{ background: colors.successBg, border: `2px solid ${colors.success}`, borderRadius: '8px', padding: '16px' }}>
+                                    <p style={{ fontWeight: 'bold', color: colors.success, marginBottom: '8px' }}>Answer: 300 ducats</p>
+                                    <p style={{ color: colors.textDark, lineHeight: 1.6 }}>
+                                        Revenue (700) minus Cost of Goods Sold (400) = 300 profit. After closing, Sales and Expenses go to zero, and Profit shows 300.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div style={{ background: 'white', border: `1px solid ${colors.earthLight}`, borderRadius: '12px', padding: '24px', marginBottom: '24px' }}>
+                                <h3 style={{ color: colors.primary, fontWeight: 'bold', marginBottom: '16px' }}>Final Balances</h3>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                                    <div>
+                                        <p style={{ fontWeight: 'bold', color: colors.textDark, marginBottom: '8px' }}>Permanent Accounts:</p>
+                                        <ul style={{ listStyle: 'none', color: colors.textDark, lineHeight: 1.6 }}>
+                                            <li>Cash: <strong>1,300</strong> (1000 + 700 - 400)</li>
+                                            <li>Capital: <strong>1,000</strong></li>
+                                            <li>Profit: <strong>300</strong></li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <p style={{ fontWeight: 'bold', color: colors.textDark, marginBottom: '8px' }}>Temporary Accounts:</p>
+                                        <ul style={{ listStyle: 'none', color: colors.textDark, lineHeight: 1.6 }}>
+                                            <li>Sales: <strong>0</strong> (closed)</li>
+                                            <li>Cost of Goods Sold: <strong>0</strong> (closed)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <p style={{ marginTop: '16px', color: colors.textMuted, fontSize: '0.9rem' }}>
+                                    Verify: Assets (1,300) = Liabilities (0) + Capital (1,000) + Profit (300). It balances!
+                                </p>
+                            </div>
+
+                            {!synthesisDone ? (
+                                <button onClick={handleSynthesisComplete} style={{ width: '100%', padding: '16px', background: colors.primary, color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                    I understand the complete cycle <ChevronRight />
+                                </button>
+                            ) : (
+                                <div style={{ textAlign: 'center', animation: 'fadeIn 0.4s ease-out' }}>
+                                    <div style={{ fontSize: '3rem', marginBottom: '16px' }}>✓</div>
+                                    <h2 style={{ fontSize: '1.3rem', fontWeight: 'bold', color: colors.primary, marginBottom: '12px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                        Reflection Complete
+                                    </h2>
+                                    <p style={{ color: colors.textMuted, marginBottom: '24px' }}>
+                                        You've mastered the accounting cycle from Renaissance Venice.
+                                    </p>
+                                    <a href="./departure.html" style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', padding: '16px 32px', background: colors.primary, color: 'white', textDecoration: 'none', borderRadius: '8px', fontWeight: 'bold', fontSize: '1.05rem' }}>
+                                        Continue to Departure <ChevronRight />
+                                    </a>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    <div style={{ textAlign: 'center', marginTop: '32px' }}>
+                        <a href="../../index.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '0.95rem', fontWeight: '500' }}>← Return to Time Machine</a>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Reflection />);
+    </script>
+</body>
+</html>

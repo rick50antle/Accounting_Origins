@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reflection | The Nature of Money</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
+            color: #2c2416;
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+        .narrative-font { font-family: 'Cormorant Garamond', serif; }
+        a { color: #00356b; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        function Reflection() {
+            return (
+                <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%)' }}>
+                    <nav style={{
+                        background: 'linear-gradient(135deg, #00356b 0%, #1a4a7a 100%)',
+                        color: 'white',
+                        padding: '16px 24px',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                    }}>
+                        <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>Reflection: The Nature of Money</h1>
+                            <a href="../../index.html" style={{ color: 'white', fontSize: '0.875rem', opacity: 0.9 }}>Return to Time Machine</a>
+                        </div>
+                    </nav>
+
+                    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '32px 24px' }}>
+                        {/* Key Insights */}
+                        <section style={{ marginBottom: '48px' }}>
+                            <h2 className="narrative-font" style={{ fontSize: '2rem', color: '#00356b', marginBottom: '24px', fontWeight: '600' }}>Key Insights</h2>
+
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: '1px solid #d4c4a8', marginBottom: '16px' }}>
+                                <h3 style={{ color: '#00356b', marginBottom: '12px', fontWeight: '600', fontSize: '1.1rem' }}>1. Money Carries Information</h3>
+                                <p style={{ marginBottom: '0', color: '#5c4d3d', lineHeight: 1.8 }}>Money's evolution isn't about finding better materials—it's about encoding value more reliably, making it transferable, and ensuring acceptance. From barley to digital, each improvement reduces friction: how easily can value flow across time and space?</p>
+                            </div>
+
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: '1px solid #d4c4a8', marginBottom: '16px' }}>
+                                <h3 style={{ color: '#00356b', marginBottom: '12px', fontWeight: '600', fontSize: '1.1rem' }}>2. Properties Aren't Arbitrary</h3>
+                                <p style={{ marginBottom: '0', color: '#5c4d3d', lineHeight: 1.8 }}>Durability, portability, divisibility, fungibility—these properties solve specific information problems. They're not aesthetic choices. They're engineering requirements. Metals beat barley because they have better properties.</p>
+                            </div>
+
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: '1px solid #d4c4a8', marginBottom: '16px' }}>
+                                <h3 style={{ color: '#00356b', marginBottom: '12px', fontWeight: '600', fontSize: '1.1rem' }}>3. Substance Becomes Irrelevant</h3>
+                                <p style={{ marginBottom: '0', color: '#5c4d3d', lineHeight: 1.8 }}>As money evolved, the physical substance mattered less and less. Paper backed by gold, then fiat backed by law, then digital backed only by trust. Eventually, trust can replace substance entirely.</p>
+                            </div>
+
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: '1px solid #d4c4a8' }}>
+                                <h3 style={{ color: '#00356b', marginBottom: '12px', fontWeight: '600', fontSize: '1.1rem' }}>4. Accounting is Money's Twin</h3>
+                                <p style={{ marginBottom: '0', color: '#5c4d3d', lineHeight: 1.8 }}>Money answers "how do we transmit value?" Accounting answers "how do we verify the value is real?" They evolved together because they're two sides of the same information technology.</p>
+                            </div>
+                        </section>
+
+                        {/* Synthesis */}
+                        <section style={{ marginBottom: '48px' }}>
+                            <h2 className="narrative-font" style={{ fontSize: '2rem', color: '#00356b', marginBottom: '24px', fontWeight: '600' }}>Why This Matters</h2>
+
+                            <div style={{ background: '#f5f1e8', padding: '24px', borderRadius: '8px', border: '2px solid #c9a227' }}>
+                                <p style={{ marginBottom: '16px', lineHeight: 1.8 }}>Understanding money this way changes how you see modern finance. Cryptocurrencies aren't competitors to money—they're the next chapter in the same story, satisfying the same three requirements (information, transferability, acceptance) through new mechanisms. Digital banking isn't the future of money—it's a continuation of money's evolution.</p>
+
+                                <p style={{ marginBottom: '16px', lineHeight: 1.8 }}>And accounting follows the same pattern. Every improvement (double-entry, standardized charts of accounts, automated reconciliation) reduces friction, increases trust, and makes information flow faster.</p>
+
+                                <p style={{ marginBottom: '0', lineHeight: 1.8 }}>The institutions that understood this—that money and accounting are both information technologies requiring constant evolution—are the ones that thrived.</p>
+                            </div>
+                        </section>
+
+                        {/* Reflection Questions */}
+                        <section style={{ marginBottom: '48px' }}>
+                            <h2 className="narrative-font" style={{ fontSize: '2rem', color: '#00356b', marginBottom: '24px', fontWeight: '600' }}>Reflection Questions</h2>
+
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: '1px solid #d4c4a8', marginBottom: '16px' }}>
+                                <p style={{ color: '#00356b', fontWeight: '600', marginBottom: '8px' }}>• What problem does money solve that barley couldn't?</p>
+                                <p style={{ color: '#5c4d3d', marginBottom: '0', fontSize: '0.95rem' }}>Money solves the information problem: how do you communicate value reliably? Barley couldn't because its supply was unpredictable, making the measure itself unstable.</p>
+                            </div>
+
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: '1px solid #d4c4a8', marginBottom: '16px' }}>
+                                <p style={{ color: '#00356b', fontWeight: '600', marginBottom: '8px' }}>• Why did metals replace barley across independent civilizations?</p>
+                                <p style={{ color: '#5c4d3d', marginBottom: '0', fontSize: '0.95rem' }}>Not because of taste or tradition, but because metals have the right properties. Stable supply, durability, divisibility, fungibility. This is engineering, not culture.</p>
+                            </div>
+
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: '1px solid #d4c4a8', marginBottom: '16px' }}>
+                                <p style={{ color: '#00356b', fontWeight: '600', marginBottom: '8px' }}>• How does cryptocurrency represent the final abstraction of money?</p>
+                                <p style={{ color: '#5c4d3d', marginBottom: '0', fontSize: '0.95rem' }}>Cryptocurrency removes the last tie to substance and even institutional trust. The ledger itself—maintained by mathematics, not authority—becomes the money. Information has become the thing itself.</p>
+                            </div>
+
+                            <div style={{ background: 'white', padding: '24px', borderRadius: '8px', border: '1px solid #d4c4a8' }}>
+                                <p style={{ color: '#00356b', fontWeight: '600', marginBottom: '8px' }}>• What would happen if accounting suddenly became impossible?</p>
+                                <p style={{ color: '#5c4d3d', marginBottom: '0', fontSize: '0.95rem' }}>Commerce would collapse. Money loses value if you can't verify it's legitimate. Trust requires verification. The two technologies are interdependent.</p>
+                            </div>
+                        </section>
+
+                        {/* Navigation */}
+                        <section style={{ textAlign: 'center', paddingTop: '24px', borderTop: '1px solid #d4c4a8' }}>
+                            <a href="departure.html" style={{
+                                display: 'inline-block',
+                                background: 'linear-gradient(135deg, #00356b 0%, #1a4a7a 100%)',
+                                color: 'white',
+                                padding: '12px 24px',
+                                borderRadius: '8px',
+                                fontWeight: '500',
+                                marginRight: '12px',
+                                textDecoration: 'none'
+                            }}>
+                                Departure & Related Moments →
+                            </a>
+                            <a href="arrival.html" style={{
+                                display: 'inline-block',
+                                background: 'white',
+                                color: '#00356b',
+                                padding: '12px 24px',
+                                borderRadius: '8px',
+                                fontWeight: '500',
+                                border: '2px solid #00356b',
+                                textDecoration: 'none'
+                            }}>
+                                Back to Start
+                            </a>
+                        </section>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<Reflection />);
+    </script>
+</body>
+</html>

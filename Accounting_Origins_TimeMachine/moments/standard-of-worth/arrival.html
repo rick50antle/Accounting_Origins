@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arrival: A Standard of Worth | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #00356b;
+            --primary-light: #1a4a7a;
+            --sand: #f5f1e8;
+            --sand-light: #faf8f3;
+            --earth: #8b7355;
+            --earth-light: #d4c4a8;
+            --earth-dark: #5c4d3d;
+            --accent: #c9a227;
+            --accent-warm: #d4a84b;
+            --text-dark: #2c2416;
+            --text-muted: #6b5d4d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+            color: var(--text-dark);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        #root {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px;
+            flex: 1;
+        }
+
+        .nav-bar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .nav-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 16px;
+            font-size: 0.875rem;
+            opacity: 0.9;
+            transition: opacity 0.2s;
+        }
+
+        .nav-links a:hover {
+            opacity: 1;
+        }
+
+        .section {
+            margin-bottom: 48px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.75rem;
+            color: var(--primary);
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .accounting-connection {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .accounting-connection p {
+            margin-bottom: 12px;
+        }
+
+        .accounting-connection strong {
+            font-weight: 600;
+        }
+
+        .historical-note {
+            background: var(--sand);
+            border-left: 4px solid var(--accent);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .historical-note p {
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        .experience-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .experience-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: white;
+            border: 2px solid var(--earth-light);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .experience-item:hover {
+            border-color: var(--accent);
+            background: var(--sand-light);
+        }
+
+        .experience-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: 600;
+            flex-shrink: 0;
+            font-size: 1.1rem;
+        }
+
+        .experience-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .experience-title {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .experience-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .experience-note {
+            margin-top: 16px;
+            padding: 12px;
+            background: var(--sand-light);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .narrative-block {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            border: 1px solid var(--earth-light);
+            margin-bottom: 16px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.15rem;
+            line-height: 1.8;
+        }
+
+        .narrative-block p {
+            margin-bottom: 16px;
+        }
+
+        .narrative-block p:last-child {
+            margin-bottom: 0;
+        }
+
+        .narrative-block em {
+            font-style: italic;
+        }
+
+        .begin-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,53,107,0.2);
+        }
+
+        .begin-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,53,107,0.3);
+        }
+
+        .glossary-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .glossary-modal {
+            background: white;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .glossary-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .glossary-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.35rem;
+            font-weight: 600;
+        }
+
+        .glossary-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            opacity: 0.8;
+        }
+
+        .glossary-close:hover {
+            opacity: 1;
+        }
+
+        .glossary-content {
+            padding: 24px;
+        }
+
+        .glossary-term {
+            margin-bottom: 20px;
+        }
+
+        .glossary-term:last-child {
+            margin-bottom: 0;
+        }
+
+        .glossary-term-name {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .glossary-term-def {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .footer {
+            margin-top: auto;
+            padding: 24px;
+            text-align: center;
+            border-top: 1px solid var(--earth-light);
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 16px;
+            }
+            .experience-item {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .experience-number {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const colors = {
+            primary: '#00356b',
+            primaryLight: '#1a4a7a',
+            sand: '#f5f1e8',
+            sandLight: '#faf8f3',
+            earth: '#8b7355',
+            earthLight: '#d4c4a8',
+            earthDark: '#5c4d3d',
+            accent: '#c9a227',
+            accentWarm: '#d4a84b',
+            textDark: '#2c2416',
+            textMuted: '#6b5d4d',
+        };
+
+        const glossaryTerms = [
+            {
+                term: 'Numeraire',
+                definition: 'A commodity used as a standard for comparing value. Barley is an unstable numeraire because its supply fluctuates; silver is more stable.'
+            },
+            {
+                term: 'Fungible',
+                definition: 'Identical and interchangeable. One silver coin of equal weight is indistinguishable from another—unlike bolts of linen, which vary in quality.'
+            },
+            {
+                term: 'Medium of Exchange',
+                definition: 'Anything widely accepted in trade. Both barley and silver can serve this role, but with different transaction costs and risks.'
+            },
+            {
+                term: 'Unit of Account',
+                definition: 'The standard in which prices and records are expressed. If everything is priced in silver coins, silver is the unit of account.'
+            },
+            {
+                term: 'Store of Value',
+                definition: 'The ability to preserve purchasing power over time. Silver stores value better than barley because it doesn\'t spoil or fluctuate with harvests.'
+            },
+            {
+                term: 'Coinage',
+                definition: 'Standardized metal units stamped by an authority to certify weight and purity. Reduces the verification burden compared to raw bullion.'
+            },
+            {
+                term: 'Information Asymmetry',
+                definition: 'When one party to a transaction knows something the other doesn\'t. Coins reduce information asymmetry by certifying quality in advance.'
+            },
+        ];
+
+        const experiences = [
+            {
+                number: 1,
+                title: 'The Barley Problem',
+                subtitle: 'When quantities don\'t capture worth',
+                time: '12–15 min'
+            },
+            {
+                number: 2,
+                title: 'Properties of Good Money',
+                subtitle: 'Why silver works better than barley',
+                time: '10–12 min'
+            },
+            {
+                number: 3,
+                title: 'The Shift to Coined Money',
+                subtitle: 'How the state\'s stamp changes everything',
+                time: '12–15 min'
+            },
+            {
+                number: 4,
+                title: 'From Exchange to Accounting',
+                subtitle: 'Recording transactions in silver units',
+                time: '12–15 min'
+            },
+            {
+                number: 5,
+                title: 'Why Accounting Depends on Money',
+                subtitle: 'The common denominator that makes records possible',
+                time: '10–12 min'
+            }
+        ];
+
+        function ArrivalPage() {
+            const [showGlossary, setShowGlossary] = useState(false);
+            const [section, setSection] = useState(0);
+
+            const sections = [
+                'accounting-connection',
+                'experiences',
+                'historical-note',
+                'narrative-1',
+                'narrative-2',
+                'ready'
+            ];
+
+            const handleContinue = () => {
+                if (section < sections.length - 1) {
+                    setSection(section + 1);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            };
+
+            const handleBack = () => {
+                if (section > 0) {
+                    setSection(section - 1);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            };
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                    {/* Navigation */}
+                    <nav className="nav-bar">
+                        <div className="nav-title">The Accounting Time Machine</div>
+                        <div className="nav-links">
+                            <a href="#" onClick={(e) => { e.preventDefault(); setShowGlossary(true); }}>Glossary</a>
+                            <a href="../../index.html">Return to Time Machine</a>
+                        </div>
+                    </nav>
+
+                    {/* Main Content */}
+                    <div className="container">
+                        {/* Era Badge */}
+                        <div style={{
+                            textAlign: 'center',
+                            marginBottom: '24px',
+                            paddingTop: '24px'
+                        }}>
+                            <span style={{
+                                display: 'inline-block',
+                                background: colors.accent,
+                                color: 'white',
+                                padding: '8px 20px',
+                                borderRadius: '20px',
+                                fontSize: '0.9rem',
+                                fontWeight: '600',
+                                letterSpacing: '0.05em'
+                            }}>
+                                ~550 BCE • The Invention of Money
+                            </span>
+                        </div>
+
+                        {/* Title */}
+                        <header style={{ textAlign: 'center', marginBottom: '40px' }}>
+                            <h1 style={{
+                                fontFamily: "'Cormorant Garamond', serif",
+                                fontSize: 'clamp(2rem, 5vw, 2.75rem)',
+                                fontWeight: '600',
+                                color: colors.primary,
+                                marginBottom: '12px'
+                            }}>
+                                A Standard of Worth
+                            </h1>
+                            <p style={{
+                                fontFamily: "'Cormorant Garamond', serif",
+                                fontSize: '1.25rem',
+                                color: colors.textMuted,
+                                fontStyle: 'italic'
+                            }}>
+                                Sardis, Capital of Lydia
+                            </p>
+                        </header>
+
+                        {/* Section: Accounting Connection */}
+                        {section >= 0 && (
+                            <section className="section" style={{ display: section === 0 ? 'block' : 'block' }}>
+                                <div className="accounting-connection">
+                                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
+                                        <div style={{
+                                            background: 'rgba(255,255,255,0.15)',
+                                            borderRadius: '50%',
+                                            padding: '12px',
+                                            flexShrink: 0
+                                        }}>
+                                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                                                <path d="M2 17l10 5 10-5"/>
+                                                <path d="M2 12l10 5 10-5"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h2 style={{
+                                                fontFamily: "'Cormorant Garamond', serif",
+                                                fontSize: '1.35rem',
+                                                fontWeight: '600',
+                                                marginBottom: '12px'
+                                            }}>
+                                                Why This Matters for Accounting
+                                            </h2>
+                                            <p>
+                                                <strong>Financial statements express everything in money.</strong> Assets, liabilities, revenues, expenses—all recorded in a single monetary unit. This seems so obvious that we rarely ask <em>why</em>.
+                                            </p>
+                                            <p style={{ marginBottom: 0 }}>
+                                                But money isn't just convenient for exchange. Money solves an <strong>information problem</strong>: it provides a common standard that lets us compare unlike things, aggregate diverse assets, and track value across time. Without it, accounting as we know it couldn't exist.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Section: Experiences */}
+                        {section >= 1 && (
+                            <section className="section">
+                                <h2 className="section-title">What You'll Experience</h2>
+                                <div className="experience-list">
+                                    {experiences.map((exp) => (
+                                        <div key={exp.number} className="experience-item">
+                                            <div className="experience-number">{exp.number}</div>
+                                            <div className="experience-details">
+                                                <div className="experience-title">{exp.title}</div>
+                                                <div className="experience-subtitle">{exp.subtitle} • {exp.time}</div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="experience-note">
+                                    Total time: approximately 55–70 minutes. You can pause and return at any point.
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Section: Historical Note */}
+                        {section >= 2 && (
+                            <section className="section">
+                                <h2 className="section-title">A Note on History</h2>
+                                <div className="historical-note">
+                                    <p><strong>What's documented:</strong></p>
+                                    <p>
+                                        King Croesus of Lydia (ruled ca. 560–546 BCE) is credited with minting the first standardized gold and silver coins around 550 BCE. Sardis was indeed a major trade hub at the crossroads of Greek and Persian commerce. Over 500 coins from this period have been found, and ancient sources (particularly Herodotus) describe Croesus as fabulously wealthy.
+                                    </p>
+                                    <p><strong>What's imagined:</strong></p>
+                                    <p style={{ marginBottom: 0 }}>
+                                        The specific merchant household, the apprentice scribe, and their conversations are invented. We have no written records of traders' daily thoughts from this period. The "problem discovery" sequence is pedagogically designed to help you experience the frictions that money solved.
+                                    </p>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Section: Narrative Part 1 */}
+                        {section >= 3 && (
+                            <section className="section">
+                                <h2 className="section-title">Your Story Begins</h2>
+                                <div className="narrative-block">
+                                    <p>
+                                        The morning sun rises over Sardis, casting long shadows across the marketplace. You are a young apprentice in the household of <strong>Lyra</strong>, one of the most successful merchants in the city. Her trading network stretches from the Greek colonies on the Aegean coast to the Persian caravans arriving from the east.
+                                    </p>
+                                    <p>
+                                        Your job is to keep records. Every transaction—barley traded for wool, linen exchanged for olive oil, silver given for copper—passes through your tablets. You record quantities with care: 100 baskets of barley received, 30 bolts of linen stored, 50 jars of oil sent to the coast.
+                                    </p>
+                                    <p>
+                                        The quantities are precise. But Lyra has a question that troubles you.
+                                    </p>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Section: Narrative Part 2 */}
+                        {section >= 4 && (
+                            <section className="section">
+                                <div className="narrative-block">
+                                    <p>
+                                        <em>"Tell me,"</em> she says one evening, reviewing your tablets, <em>"are we wealthier now than we were last year?"</em>
+                                    </p>
+                                    <p>
+                                        You consult your records. Last year: 120 baskets of barley, 20 bolts of linen. This year: 100 baskets of barley, 30 bolts of linen. More linen, less barley. But is that better or worse?
+                                    </p>
+                                    <p>
+                                        <em>"The barley was worth more last year,"</em> you venture. <em>"After the drought, traders were paying three bolts of linen for every ten baskets."</em>
+                                    </p>
+                                    <p>
+                                        <em>"And this year?"</em>
+                                    </p>
+                                    <p>
+                                        <em>"After the good harvest... perhaps one bolt for every twenty baskets."</em>
+                                    </p>
+                                    <p>
+                                        Lyra nods slowly. <em>"So our barley commands less. But we have more linen. How do you compare them? How do you tell me if we're richer or poorer?"</em>
+                                    </p>
+                                    <p>
+                                        You stare at your tablets. The quantities are perfect. But they don't answer her question.
+                                    </p>
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Section: Ready */}
+                        {section >= 5 && (
+                            <section className="section" style={{ textAlign: 'center', paddingTop: '20px' }}>
+                                <h2 className="section-title">Ready to Begin?</h2>
+                                <p style={{
+                                    color: colors.textMuted,
+                                    marginBottom: '24px',
+                                    maxWidth: '500px',
+                                    margin: '0 auto 24px'
+                                }}>
+                                    In the experiences ahead, you'll discover why quantities alone can't capture worth—and how money provides the common standard that makes accounting possible.
+                                </p>
+                                <a href="experience-1.html" className="begin-button">
+                                    Begin Experience 1
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                </a>
+                            </section>
+                        )}
+
+                        {/* Navigation Buttons */}
+                        <div style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            marginTop: '32px',
+                            paddingTop: '24px',
+                            borderTop: `1px solid ${colors.earthLight}`
+                        }}>
+                            <button
+                                onClick={handleBack}
+                                disabled={section === 0}
+                                style={{
+                                    padding: '12px 24px',
+                                    borderRadius: '8px',
+                                    border: `2px solid ${colors.earthLight}`,
+                                    background: 'white',
+                                    color: section === 0 ? colors.earthLight : colors.textDark,
+                                    fontSize: '0.95rem',
+                                    fontWeight: '500',
+                                    cursor: section === 0 ? 'default' : 'pointer',
+                                    opacity: section === 0 ? 0.5 : 1,
+                                    transition: 'all 0.2s'
+                                }}
+                            >
+                                ← Previous
+                            </button>
+                            {section < sections.length - 1 ? (
+                                <button
+                                    onClick={handleContinue}
+                                    style={{
+                                        padding: '12px 24px',
+                                        borderRadius: '8px',
+                                        border: 'none',
+                                        background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                                        color: 'white',
+                                        fontSize: '0.95rem',
+                                        fontWeight: '500',
+                                        cursor: 'pointer',
+                                        transition: 'all 0.2s'
+                                    }}
+                                >
+                                    Continue →
+                                </button>
+                            ) : (
+                                <a
+                                    href="experience-1.html"
+                                    style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        padding: '12px 24px',
+                                        borderRadius: '8px',
+                                        border: 'none',
+                                        background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`,
+                                        color: 'white',
+                                        fontSize: '0.95rem',
+                                        fontWeight: '500',
+                                        textDecoration: 'none',
+                                        cursor: 'pointer',
+                                        transition: 'all 0.2s'
+                                    }}
+                                >
+                                    Begin Experience 1 →
+                                </a>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Footer */}
+                    <footer className="footer">
+                        <a href="../../index.html">← Return to Time Machine</a>
+                    </footer>
+
+                    {/* Glossary Modal */}
+                    {showGlossary && (
+                        <div className="glossary-overlay" onClick={() => setShowGlossary(false)}>
+                            <div className="glossary-modal" onClick={(e) => e.stopPropagation()}>
+                                <div className="glossary-header">
+                                    <span className="glossary-title">Glossary</span>
+                                    <button className="glossary-close" onClick={() => setShowGlossary(false)}>×</button>
+                                </div>
+                                <div className="glossary-content">
+                                    {glossaryTerms.map((item, i) => (
+                                        <div key={i} className="glossary-term">
+                                            <div className="glossary-term-name">{item.term}</div>
+                                            <div className="glossary-term-def">{item.definition}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<ArrivalPage />);
+    </script>
+</body>
+</html>

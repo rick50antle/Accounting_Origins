@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience 1: Tablets That See the Future | Promises and Payments | The Accounting Time Machine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', sans-serif; background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%); min-height: 100vh; }
+        input:focus, textarea:focus, button:focus { outline: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes amountDrop { from { opacity: 0; transform: translateY(-12px) scale(0.8); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .amount-drop { animation: amountDrop 0.35s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+/**
+ * Experience 1: Tablets That See the Future — DESKTOP VERSION
+ * Promises and Payments — The Accounting Time Machine
+ *
+ * Learning goal: Understanding that the existing tablet system only tracks
+ * physical flows (the past), and that promises—future obligations—require a
+ * new kind of tablet. Building receivables and payables tablets using the
+ * same two-column logic.
+ */
+
+const { useState } = React;
+
+const colors = {
+    primary: '#00356b', primaryLight: '#1a4a7a',
+    sand: '#f5f1e8', sandLight: '#faf8f3',
+    earth: '#8b7355', earthLight: '#d4c4a8', earthDark: '#5c4d3d',
+    accent: '#c9a227', accentWarm: '#d4a84b',
+    textDark: '#2c2416', textMuted: '#6b5d4d',
+    clay: '#c4a574', clayLight: '#e8dcc8', clayDark: '#a08050',
+    success: '#22c55e', successBg: '#f0fdf4',
+    warning: '#f59e0b', warningBg: '#fffbeb',
+    error: '#dc2626', errorBg: '#fef2f2',
+    received: '#0369a1', receivedBg: '#e0f2fe',
+    distributed: '#9a3412', distributedBg: '#fff7ed',
+};
+
+// ─── Sound Functions ────────────────────────────────────────
+const createAudioContext = () => new (window.AudioContext || window.webkitAudioContext)();
+const playSuccessTone = () => { try { const ctx = createAudioContext(); [523.25,659.25,783.99].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.1; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.15); o.start(t);o.stop(t+0.25); }); setTimeout(()=>ctx.close(),600); } catch(e){} };
+const playSoftNope = () => { try { const ctx = createAudioContext(); [400,300].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.12; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.12); o.start(t);o.stop(t+0.17); }); setTimeout(()=>ctx.close(),400); } catch(e){} };
+const playBuzzer = () => { try { const ctx = createAudioContext(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=150;o.type='sawtooth'; const t=ctx.currentTime; g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.01,t+0.3); o.start(t);o.stop(t+0.35); setTimeout(()=>ctx.close(),400); } catch(e){} };
+const playContinueClick = () => { try { const ctx = createAudioContext(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=600;o.type='sine'; const t=ctx.currentTime; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.01);g.gain.exponentialRampToValueAtTime(0.01,t+0.08); o.start(t);o.stop(t+0.1); setTimeout(()=>ctx.close(),150); } catch(e){} };
+const playRabbitHoleSound = () => { try { const ctx = createAudioContext(); [392,494,588].forEach((f,i) => { const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f;o.type='sine'; const t=ctx.currentTime+i*0.08; g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.01,t+0.2); o.start(t);o.stop(t+0.3); }); setTimeout(()=>ctx.close(),500); } catch(e){} };
+
+// ─── SVG Icons ──────────────────────────────────────────────
+const ChevronRight = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 5l7 7-7 7"/></svg>);
+const BookIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>);
+const RestartIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>);
+const VolumeIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>);
+const VolumeOffIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>);
+const CheckCircleIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>);
+const RabbitIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2 1 2 1"/><path d="M10 3c-.5 2.5-2.5 4-2.5 6 0 1.5 1.5 2 2.5 2s2.5-.5 2.5-2c0-2-2-3.5-2.5-6z"/><path d="M14 3c.5 2.5 2.5 4 2.5 6 0 1.5-1.5 2-2.5 2"/></svg>);
+
+// ─── Glossary ───────────────────────────────────────────────
+const GLOSSARY_ITEMS = [
+    { term: 'Promise', def: 'A commitment to a future flow — either to deliver something (receivable) or to pay something (payable).' },
+    { term: 'Receivable', def: 'A future inflow owed to you — something others have promised to deliver.' },
+    { term: 'Payable', def: 'A future outflow you owe — something you have promised to deliver or pay.' },
+    { term: 'Fulfillment', def: 'When a promise is kept — the promised flow actually happens.' },
+    { term: 'Outstanding', def: 'A promise not yet fulfilled — still owed.' },
+    { term: 'Measures', def: 'A standard unit of grain volume used in Babylonian accounting.' },
+];
+
+// ─── Rabbit Holes ───────────────────────────────────────────
+const RABBIT_HOLES = {
+    promisesInClay: {
+        id: 'promisesInClay',
+        title: 'Promises in Clay',
+        content: [
+            'Babylonian promissory tablets are among the most common archaeological finds from ancient Mesopotamia. Thousands survive in museums worldwide.',
+            'A typical loan contract specified the amount borrowed, the interest rate, the repayment date, and the names of witnesses. Both parties sealed the tablet as agreement.',
+            'The Code of Hammurabi (circa 1754 BCE) includes laws about defaulting on debts. Some loans specified repayment in grain at harvest — the interest rate embedded the risk of crop failure.',
+            'These tablets were sometimes kept in sealed clay envelopes. The contract text was repeated on the outside of the envelope, so the inner tablet served as tamper-proof evidence if the outer text was disputed.',
+        ],
+    },
+};
+
+// ─── Desktop Styles ─────────────────────────────────────────
+const s = {
+    container: { minHeight: '100vh', background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)` },
+    main: { padding: '32px 40px', maxWidth: '1100px', margin: '0 auto' },
+    card: { background: 'white', borderRadius: '14px', padding: '28px', marginBottom: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' },
+    narrativeBlock: { padding: '24px 32px', borderRadius: '14px', borderLeft: `5px solid ${colors.accent}`, background: colors.sand, marginBottom: '24px', fontFamily: "'Cormorant Garamond', serif", fontSize: '20px', lineHeight: 1.75, color: colors.textDark, fontStyle: 'italic', maxWidth: '900px' },
+    btn: { padding: '14px 28px', borderRadius: '12px', border: 'none', fontWeight: 600, fontSize: '16px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.2s' },
+    primaryBtn: { background: colors.primary, color: 'white' },
+    hintBox: { padding: '16px 20px', borderRadius: '10px', background: colors.warningBg, marginTop: '12px', fontSize: '15px', color: '#92400e', maxWidth: '700px' },
+    successBox: { padding: '16px 20px', borderRadius: '10px', background: colors.successBg, border: `1px solid ${colors.success}`, marginTop: '12px', fontSize: '15px', color: '#166534', display: 'flex', alignItems: 'center', gap: '8px' },
+    insightBox: { padding: '28px 32px', borderRadius: '14px', border: `2px solid ${colors.accent}`, background: '#fef9e7', marginBottom: '24px', fontSize: '16px', color: colors.earthDark, lineHeight: 1.7, maxWidth: '900px' },
+};
+
+// ─── Main Component ─────────────────────────────────────────
+function Experience1Desktop() {
+    const phaseOrder = ['kingQuestion', 'limitation', 'receivables', 'payables'];
+    const [phase, setPhase] = useState('kingQuestion');
+
+    const [showGlossary, setShowGlossary] = useState(false);
+    const [soundEnabled, setSoundEnabled] = useState(true);
+    const [devMode, setDevMode] = useState(false);
+    const [headerClickCount, setHeaderClickCount] = useState(0);
+    const [activeRabbitHole, setActiveRabbitHole] = useState(null);
+    const [exploredRabbitHoles, setExploredRabbitHoles] = useState([]);
+
+    // Phase 1: King's Question
+    const [q1Answer, setQ1Answer] = useState('');
+    const [q1Submitted, setQ1Submitted] = useState(false);
+    const [q1Attempts, setQ1Attempts] = useState(0);
+
+    // Phase 2: Limitation
+    const [q2Answer, setQ2Answer] = useState('');
+    const [q2Submitted, setQ2Submitted] = useState(false);
+    const [q2Attempts, setQ2Attempts] = useState(0);
+
+    // Phase 3: Receivables
+    const [q3Answer, setQ3Answer] = useState('');
+    const [q3Submitted, setQ3Submitted] = useState(false);
+    const [q3Attempts, setQ3Attempts] = useState(0);
+    const [showTaxesTablet, setShowTaxesTablet] = useState(false);
+
+    // Phase 4: Payables
+    const [q4Answer, setQ4Answer] = useState('');
+    const [q4Submitted, setQ4Submitted] = useState(false);
+    const [q4Attempts, setQ4Attempts] = useState(0);
+    const [showWagesTablet, setShowWagesTablet] = useState(false);
+
+    const currentPhaseIndex = phaseOrder.indexOf(phase);
+    const progress = Math.round((currentPhaseIndex / (phaseOrder.length - 1)) * 100);
+
+    const handleHeaderClick = () => {
+        const n = headerClickCount + 1;
+        setHeaderClickCount(n);
+        setTimeout(() => setHeaderClickCount(0), 500);
+        if (n >= 3) { setDevMode(!devMode); setHeaderClickCount(0); }
+    };
+
+    const handleRestart = () => {
+        if (soundEnabled) playContinueClick();
+        setPhase('kingQuestion');
+        setQ1Answer(''); setQ1Submitted(false); setQ1Attempts(0);
+        setQ2Answer(''); setQ2Submitted(false); setQ2Attempts(0);
+        setQ3Answer(''); setQ3Submitted(false); setQ3Attempts(0);
+        setShowTaxesTablet(false);
+        setQ4Answer(''); setQ4Submitted(false); setQ4Attempts(0);
+        setShowWagesTablet(false);
+        setActiveRabbitHole(null);
+        window.scrollTo(0, 0);
+    };
+
+    const advancePhase = () => {
+        if (soundEnabled) playContinueClick();
+        const idx = phaseOrder.indexOf(phase);
+        if (idx < phaseOrder.length - 1) {
+            setPhase(phaseOrder[idx + 1]);
+            window.scrollTo(0, 0);
+        }
+    };
+
+    const handleRabbitHoleClick = (holeId) => {
+        if (soundEnabled) playRabbitHoleSound();
+        setActiveRabbitHole(RABBIT_HOLES[holeId]);
+        if (!exploredRabbitHoles.includes(holeId)) {
+            setExploredRabbitHoles([...exploredRabbitHoles, holeId]);
+        }
+    };
+
+    const handleQ1Submit = () => {
+        const v = parseInt(q1Answer.replace(/[^0-9]/g, ''), 10);
+        if (v === 3330) {
+            if (soundEnabled) playSuccessTone();
+            setQ1Submitted(true);
+        } else {
+            const n = q1Attempts + 1;
+            setQ1Attempts(n);
+            if (n >= 3) {
+                if (soundEnabled) playBuzzer();
+                setQ1Submitted(true);
+            } else {
+                if (soundEnabled) playSoftNope();
+            }
+        }
+    };
+
+    const handleQ1KeyDown = (e) => {
+        if (e.key === 'Enter' && q1Answer) {
+            e.preventDefault();
+            handleQ1Submit();
+        }
+    };
+
+    const handleQ2Submit = () => {
+        const keywords = ['only', 'physical', 'past', 'already', 'happened', 'promise', 'future', "hasn't", 'moved', 'obligation', 'yet', "doesn't track"];
+        const text = q2Answer.toLowerCase();
+        let matches = 0;
+        for (let k of keywords) {
+            if (text.includes(k)) matches++;
+        }
+        const isCorrect = matches >= 2 || q2Answer.length >= 60;
+        if (isCorrect) {
+            if (soundEnabled) playSuccessTone();
+            setQ2Submitted(true);
+        } else {
+            const n = q2Attempts + 1;
+            setQ2Attempts(n);
+            if (n >= 3) {
+                if (soundEnabled) playBuzzer();
+                setQ2Submitted(true);
+            } else {
+                if (soundEnabled) playSoftNope();
+            }
+        }
+    };
+
+    const handleQ2KeyDown = (e) => {
+        if (e.key === 'Enter' && e.ctrlKey && q2Answer) {
+            e.preventDefault();
+            handleQ2Submit();
+        }
+    };
+
+    const handleQ3Submit = () => {
+        const v = q3Answer.toLowerCase().trim();
+        const isCorrect = v === 'left' || v === 'l' || v === 'received';
+        if (isCorrect) {
+            if (soundEnabled) playSuccessTone();
+            setQ3Submitted(true);
+            setShowTaxesTablet(true);
+        } else {
+            const n = q3Attempts + 1;
+            setQ3Attempts(n);
+            if (n >= 3) {
+                if (soundEnabled) playBuzzer();
+                setQ3Submitted(true);
+                setShowTaxesTablet(true);
+            } else {
+                if (soundEnabled) playSoftNope();
+            }
+        }
+    };
+
+    const handleQ3KeyDown = (e) => {
+        if (e.key === 'Enter' && q3Answer) {
+            e.preventDefault();
+            handleQ3Submit();
+        }
+    };
+
+    const handleQ4Submit = () => {
+        const v = q4Answer.toLowerCase().trim();
+        const isCorrect = v === 'making' || v === 'made' || v === 'make';
+        if (isCorrect) {
+            if (soundEnabled) playSuccessTone();
+            setQ4Submitted(true);
+            setShowWagesTablet(true);
+        } else {
+            const n = q4Attempts + 1;
+            setQ4Attempts(n);
+            if (n >= 3) {
+                if (soundEnabled) playBuzzer();
+                setQ4Submitted(true);
+                setShowWagesTablet(true);
+            } else {
+                if (soundEnabled) playSoftNope();
+            }
+        }
+    };
+
+    const handleQ4KeyDown = (e) => {
+        if (e.key === 'Enter' && q4Answer) {
+            e.preventDefault();
+            handleQ4Submit();
+        }
+    };
+
+    // ─── PHASE: King's Question ──────────────────────────────
+    const kingQuestionPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                Master Nabu spreads several tablets across the table. "The king asks me each month: How much grain will we have? Not how much we have now {"\u2014"} he wants to know what we will have after the taxes arrive and after the soldiers are paid."
+            </div>
+
+            <div style={{ ...s.card, marginBottom: '24px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                    <div>
+                        <div style={{ fontWeight: 700, fontSize: '15px', color: colors.primary, marginBottom: '16px' }}>Current Information</div>
+                        <div style={{ fontSize: '15px', lineHeight: 1.8, color: colors.textDark }}>
+                            <div style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: `1px solid ${colors.earthLight}` }}>
+                                <span style={{ fontWeight: 600 }}>Current granary balance:</span> 3,000 measures
+                            </div>
+                            <div style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: `1px solid ${colors.earthLight}` }}>
+                                <span style={{ fontWeight: 600, color: colors.success }}>Taxes promised (Sippar):</span> +200 measures
+                            </div>
+                            <div style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: `1px solid ${colors.earthLight}` }}>
+                                <span style={{ fontWeight: 600, color: colors.success }}>Taxes promised (Larsa):</span> +150 measures
+                            </div>
+                            <div style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: `1px solid ${colors.earthLight}` }}>
+                                <span style={{ fontWeight: 600, color: colors.success }}>Taxes promised (Nippur):</span> +180 measures
+                            </div>
+                            <div style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: `1px solid ${colors.earthLight}` }}>
+                                <span style={{ fontWeight: 600, color: colors.error }}>Wages owed (Northern garrison):</span> {"\u2212"}120 measures
+                            </div>
+                            <div>
+                                <span style={{ fontWeight: 600, color: colors.error }}>Wages owed (Palace guard):</span> {"\u2212"}80 measures
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div>
+                            <label style={{ fontSize: '14px', fontWeight: 600, color: colors.primary, display: 'block', marginBottom: '8px' }}>Question 1</label>
+                            <p style={{ fontSize: '15px', color: colors.textDark, marginBottom: '12px', lineHeight: 1.6 }}>
+                                If all promises are kept, how much grain will remain in the granary?
+                            </p>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <input type="text" inputMode="numeric" value={q1Answer}
+                                    onChange={e => setQ1Answer(e.target.value)}
+                                    onKeyDown={handleQ1KeyDown}
+                                    disabled={q1Submitted} placeholder="?"
+                                    style={{ width: '120px', padding: '12px', border: `2px solid ${q1Submitted ? colors.success : colors.earthLight}`, borderRadius: '8px', textAlign: 'center', fontSize: '18px', fontFamily: 'monospace', fontWeight: 700 }} />
+                                <span style={{ fontSize: '15px', color: colors.textMuted }}>measures</span>
+                            </div>
+                        </div>
+
+                        {!q1Submitted && (
+                            <button onClick={handleQ1Submit} disabled={!q1Answer}
+                                style={{ ...s.btn, ...s.primaryBtn, alignSelf: 'flex-start', opacity: q1Answer ? 1 : 0.5 }}>
+                                Check
+                            </button>
+                        )}
+
+                        {q1Attempts > 0 && q1Attempts < 3 && !q1Submitted && (
+                            <div style={s.hintBox}>
+                                <strong>Hint {q1Attempts}/2: </strong>
+                                {q1Attempts === 1 && "Add up all the taxes that will come in: 200 + 150 + 180..."}
+                                {q1Attempts === 2 && "Start with 3,000, add 530 (total taxes), subtract 200 (total wages)."}
+                            </div>
+                        )}
+
+                        {q1Submitted && q1Attempts >= 3 && (
+                            <div style={s.hintBox}>
+                                The answer is 3,330 measures. (3,000 + 530 {"\u2212"} 200)
+                            </div>
+                        )}
+
+                        {q1Submitted && q1Attempts < 3 && (
+                            <div style={s.successBox}>
+                                <CheckCircleIcon />
+                                Good. You can calculate. But calculation isn{"\u2019"}t enough.
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {q1Submitted && (
+                <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>
+                    Continue <ChevronRight />
+                </button>
+            )}
+        </div>
+    );
+
+    // ─── PHASE: Limitation ───────────────────────────────────
+    const limitationPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                Master Nabu: "You calculated 3,330. But show me {"\u2014"} on which tablet is that number written?"
+            </div>
+
+            <div style={s.narrativeBlock}>
+                You look at the Granary tablet. It shows 3,000 measures. That{"\u2019"}s what{"\u2019"}s physically there right now. The taxes and wages aren{"\u2019"}t on it {"\u2014"} they haven{"\u2019"}t happened yet.
+            </div>
+
+            <div style={{ ...s.card, marginBottom: '24px', maxWidth: '800px' }}>
+                <div style={{ fontWeight: 700, fontSize: '15px', color: colors.primary, marginBottom: '16px', textAlign: 'center' }}>
+                    GRANARY
+                </div>
+                <div style={{
+                    background: colors.clay, borderRadius: '12px', border: `3px solid ${colors.clayDark}`,
+                    overflow: 'hidden'
+                }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                        <div style={{ padding: '14px', borderRight: `2px solid ${colors.clayDark}`, borderBottom: `2px solid ${colors.clayDark}`, background: colors.clayLight }}>
+                            <span style={{ fontWeight: 700, fontSize: '13px', color: colors.earthDark }}>RECEIVED</span>
+                        </div>
+                        <div style={{ padding: '14px', borderBottom: `2px solid ${colors.clayDark}`, background: colors.clayLight }}>
+                            <span style={{ fontWeight: 700, fontSize: '13px', color: colors.earthDark }}>DISTRIBUTED</span>
+                        </div>
+                        <div style={{ padding: '12px', borderRight: `2px solid ${colors.clayDark}`, minHeight: '80px' }}>
+                            <div style={{ fontSize: '12px', color: colors.earthDark, marginBottom: '12px' }}>Canal boat: 420</div>
+                            <div style={{ fontSize: '12px', color: colors.earthDark, marginBottom: '12px' }}>Temple tribute: 180</div>
+                            <div style={{ fontSize: '12px', color: colors.earthDark, marginBottom: '12px' }}>Tax collection: 320</div>
+                            <div style={{ borderTop: `1px solid ${colors.clayDark}`, paddingTop: '8px', fontWeight: 700, fontSize: '12px', color: colors.primary }}>Total: 920</div>
+                        </div>
+                        <div style={{ padding: '12px', minHeight: '80px' }}>
+                            <div style={{ fontSize: '12px', color: colors.earthDark, marginBottom: '12px' }}>Army rations: 350</div>
+                            <div style={{ fontSize: '12px', color: colors.earthDark, marginBottom: '12px' }}>Seed distribution: 240</div>
+                            <div style={{ fontSize: '12px', color: colors.earthDark, marginBottom: '12px' }}>Temple offering: 130</div>
+                            <div style={{ borderTop: `1px solid ${colors.clayDark}`, paddingTop: '8px', fontWeight: 700, fontSize: '12px', color: colors.primary }}>Total: 720</div>
+                        </div>
+                    </div>
+                    <div style={{ borderTop: `2px solid ${colors.clayDark}`, padding: '12px', textAlign: 'center', background: colors.clayLight }}>
+                        <span style={{ fontWeight: 700, fontSize: '13px', color: colors.earthDark }}>SHOULD REMAIN: 3,000 measures</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style={s.narrativeBlock}>
+                Master Nabu taps the Granary tablet. "The king doesn{"\u2019"}t want a number from your head. He wants to see it on clay {"\u2014"} tablets he can verify, not calculations he must trust."
+            </div>
+
+            <div style={{ ...s.card, marginBottom: '24px' }}>
+                <div>
+                    <label style={{ fontSize: '14px', fontWeight: 600, color: colors.primary, display: 'block', marginBottom: '8px' }}>Question 2</label>
+                    <p style={{ fontSize: '15px', color: colors.textDark, marginBottom: '12px', lineHeight: 1.6 }}>
+                        Why can{"\u2019"}t the Granary tablet answer the king{"\u2019"}s question about the future?
+                    </p>
+                    <textarea value={q2Answer}
+                        onChange={e => setQ2Answer(e.target.value)}
+                        onKeyDown={handleQ2KeyDown}
+                        disabled={q2Submitted}
+                        placeholder="Type your answer here..."
+                        style={{
+                            width: '100%', padding: '12px', border: `2px solid ${q2Submitted ? colors.success : colors.earthLight}`, borderRadius: '8px',
+                            fontSize: '15px', fontFamily: 'Source Sans 3', lineHeight: 1.5, minHeight: '100px', resize: 'vertical'
+                        }} />
+                    {!q2Submitted && (
+                        <div style={{ fontSize: '12px', color: colors.textMuted, marginTop: '6px' }}>
+                            Hint: You can also press Ctrl+Enter to submit
+                        </div>
+                    )}
+                </div>
+
+                {!q2Submitted && (
+                    <button onClick={handleQ2Submit} disabled={!q2Answer || q2Answer.length < 15}
+                        style={{ ...s.btn, ...s.primaryBtn, marginTop: '12px', opacity: (q2Answer && q2Answer.length >= 15) ? 1 : 0.5 }}>
+                        Check
+                    </button>
+                )}
+
+                {q2Attempts > 0 && q2Attempts < 3 && !q2Submitted && (
+                    <div style={s.hintBox}>
+                        <strong>Hint {q2Attempts}/2: </strong>
+                        {q2Attempts === 1 && "What kinds of events appear on the Granary tablet?"}
+                        {q2Attempts === 2 && "Has the tax grain physically moved yet? Has the soldiers' grain been distributed yet?"}
+                    </div>
+                )}
+
+                {q2Submitted && q2Attempts >= 3 && (
+                    <div style={s.hintBox}>
+                        The Granary tablet only records physical flows {"\u2014"} grain that has already moved. It cannot show promises, obligations, or future commitments.
+                    </div>
+                )}
+
+                {q2Submitted && q2Attempts < 3 && (
+                    <div style={s.successBox}>
+                        <CheckCircleIcon />
+                        Exactly. The tablet records only what has already moved. The future is invisible.
+                    </div>
+                )}
+            </div>
+
+            {q2Submitted && (
+                <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>
+                    Continue <ChevronRight />
+                </button>
+            )}
+        </div>
+    );
+
+    // ─── PHASE: Receivables ─────────────────────────────────
+    const receivablesPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                Master Nabu: "We need tablets that track what should move. Think about the taxes. Sippar has promised 200 measures. From the palace{"\u2019"}s perspective, we have received a promise."
+            </div>
+
+            <div style={s.narrativeBlock}>
+                "When we receive something, where does it go on our tablets?"
+            </div>
+
+            <div style={{ ...s.card, marginBottom: '24px', maxWidth: '800px' }}>
+                <div>
+                    <label style={{ fontSize: '14px', fontWeight: 600, color: colors.primary, display: 'block', marginBottom: '8px' }}>Question 3</label>
+                    <p style={{ fontSize: '15px', color: colors.textDark, marginBottom: '12px', lineHeight: 1.6 }}>
+                        On our granary tablets, things we RECEIVE appear on which side?
+                    </p>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <input type="text" value={q3Answer}
+                            onChange={e => setQ3Answer(e.target.value)}
+                            onKeyDown={handleQ3KeyDown}
+                            disabled={q3Submitted}
+                            placeholder="?"
+                            style={{ width: '120px', padding: '12px', border: `2px solid ${q3Submitted ? colors.success : colors.earthLight}`, borderRadius: '8px', textAlign: 'center', fontSize: '18px', fontFamily: 'monospace', fontWeight: 700 }} />
+                    </div>
+
+                    {!q3Submitted && (
+                        <button onClick={handleQ3Submit} disabled={!q3Answer}
+                            style={{ ...s.btn, ...s.primaryBtn, marginTop: '12px', opacity: q3Answer ? 1 : 0.5 }}>
+                            Check
+                        </button>
+                    )}
+
+                    {q3Attempts > 0 && q3Attempts < 3 && !q3Submitted && (
+                        <div style={s.hintBox}>
+                            Think about the granary tablet {"\u2014"} which column is labeled "RECEIVED"?
+                        </div>
+                    )}
+
+                    {q3Submitted && q3Attempts >= 3 && (
+                        <div style={s.hintBox}>
+                            The answer is Left {"\u2014"} the RECEIVED column.
+                        </div>
+                    )}
+
+                    {q3Submitted && q3Attempts < 3 && (
+                        <div style={s.successBox}>
+                            <CheckCircleIcon />
+                            Correct! Things we receive go on the left.
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {q3Submitted && (
+                <div className="fade-in">
+                    <div style={s.narrativeBlock}>
+                        Master Nabu: "So if we create a tablet for tax promises, the promises we receive go on the left. When a district actually delivers the grain, the promise is settled {"\u2014"} it moves to the right."
+                    </div>
+
+                    {showTaxesTablet && (
+                        <div className="fade-in" style={{ ...s.card, marginBottom: '24px', maxWidth: '800px' }}>
+                            <div style={{ fontWeight: 700, fontSize: '15px', color: colors.primary, marginBottom: '6px', textAlign: 'center' }}>
+                                TAXES PROMISED
+                            </div>
+                            <div style={{ fontStyle: 'italic', fontSize: '13px', color: colors.textMuted, textAlign: 'center', marginBottom: '16px' }}>
+                                Promises received by the palace
+                            </div>
+                            <div style={{
+                                background: colors.clay, borderRadius: '12px', border: `3px solid ${colors.clayDark}`,
+                                overflow: 'hidden'
+                            }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                                    <div style={{ padding: '14px', borderRight: `2px solid ${colors.clayDark}`, borderBottom: `2px solid ${colors.clayDark}`, background: colors.clayLight }}>
+                                        <span style={{ fontWeight: 700, fontSize: '13px', color: colors.earthDark }}>RECEIVED</span>
+                                    </div>
+                                    <div style={{ padding: '14px', borderBottom: `2px solid ${colors.clayDark}`, background: colors.clayLight }}>
+                                        <span style={{ fontWeight: 700, fontSize: '13px', color: colors.earthDark }}>SETTLED</span>
+                                    </div>
+                                    <div style={{ padding: '12px', borderRight: `2px solid ${colors.clayDark}`, minHeight: '80px' }}>
+                                        <div style={{ fontSize: '12px', color: colors.earthDark, marginBottom: '8px' }}>Sippar: 200</div>
+                                        <div style={{ fontSize: '12px', color: colors.earthDark, marginBottom: '8px' }}>Larsa: 150</div>
+                                        <div style={{ fontSize: '12px', color: colors.earthDark, marginBottom: '12px' }}>Nippur: 180</div>
+                                        <div style={{ borderTop: `1px solid ${colors.clayDark}`, paddingTop: '8px', fontWeight: 700, fontSize: '12px', color: colors.primary }}>Total: 530</div>
+                                    </div>
+                                    <div style={{ padding: '12px', minHeight: '80px' }}>
+                                        <div style={{ fontStyle: 'italic', fontSize: '12px', color: colors.textMuted }}>(none yet)</div>
+                                        <div style={{ borderTop: `1px solid ${colors.clayDark}`, marginTop: '50px', paddingTop: '8px', fontWeight: 700, fontSize: '12px', color: colors.primary }}>Total: 0</div>
+                                    </div>
+                                </div>
+                                <div style={{ borderTop: `2px solid ${colors.clayDark}`, padding: '12px', textAlign: 'center', background: colors.clayLight }}>
+                                    <span style={{ fontWeight: 700, fontSize: '13px', color: colors.earthDark }}>STILL OWED TO PALACE: 530 measures</span>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div style={s.insightBox}>
+                        A <strong>receivable</strong> is a promise received {"\u2014"} a commitment by others to deliver something to you. Record promises received on the LEFT (like any receipt). When fulfilled, record on the RIGHT (settled). The balance shows what{"\u2019"}s still outstanding.
+                    </div>
+
+                    <button onClick={advancePhase} style={{ ...s.btn, ...s.primaryBtn }}>
+                        Continue <ChevronRight />
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+
+    // ─── PHASE: Payables ────────────────────────────────────
+    const payablesPhaseJSX = (
+        <div className="fade-in">
+            <div style={s.narrativeBlock}>
+                Master Nabu: "Now the other side. The soldiers don{"\u2019"}t have their grain yet. But we have promised it. From the palace{"\u2019"}s perspective, we made a promise {"\u2014"} we sent a commitment out into the world."
+            </div>
+
+            <div style={{ ...s.card, marginBottom: '24px', maxWidth: '800px' }}>
+                <div>
+                    <label style={{ fontSize: '14px', fontWeight: 600, color: colors.primary, display: 'block', marginBottom: '8px' }}>Question 4</label>
+                    <p style={{ fontSize: '15px', color: colors.textDark, marginBottom: '12px', lineHeight: 1.6 }}>
+                        When the palace promises to pay soldiers, is the palace receiving a promise or making a promise?
+                    </p>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <input type="text" value={q4Answer}
+                            onChange={e => setQ4Answer(e.target.value)}
+                            onKeyDown={handleQ4KeyDown}
+                            disabled={q4Submitted}
+                            placeholder="?"
+                            style={{ width: '120px', padding: '12px', border: `2px solid ${q4Submitted ? colors.success : colors.earthLight}`, borderRadius: '8px', textAlign: 'center', fontSize: '18px', fontFamily: 'monospace', fontWeight: 700 }} />
+                    </div>
+
+                    {!q4Submitted && (
+                        <button onClick={handleQ4Submit} disabled={!q4Answer}
+                            style={{ ...s.btn, ...s.primaryBtn, marginTop: '12px', opacity: q4Answer ? 1 : 0.5 }}>
+                            Check
+                        </button>
+                    )}
+
+                    {q4Attempts > 0 && q4Attempts < 3 && !q4Submitted && (
+                        <div style={s.hintBox}>
+                            Who is making the commitment? The palace or the soldiers?
+                        </div>
+                    )}
+
+                    {q4Submitted && q4Attempts >= 3 && (
+                        <div style={s.hintBox}>
+                            The answer is Making {"\u2014"} the palace makes the promise to pay.
+                        </div>
+                    )}
+
+                    {q4Submitted && q4Attempts < 3 && (
+                        <div style={s.successBox}>
+                            <CheckCircleIcon />
+                            Correct! The palace is making a promise.
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {q4Submitted && (
+                <div className="fade-in">
+                    <div style={s.narrativeBlock}>
+                        You (realizing): "We made a promise {"\u2014"} we sent it out. So it{"\u2019"}s like an outflow? The promise goes on the right... and when we actually pay, we{"\u2019"}ve fulfilled it, so that goes on the left?"
+                    </div>
+
+                    <div style={s.narrativeBlock}>
+                        Master Nabu: "Exactly."
+                    </div>
+
+                    {showWagesTablet && (
+                        <div className="fade-in" style={{ ...s.card, marginBottom: '24px', maxWidth: '800px' }}>
+                            <div style={{ fontWeight: 700, fontSize: '15px', color: colors.primary, marginBottom: '6px', textAlign: 'center' }}>
+                                WAGES PROMISED
+                            </div>
+                            <div style={{ fontStyle: 'italic', fontSize: '13px', color: colors.textMuted, textAlign: 'center', marginBottom: '16px' }}>
+                                Promises made by the palace
+                            </div>
+                            <div style={{
+                                background: colors.clay, borderRadius: '12px', border: `3px solid ${colors.clayDark}`,
+                                overflow: 'hidden'
+                            }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                                    <div style={{ padding: '14px', borderRight: `2px solid ${colors.clayDark}`, borderBottom: `2px solid ${colors.clayDark}`, background: colors.clayLight }}>
+                                        <span style={{ fontWeight: 700, fontSize: '13px', color: colors.earthDark }}>PAID</span>
+                                    </div>
+                                    <div style={{ padding: '14px', borderBottom: `2px solid ${colors.clayDark}`, background: colors.clayLight }}>
+                                        <span style={{ fontWeight: 700, fontSize: '13px', color: colors.earthDark }}>OWED</span>
+                                    </div>
+                                    <div style={{ padding: '12px', borderRight: `2px solid ${colors.clayDark}`, minHeight: '80px' }}>
+                                        <div style={{ fontStyle: 'italic', fontSize: '12px', color: colors.textMuted }}>
+                                            (none yet)
+                                        </div>
+                                        <div style={{ borderTop: `1px solid ${colors.clayDark}`, marginTop: '50px', paddingTop: '8px', fontWeight: 700, fontSize: '12px', color: colors.primary }}>Total: 0</div>
+                                    </div>
+                                    <div style={{ padding: '12px', minHeight: '80px' }}>
+                                        <div style={{ fontSize: '12px', color: colors.earthDark, marginBottom: '8px' }}>Northern garrison: 120</div>
+                                        <div style={{ fontSize: '12px', color: colors.earthDark, marginBottom: '12px' }}>Palace guard: 80</div>
+                                        <div style={{ borderTop: `1px solid ${colors.clayDark}`, paddingTop: '8px', fontWeight: 700, fontSize: '12px', color: colors.primary }}>Total: 200</div>
+                                    </div>
+                                </div>
+                                <div style={{ borderTop: `2px solid ${colors.clayDark}`, padding: '12px', textAlign: 'center', background: colors.clayLight }}>
+                                    <span style={{ fontWeight: 700, fontSize: '13px', color: colors.earthDark }}>STILL OWED BY PALACE: 200 measures</span>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div style={s.insightBox}>
+                        A <strong>payable</strong> is a promise made {"\u2014"} a commitment you{"\u2019"}ve made to deliver something to others. Record promises made on the RIGHT (like any disbursement). When fulfilled, record on the LEFT. The balance shows what{"\u2019"}s still outstanding.
+                    </div>
+
+                    <button onClick={() => handleRabbitHoleClick('promisesInClay')}
+                        style={{
+                            display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 18px',
+                            border: '2px dashed #7c3aed', borderRadius: '10px',
+                            background: exploredRabbitHoles.includes('promisesInClay') ? '#ede9fe' : 'white',
+                            color: '#7c3aed', cursor: 'pointer', width: '100%', textAlign: 'left',
+                            marginBottom: '16px', fontFamily: 'Source Sans 3', fontSize: '14px', fontWeight: 500
+                        }}>
+                        <RabbitIcon />
+                        <span style={{ flex: 1 }}><strong>Rabbit Hole:</strong> Promises in Clay</span>
+                        {exploredRabbitHoles.includes('promisesInClay') && <CheckCircleIcon />}
+                    </button>
+
+                    <button onClick={() => { const d = localStorage.getItem('timeMachineDevice'); window.location.href = d === 'desktop' ? 'experience-2-desktop.html' : 'experience-2.html'; }}
+                        style={{ ...s.btn, ...s.primaryBtn }}>
+                        Continue to Experience 2 <ChevronRight />
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+
+    // ─── Modals ─────────────────────────────────────────────
+    const glossaryModalJSX = showGlossary && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 1000 }}>
+            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '560px', width: '100%', maxHeight: '80vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+                <div style={{ background: colors.primary, color: 'white', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '16px 16px 0 0' }}>
+                    <strong style={{ fontSize: '18px' }}>Glossary</strong>
+                    <button onClick={() => setShowGlossary(false)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: 'white' }}>&times;</button>
+                </div>
+                <div style={{ padding: '20px 24px' }}>
+                    {GLOSSARY_ITEMS.map((item, i) => (
+                        <div key={i} style={{ marginBottom: i < GLOSSARY_ITEMS.length - 1 ? '16px' : 0, paddingBottom: i < GLOSSARY_ITEMS.length - 1 ? '16px' : 0, borderBottom: i < GLOSSARY_ITEMS.length - 1 ? `1px solid ${colors.earthLight}` : 'none' }}>
+                            <p style={{ fontWeight: 700, fontSize: '15px', color: colors.primary, marginBottom: '4px' }}>{item.term}</p>
+                            <p style={{ fontSize: '14px', color: colors.textMuted, lineHeight: 1.5 }}>{item.def}</p>
+                        </div>
+                    ))}
+                </div>
+                <div style={{ padding: '14px 24px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                    <button onClick={() => setShowGlossary(false)} style={{ padding: '10px 24px', borderRadius: '8px', border: 'none', background: colors.primary, color: 'white', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>Close</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    const rabbitHoleModalJSX = activeRabbitHole && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 1001 }}>
+            <div style={{ background: 'white', borderRadius: '16px', maxWidth: '560px', width: '100%', maxHeight: '80vh', overflow: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+                <div style={{ background: '#7c3aed', color: 'white', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '16px 16px 0 0' }}>
+                    <strong style={{ fontSize: '17px' }}>{activeRabbitHole.title}</strong>
+                    <button onClick={() => setActiveRabbitHole(null)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: 'white' }}>&times;</button>
+                </div>
+                <div style={{ padding: '24px' }}>
+                    {activeRabbitHole.content.map((p, i) => (
+                        <p key={i} style={{ fontSize: '15px', lineHeight: 1.7, color: colors.textDark, marginBottom: i < activeRabbitHole.content.length - 1 ? '14px' : 0 }}>{p}</p>
+                    ))}
+                </div>
+                <div style={{ padding: '14px 24px', borderTop: `1px solid ${colors.earthLight}`, display: 'flex', justifyContent: 'flex-end' }}>
+                    <button onClick={() => setActiveRabbitHole(null)} style={{ padding: '10px 24px', borderRadius: '8px', border: 'none', background: '#7c3aed', color: 'white', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>Back to Experience</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    // ─── Render ─────────────────────────────────────────────
+    return (
+        <div style={s.container}>
+            <header style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryLight} 100%)`, color: 'white', padding: '20px 40px', cursor: 'pointer' }}
+                onClick={handleHeaderClick}>
+                <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div>
+                            <h1 style={{ fontSize: '24px', fontWeight: 700, marginBottom: '4px', fontFamily: "'Cormorant Garamond', serif" }}>
+                                Experience 1: Tablets That See the Future
+                            </h1>
+                            <p style={{ fontSize: '14px', opacity: 0.85 }}>When the past isn{"\u2019"}t enough</p>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                            <button onClick={e => { e.stopPropagation(); setSoundEnabled(!soundEnabled); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '8px', borderRadius: '6px', display: 'flex' }}
+                                title={soundEnabled ? 'Mute' : 'Unmute'}>
+                                {soundEnabled ? <VolumeIcon /> : <VolumeOffIcon />}
+                            </button>
+                            <button onClick={e => { e.stopPropagation(); setShowGlossary(true); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '8px 12px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px' }}>
+                                <BookIcon /> Glossary
+                            </button>
+                            <button onClick={e => { e.stopPropagation(); handleRestart(); }}
+                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', padding: '8px', borderRadius: '6px', display: 'flex' }}
+                                title="Restart">
+                                <RestartIcon />
+                            </button>
+                        </div>
+                    </div>
+                    <div style={{ marginTop: '12px', maxWidth: '400px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', opacity: 0.7, marginBottom: '4px' }}>
+                            <span>Progress</span><span>{progress}%</span>
+                        </div>
+                        <div style={{ height: '6px', background: 'rgba(255,255,255,0.2)', borderRadius: '3px' }}>
+                            <div style={{ height: '100%', width: `${progress}%`, background: colors.accent, borderRadius: '3px', transition: 'width 0.3s ease' }} />
+                        </div>
+                    </div>
+                    {devMode && (
+                        <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                            <p style={{ fontSize: '11px', opacity: 0.7, marginBottom: '6px' }}>Dev Mode: Skip to phase</p>
+                            <div style={{ display: 'flex', gap: '6px' }}>
+                                {phaseOrder.map(p => (
+                                    <button key={p} onClick={e => { e.stopPropagation(); setPhase(p); window.scrollTo(0,0); }}
+                                        style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '4px', border: 'none', background: phase === p ? 'white' : 'rgba(255,255,255,0.2)', color: phase === p ? colors.primary : 'white', cursor: 'pointer' }}>
+                                        {p}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </header>
+
+            <main style={s.main}>
+                {phase === 'kingQuestion' && kingQuestionPhaseJSX}
+                {phase === 'limitation' && limitationPhaseJSX}
+                {phase === 'receivables' && receivablesPhaseJSX}
+                {phase === 'payables' && payablesPhaseJSX}
+            </main>
+
+            <div style={{ textAlign: 'center', padding: '28px 40px 48px', borderTop: `1px solid ${colors.earthLight}`, maxWidth: '1100px', margin: '0 auto' }}>
+                <a href="arrival.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '14px', fontWeight: 500 }}>
+                    {"\u2190 Back to Arrival"}
+                </a>
+                <span style={{ margin: '0 16px', color: colors.earthLight }}>|</span>
+                <a href="../../index.html" style={{ color: colors.primary, textDecoration: 'none', fontSize: '14px', fontWeight: 500 }}>
+                    Return to Time Machine
+                </a>
+            </div>
+
+            {glossaryModalJSX}
+            {rabbitHoleModalJSX}
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Experience1Desktop />);
+    </script>
+</body>
+</html>
