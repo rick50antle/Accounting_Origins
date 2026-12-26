@@ -117,6 +117,17 @@
                 timeEstimate: "45–60 min"
             },
             {
+                id: 'nature-of-money',
+                question: "What makes money work?",
+                modernContext: "Cash, bank balances, digital payments—accountants record them all as the same thing. But grain, silver, stamped coins, paper notes and ledger entries have all served as money. What do they have in common? And why did accounting grow up alongside them?",
+                exploreText: "Follow money from barley to Bitcoin. You'll see why a standard has to hold still, which properties let something carry value across time and distance, and why money needs transferability and acceptance as well as information.",
+                moments: ["The Nature of Money"],
+                primaryMoment: "nature-of-money",
+                alsoTouches: "Why do we express everything in money?",
+                status: "available",
+                timeEstimate: "60–90 min"
+            },
+            {
                 id: 'accounting-mechanics',
                 question: "How does an accounting system actually work?",
                 modernContext: "Journals, ledgers, trial balances, adjusting entries, closing entries—accounting courses teach procedures that can feel arbitrary. Why this particular sequence? Why separate journals from ledgers? What would go wrong if you skipped a step?",
@@ -197,6 +208,17 @@
                 href: 'moments/standard-of-worth/arrival.html'
             },
             {
+                id: 'nature-of-money',
+                title: 'The Nature of Money',
+                era: 'Across the ages',
+                eraName: 'From Barley to Bitcoin',
+                setting: 'Many places',
+                description: 'Follow money from grain to metal to stamped coins to paper to ledger entries, and see why accounting and money grew up together.',
+                evidenceBadge: 'imagined',
+                status: 'available',
+                href: 'moments/nature-of-money/arrival.html'
+            },
+            {
                 id: 'merchants-books',
                 title: 'The Merchant\'s Books',
                 era: '~1494 CE',
@@ -225,7 +247,7 @@
                     case 'coming-soon':
                         return { text: 'Coming Soon', className: 'badge-coming-soon' };
                     case 'partial':
-                        return { text: 'All 5 moments available', className: 'badge-partial' };
+                        return { text: 'All moments available', className: 'badge-partial' };
                     default:
                         return null;
                 }

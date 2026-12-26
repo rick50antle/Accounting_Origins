@@ -142,16 +142,18 @@
                                     </div>
                                 </a>
 
-                                <div style={{ background: colors.sandLight, padding: '24px', borderRadius: '12px', border: `1px dashed ${colors.earthLight}` }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                        <span style={{ color: colors.textMuted, fontWeight: '600', fontSize: '0.85rem' }}>COMING SOON</span>
-                                        <span style={{ color: colors.textMuted, fontSize: '0.85rem' }}>Medieval Italy</span>
+                                <a href="../merchants-books/arrival.html" onClick={playContinueClick} style={{ textDecoration: 'none' }}>
+                                    <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: `1px solid ${colors.earthLight}`, cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s' }} onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)'; }} onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                            <span style={{ color: colors.earth, fontWeight: '600', fontSize: '0.85rem' }}>LATER</span>
+                                            <span style={{ color: colors.textMuted, fontSize: '0.85rem' }}>Venice, ~1494 CE</span>
+                                        </div>
+                                        <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.35rem', color: colors.primary, marginBottom: '8px' }}>The Merchant's Books</div>
+                                        <p style={{ color: colors.textMuted, fontSize: '0.95rem' }}>
+                                            See how double-entry bookkeeping evolved as another solution to the verification problems you encountered.
+                                        </p>
                                     </div>
-                                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.35rem', color: colors.textMuted, marginBottom: '8px' }}>The Merchant's Books</div>
-                                    <p style={{ color: colors.textMuted, fontSize: '0.95rem', opacity: 0.8 }}>
-                                        See how double-entry bookkeeping evolved as another solution to the verification problems you encountered. Coming in a future update.
-                                    </p>
-                                </div>
+                                </a>
                             </div>
                         </section>
 
