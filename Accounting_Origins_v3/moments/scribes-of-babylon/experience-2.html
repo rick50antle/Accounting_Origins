@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experience 2: The Morning Reports | The Accounting Time Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Experience 2: The Morning Reports
+  Scribes of Babylon, The Accounting Time Machine, version 3
+
+  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
+  Drawn from the first edition's "Inconsistent Reports" and "The Investigation".
+
+  What the student does:
+    1. Hears four officials report to the king and keeps a tally.
+    2. Finds that what two offices say they sent (190) is not what the
+       Granary says it received (200).
+    3. Chooses which halls to search. The Granary's tablet adds up and matches
+       a count of the grain. The Fields' tablets agree. In the Tax Collector's
+       hall the student adds up the taxpayer tablets and gets 50, not the 40
+       on the summary.
+    4. Works out why the error hid: each tablet looked sound to whoever saw
+       only that tablet, and nothing compared them until they stood before the king.
+  Progress is saved in the browser.
+-->
+<style>
+  :root {
+    --primary: #00356b; --primary-light: #1a4a7a;
+    --sand: #f5f1e8; --sand-light: #faf8f3;
+    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
+    --accent: #c9a227; --accent-dark: #8a6d0f;
+    --text: #2c2416; --muted: #6b5d4d;
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warning: #b45309; --warning-bg: #fffbeb;
+    --error: #b91c1c; --error-bg: #fef2f2;
+    --info-bg: #eef5fb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+    min-height: 100vh; line-height: 1.5;
+  }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
+  .top-inner { max-width: 1100px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .top h1 { font-size: 1.25rem; font-weight: 600; }
+  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
+  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.28); }
+  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .card + .card { margin-top: 16px; }
+  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
+  .narr p + p { margin-top: 10px; }
+  .narr em { font-style: italic; }
+  .body { padding: 20px; }
+  .body > * + * { margin-top: 14px; }
+  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
+  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
+  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
+  .box.ok { background: var(--success-bg); border-color: var(--success); }
+  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
+  .box.bad { background: var(--error-bg); border-color: var(--error); }
+  .box.info { background: var(--info-bg); border-color: var(--primary); }
+  .box strong.t { display: block; margin-bottom: 4px; }
+  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
+
+  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-light); }
+  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
+  .btn.second:hover { background: #ece5d6; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 160px; }
+  a.link { color: var(--primary); font-weight: 600; }
+
+  /* Prediction */
+  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Report and sort */
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover { border-color: var(--primary); }
+  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
+  .opt b { display: block; }
+  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
+  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
+  .stat span { font-size: 0.85rem; color: var(--muted); }
+  ul.keys { list-style: none; display: grid; gap: 10px; }
+  ul.keys li { padding-left: 28px; position: relative; }
+  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .cols ul { margin-left: 18px; }
+
+  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
+  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
+  footer.nav a:hover { text-decoration: underline; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
+  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
+  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
+
+  .fade { animation: fade 0.35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    .walker, .sunbar > div, .bar > div { transition: none; }
+    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
+  }
+
+
+  .pillrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pillrow.col { flex-direction: column; }
+  .pill { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 16px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; text-align: left; flex: 1 1 140px; }
+  .pillrow.col .pill { flex: 0 0 auto; }
+  .pill:hover:not(:disabled) { border-color: var(--primary); }
+  .pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .pill:disabled { cursor: default; opacity: 0.55; }
+  .pill.best:disabled { opacity: 1; background: var(--success); border-color: var(--success); color: #fff; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .stepbtn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.6rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Babylon: clay tablets */
+  .tablet { background: linear-gradient(160deg, #cbb083 0%, #c4a574 45%, #b8975f 100%); border: 3px solid #8b6d3f; border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px; box-shadow: inset 0 2px 6px rgba(255,255,255,0.35), inset 0 -4px 10px rgba(92,60,20,0.25), 0 4px 10px rgba(0,0,0,0.18); overflow: hidden; color: #3d2914; }
+  .tablet .ttitle { background: rgba(232,220,200,0.75); border-bottom: 2px solid #8b6d3f; padding: 8px 12px; text-align: center; font-weight: 700; letter-spacing: 0.06em; font-size: 0.85rem; text-transform: uppercase; }
+  .tablet .tcols { display: grid; grid-template-columns: 1fr 1fr; }
+  .tablet .tside { padding: 8px 10px 10px; min-height: 84px; }
+  .tablet .tside + .tside { border-left: 3px solid #8b6d3f; }
+  .tablet .tside h4 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px dashed rgba(92,60,20,0.5); }
+  .tablet .tside.in h4 { color: #0b4f7a; } .tablet .tside.out h4 { color: #8a2f0e; }
+  .tablet .trow { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: baseline; padding: 3px 0; font-size: 0.9rem; line-height: 1.25; }
+  .tablet .trow b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; white-space: nowrap; }
+  .tablet .trow.new { animation: press 0.5s ease-out; }
+  .tablet .trow.bad { color: #8a1c1c; text-decoration: line-through; }
+  .tablet .trow.fixed { background: rgba(21,128,61,0.18); border-radius: 4px; padding-left: 4px; padding-right: 4px; }
+  .tablet .trow.hi { background: rgba(201,162,39,0.4); border-radius: 4px; padding-left: 4px; padding-right: 4px; }
+  .tablet .tempty { font-style: italic; opacity: 0.6; font-size: 0.85rem; }
+  .tablet .tfoot { border-top: 2px solid #8b6d3f; background: rgba(232,220,200,0.55); padding: 8px 12px; text-align: center; font-weight: 700; }
+  .tablet .ttot { border-top: 2px solid rgba(92,60,20,0.6); margin-top: 6px; padding-top: 4px; font-weight: 700; }
+  .cune { display: inline-block; vertical-align: middle; margin-left: 4px; opacity: 0.75; }
+  @keyframes press { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
+  .tabletgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .speaker { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
+  .speaker .face { display: block; }
+  .speaker p { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.5; }
+  .speaker .who { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); display: block; }
+  details.aside { border: 2px dashed #a78bfa; border-radius: 10px; background: #f5f3ff; }
+  details.aside summary { cursor: pointer; padding: 12px 14px; font-weight: 700; color: #5b21b6; min-height: 48px; display: flex; align-items: center; gap: 8px; }
+  details.aside summary::before { content: "+"; font-size: 1.2rem; width: 1em; }
+  details.aside[open] summary::before { content: "\2212"; }
+  details.aside .in { padding: 0 14px 14px; display: grid; gap: 8px; }
+  figure.artifact { text-align: center; }
+  figure.artifact img { max-width: min(320px, 100%); height: auto; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+  figure.artifact figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+  .numin { font: inherit; font-size: 1.3rem; font-weight: 700; width: 110px; padding: 8px 10px; border: 2px solid var(--earth-light); border-radius: 8px; text-align: center; color: var(--primary); background: #fff; }
+  .numin:focus { border-color: var(--primary); outline: 3px solid var(--accent); outline-offset: 1px; }
+  .numrow3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .numrow3 label { display: grid; gap: 4px; font-weight: 600; color: var(--earth-dark); justify-items: start; }
+  @media (prefers-reduced-motion: reduce) { .tablet .trow.new { animation: none; } }
+
+  .reports { list-style: none; display: grid; gap: 10px; }
+  .reports li { background: var(--sand); border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; }
+  .reports li.new { border-color: var(--accent); background: #fdf3cf; }
+  .reports .who { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .reports .serif { font-size: 1.15rem; line-height: 1.45; }
+  .reports .fig { font-size: 0.92rem; color: var(--primary); font-weight: 600; }
+  .reports .fig b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; }
+  .payers { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+  .payer { font: inherit; display: grid; gap: 2px; justify-items: center; padding: 10px 6px; min-height: 84px; border-radius: 12px 14px 10px 16px; border: 3px solid #8b6d3f; background: linear-gradient(160deg, #cbb083, #b8975f); color: #3d2914; cursor: pointer; }
+  .payer b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; line-height: 1; }
+  .payer small { font-size: 0.72rem; opacity: 0.8; }
+  .payer.on { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,53,107,0.25); background: linear-gradient(160deg, #e8dcc8, #d8c7a2); }
+  .running { text-align: center; font-weight: 600; background: var(--info-bg); border-radius: 10px; padding: 10px; }
+  .running b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.8rem; color: var(--primary); }
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to the experience</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="top-row">
+      <div>
+        <h1>Experience 2: The Morning Reports</h1>
+        <p class="sub">When records disagree</p>
+      </div>
+      <div class="top-btns">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        <button class="icon-btn" id="glossBtn" type="button">Glossary</button>
+        <button class="icon-btn" id="restartBtn" type="button">Restart</button>
+      </div>
+    </div>
+    <div class="bar-label"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="bar" role="progressbar" aria-label="Progress through this experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div style="width:0%"></div></div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<footer class="nav">
+  <a href="experience-1.html">← Back to Experience 1</a> |
+  <a href="../../index.html">Return to Time Machine</a>
+</footer>
+
+<dialog id="glossary" aria-labelledby="glossTitle">
+  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
+  <dl class="dlg-body">
+    <div><dt>Reconciliation</dt><dd>Comparing records from different sources to check that they agree.</dd></div>
+    <div><dt>Discrepancy</dt><dd>A difference between counts that should agree but don’t.</dd></div>
+    <div><dt>Seal of office</dt><dd>A cylinder seal identifying an official’s authority. Surrendering it means loss of position.</dd></div>
+    <div><dt>Summary tablet</dt><dd>A tablet giving the total of many individual records, prepared for reporting upward.</dd></div>
+    <div><dt>Measure</dt><dd>The unit of grain volume used throughout these experiences.</dd></div>
+  </dl>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  // ───────────────────────── Data ─────────────────────────
+  var REPORTS = [
+    { who: 'Manager of the Royal Fields', say: 'Great King, the harvest proceeds well. Today my workers brought in one hundred and fifty measures of barley, all delivered to the Royal Granary.', line: 'Delivered to the Granary', n: 150 },
+    { who: 'Collector of Taxes', say: 'My King, today\u2019s collections bring forty measures of barley as payment of taxes, delivered to the Royal Granary.', line: 'Delivered to the Granary', n: 40 },
+    { who: 'Head of Construction', say: 'My King, the new storehouse rises on schedule. Today I received one hundred and seventy measures from the Royal Granary, all paid out to my workers.', line: 'Received from the Granary', n: 170 },
+    { who: 'Manager of the Royal Granary', say: 'My King, the Royal Granary stands strong. This day we received two hundred measures of barley and distributed one hundred and seventy, leaving our stores at three thousand measures.', line: 'Received today', n: 200 }
+  ];
+  var SHOULD = [ { id: '180', label: '180 measures' }, { id: '190', label: '190 measures', best: true }, { id: '200', label: '200 measures' }, { id: '210', label: '210 measures' } ];
+  var PAYERS = [ { id: 'p1', who: 'A farmer', n: 8 }, { id: 'p2', who: 'A merchant', n: 12 }, { id: 'p3', who: 'A farmer', n: 6 }, { id: 'p4', who: 'A potter', n: 9 }, { id: 'p5', who: 'A farmer', n: 15 } ];
+  var HALLS = [ { id: 'granary', name: 'The Royal Granary', note: 'Where the grain is stored and counted' }, { id: 'fields', name: 'Record hall of the Royal Fields', note: 'Where the harvest tablets are kept' }, { id: 'tax', name: 'Record hall of the Tax Collector', note: 'Near the market district' } ];
+  var VERDICT = [
+    { id: 'granary', label: 'The Granary miscounted its grain', fb: 'You counted the grain yourself. Three thousand measures, exactly what the Granary\u2019s tablet says.' },
+    { id: 'fields', label: 'The Royal Fields sent more than they reported', fb: 'The Fields\u2019 tablets agree with each other and with the Granary: 150 harvested, 150 sent, 150 received.' },
+    { id: 'tax', label: 'The Tax Collector\u2019s summary was added up wrongly', best: true },
+    { id: 'theft', label: 'Someone stole ten measures', fb: 'Nothing is missing. The grain in the Granary matches its tablet. The trouble is that ten measures arrived which one report did not mention.' } ];
+  var Q1 = [
+    { id: 'sums', label: 'Its sums were wrong', fb: 'Its sums were right, and the count of grain matched them.' },
+    { id: 'match', label: 'It could not show whether what it recorded as received matched what others said they sent', best: true },
+    { id: 'count', label: 'The grain had been miscounted', fb: 'You counted it yourself, and it matched.' } ];
+  var Q2 = [
+    { id: 'deliver', label: 'When the tax grain was delivered', fb: 'At the granary door, the granary scribe recorded 50. Nobody from the Tax Collector\u2019s hall was there with the summary tablet.' },
+    { id: 'summary', label: 'When the summary tablet was written', fb: 'The assistant scribe wrote the summary alone, in his own hall, and filed it.' },
+    { id: 'king', label: 'At the king\u2019s morning reports', best: true } ];
+
+  var PHASES = ['intro', 'reports', 'alarm', 'search', 'verdict', 'why', 'king', 'complete'];
+  var KEY = 'timeMachine.babylon.reports.v1';
+  var SOUNDKEY = 'timeMachine.sound';
+
+  // ───────────────────────── State ─────────────────────────
+  function fresh() { return { phase: 'intro', started: false, finished: false, heard: 0, should: null, shouldTries: 0, shouldDone: false, hall: null, seen: [], counted: false, added: [], verdict: null, verdictSeen: [], verdictDone: false, q1: null, q1Done: false, q1fb: null, q2: null, q2Done: false, q2fb: null }; }
+  var S = fresh();
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0) S = Object.assign(fresh(), saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUNDKEY) !== 'off'; } catch (e) {}
+
+  // ───────────────────────── Helpers ─────────────────────────
+  var app = document.getElementById('app');
+  var live = document.getElementById('live');
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 40); }
+
+  var actx = null;
+  function tone(freqs, dur, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * dur * 0.8;
+        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.01, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02);
+      });
+    } catch (e) {}
+  }
+  var snd = {
+    click: function () { tone([600], 0.08, 0.12); },
+    good: function () { tone([523, 659, 784], 0.16, 0.2); },
+    bad: function () { tone([220, 196], 0.2, 0.18, 'triangle'); },
+    counter: function () { tone([330, 294], 0.14, 0.1, 'triangle'); }
+  };
+
+  snd.press = function () { tone([180, 140], 0.09, 0.14, 'triangle'); };
+  snd.step = function () { tone([300, 340], 0.12, 0.08, 'triangle'); };
+
+  // ───────────────────────── Babylon drawings ─────────────────────────
+  // A number as a scribe would press it: upright wedges for ones, corner wedges for tens,
+  // and a new group for each sixty (there was no sign for zero).
+  function cune(n) {
+    var groups = [], x = n; if (x <= 0) return '';
+    while (x > 0) { groups.unshift(x % 60); x = Math.floor(x / 60); }
+    var svg = '', cx = 0;
+    groups.forEach(function (g, gi) {
+      var tens = Math.floor(g / 10), ones = g % 10;
+      if (g === 0) { cx += 10; return; }
+      for (var t = 0; t < tens; t++) { svg += '<path d="M' + (cx + 6) + ' 2 L' + cx + ' 8 L' + (cx + 6) + ' 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'; cx += 6; }
+      if (tens) cx += 3;
+      for (var o = 0; o < ones; o++) { var row = o < 5 ? 0 : 1, col = o % 5; svg += '<path d="M' + (cx + col * 5) + ' ' + (1 + row * 8) + ' h4 l-2 3 v4 z" fill="currentColor"/>'; }
+      if (ones) cx += Math.min(ones, 5) * 5 + 1;
+      cx += 6;
+    });
+    return '<svg class="cune" width="' + cx + '" height="16" viewBox="0 0 ' + cx + ' 16" aria-hidden="true" focusable="false">' + svg + '</svg>';
+  }
+  // A clay tablet with a RECEIVED side and a DISTRIBUTED side.
+  // rows: { label, n, cls }. opts: lh, rh (column headings), foot (html), totals (bool), name (for screen readers)
+  function tablet(title, left, right, opts) {
+    opts = opts || {};
+    function side(rows, cls, head) {
+      var h = '<div class="tside ' + cls + '"><h4>' + head + '</h4>', tot = 0;
+      if (!rows.length) h += '<div class="tempty">(empty)</div>';
+      rows.forEach(function (r) { if (r.cls !== 'bad') tot += r.n; h += '<div class="trow ' + (r.cls || '') + '"><span>' + esc(r.label) + '</span><b>' + r.n + cune(r.n) + '</b></div>'; });
+      if (opts.totals && rows.length) h += '<div class="trow ttot"><span>Total</span><b>' + tot + '</b></div>';
+      return h + '</div>';
+    }
+    function words(rows) { return rows.length ? rows.map(function (r) { return r.label + ' ' + r.n; }).join(', ') : 'nothing'; }
+    var lh = opts.lh || 'Received', rh = opts.rh || 'Distributed';
+    return '<div class="tablet" role="group" aria-label="' + esc((opts.name || title) + ' tablet. ' + lh + ': ' + words(left) + '. ' + rh + ': ' + words(right) + '.') + '">' +
+      '<div class="ttitle">' + esc(title) + '</div><div class="tcols">' + side(left, 'in', lh) + side(right, 'out', rh) + '</div>' +
+      (opts.foot ? '<div class="tfoot">' + opts.foot + '</div>' : '') + '</div>';
+  }
+  // Master Nabu, the king's head scribe.
+  function nabu(mood, size) {
+    var brows = { calm: 'M40 50 L54 49 M66 49 L80 50', stern: 'M40 47 L54 52 M66 52 L80 47', pleased: 'M40 48 Q47 44 54 48 M66 48 Q73 44 80 48', think: 'M40 49 L54 46 M66 50 L80 51' }[mood || 'calm'];
+    var mouth = { calm: 'M52 80 Q60 82 68 80', stern: 'M52 82 L68 82', pleased: 'M50 78 Q60 86 70 78', think: 'M54 81 Q59 79 67 82' }[mood || 'calm'];
+    return '<svg class="face" width="' + (size || 72) + '" height="' + (size || 72) + '" viewBox="0 0 120 120" role="img" aria-label="Master Nabu">' +
+      '<circle cx="60" cy="60" r="58" fill="#f5f1e8" stroke="#d4c4a8" stroke-width="2"/>' +
+      '<path d="M28 120 Q30 98 60 96 Q90 98 92 120 Z" fill="#00356b"/><path d="M52 98 h16 v22 h-16 z" fill="#c9a227"/>' +
+      '<ellipse cx="60" cy="60" rx="30" ry="36" fill="#b98560"/>' +
+      '<path d="M30 46 Q32 20 60 18 Q88 20 90 46 Q76 34 60 34 Q44 34 30 46 Z" fill="#e8dcc8" stroke="#8b7355" stroke-width="2"/><path d="M30 44 Q60 30 90 44" fill="none" stroke="#c9a227" stroke-width="4"/>' +
+      '<path d="M34 70 Q36 110 60 114 Q84 110 86 70 Q80 92 60 92 Q40 92 34 70 Z" fill="#6b6257"/>' +
+      '<path d="M44 84 v22 M52 88 v24 M60 90 v24 M68 88 v24 M76 84 v22" stroke="#4a443c" stroke-width="2" opacity="0.6"/>' +
+      '<circle cx="47" cy="58" r="3" fill="#3d2914"/><circle cx="73" cy="58" r="3" fill="#3d2914"/>' +
+      '<path d="' + brows + '" fill="none" stroke="#3d2914" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M60 60 q-4 10 2 12" fill="none" stroke="#3d2914" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>' +
+      '<path d="' + mouth + '" fill="none" stroke="#f5e9da" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
+  function nabuSays(text, mood) { return '<div class="speaker">' + nabu(mood, 72) + '<p><span class="who">Master Nabu</span>' + text + '</p></div>'; }
+  function aside(title, paras) { return '<details class="aside"><summary>' + esc(title) + '</summary><div class="in">' + paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div></details>'; }
+  function hnum(h) { var w = Math.floor(h), half = h - w >= 0.5; return (w === 0 && half) ? '\u00bd' : w + (half ? '\u00bd' : ''); }
+
+  // ───────────────────────── Rendering ─────────────────────────
+  function setProgress() {
+    var i = PHASES.indexOf(S.phase), pct = Math.round(i / (PHASES.length - 1) * 100);
+    $('#pct').textContent = pct + '%'; $('#pbar').setAttribute('aria-valuenow', pct); $('#pbar > div').style.width = pct + '%';
+  }
+  function go(phase) { S.phase = phase; save(); render(true); window.scrollTo(0, 0); }
+  function render(focus) {
+    setProgress();
+    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + VIEWS[S.phase]() + '</div>'; // fade only when the screen changes
+    if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  }
+  var VIEWS = {};
+
+
+  function sum(a) { return a.reduce(function (t, x) { return t + x; }, 0); }
+  function addedTotal() { return sum(PAYERS.filter(function (p) { return S.added.indexOf(p.id) >= 0; }).map(function (p) { return p.n; })); }
+  function pills(list, key, done) {
+    return list.map(function (o) { return '<button type="button" class="pill' + (done && o.best ? ' best' : '') + '" data-act="choose" data-key="' + key + '" data-id="' + o.id + '" aria-pressed="' + (done ? !!o.best : S[key] === o.id) + '"' + (done ? ' disabled' : '') + '>' + esc(o.label) + '</button>'; }).join('');
+  }
+  function heardList(n) {
+    var h = '<ol class="reports">';
+    REPORTS.slice(0, n).forEach(function (r, i) { h += '<li' + (i === n - 1 ? ' class="new"' : '') + '><span class="who">' + esc(r.who) + '</span><p class="serif">\u201c' + esc(r.say) + '\u201d</p><span class="fig">' + esc(r.line) + ': <b>' + r.n + '</b></span></li>'; });
+    return h + '</ol>';
+  }
+
+  // ───────────────────────── Views ─────────────────────────
+  VIEWS.intro = function () {
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>Dawn in the king\u2019s receiving hall. Four officials wait with their tablets: the Manager of the Royal Fields, the Collector of Taxes, the Head of Construction, and the Manager of the Royal Granary.</em></p><p>Each keeps their own records. Each swears to their accuracy.</p></div>' +
+      '<div class="body"><h2>The morning reports</h2>' +
+      nabuSays('He stands a pace behind the throne, tablet in hand, and glances at you. \u201cKeep your own tally as they speak. Trust your ears, then check them against mine.\u201d', 'calm') +
+      '<div class="row"><button class="btn primary" data-act="go" data-to="reports">Listen</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.reports = function () {
+    var n = S.heard, all = n >= REPORTS.length;
+    return '<div class="card narrow"><div class="body"><h2>Four officials report to the king</h2>' +
+      (n ? heardList(n) : '<p class="note">The hall falls silent. The first official steps forward.</p>') +
+      '<div class="row">' + (all ? '<button class="btn primary" data-act="go" data-to="alarm">Check your tally</button>' : '<button class="btn primary" data-act="hear">' + (n ? 'Hear the next official' : 'Hear the first official') + '</button>') + '</div>' +
+    '</div></div>';
+  };
+
+  VIEWS.alarm = function () {
+    var msg = '';
+    if (S.shouldDone) msg = '<div class="box ' + (S.should === '190' ? 'ok' : 'info') + '" role="status"><strong class="t">150 + 40 = 190.</strong>The Fields and the Tax Collector say they sent 190 measures between them. The Granary says it received 200. Ten measures do not agree.</div>' +
+      nabuSays('His fingers have stopped moving on his counting board. He raises one hand, and the officials freeze. \u201cMy King, the counts do not agree.\u201d', 'stern') +
+      '<p class="serif" style="font-size:1.15rem">The temperature in the room seems to drop. The king leans forward, his rings catching the lamplight.</p>' +
+      nabuSays('He turns to you. \u201cApprentice. Find out where the ten measures came from. Look wherever you must.\u201d', 'stern');
+    else if (S.shouldTries) msg = '<div class="box warn" role="alert"><strong class="t">Not quite.</strong>Two officials said they delivered grain to the Granary. Add what they said.</div>';
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>The formal reports are over. The officials begin to withdraw. You run back over what you heard.</em></p></div>' +
+      '<div class="body"><h2>Your own tally</h2>' + heardList(REPORTS.length) +
+      '<p class="q" id="sq">From what the Fields and the Tax Collector reported, how much should the Granary have received today?</p>' +
+      '<div class="pillrow" role="group" aria-labelledby="sq">' + pills(SHOULD, 'should', S.shouldDone) + '</div>' + msg +
+      '<div class="row"><button class="btn second" data-act="go" data-to="reports">← Back</button>' +
+      (S.shouldDone ? '<button class="btn primary" data-act="go" data-to="search">Begin the search</button>' : '<button class="btn primary" data-act="checkshould"' + (S.should ? '' : ' disabled') + '>Check</button>') + '</div>' +
+    '</div></div>';
+  };
+
+  function hallView(id) {
+    if (id === 'granary') {
+      return '<p class="serif" style="font-size:1.15rem">You run through the corridors, past guards who recognise your scribe\u2019s seal. At the granary, the chief scribe presents today\u2019s tablet.</p>' +
+        tablet('The Royal Granary, today', [{ label: 'From the Royal Fields', n: 150 }, { label: 'From the Tax Collector', n: 50, cls: S.counted ? 'hi' : '' }], [{ label: 'To Construction', n: 170 }], { totals: true, foot: 'Yesterday 2,970 + 200 \u2212 170 = 3,000 in store' }) +
+        (S.counted
+          ? '<div class="box ok" role="status"><strong class="t">3,000 measures, confirmed by your own count.</strong>The Granary\u2019s tablet adds up, and it matches the grain. Whatever went wrong did not go wrong here. But look at what the Granary says it received from the Tax Collector.</div>'
+          : '<div class="row"><button class="btn primary" data-act="countgrain">Go into the storage chambers and count</button></div>');
+    }
+    if (id === 'fields') {
+      return '<p class="serif" style="font-size:1.15rem">\u201cYou come from Master Nabu? Please, examine our records. Tablets for grain harvested are kept here. Tablets for grain sent to the Royal Granary are stored there.\u201d</p>' +
+        tablet('The Royal Fields, today', [{ label: 'North field', n: 60 }, { label: 'River field', n: 55 }, { label: 'East field', n: 35 }], [{ label: 'To the Royal Granary', n: 150 }], { totals: true, lh: 'Harvested', rh: 'Sent' }) +
+        '<div class="box ok" role="status"><strong class="t">Harvested 150. Sent 150.</strong>The Fields\u2019 records agree with each other, and with what the Granary says it received from them.</div>';
+    }
+    var total = addedTotal(), all = S.added.length === PAYERS.length, tabs = '';
+    PAYERS.forEach(function (p) {
+      var on = S.added.indexOf(p.id) >= 0;
+      tabs += '<button type="button" class="payer' + (on ? ' on' : '') + '" data-act="addpayer" data-id="' + p.id + '" aria-pressed="' + on + '"><span>' + esc(p.who) + '</span><b>' + p.n + '</b><small>' + (on ? 'added' : 'tap to add') + '</small></button>';
+    });
+    return '<p class="serif" style="font-size:1.15rem">The assistant scribe shows you two sets of shelves. \u201cHere is the daily summary tablet, which I prepare for my master to report to the King. And there are the taxpayer tablets, one for each person who paid.\u201d</p>' +
+      tablet('Tax Collector: daily summary', [{ label: 'Collected today', n: 40 }], [{ label: 'To the Royal Granary', n: 40 }]) +
+      '<p class="q">Check his summary. Add up yesterday\u2019s taxpayer tablets yourself.</p>' +
+      '<div class="payers">' + tabs + '</div>' +
+      '<div class="running" aria-live="polite">Your running total: <b>' + total + '</b> measures' + (all ? '' : ' <span class="note">(' + S.added.length + ' of ' + PAYERS.length + ' tablets)</span>') + '</div>' +
+      (all ? '<div class="box bad" role="status"><strong class="t">The tablets say 50. The summary says 40.</strong>The assistant scribe\u2019s hands begin to tremble. \u201cThe individual tablets... they sum to fifty. I prepared that summary myself. I must have made an error when I added the amounts. And my master reported my total to the King.\u201d</div>' : '');
+  }
+
+  VIEWS.search = function () {
+    if (!S.hall) {
+      var cards = '';
+      HALLS.forEach(function (h) {
+        var seen = S.seen.indexOf(h.id) >= 0;
+        cards += '<button type="button" class="opt" data-act="visit" data-id="' + h.id + '"><b>' + esc(h.name) + '</b><span class="note" style="display:block;font-weight:400">' + esc(h.note) + (seen ? ' · visited' : '') + '</span></button>';
+      });
+      var found = S.added.length === PAYERS.length;
+      return '<div class="card narrow">' +
+        '<div class="narr"><p><em>Ten measures of barley entered the granary that the morning reports cannot account for. Three places hold records of yesterday\u2019s grain.</em></p></div>' +
+        '<div class="body"><h2>Where will you look?</h2><div class="choices">' + cards + '</div>' +
+        '<p class="note">Halls visited: ' + S.seen.length + ' of 3. Every visit is a run across the palace while the king waits.</p>' +
+        '<div class="row"><button class="btn second" data-act="go" data-to="alarm">← Back</button><button class="btn primary" data-act="go" data-to="verdict"' + (S.seen.length ? '' : ' disabled') + '>Report to Master Nabu</button></div>' +
+        (found ? '' : (S.seen.length ? '<p class="note">You may report now, but be sure you can say where the error lies.</p>' : '')) +
+      '</div></div>';
+    }
+    var h = HALLS.filter(function (x) { return x.id === S.hall; })[0];
+    return '<div class="card narrow"><div class="body"><h2>' + esc(h.name) + '</h2>' + hallView(S.hall) +
+      '<div class="row"><button class="btn second" data-act="leave">← Look somewhere else</button></div></div></div>';
+  };
+
+  VIEWS.verdict = function () {
+    var opts = '', found = S.added.length === PAYERS.length;
+    VERDICT.forEach(function (o) {
+      var open = S.verdictSeen.indexOf(o.id) >= 0 || (S.verdictDone && o.best);
+      opts += '<div><button type="button" class="opt" data-act="verdict" data-id="' + o.id + '" aria-expanded="' + open + '"' + (S.verdictDone ? ' disabled' : '') + '><b>' + esc(o.label) + '</b></button>' +
+        (open ? '<div class="box ' + (o.best ? 'ok' : 'warn') + '" style="margin-top:8px"' + (o.best ? ' role="status"' : '') + '>' + (o.best
+          ? (found ? 'The taxpayer tablets sum to 50, not 40. ' : 'You had not added up the taxpayer tablets yourself, but the Granary\u2019s own tablet pointed the way: it records 50 from the Tax Collector. The taxpayer tablets sum to 50 as well. ') + 'The Granary received 50 measures of tax grain and recorded it correctly. The Tax Collector\u2019s summary said only 40, and that is the number that went to the King.'
+          : esc(S.seen.length < 3 && (o.id === 'granary' || o.id === 'fields') && S.seen.indexOf(o.id) < 0 ? 'Master Nabu raises an eyebrow. \u201cHave you been there to look?\u201d' : o.fb)) + '</div>' : '') + '</div>';
+    });
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>You find Master Nabu reviewing his own notes from the morning. He looks up as you enter.</em></p><p>\u201cYou have returned. What did you find?\u201d</p></div>' +
+      '<div class="body"><h2>Where did the error lie?</h2><div class="choices">' + opts + '</div>' +
+      (S.verdictDone ? nabuSays('He nods slowly, unsurprised. \u201cA calculation error. It could happen to anyone. The marks are small, the lists are long, and the eye grows tired.\u201d', 'think') : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="search">← Keep searching</button><button class="btn primary" data-act="go" data-to="why"' + (S.verdictDone ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.why = function () {
+    function q(id, text, list, done, fb, answer) {
+      return '<p class="q" id="' + id + '">' + text + '</p><div class="pillrow col" role="group" aria-labelledby="' + id + '">' + pills(list, id, done) + '</div>' +
+        (done ? '<div class="box ok" role="status">' + answer + '</div>' : (fb ? '<div class="box warn" role="alert">' + esc(fb) + '</div>' : ''));
+    }
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>\u201cThe error is found,\u201d Master Nabu says. \u201cBut here is the deeper question. Why did it take a crisis in the throne room to reveal a mistake made the day before?\u201d</em></p></div>' +
+      '<div class="body"><h2>Why did it hide?</h2>' +
+      q('q1', 'The Granary\u2019s tablet added up perfectly, and matched the grain. Why wasn\u2019t that enough?', Q1, S.q1Done, S.q1fb, 'A record can be consistent with itself, every mark correct and every sum accurate, and still disagree with records kept elsewhere. The Granary\u2019s tablet told the whole story of what <em>the Granary</em> recorded. It could not say whether that matched what others said they sent.') +
+      (S.q1Done ? q('q2', 'When was the first moment anyone set the Tax Collector\u2019s number beside the Granary\u2019s?', Q2, S.q2Done, S.q2fb, 'Each department keeps its tablets in its own hall. The Tax Collector\u2019s scribes never see the Granary\u2019s tablets, and the Granary\u2019s scribes never see theirs. The first comparison happens standing before the King. By then the tablets are filed, the scribes have gone home, and a discrepancy means a crisis.') : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="verdict">← Back</button><button class="btn primary" data-act="go" data-to="king"' + (S.q2Done ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.king = function () {
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>What follows is terrible to witness. The King\u2019s face darkens like the sky before a sandstorm.</em></p>' +
+      '<p>\u201cTen measures of barley entered my granary without proper account. This is not theft. The grain is there, counted and confirmed. But this is something perhaps worse: carelessness with the royal counts.\u201d</p>' +
+      '<p>\u201cHow can I govern if I cannot trust the counts brought before me? How can I plan for siege or famine if my officials cannot report accurately what passes through their hands? Today it is ten measures. Tomorrow it could be a thousand.\u201d</p></div>' +
+      '<div class="body"><h2>The cost of a small error</h2>' +
+      '<ul class="plain"><li><strong>Seals surrendered.</strong> The officials are stripped of authority while their records are examined.</li><li><strong>Personal liability.</strong> They must supply the ten measures from their own stores.</li><li><strong>Careers at risk.</strong> All because of one sum, added wrongly, in a hall nobody else looked into.</li></ul>' +
+      nabuSays('He draws you aside. \u201cYou did well, apprentice. Quick thinking, quick feet. But observe what happened. Because the counts did not agree, we knew there was an error. We did not know <em>where</em>. To find it, you had to run to every hall and read every tablet.\u201d', 'think') +
+      '<div class="cols">' +
+        '<div class="box ok"><strong class="t">Sound on its own</strong>The Granary\u2019s tablet agreed with itself and with the grain. The Fields\u2019 tablets agreed with each other. Even the faulty summary looked sound to anyone who saw only that tablet.</div>' +
+        '<div class="box bad"><strong class="t">Unchecked between</strong>At the boundary, where one office\u2019s outflow should equal another\u2019s inflow, nothing made the two numbers meet.</div>' +
+      '</div>' +
+      nabuSays('\u201cConsider: what the Tax Collector sends, the Granary receives. If both recorded correctly, their counts would agree. So the question is not what went wrong. It is how we might keep records so that such an error cannot hide.\u201d', 'calm') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="why">← Back</button><button class="btn primary" data-act="go" data-to="complete">Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.complete = function () {
+    return '<div class="card narrow"><div class="body">' +
+      '<h2>Experience complete</h2>' +
+      '<ul class="keys">' +
+        '<li><strong>A record can look sound on its own and still disagree with another.</strong> The Granary\u2019s tablet added up and matched the grain, yet it did not match what was reported as sent.</li>' +
+        '<li><strong>Errors hide at boundaries.</strong> Where grain passes from one office to another, nothing forced the two records to meet.</li>' +
+        '<li><strong>Comparison is what reveals an error.</strong> It took setting one record beside another, and then a search you made on foot, hall by hall' + (S.seen.length ? ' (' + plural(S.seen.length, 'hall', 'halls') + ' in your case)' : '') + '.</li>' +
+        '<li><strong>Late comparison is costly.</strong> The first time the numbers met was in front of the King.</li>' +
+      '</ul>' +
+      '<h3>Next: Experience 3, Tablets That Speak with One Voice</h3>' +
+      '<p>Master Nabu has been thinking about a way of keeping records where the comparison is not left until morning.</p>' +
+      '<div class="row"><a class="btn primary" href="experience-3.html" style="text-decoration:none;text-align:center">Continue to Experience 3 →</a></div>' +
+    '</div></div>';
+  };
+
+  // ───────────────────────── Actions ─────────────────────────
+  function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
+  var ACT = {
+    go: function (el) { snd.click(); S.started = true; if (el.dataset.to === 'complete') S.finished = true; if (el.dataset.to === 'search') S.hall = null; go(el.dataset.to); },
+    hear: function () { if (S.heard < REPORTS.length) S.heard += 1; snd.click(); S.started = true; save(); render(false); var r = REPORTS[S.heard - 1]; say(r.who + ': ' + r.say); focusFirst('.row .btn.primary'); },
+    choose: function (el) { var k = el.dataset.key; S[k] = el.dataset.id; snd.click();
+      if (k === 'q1' || k === 'q2') {
+        var list = k === 'q1' ? Q1 : Q2, o = list.filter(function (x) { return x.id === S[k]; })[0];
+        if (o.best) { S[k + 'Done'] = true; S[k + 'fb'] = null; snd.good(); } else { S[k + 'fb'] = o.fb; snd.bad(); }
+      }
+      save(); render(false); var b = $('.box[role]', app); if ((k === 'q1' || k === 'q2') && b) say(b.textContent);
+      focusFirst('.pill[data-key="' + k + '"][data-id="' + el.dataset.id + '"]:not(:disabled)') || focusFirst('.pill:not(:disabled)') || focusFirst('.row .btn.primary');
+    },
+    checkshould: function () { S.shouldTries += 1; if (S.should === '190' || S.shouldTries >= 2) { S.shouldDone = true; if (S.should === '190') snd.good(); else snd.bad(); } else snd.bad(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent); focusFirst('.row .btn.primary'); },
+    visit: function (el) { S.hall = el.dataset.id; if (S.seen.indexOf(S.hall) < 0) S.seen.push(S.hall); snd.step(); save(); render(true); },
+    leave: function () { S.hall = null; snd.click(); save(); render(true); },
+    countgrain: function () { S.counted = true; snd.good(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent); focusFirst('.row .btn'); },
+    addpayer: function (el) { var id = el.dataset.id, i = S.added.indexOf(id); if (i >= 0) S.added.splice(i, 1); else S.added.push(id); snd.press(); save(); render(false); focusFirst('.payer[data-id="' + id + '"]'); },
+    verdict: function (el) {
+      var o = VERDICT.filter(function (v) { return v.id === el.dataset.id; })[0];
+      if (S.verdictSeen.indexOf(o.id) < 0) S.verdictSeen.push(o.id);
+      if (o.best) { S.verdictDone = true; snd.good(); } else snd.bad();
+      save(); render(false); var b = $('.opt[data-id="' + o.id + '"]', app); if (b && !b.disabled) b.focus(); else focusFirst('.row .btn.primary');
+      var bx = b && b.parentNode.querySelector('.box'); if (bx) say(bx.textContent);
+    }
+  };
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    var fn = ACT[el.dataset.act]; if (fn) fn(el);
+  });
+
+
+  // Header controls
+  var soundBtn = $('#soundBtn');
+  function paintSound() { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+  soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem(SOUNDKEY, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); snd.click(); });
+  paintSound();
+  var dlg = $('#glossary');
+  $('#glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  $('#glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+  var restartBtn = $('#restartBtn'), restartArmed = null;
+  restartBtn.addEventListener('click', function () {
+    if (S.phase !== 'intro' && !restartArmed) { // ask once, in the page, before discarding progress
+      restartBtn.textContent = 'Really restart?';
+      say('Press again to start this experience from the beginning.');
+      restartArmed = setTimeout(function () { restartArmed = null; restartBtn.textContent = 'Restart'; }, 5000);
+      return;
+    }
+    clearTimeout(restartArmed); restartArmed = null; restartBtn.textContent = 'Restart';
+    S = fresh(); save(); render(true); window.scrollTo(0, 0);
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>
