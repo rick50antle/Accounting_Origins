@@ -15,12 +15,13 @@
 
   What the student does:
     1. Compares what the tablet says should remain (585) with a count (577).
-    2. Chooses: quietly adjust the record, or record the loss.
+    2. Chooses: quietly adjust the record, or find out what happened.
        Adjusting plays out over four months of growing, invisible losses and
        ends with four questions from the king that cannot be answered. The
        student is then sent back to choose again.
-    3. Records the loss with the two-mark rule, to a new tablet called Losses.
-    4. Searches the granary by lamp and finds the cause.
+    3. Searches the granary by lamp and finds the cause.
+    4. Only then records the loss with the two-mark rule, to a new tablet
+       called Losses, with the reason on it.
   Fixed points from the author: tablets that agree with one another can still
   disagree with reality; the response is a named entry, never a silent change;
   Losses is an abstract account with entries on one side only.
@@ -257,7 +258,7 @@
   <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
   <dl class="dlg-body">
     <div><dt>Physical count</dt><dd>Counting the actual goods in storage: the final check on whether records agree with what is there.</dd></div>
-    <div><dt>Losses tablet</dt><dd>A record that treats unexplained disappearances as real flows to a named destination, instead of silently erasing them.</dd></div>
+    <div><dt>Losses tablet</dt><dd>A record of grain that left with no other tablet receiving it, with the reason written beside it.</dd></div>
     <div><dt>Adjustment</dt><dd>Changing a record to agree with a count. A silent adjustment erases information; a recorded adjustment preserves it.</dd></div>
     <div><dt>Conservation principle</dt><dd>Every outflow from one account must be an inflow to another. Grain does not appear from nothing or vanish into nothing.</dd></div>
     <div><dt>Discipline of balance</dt><dd>The practice of refusing unexplained adjustments. Every change gets a match or a reason: a second mark on another tablet, or a reason written on a tablet of its own.</dd></div>
@@ -287,7 +288,7 @@
     { id: 'desk', name: 'Scribe\u2019s station', x: 74, y: 24, what: 'Where the granary scribe keeps his tablets and counting board.', find: 'The tablets are orderly. The stylus marks are clean. The scribe\u2019s arithmetic is correct. No errors here.' }
   ];
 
-  var PHASES = ['intro', 'count', 'choice', 'path', 'search', 'insight', 'complete'];
+  var PHASES = ['intro', 'count', 'choice', 'search', 'path', 'insight', 'complete'];
   var KEY = 'timeMachine.babylon.count.v1';
   var SOUNDKEY = 'timeMachine.sound';
 
@@ -436,11 +437,11 @@
 
   VIEWS.choice = function () {
     return '<div class="card narrow"><div class="body"><h2>What do you do about it?</h2>' +
-      nabuSays('He stares at the tablets, then turns to you. \u201cWhat do you think? Should we simply adjust the number? Or should we record the loss and investigate?\u201d', 'think') +
+      nabuSays('He stares at the tablets, then turns to you. \u201cWhat do you think? Should we simply adjust the number? Or leave the tablet as it stands and find out what happened?\u201d', 'think') +
       (S.triedAdjust ? '<div class="box info">You have seen where quiet adjustment leads. Choose again.</div>' : '') +
       '<div class="choices">' +
         '<button type="button" class="opt" data-act="pick" data-id="adjust"><b>Adjust the record.</b><span class="note" style="display:block;font-weight:400">Change 585 to 577. The tablet will agree with the grain, and nobody need be troubled.</span></button>' +
-        '<button type="button" class="opt" data-act="pick" data-id="record"><b>Record the loss and investigate.</b><span class="note" style="display:block;font-weight:400">Write the 8 measures to a Losses tablet, then find out why.</span></button>' +
+        '<button type="button" class="opt" data-act="pick" data-id="record"><b>Find out what happened.</b><span class="note" style="display:block;font-weight:400">Leave the tablet at 585 for now, and search the granary.</span></button>' +
       '</div>' +
       '<div class="row"><button class="btn second" data-act="go" data-to="count">← Back</button></div>' +
     '</div></div>';
@@ -473,17 +474,16 @@
         var picked = S.picks.some(function (p) { return p.acct === acct && p.side === side; });
         return '<button type="button" class="tside ' + side + ' press' + (picked ? ' picked' : '') + '" data-act="press" data-acct="' + acct + '" data-side="' + side + '" aria-pressed="' + picked + '" aria-label="' + label + (picked ? ', marked 8' : '') + '"><h4>' + (side === 'in' ? 'Received' : 'Distributed') + '</h4>' + (picked ? '<div class="trow new hi"><span>' + (side === 'out' ? 'Leaving' : 'Arriving') + '</span><b>8</b></div>' : '') + '</button>';
       }
-      inner = nabuSays('He nods. \u201cThe grain left the granary. It may have gone nowhere in particular, but it went <em>somewhere</em>. So record it. Take a fresh tablet and call it Losses.\u201d', 'calm') +
+      inner = nabuSays('\u201cEight measures left the granary, and now we know how. No other tablet received them. So the reason gets a tablet of its own. Take a fresh one and call it Losses.\u201d', 'calm') +
         '<p class="q">Eight measures left the Granary. What else moved? No other tablet. So the second mark goes on Losses. Make the entry the way you learned: two marks of 8, one where the grain leaves and one where it arrives.</p>' +
         (S.entryMsg ? '<div class="box warn" role="alert">' + S.entryMsg + '</div>' : '') +
         '<div class="board"><div class="tablet small"><div class="ttitle">Granary</div><div class="tcols">' + half('granary', 'in', 'Granary, left side, received') + half('granary', 'out', 'Granary, right side, distributed') + '</div></div>' +
         '<div class="tablet small"><div class="ttitle">Losses</div><div class="tcols">' + half('losses', 'in', 'Losses, left side, received') + half('losses', 'out', 'Losses, right side, distributed') + '</div></div></div>' +
         '<div class="row"><button class="btn primary" data-act="seal"' + (S.picks.length === 2 ? '' : ' disabled') + '>Seal the entry</button></div>';
     } else {
-      inner = '<div class="tabletgrid">' + granaryTablet(true) + lossesTablet('cause unknown') + '</div>' +
-        '<div class="box ok" role="status"><strong class="t">The tablet now agrees with the count, and nothing has been erased.</strong>The Granary\u2019s balance drops by 8, to 577. But the discrepancy is still there to be read, on two tablets, by anyone who asks. Now you must find out <em>why</em>.</div>' +
-        nabuSays('He hands you a lamp. \u201cSearch the granary. The tablets cannot tell us where the grain went. Only the granary itself can.\u201d', 'calm') +
-        '<div class="row"><button class="btn primary" data-act="go" data-to="search">Take the lamp</button></div>';
+      inner = '<div class="tabletgrid">' + granaryTablet(true) + lossesTablet('rats, northwest corner') + '</div>' +
+        '<div class="box ok" role="status"><strong class="t">The tablet now agrees with the count, and nothing has been erased.</strong>The Granary\u2019s balance drops by 8, to 577. The eight measures, and what became of them, can be read on two tablets by anyone who asks.</div>' +
+        '<div class="row"><button class="btn primary" data-act="go" data-to="insight">Continue</button></div>';
     }
     return '<div class="card narrow"><div class="body"><h2>' + (S.entryDone ? 'A tablet called Losses' : 'Record the loss') + '</h2>' + inner + '</div></div>';
   }
@@ -502,12 +502,11 @@
     var cur = AREAS.filter(function (a) { return a.id === S.area; })[0], found = foundCause();
     var detail = cur ? '<div class="box ' + (cur.cause ? 'ok' : 'info') + '" role="status"><strong class="t">' + esc(cur.name) + '</strong><span class="note" style="display:block">' + esc(cur.what) + '</span>' + esc(cur.find) + '</div>' : '<p class="note">Choose a part of the granary to search with your lamp.</p>';
     return '<div class="card narrow">' +
-      '<div class="narr"><p><em>You search the granary with your lamp. Your Losses tablet, marked \u201ccause unknown,\u201d sits waiting to be updated.</em></p></div>' +
+      '<div class="narr"><p><em>Master Nabu hands you a lamp. \u201cThe tablets cannot tell us where the grain went. Only the granary itself can.\u201d The tablet still says 585. The count still says 577.</em></p></div>' +
       '<div class="body"><h2>Searching the granary</h2>' + plan + detail +
       '<p class="note">Searched: ' + S.searched.length + ' of 4 places.</p>' +
-      (found ? nabuSays('You report to Master Nabu: rats, in the northwest corner. \u201cThe grain left the granary,\u201d he says, \u201cbut not through any door a scribe could see.\u201d', 'think') + lossesTablet('rats, northwest corner') +
-        '<p>You strike out \u201ccause unknown\u201d and write \u201crats, northwest corner.\u201d Now the record tells the full story.</p>' : '') +
-      '<div class="row"><button class="btn primary" data-act="go" data-to="insight"' + (found ? '' : ' disabled') + '>Continue</button></div>' +
+      (found ? nabuSays('You report to Master Nabu: rats, in the northwest corner. \u201cThe grain left the granary,\u201d he says, \u201cbut not through any door a scribe could see. Now we know what happened. The tablet still says 585. How shall we write it down?\u201d', 'think') : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="choice">← Back</button><button class="btn primary" data-act="go" data-to="path"' + (found ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
 
@@ -517,10 +516,10 @@
       '<div class="box info"><strong class="t">The rule</strong>The scribes refuse unexplained adjustments. <strong>Every change gets a match or a reason.</strong> When grain moves from one tablet to another, the second mark is the match. When nothing else moved, the reason is written down, on a tablet of its own. Here that tablet is \u201cLosses.\u201d</div>' +
       '<div class="cols">' +
         '<div class="box ok"><strong class="t">First</strong>Every outflow is still an inflow somewhere, even to a Losses tablet. The two-mark rule holds, so the tablets stay consistent with one another.</div>' +
-        '<div class="box ok"><strong class="t">Second, and deeper</strong>Recording a loss turns a mystery into data. What would have vanished into a smoothed patch of clay can now be seen, traced and acted on.</div>' +
+        '<div class="box ok"><strong class="t">Second, and deeper</strong>Recording a loss, with its reason, turns a mystery into data. What would have vanished into a smoothed patch of clay can now be seen, traced and acted on.</div>' +
       '</div>' +
       '<p><strong>Losses is a new kind of tablet.</strong> The Granary is a building. The Army is a body of men. Losses is neither a place nor a person. It is a category: a destination for grain that left without a witness. Notice, too, that it has entries on its left side only. Whether anything ever leaves the Losses tablet is a question for a more complete system.</p>' +
-      (S.triedAdjust ? '<div class="box warn"><strong class="t">You saw the other road.</strong>Four quiet adjustments, 75 measures gone, and not one of the King\u2019s questions could be answered.</div>' : '<div class="box warn"><strong class="t">The other road</strong>Had you simply changed 585 to 577, the tablet would have matched the grain tonight. And next month, and the month after, each time with a little more missing and nothing to show it.</div>') +
+      (S.triedAdjust ? '<div class="box warn"><strong class="t">You saw the other road.</strong>Four quiet adjustments, 75 measures gone, and not one of the King\u2019s questions could be answered.</div>' : '<div class="box warn"><strong class="t">The other road</strong>Had you simply changed 585 to 577, the tablet would have agreed with the grain tonight. And next month, and the month after, each time with a little more missing and nothing to show it.</div>') +
       aside('Shrinkage in modern retail', [
         'Modern retailers call this exact problem \u201cshrinkage\u201d: the difference between what inventory records say should be on the shelves and what is actually there.',
         'The causes are the ones you met in the granary: theft, damage, administrative error and spoilage. And the remedy is the one Master Nabu taught you. Don\u2019t silently adjust. Record the loss, give it a category, and look for patterns.' ]) +
@@ -528,7 +527,7 @@
         'One of the oldest audit procedures is the physical inventory count: sending people to warehouses and stores to count what is actually there and compare it with what the records say.',
         'Auditors know that records can agree with each other and still be wrong. The count is the point where the recorded world meets the real one.' ]) +
       '<figure class="artifact"><img src="../../assets/images/tablet-promissory-note-met-me86-11-386.jpg" alt="A small rectangular clay tablet densely covered with fine cuneiform writing" loading="lazy"><figcaption>Promissory note for barley and wheat, from the Esagilaya archive. The Metropolitan Museum of Art, public domain (CC0).</figcaption></figure>' +
-      '<div class="row"><button class="btn second" data-act="go" data-to="search">← Back</button><button class="btn primary" data-act="go" data-to="complete">Continue</button></div>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="path">← Back</button><button class="btn primary" data-act="go" data-to="complete">Continue</button></div>' +
     '</div></div>';
   };
 
@@ -539,7 +538,7 @@
         '<li><strong>Tablets can agree with each other and still disagree with the grain.</strong> Only a count shows it.</li>' +
         '<li><strong>A gap means something happened that nobody recorded.</strong> Grain does not vanish. It goes somewhere.</li>' +
         '<li><strong>Quiet adjustment erases information.</strong> The tablet looks right and the question is gone.</li>' +
-        '<li><strong>Recording the loss keeps the question alive.</strong> Losses is a category, not a place: a new kind of tablet.</li>' +
+        '<li><strong>Find out what happened, then record it.</strong> The Losses tablet holds the amount and the reason. Losses is a category, not a place: a new kind of tablet.</li>' +
       '</ul>' +
       '<h3>Next: Experience 5, What Losses Teach</h3>' +
       '<p>Months pass. You record a loss at every count, in every granary. The Losses tablets pile up. One evening, Master Nabu spreads them out on a table.</p>' +
@@ -552,7 +551,7 @@
   var ACT = {
     go: function (el) { snd.click(); S.started = true; if (el.dataset.to === 'complete') S.finished = true; go(el.dataset.to); },
     gap: function (el) { S.gap = el.dataset.id; S.gapTries += 1; if (S.gap === '8' || S.gapTries >= 2) { S.gapDone = true; if (S.gap === '8') snd.good(); else snd.bad(); } else snd.bad(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent); focusFirst('.pill:not(:disabled)') || focusFirst('.row .btn.primary'); },
-    pick: function (el) { S.choice = el.dataset.id; snd.click(); if (S.choice === 'adjust') { S.triedAdjust = true; S.month = 0; S.asked = []; } S.phase = 'path'; save(); render(true); window.scrollTo(0, 0); },
+    pick: function (el) { S.choice = el.dataset.id; snd.click(); if (S.choice === 'adjust') { S.triedAdjust = true; S.month = 0; S.asked = []; } S.phase = S.choice === 'adjust' ? 'path' : 'search'; save(); render(true); window.scrollTo(0, 0); },
     month: function () { if (S.month < MONTHS.length) S.month += 1; snd.press(); save(); render(false); var x = MONTHS[S.month - 1]; say('Month ' + S.month + '. The tablet is changed to ' + x.shows + ' and agrees with the count.'); focusFirst('[data-act="month"]') || focusFirst('.opt'); },
     ask: function (el) { var id = el.dataset.id; if (S.asked.indexOf(id) < 0) S.asked.push(id); snd.bad(); save(); render(false); var b = $('.opt[data-id="' + id + '"]', app); if (b) { b.focus(); var bx = b.parentNode.querySelector('.box'); if (bx) say(bx.textContent); } },
     reconsider: function () { S.choice = null; S.phase = 'choice'; snd.click(); save(); render(true); window.scrollTo(0, 0); },
