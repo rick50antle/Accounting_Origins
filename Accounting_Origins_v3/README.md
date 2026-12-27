@@ -14,3 +14,5 @@ Framing to keep throughout: accounting systems produce information used in econo
 Wording follows the accounting-pedagogy standards. In particular: say "accounting identity", never "equation"; "equities" (plural); no "measure" or "measurement" for worth (use "express", "standard", "command"); records "show", entities "have"; information is worth producing, never "needed"; no narrator "we"; let the learner meet a problem before naming the term. In Babylon, no loss appears before the rats in Experience 4.
 
 Babylon shares its vocabulary with Deep Background (the Bike Repair course): every change gets "a match or a reason"; a "promise" is what the palace owes and a "right" is what is owed to it; the difference between recorded assets and recorded liabilities is left unnamed; "match" means the second line that moved, so records "agree with" a count.
+
+Babylon never shows learners the term "accounting identity": it has not been introduced there. What is missing is said in terms the learner has met: nothing yet ties all the tablets together.

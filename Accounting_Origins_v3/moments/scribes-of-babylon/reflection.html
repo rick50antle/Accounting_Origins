@@ -287,10 +287,10 @@
   ];
   var Q = { q: 'Which statement best describes the system you built?', opts: [
       { id: 'self', label: 'Each tablet verifies itself, so comparing tablets adds nothing', fb: 'Think of the mark on the wrong side in your first lesson, or the Tax Collector\u2019s summary. Each looked perfectly sound to anyone who saw only that tablet.' },
-      { id: 'begin', label: 'It matches each event on two tablets. That is the beginning of double-entry, though the tablets as a whole are not yet built around an accounting identity', best: true },
-      { id: 'full', label: 'It is complete double-entry bookkeeping, just as used today', fb: 'It matches flows event by event. But the tablets as a whole are not built around an accounting identity. That takes an account for the difference between recorded assets and recorded liabilities, which each kind of entity names in its own way. Nobody has invented one yet.' },
+      { id: 'begin', label: 'It matches each event on two tablets. That is the beginning of double-entry, though nothing yet ties all the tablets together as a whole', best: true },
+      { id: 'full', label: 'It is complete double-entry bookkeeping, just as used today', fb: 'It matches each event on two tablets. But nothing ties all the tablets together. You worked out for the King what the palace has, plus what it is owed, less what it owes. No tablet holds that figure, or says why it changed. That step comes centuries later.' },
       { id: 'not', label: 'It has nothing to do with double-entry, which was invented in Italy', fb: 'Italian merchants worked the system out fully and gave it its names. But the core idea, one event recorded in two places that must agree, is exactly what you did in clay.' } ],
-    answer: 'The system records each event from two perspectives, and the two must agree. That is where double-entry begins. It is not yet complete: the tablets as a whole are not built around an accounting identity. That takes an account for the difference between recorded assets and recorded liabilities, which each kind of entity names in its own way, and that refinement takes centuries.' };
+    answer: 'The system records each event from two perspectives, and the two must agree. That is where double-entry begins. It is not yet complete. Nothing ties all the tablets together. You worked out for the King what the palace has, plus what it is owed, less what it owes, but no tablet holds that figure or says why it changed. That step takes centuries.' };
 
   var PHASES = ['recap', 'sort', 'begin', 'ideas', 'summary'];
   var KEY = 'timeMachine.babylon.reflection.v1';
@@ -474,7 +474,7 @@
       idea(3, 'Record the gap, don\u2019t erase it', 'When reality disagreed with the records, you recorded the difference as a flow to a named destination, and patterns emerged from what would have been smoothed away.',
         'Shrinkage, write-offs and impairment charges are all descendants of the Losses tablet: named accounts for things that left through no one\u2019s door.') +
       idea(4, 'Records can hold rights and promises', 'Tablets of grain showed only what had moved. Two new tablets showed what was owed, in both directions, and let the King see ahead.',
-        'This is the heart of accrual accounting. Recorded assets, including what is owed to you, less recorded liabilities: a modern balance sheet is built around that difference.') +
+        'This is the heart of accrual accounting. What the records show an organization has and is owed, less what they show it owes: a modern balance sheet is built around that difference.') +
       '<div class="box info"><strong class="t">A question to take with you</strong>The system you used had no computers, no spreadsheets, no databases. Yet it could detect errors across departments, turn unexplained losses into visible patterns, and show a king his future. What made that possible? And what, if anything, has fundamentally changed in the 4,000 years since?</div>' +
       '<label class="notelabel" for="note">If you would like to, write your thoughts here. This is for you alone: it is kept in this browser and is not checked or sent anywhere.</label>' +
       '<textarea id="note" class="note-ta" rows="4" placeholder="Take your time...">' + esc(S.note) + '</textarea>' +
