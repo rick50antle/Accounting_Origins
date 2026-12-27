@@ -1,1223 +1,604 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deep Dive: Trade Chains | The Accounting Time Machine</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Source Sans 3', sans-serif;
-            background: linear-gradient(135deg, #faf8f3 0%, #f5f1e8 100%);
-            min-height: 100vh;
-        }
-        .narrative-font { font-family: 'Cormorant Garamond', serif; }
-        input:focus, textarea:focus, button:focus { outline: none; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .fade-in { animation: fadeIn 0.4s ease-out; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Dive: Trade Chains | The Accounting Time Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Deep Dive: Trade Chains
+  Before the Markets, The Accounting Time Machine, version 3
+
+  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
+  Uses the same valley map and walking rules as Experience 1.
+
+  The neighbour has dried fish and needs spices, and nobody with spices wants
+  fish. The student searches the valley for a two-trade chain. Here memory is
+  the difficulty: only the four most recent conversations stay clear, and to
+  recover a faded one the student has to walk back and ask again.
+  Progress is saved in the browser.
+-->
+<style>
+  :root {
+    --primary: #00356b; --primary-light: #1a4a7a;
+    --sand: #f5f1e8; --sand-light: #faf8f3;
+    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
+    --accent: #c9a227; --accent-dark: #8a6d0f;
+    --text: #2c2416; --muted: #6b5d4d;
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warning: #b45309; --warning-bg: #fffbeb;
+    --error: #b91c1c; --error-bg: #fef2f2;
+    --info-bg: #eef5fb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+    min-height: 100vh; line-height: 1.5;
+  }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.top { background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%); color: #fff; padding: 16px; }
+  .top-inner { max-width: 1100px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .top h1 { font-size: 1.25rem; font-weight: 600; }
+  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
+  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.28); }
+  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .card + .card { margin-top: 16px; }
+  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
+  .narr p + p { margin-top: 10px; }
+  .narr em { font-style: italic; }
+  .body { padding: 20px; }
+  .body > * + * { margin-top: 14px; }
+  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
+  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
+  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
+  .box.ok { background: var(--success-bg); border-color: var(--success); }
+  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
+  .box.bad { background: var(--error-bg); border-color: var(--error); }
+  .box.info { background: var(--info-bg); border-color: var(--primary); }
+  .box strong.t { display: block; margin-bottom: 4px; }
+  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
+
+  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-light); }
+  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
+  .btn.second:hover { background: #ece5d6; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 160px; }
+  a.link { color: var(--primary); font-weight: 600; }
+
+  /* Prediction */
+  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Search layout */
+  .search { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .search { grid-template-columns: 1fr; } }
+  .mapcard { position: sticky; top: 12px; }
+  @media (max-width: 860px) { .mapcard { position: static; } }
+  .sun { padding: 12px 16px; background: var(--info-bg); border-bottom: 1px solid var(--earth-light); }
+  .sun-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; color: var(--primary); font-size: 0.95rem; }
+  .sunbar { height: 12px; border-radius: 6px; margin-top: 8px; background: #2b3550; overflow: hidden; }
+  .sunbar > div { height: 100%; background: linear-gradient(90deg, #f6d365, #e7a11c); transition: width 0.6s ease; }
+  .goal { padding: 8px 16px; background: #fdf3cf; color: #5f4708; font-weight: 600; font-size: 0.92rem; text-align: center; }
+  .map { position: relative; width: 100%; aspect-ratio: 600 / 420; background: #e9dfc6; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .place { position: absolute; transform: translate(-50%, -50%); font: inherit; font-size: 0.8rem; font-weight: 700; line-height: 1.15; text-align: center; color: var(--primary); background: rgba(255,255,255,0.94); border: 2px solid var(--primary); border-radius: 10px; padding: 6px 8px; min-height: 44px; min-width: 64px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.18); }
+  .place small { display: block; font-weight: 600; font-size: 0.72rem; color: var(--muted); }
+  .place:hover:not(:disabled) { background: #fff; transform: translate(-50%, -50%) scale(1.05); }
+  .place.here { background: var(--primary); color: #fff; cursor: default; }
+  .place.here small { color: #dfe8f3; }
+  .place.far { border-style: dashed; border-color: var(--earth); color: var(--muted); background: rgba(255,255,255,0.8); cursor: not-allowed; }
+  .place.seen::after { content: "✓"; position: absolute; top: -9px; right: -9px; width: 20px; height: 20px; border-radius: 50%; background: var(--success); color: #fff; font-size: 0.75rem; line-height: 20px; }
+  .walker { position: absolute; width: 18px; height: 18px; margin: -30px 0 0 -9px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--accent); border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.4); transition: left 0.9s ease-in-out, top 0.9s ease-in-out; pointer-events: none; z-index: 3; }
+  .tally { display: flex; justify-content: space-around; gap: 8px; padding: 10px 12px; font-size: 0.9rem; color: var(--primary); border-top: 1px solid var(--earth-light); background: #fff; flex-wrap: wrap; }
+  .tally b { font-weight: 700; }
+
+  .placehead { padding: 14px 16px; background: var(--sand); border-bottom: 1px solid var(--earth-light); }
+  .placehead h2 { font-size: 1.4rem; }
+  .people { list-style: none; display: grid; gap: 10px; }
+  .person { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
+  .person.spoken { background: var(--info-bg); border-color: #b9d2e8; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--sand); border: 1px solid var(--earth-light); display: grid; place-items: center; }
+  .person .sight { color: var(--muted); font-size: 0.95rem; }
+  .person .name { font-weight: 700; }
+  .person blockquote { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.12rem; line-height: 1.45; margin-top: 4px; }
+  .person .btn { margin-top: 8px; padding: 8px 14px; min-height: 44px; font-size: 0.95rem; }
+  .why { font-size: 0.85rem; color: var(--warning); margin-top: 6px; }
+
+  .memory { list-style: none; display: grid; gap: 8px; }
+  .memory li { font-size: 0.93rem; padding: 8px 10px; border-radius: 8px; background: var(--sand-light); border: 1px solid var(--earth-light); }
+  .memory li.faded { color: #7a6f60; font-style: italic; background: transparent; border-style: dashed; }
+  .memory .where { color: var(--muted); font-size: 0.82rem; }
+
+  /* Report and sort */
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover { border-color: var(--primary); }
+  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
+  .opt b { display: block; }
+  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
+  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
+  .stat span { font-size: 0.85rem; color: var(--muted); }
+  ul.keys { list-style: none; display: grid; gap: 10px; }
+  ul.keys li { padding-left: 28px; position: relative; }
+  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .cols ul { margin-left: 18px; }
+
+  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
+  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
+  footer.nav a:hover { text-decoration: underline; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
+  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
+  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
+
+  .fade { animation: fade 0.35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    .walker, .sunbar > div, .bar > div { transition: none; }
+    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
+  }
+  .pickset { border: 0; display: grid; gap: 8px; }
+  .pickset legend { margin-bottom: 4px; }
+  .place.here { background: #5b21b6; border-color: #5b21b6; }
+</style>
 </head>
 <body>
-    <div id="root"></div>
-    <script type="text/babel">
-        const { useState, useEffect } = React;
+<a class="skip" href="#app">Skip to the experience</a>
 
-        // Color palette
-        const colors = {
-            primary: '#00356b',
-            primaryLight: '#1a4a7a',
-            sand: '#f5f1e8',
-            sandLight: '#faf8f3',
-            earth: '#8b7355',
-            earthLight: '#d4c4a8',
-            earthDark: '#5c4d3d',
-            accent: '#c9a227',
-            accentWarm: '#d4a84b',
-            textDark: '#2c2416',
-            textMuted: '#6b5d4d',
-            clay: '#c4a574',
-            clayLight: '#e8dcc8',
-            clayDark: '#a08050',
-            success: '#22c55e',
-            successBg: '#f0fdf4',
-            warning: '#f59e0b',
-            warningBg: '#fffbeb',
-            error: '#dc2626',
-            errorBg: '#fef2f2',
-            deepDive: '#7c3aed',
-            deepDiveBg: '#f5f3ff',
-        };
+<header class="top">
+  <div class="top-inner">
+    <div class="top-row">
+      <div>
+        <h1>Deep Dive: Trade Chains</h1>
+        <p class="sub">When no single trade will do</p>
+      </div>
+      <div class="top-btns">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        <button class="icon-btn" id="glossBtn" type="button">Glossary</button>
+        <button class="icon-btn" id="restartBtn" type="button">Restart</button>
+      </div>
+    </div>
+    <div class="bar-label"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="bar" role="progressbar" aria-label="Progress through this experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div style="width:0%"></div></div>
+  </div>
+</header>
 
-        // Sound functions
-        const createAudioContext = () => {
-            return new (window.AudioContext || window.webkitAudioContext)();
-        };
+<main id="app" tabindex="-1"></main>
+<div class="sr-only" aria-live="polite" id="live"></div>
 
-        const playSuccessTone = () => {
-            try {
-                const ctx = createAudioContext();
-                const notes = [523.25, 659.25, 783.99];
-                const startTime = ctx.currentTime;
-                notes.forEach((freq, i) => {
-                    const oscillator = ctx.createOscillator();
-                    const gainNode = ctx.createGain();
-                    oscillator.connect(gainNode);
-                    gainNode.connect(ctx.destination);
-                    oscillator.frequency.value = freq;
-                    oscillator.type = 'sine';
-                    const noteStart = startTime + (i * 0.1);
-                    const noteEnd = noteStart + 0.15;
-                    gainNode.gain.setValueAtTime(0, noteStart);
-                    gainNode.gain.linearRampToValueAtTime(0.3, noteStart + 0.02);
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
-                    oscillator.start(noteStart);
-                    oscillator.stop(noteEnd + 0.1);
-                });
-                setTimeout(() => ctx.close(), 600);
-            } catch (e) { console.log('Audio not available'); }
-        };
+<footer class="nav">
+  <a href="../experience-1.html">← Back to Experience 1</a> |
+  <a href="../../../index.html">Return to Time Machine</a>
+</footer>
 
-        const playSoftNope = () => {
-            try {
-                const ctx = createAudioContext();
-                const notes = [400, 300];
-                const startTime = ctx.currentTime;
-                notes.forEach((freq, i) => {
-                    const oscillator = ctx.createOscillator();
-                    const gainNode = ctx.createGain();
-                    oscillator.connect(gainNode);
-                    gainNode.connect(ctx.destination);
-                    oscillator.frequency.value = freq;
-                    oscillator.type = 'sine';
-                    const noteStart = startTime + (i * 0.12);
-                    const noteEnd = noteStart + 0.12;
-                    gainNode.gain.setValueAtTime(0, noteStart);
-                    gainNode.gain.linearRampToValueAtTime(0.2, noteStart + 0.02);
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, noteEnd);
-                    oscillator.start(noteStart);
-                    oscillator.stop(noteEnd + 0.05);
-                });
-                setTimeout(() => ctx.close(), 400);
-            } catch (e) { console.log('Audio not available'); }
-        };
+<dialog id="glossary" aria-labelledby="glossTitle">
+  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
+  <dl class="dlg-body">
+    <div><dt>Transaction costs</dt><dd>The costs of making an exchange happen: finding partners, negotiating terms, verifying quality. These are driven by information problems.</dd></div>
+    <div><dt>Search costs</dt><dd>Time and effort spent producing information about potential trading partners: who has what, who wants what, where they are.</dd></div>
+    <div><dt>Double coincidence of wants</dt><dd>The requirement that each trader has what the other wants. Without this, direct trade is impossible.</dd></div>
+    <div><dt>Trading chain</dt><dd>A sequence of trades needed when there is no double coincidence. Fish for pottery, then pottery for spices, requires finding two connected trades.</dd></div>
+  </dl>
+</dialog>
 
-        const playBuzzer = () => {
-            try {
-                const ctx = createAudioContext();
-                const oscillator = ctx.createOscillator();
-                const gainNode = ctx.createGain();
-                oscillator.connect(gainNode);
-                gainNode.connect(ctx.destination);
-                oscillator.frequency.value = 150;
-                oscillator.type = 'sawtooth';
-                const startTime = ctx.currentTime;
-                gainNode.gain.setValueAtTime(0.25, startTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
-                oscillator.start(startTime);
-                oscillator.stop(startTime + 0.35);
-                setTimeout(() => ctx.close(), 400);
-            } catch (e) { console.log('Audio not available'); }
-        };
+<script>
+(function () {
+  'use strict';
 
-        const playContinueClick = () => {
-            try {
-                const ctx = createAudioContext();
-                const oscillator = ctx.createOscillator();
-                const gainNode = ctx.createGain();
-                oscillator.connect(gainNode);
-                gainNode.connect(ctx.destination);
-                oscillator.frequency.value = 600;
-                oscillator.type = 'sine';
-                const startTime = ctx.currentTime;
-                gainNode.gain.setValueAtTime(0, startTime);
-                gainNode.gain.linearRampToValueAtTime(0.15, startTime + 0.01);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08);
-                oscillator.start(startTime);
-                oscillator.stop(startTime + 0.1);
-                setTimeout(() => ctx.close(), 150);
-            } catch (e) { console.log('Audio not available'); }
-        };
+  // ───────────────────────── Data ─────────────────────────
+  var DAY = 12; // hours of daylight
+  var PLACES = {
+    home:   { name: 'Home',        long: 'your family\u2019s barley fields', x: 290, y: 235, talk: 0 },
+    hills:  { name: 'Hills',       long: 'the Hills',       x: 82,  y: 112, talk: 1,
+              scene: 'The path climbs for hours. Up here the shepherds are scattered across the slopes, each a long walk from the next.' },
+    river:  { name: 'River Camps', long: 'the River Camps', x: 432, y: 196, talk: 0.5,
+              scene: 'Reed shelters crowd the bank. Nets dry on poles and smoke drifts across the water.' },
+    clay:   { name: 'Clay Beds',   long: 'the Clay Beds',   x: 300, y: 350, talk: 0.5,
+              scene: 'The ground turns red and sticky. Kilns smoulder beside rows of drying pots.' },
+    forest: { name: 'Forest Edge', long: 'the Forest Edge', x: 146, y: 304, talk: 0.5,
+              scene: 'Where the fields give way to trees, you hear an axe and smell charcoal.' },
+    bend:   { name: 'River Bend',  long: 'the River Bend',  x: 488, y: 334, talk: 0.5,
+              scene: 'The river slows and widens. Reeds stand taller than you, and bees work the flowers along the bank.' },
+    salt:   { name: 'Salt Flats',  long: 'the Salt Flats',  x: 352, y: 48,  talk: 0.5,
+              scene: 'The land turns white and flat. The glare hurts your eyes after the long walk north.' }
+  };
+  var ORDER = ['hills', 'salt', 'river', 'forest', 'clay', 'bend'];
+  var T = { // walking hours between places
+    'home-hills': 4, 'home-river': 1, 'home-clay': 1, 'home-forest': 2, 'home-bend': 2, 'home-salt': 4,
+    'hills-forest': 2.5, 'hills-salt': 4, 'hills-river': 5, 'hills-clay': 4.5, 'hills-bend': 6,
+    'river-bend': 1, 'river-clay': 1.5, 'river-forest': 3, 'river-salt': 3.5,
+    'clay-forest': 2, 'clay-bend': 2, 'clay-salt': 5, 'forest-bend': 4, 'forest-salt': 5, 'bend-salt': 4.5
+  };
+  function walk(a, b) { return a === b ? 0 : (T[a + '-' + b] || T[b + '-' + a]); }
 
-        // SVG Icons
-        const ChevronRight = () => (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M9 5l7 7-7 7" />
-            </svg>
-        );
 
-        const RestartIcon = () => (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16" />
-            </svg>
-        );
+  // sight: what you can see before speaking. says: what you learn only by talking.
+  var PEOPLE = [
+    { id: 'ulric',  at: 'hills', name: 'Ulric', has: 'spices', wants: 'pottery', sight: 'A man with small sealed jars set out on a blanket', says: 'Spices, from beyond the hills. I have no use for fish. Bring me good pots and they are yours.' },
+    { id: 'shep',   at: 'hills', name: 'Dagan', has: 'wool', wants: 'grain', sight: 'A shepherd among his flock', says: 'Wool for grain. That is all I trade.' },
+    { id: 'venna',  at: 'hills', name: 'Venna', has: 'wool', wants: 'tools', sight: 'A woman shearing a sheep', says: 'Wool. I need tools, these shears are done for.' },
+    { id: 'halda',  at: 'hills', name: 'Halda', has: 'herbs', wants: 'cloth', sight: 'A woman tying bundles of dried herbs', says: 'Herbs for healing and for the pot. I am looking for cloth.' },
+    { id: 'corra',  at: 'hills', name: 'Corra', has: 'goats', wants: 'leather', sight: 'A woman herding goats along the high rocks', says: 'Goats. What I need is leather.' },
 
-        const MapPinIcon = () => (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                <circle cx="12" cy="10" r="3" />
-            </svg>
-        );
+    { id: 'felix',  at: 'river', name: 'Felix', has: 'rope', wants: 'cloth', sight: 'A man coiling rope', says: 'Rope. I want cloth for it.' },
+    { id: 'yuki',   at: 'river', name: 'Yuki', has: 'cloth', wants: 'leather', sight: 'A woman working at a loom', says: 'Cloth. I am after leather this season.' },
+    { id: 'greta',  at: 'river', name: 'Greta', has: 'fish', wants: 'tools', sight: 'A woman gutting fish', says: 'Fish, same as you. Nobody here is short of fish.' },
 
-        const MessageIcon = () => (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-            </svg>
-        );
+    { id: 'ravi',   at: 'clay', name: 'Ravi', has: 'pottery', wants: 'fish', sight: 'A potter stacking finished jars', says: 'Pots of every size. Dried fish would see my family through the winter. I would trade for that.' },
+    { id: 'senna',  at: 'clay', name: 'Senna', has: 'baskets', wants: 'tools', sight: 'A woman weaving baskets', says: 'Baskets. I need tools.' },
+    { id: 'brenna', at: 'clay', name: 'Brenna', has: 'tiles', wants: 'grain', sight: 'A woman stacking clay tiles', says: 'Tiles for a roof. I take grain.' },
 
-        const CheckIcon = () => (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <path d="M22 4L12 14.01l-3-3" />
-            </svg>
-        );
+    { id: 'maya',   at: 'forest', name: 'Maya', has: 'tools', wants: 'grain', sight: 'A woman sharpening an axe', says: 'Tools. Grain is what I want for them.' },
+    { id: 'thom',   at: 'forest', name: 'Thom', has: 'honey', wants: 'baskets', sight: 'A man tending beehives', says: 'Honey. I need baskets for the combs.' },
+    { id: 'wren',   at: 'forest', name: 'Wren', has: 'leather', wants: 'salt', sight: 'A man scraping a hide', says: 'Leather. I need salt.' },
 
-        const HillsIcon = () => (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 4L2 20h20L12 4zm0 4l6 10H6l6-10z"/>
-            </svg>
-        );
+    { id: 'zara',   at: 'bend', name: 'Zara', has: 'grain', wants: 'rope', sight: 'A woman with sacks of grain', says: 'Grain. I need rope.' },
+    { id: 'tomas',  at: 'bend', name: 'Tomas', has: 'barley', wants: 'pottery', sight: 'A man with a basket of barley', says: 'Barley, and I am looking for pots. You will find the potters busy.' },
+    { id: 'wen',    at: 'bend', name: 'Wen', has: 'grain', wants: 'wool', sight: 'A boy guarding a heap of grain', says: 'Grain for wool, my mother says.' },
 
-        const RiverIcon = () => (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 3c-1.5 0-2.5 1.5-2.5 3s1 3 2.5 3 2.5-1.5 2.5-3-1-3-2.5-3zm-7 8c-1.5 0-2.5 1.5-2.5 3s1 3 2.5 3 2.5-1.5 2.5-3-1-3-2.5-3zm14 0c-1.5 0-2.5 1.5-2.5 3s1 3 2.5 3 2.5-1.5 2.5-3-1-3-2.5-3zm-7 4c-1.5 0-2.5 1.5-2.5 3s1 3 2.5 3 2.5-1.5 2.5-3-1-3-2.5-3z"/>
-            </svg>
-        );
+    { id: 'vera',   at: 'salt', name: 'Vera', has: 'salt', wants: 'honey', sight: 'A woman scraping salt into a basket', says: 'Salt. I would trade it for honey.' },
+    { id: 'kelso',  at: 'salt', name: 'Kelso', has: 'salt', wants: 'tools', sight: 'A man raking the salt pans', says: 'Salt, for tools.' },
+    { id: 'desta',  at: 'salt', name: 'Desta', has: 'salt', wants: 'cloth', sight: 'A man loading salt onto a sledge', says: 'Salt. Cloth is what I need.' }
+  ];
+  var BYID = {}; PEOPLE.forEach(function (p) { BYID[p.id] = p; });
+  var KEEP = 4; // how many recent conversations stay clear in memory
 
-        const ClayIcon = () => (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C8 2 4 6 4 10c0 5 8 12 8 12s8-7 8-12c0-4-4-8-8-8zm0 14c-3 0-6-3-6-6s3-6 6-6 6 3 6 6-3 6-6 6z"/>
-            </svg>
-        );
+  var PHASES = ['intro', 'search', 'report', 'result', 'complete'];
+  var KEY = 'timeMachine.beforeTheMarkets.tradeChains.v2';
+  var SOUNDKEY = 'timeMachine.sound';
 
-        const ForestIcon = () => (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2L7 9h2l-3 5h2l-4 8h16l-4-8h2l-3-5h2L12 2z"/>
-            </svg>
-        );
+  // ───────────────────────── State ─────────────────────────
+  function fresh() { return { phase: 'intro', day: 1, light: DAY, at: 'home', hours: 0, visited: [], spoken: [], talks: 0, reasked: 0, wasted: 0, first: null, second: null, reportMsg: null }; }
+  var S = fresh();
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0) S = Object.assign(fresh(), saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
-        const SaltIcon = () => (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M4 4h16v16H4V4zm2 2v12h12V6H6z"/>
-            </svg>
-        );
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUNDKEY) !== 'off'; } catch (e) {}
 
-        const FieldsIcon = () => (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M2 20h20v2H2v-2zm2-4h3v3H4v-3zm5 0h3v3H9v-3zm5 0h3v3h-3v-3zm5 0h3v3h-3v-3zM4 11h3v3H4v-3zm5 0h3v3H9v-3zm5 0h3v3h-3v-3zm5 0h3v3h-3v-3z"/>
-            </svg>
-        );
+  // ───────────────────────── Helpers ─────────────────────────
+  var app = document.getElementById('app');
+  var live = document.getElementById('live');
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function hrs(h) {
+    var whole = Math.floor(h), half = h - whole >= 0.5;
+    if (whole === 0 && half) return 'half an hour';
+    var n = whole + (half ? '\u00bd' : '');
+    return n + (whole === 1 && !half ? ' hour' : ' hours');
+  }
+  function hnum(h) { var w = Math.floor(h), half = h - w >= 0.5; return (w === 0 && half) ? '\u00bd' : w + (half ? '\u00bd' : ''); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 40); }
+  // Nothing is written down: only the most recent conversations stay clear.
+  function remembered(id) { return S.spoken.indexOf(id) >= S.spoken.length - KEEP; }
+  function knowsChain() { return S.spoken.indexOf('ravi') >= 0 && S.spoken.indexOf('ulric') >= 0; }
+  function direct() { // the student's own direct search from Experience 1, if this browser has it
+    try { var d = JSON.parse(localStorage.getItem('timeMachine.beforeTheMarkets.search.v2')); if (d && d.hours > 0 && d.spoken && d.spoken.length) return { hours: d.hours, places: d.visited.length, talks: d.spoken.length, own: true }; } catch (e) {}
+    return { hours: 9, places: 1, talks: 5, own: false };
+  }
 
-        const DeepDiveIcon = () => (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
-        );
+  var actx = null;
+  function tone(freqs, dur, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * dur * 0.8;
+        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.01, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02);
+      });
+    } catch (e) {}
+  }
+  var snd = {
+    click: function () { tone([600], 0.08, 0.12); },
+    good: function () { tone([523, 659, 784], 0.16, 0.2); },
+    bad: function () { tone([220, 196], 0.2, 0.18, 'triangle'); },
+    step: function () { tone([300, 340], 0.12, 0.08, 'triangle'); },
+    night: function () { tone([392, 330, 262], 0.3, 0.12); }
+  };
 
-        const locationIcons = {
-            hills: HillsIcon,
-            river: RiverIcon,
-            clay: ClayIcon,
-            forest: ForestIcon,
-            salt: SaltIcon,
-            bend: RiverIcon,
-            fields: FieldsIcon,
-        };
+  // ───────────────────────── Map art ─────────────────────────
+  var MAP_SVG = '' +
+  '<svg viewBox="0 0 600 420" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">' +
+    '<defs>' +
+      '<linearGradient id="gnd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6dcc0"/><stop offset="1" stop-color="#d9cfae"/></linearGradient>' +
+      '<pattern id="fld" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><rect width="8" height="8" fill="#dcc46a"/><line x1="0" y1="0" x2="0" y2="8" stroke="#b99a2e" stroke-width="2"/></pattern>' +
+    '</defs>' +
+    '<rect width="600" height="420" fill="url(#gnd)"/>' +
+    // salt flats
+    '<path d="M255 0 L470 0 L455 70 L395 96 L300 88 L262 52 Z" fill="#f3efe4" stroke="#d8d1bd"/>' +
+    '<g fill="#ffffff"><ellipse cx="318" cy="30" rx="26" ry="9"/><ellipse cx="392" cy="56" rx="30" ry="10"/><ellipse cx="412" cy="22" rx="20" ry="7"/></g>' +
+    // hills
+    '<g stroke="#7d7f55" stroke-width="1.5">' +
+      '<path d="M-10 210 Q30 70 95 150 Q120 60 190 190 Q150 215 95 208 Q40 222 -10 210 Z" fill="#a9ab7a"/>' +
+      '<path d="M-10 190 Q20 110 60 170 Q80 120 120 185 Q60 200 -10 190 Z" fill="#bcbe8e"/>' +
+      '<path d="M70 60 Q100 10 135 70 Q160 35 185 95 Q130 105 70 60 Z" fill="#b3b585"/>' +
+    '</g>' +
+    '<g fill="#fbfaf5" stroke="#8a8a80" stroke-width="0.8">' +
+      '<ellipse cx="40" cy="150" rx="6" ry="4"/><ellipse cx="54" cy="160" rx="6" ry="4"/><ellipse cx="124" cy="150" rx="6" ry="4"/><ellipse cx="140" cy="162" rx="6" ry="4"/><ellipse cx="112" cy="72" rx="5" ry="3.5"/><ellipse cx="150" cy="80" rx="5" ry="3.5"/>' +
+    '</g>' +
+    // forest
+    '<g fill="#5f7a4a" stroke="#40552f" stroke-width="1">' +
+      [[60,300],[84,280],[98,318],[72,338],[110,348],[48,352],[124,268],[36,322],[90,372],[130,376],[58,392],[20,378]].map(function (p) {
+        return '<path d="M' + p[0] + ' ' + (p[1] - 18) + ' l12 26 h-24 z"/>';
+      }).join('') +
+    '</g>' +
+    // clay beds
+    '<path d="M230 372 Q300 336 372 372 Q384 410 300 420 Q222 414 230 372 Z" fill="#c98f66" stroke="#a36c45"/>' +
+    '<g fill="#a9643c"><ellipse cx="262" cy="392" rx="10" ry="5"/><ellipse cx="338" cy="396" rx="12" ry="5"/><path d="M290 404 q10 -18 20 0 z"/></g>' +
+    // barley fields at home
+    '<path d="M218 196 L352 186 L366 262 L232 280 Z" fill="url(#fld)" stroke="#a88a2a"/>' +
+    // river
+    '<path d="M520 -10 C470 60 500 120 460 170 C430 210 470 250 500 290 C530 330 520 370 600 400" fill="none" stroke="#7fb0cf" stroke-width="26" stroke-linecap="round"/>' +
+    '<path d="M520 -10 C470 60 500 120 460 170 C430 210 470 250 500 290 C530 330 520 370 600 400" fill="none" stroke="#a9cfe4" stroke-width="10" stroke-linecap="round"/>' +
+    // reeds at the bend
+    '<g stroke="#6f8a3c" stroke-width="2" stroke-linecap="round"><path d="M520 318 v-16M527 322 v-18M534 326 v-14M540 352 v-16M546 356 v-12"/></g>' +
+    // footpaths from home
+    '<g fill="none" stroke="#8b7355" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round" opacity="0.8">' +
+      '<path d="M290 235 Q190 150 82 112"/><path d="M290 235 Q330 130 352 48"/><path d="M290 235 Q360 200 432 196"/>' +
+      '<path d="M290 235 Q210 260 146 304"/><path d="M290 235 Q300 290 300 350"/><path d="M290 235 Q400 280 488 334"/>' +
+    '</g>' +
+    // huts
+    '<g stroke="#5c4d3d" stroke-width="1.2">' +
+      '<g fill="#c4a574"><rect x="268" y="214" width="18" height="12"/><rect x="296" y="220" width="16" height="11"/></g>' +
+      '<g fill="#8b7355"><path d="M264 214 l13 -10 l13 10 z"/><path d="M292 220 l12 -9 l12 9 z"/></g>' +
+      '<g fill="#c4a574"><rect x="444" y="168" width="12" height="9"/><rect x="408" y="176" width="12" height="9"/></g>' +
+      '<g fill="#8b7355"><path d="M441 168 l9 -8 l9 8 z"/><path d="M405 176 l9 -8 l9 8 z"/></g>' +
+    '</g>' +
+    // compass
+    '<g transform="translate(560 44)" fill="#5c4d3d" font-family="Georgia, serif" font-size="13" text-anchor="middle"><path d="M0 -4 l5 20 l-5 -5 l-5 5 z"/><text y="-9">N</text></g>' +
+  '</svg>';
 
-        // Main Component
-        function TradeChains() {
-            // Phase management
-            const [phase, setPhase] = useState('intro');
-            const phases = ['intro', 'search', 'note', 'pattern', 'complete'];
+  function avatar(tone) {
+    return '<span class="avatar" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="' + tone + '"/><path d="M3.5 21c.6-5 4-7.5 8.5-7.5s7.9 2.5 8.5 7.5z" fill="' + tone + '"/></svg></span>';
+  }
 
-            // UI state
-            const [devMode, setDevMode] = useState(false);
-            const [headerClickCount, setHeaderClickCount] = useState(0);
-            const [fadeIn, setFadeIn] = useState(true);
+  // ───────────────────────── Rendering ─────────────────────────
+  function setProgress() {
+    var i = PHASES.indexOf(S.phase), pct = Math.round(i / (PHASES.length - 1) * 100);
+    $('#pct').textContent = pct + '%'; $('#pbar').setAttribute('aria-valuenow', pct); $('#pbar > div').style.width = pct + '%';
+  }
+  function go(phase) { S.phase = phase; save(); render(true); window.scrollTo(0, 0); }
+  function render(focus) {
+    setProgress();
+    var html = VIEWS[S.phase]();
+    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + html + '</div>'; // fade only when the screen changes
+    if (AFTER[S.phase]) AFTER[S.phase]();
+    if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  }
 
-            // Question state
-            const [answer, setAnswer] = useState('');
-            const [attempts, setAttempts] = useState(0);
-            const [submitted, setSubmitted] = useState(false);
-            const [feedback, setFeedback] = useState('');
+  var VIEWS = {}, AFTER = {};
 
-            // Search simulation state
-            const [currentLocation, setCurrentLocation] = useState(null);
-            const [locationsVisited, setLocationsVisited] = useState([]);
-            const [totalTime, setTotalTime] = useState(0);
-            const [travelLog, setTravelLog] = useState([]);
-            const [peopleSpokenTo, setPeopleSpokenTo] = useState([]);
+  function placeButtons() {
+    var html = '';
+    ['home'].concat(ORDER).forEach(function (id) {
+      var p = PLACES[id], here = S.at === id, w = walk(S.at, id), far = !here && w > S.light;
+      var cls = 'place' + (here ? ' here' : '') + (far ? ' far' : '') + (S.visited.indexOf(id) >= 0 ? ' seen' : '');
+      var label = here ? 'You are at ' + p.name : (far ? p.name + ', ' + hrs(w) + ' away, too far to reach before dark' : 'Walk to ' + p.name + ', ' + hrs(w));
+      html += '<button type="button" class="' + cls + '" style="left:' + (p.x / 6) + '%;top:' + (p.y / 4.2) + '%" data-act="walk" data-to="' + id + '" aria-label="' + esc(label) + '"' + (here || far ? ' disabled' : '') + '>' +
+        esc(p.name) + '<small>' + (here ? 'you are here' : hrs(w)) + '</small></button>';
+    });
+    return html;
+  }
 
-            // Location data for chain search (fish -> spices)
-            const locations = [
-                { id: 'hills', name: 'Hills', distance: 'Long walk west', time: 4, timeLabel: '~half day' },
-                { id: 'river', name: 'River Camps', distance: 'Short walk east', time: 1, timeLabel: '~1 hour' },
-                { id: 'clay', name: 'Clay Beds', distance: 'Short walk south', time: 1, timeLabel: '~1 hour' },
-                { id: 'forest', name: 'Forest Edge', distance: 'Moderate walk west', time: 2, timeLabel: '~2 hours' },
-                { id: 'salt', name: 'Salt Flats', distance: 'Long walk north', time: 4, timeLabel: '~half day' },
-                { id: 'fields', name: 'Fields', distance: 'Nearby', time: 0.5, timeLabel: '~30 min' }
-            ];
+  VIEWS.intro = function () {
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>Your neighbour has a problem.</em></p><p>\u201cI have dried fish, but I need spices. No one at the river camps has spices, and the traders who have spices don\u2019t want fish.\u201d</p><p>He thinks for a moment. \u201cI\u2019ll need two trades. Fish for something, then that for spices.\u201d</p></div>' +
+      '<div class="body"><h2>When no single trade will do</h2>' +
+      '<p>This is the <strong>double coincidence of wants</strong> problem. For a direct trade to work, each person must have exactly what the other wants. When that doesn\u2019t happen, you need a <strong>trading chain</strong>.</p>' +
+      '<div class="box info"><strong class="t">Trading chains multiply information costs.</strong>To complete a two-trade chain, you need information about two people whose trades connect. That is harder than finding one direct match.</div>' +
+      '<div class="box warn"><strong class="t">One thing is different this time.</strong>There is more to hold in your head, and nobody in the valley can write. Only your last ' + KEEP + ' conversations will stay clear. If an older one fades, you will have to walk back and ask again.</div>' +
+      '<div class="row"><button class="btn primary" data-act="go" data-to="search">Set out with your neighbour</button></div>' +
+    '</div></div>';
+  };
 
-            // People by location
-            const peopleByLocation = {
-                hills: [
-                    { name: 'Ulric', has: 'spices', wants: 'pottery', isTarget: true },
-                    { name: 'Shepherd', has: 'wool', wants: 'grain' },
-                    { name: 'Venna', has: 'wool', wants: 'tools' },
-                    { name: 'Halda', has: 'herbs', wants: 'cloth' },
-                    { name: 'Corra', has: 'goats', wants: 'leather' }
-                ],
-                river: [
-                    { name: 'Felix', has: 'rope', wants: 'cloth' },
-                    { name: 'Yuki', has: 'cloth', wants: 'leather' },
-                    { name: 'Greta', has: 'fish', wants: 'tools' }
-                ],
-                clay: [
-                    { name: 'Ravi', has: 'pottery', wants: 'fish', isTarget: true },
-                    { name: 'Senna', has: 'baskets', wants: 'tools' },
-                    { name: 'Brenna', has: 'tiles', wants: 'grain' }
-                ],
-                forest: [
-                    { name: 'Maya', has: 'tools', wants: 'grain' },
-                    { name: 'Thom', has: 'honey', wants: 'baskets' },
-                    { name: 'Wren', has: 'leather', wants: 'salt' }
-                ],
-                salt: [
-                    { name: 'Vera', has: 'salt', wants: 'honey' },
-                    { name: 'Kelso', has: 'salt', wants: 'tools' },
-                    { name: 'Desta', has: 'salt', wants: 'cloth' }
-                ],
-                fields: [
-                    { name: 'Zara', has: 'grain', wants: 'rope' },
-                    { name: 'Tomas', has: 'barley', wants: 'pottery' },
-                    { name: 'Wen', has: 'grain', wants: 'wool' }
-                ]
-            };
+  function memoryList() {
+    if (!S.spoken.length) return '<p class="note">Nothing yet. Everything you learn, you will have to carry in your head.</p>';
+    var html = '<ul class="memory">';
+    S.spoken.slice().reverse().forEach(function (id) {
+      var p = BYID[id], where = '<span class="where"> · ' + esc(PLACES[p.at].name) + '</span>';
+      if (remembered(id)) html += '<li><strong>' + esc(p.name) + '</strong>' + where + '<br>Has ' + esc(p.has) + '. Wants ' + esc(p.wants) + '.</li>';
+      else html += '<li class="faded"><strong>' + esc(p.name) + '</strong>' + where + '<br>Had ' + esc(p.has) + ', you think. What they wanted has slipped your mind.</li>';
+    });
+    return html + '</ul>';
+  }
 
-            // Simulated direct search data (for comparison)
-            const directSearchData = {
-                locations: 1,
-                time: 4,
-                conversations: 5
-            };
+  VIEWS.search = function () {
+    var place = PLACES[S.at], panel = '', lightPct = Math.round(S.light / DAY * 100);
+    if (S.at === 'home') {
+      panel += '<div class="placehead"><h2>Home</h2><p class="note">The barley fields, where you and your neighbour both live.</p></div><div class="body">';
+      if (!S.visited.length && S.day === 1) panel += '<p>Your neighbour shoulders a bundle of dried fish. <strong>Choose a place on the map to walk there.</strong></p><p class="note">You are looking for two people: one who will take fish for something, and one who will give spices for that same thing.</p>';
+      else if (S.spoken.length >= 2) panel += '<p>You are home. If you think you have a chain, lay it out. Or go back out and keep looking.</p><div class="row"><button class="btn primary" data-act="go" data-to="report">Lay out the chain</button></div>';
+      else panel += '<p>You are home, with too little yet to build a chain from.</p>';
+      panel += '<div class="row"><button class="btn second" data-act="sleep">' + (S.light < DAY ? 'Rest until morning' : 'Stay home today') + '</button></div></div>';
+    } else {
+      var here = PEOPLE.filter(function (p) { return p.at === S.at; });
+      panel += '<div class="placehead"><h2>' + esc(place.name) + '</h2><p class="note">' + esc(place.scene) + '</p></div><div class="body"><p class="note">Talking to someone here takes ' + hrs(place.talk) + '.</p><ul class="people">';
+      here.forEach(function (p) {
+        var spoke = S.spoken.indexOf(p.id) >= 0, clear = spoke && remembered(p.id), can = S.light >= place.talk;
+        panel += '<li class="person' + (clear ? ' spoken' : '') + '">' + avatar(clear ? '#5b21b6' : '#8b7355') + '<div>';
+        if (clear) panel += '<div class="name">' + esc(p.name) + '</div><div class="sight">' + esc(p.sight) + '</div><blockquote>\u201c' + esc(p.says) + '\u201d</blockquote>';
+        else panel += (spoke ? '<div class="name">' + esc(p.name) + '</div>' : '') + '<div class="sight">' + esc(p.sight) + '</div>' + (spoke ? '<div class="note">You spoke before, but what was said has faded.</div>' : '') +
+          '<button class="btn primary" type="button" data-act="talk" data-id="' + p.id + '"' + (can ? '' : ' disabled') + ' aria-label="' + (spoke ? 'Ask ' + esc(p.name) + ' again' : 'Talk to ' + esc(p.sight.charAt(0).toLowerCase() + p.sight.slice(1))) + ', ' + hrs(place.talk) + '">' + (spoke ? 'Ask again' : 'Talk') + ' · ' + hrs(place.talk) + '</button>' + (can ? '' : '<div class="why">Not enough light left today.</div>');
+        panel += '</div></li>';
+      });
+      panel += '</ul>';
+      var homeW = walk(S.at, 'home');
+      if (S.light < homeW) panel += '<div class="box warn"><strong class="t">You cannot reach home before dark.</strong>Home is ' + hrs(homeW) + ' away and you have ' + (S.light > 0 ? hrs(S.light) : 'no light') + ' left.</div>';
+      panel += '<div class="row"><button class="btn second" data-act="sleep">Make camp here for the night</button></div><p class="note">To move on, choose another place on the map.</p></div>';
+    }
+    return '<div class="search">' +
+      '<section class="card mapcard" aria-label="Map of the valley">' +
+        '<div class="sun"><div class="sun-top"><span>Day ' + S.day + '</span><span>' + (S.light > 0 ? hrs(S.light) + ' of light left' : 'The light is gone') + '</span></div>' +
+        '<div class="sunbar" role="meter" aria-label="Daylight left today" aria-valuemin="0" aria-valuemax="12" aria-valuenow="' + S.light + '" aria-valuetext="' + hrs(S.light) + ' of light left"><div style="width:' + lightPct + '%"></div></div></div>' +
+        '<div class="goal">Your neighbour has dried fish. He needs spices.</div>' +
+        '<div class="map">' + MAP_SVG + '<div class="walker" id="walker" style="left:' + (PLACES[S.at].x / 6) + '%;top:' + (PLACES[S.at].y / 4.2) + '%"></div>' + placeButtons() + '</div>' +
+        '<div class="tally"><span><b>' + S.visited.length + '</b> ' + (S.visited.length === 1 ? 'place' : 'places') + ' visited</span><span><b>' + hnum(S.hours) + '</b> ' + (S.hours === 1 ? 'hour' : 'hours') + ' spent</span><span><b>' + S.talks + '</b> ' + (S.talks === 1 ? 'conversation' : 'conversations') + '</span></div>' +
+      '</section>' +
+      '<div><section class="card" aria-label="Where you are">' + panel + '</section>' +
+      '<section class="card" aria-label="What you remember"><div class="body"><h3>What you carry in your head</h3>' + memoryList() + '</div></section></div></div>';
+  };
 
-            // Dev mode toggle
-            const handleTitleClick = () => {
-                const newCount = headerClickCount + 1;
-                setHeaderClickCount(newCount);
-                setTimeout(() => setHeaderClickCount(0), 500);
-                if (newCount >= 3) {
-                    setDevMode(!devMode);
-                    setHeaderClickCount(0);
-                }
-            };
+  VIEWS.report = function () {
+    function group(name, label, cur) {
+      var h = '<fieldset class="pickset"><legend class="q">' + label + '</legend><div class="choices">';
+      S.spoken.forEach(function (id) {
+        var p = BYID[id], detail = remembered(id) ? 'Has ' + p.has + '. Wants ' + p.wants + '.' : 'Had ' + p.has + ', you think. You cannot recall what they wanted.';
+        h += '<label class="choice"><input type="radio" name="' + name + '" value="' + id + '"' + (cur === id ? ' checked' : '') + '><span><strong>' + esc(p.name) + '</strong> <span class="note">· ' + esc(PLACES[p.at].name) + '</span><br><span class="note">' + esc(detail) + '</span></span></label>';
+      });
+      return h + '</div></fieldset>';
+    }
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>That evening, your neighbour sits by the fire. \u201cSo. Who takes my fish, and who gives me spices for what I get?\u201d</em></p></div>' +
+      '<div class="body"><h2>Lay out the chain</h2><p class="note">Fish \u2192 something \u2192 spices. All you have to go on is what you remember.</p>' +
+      group('first', 'First trade: who will take the fish?', S.first) + group('second', 'Second trade: who will give spices for what you receive?', S.second) +
+      (S.reportMsg ? '<div class="box bad" role="alert"><strong class="t">A day lost</strong>' + S.reportMsg + '</div>' : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="search">← Keep searching</button><button class="btn primary" data-act="report">That is the plan</button></div>' +
+    '</div></div>';
+  };
 
-            // Navigation
-            const goToPhase = (newPhase) => {
-                playContinueClick();
-                setFadeIn(false);
-                setTimeout(() => {
-                    setPhase(newPhase);
-                    setAnswer('');
-                    setAttempts(0);
-                    setSubmitted(false);
-                    setFeedback('');
-                    setCurrentLocation(null);
-                    setFadeIn(true);
-                    window.scrollTo(0, 0);
-                }, 200);
-            };
+  VIEWS.result = function () {
+    var d = direct();
+    function col(title, hours, places, talks, extra) { return '<div class="stat" style="text-align:left"><span style="font-weight:700;color:var(--earth-dark)">' + title + '</span><b>' + hnum(hours) + ' hours</b><span>' + plural(places, 'place', 'places') + ' · ' + plural(talks, 'conversation', 'conversations') + (extra || '') + '</span></div>'; }
+    return '<div class="card narrow"><div class="body"><h2>A chain of two</h2>' +
+      '<p class="serif" style="font-size:1.3rem;text-align:center">Fish \u2192 <strong>Ravi</strong> (pottery) \u2192 <strong>Ulric</strong> (spices)</p>' +
+      '<div class="stats" style="grid-template-columns:1fr 1fr">' + col(d.own ? 'Your direct search' : 'A direct search', d.hours, d.places, d.talks) + col('This two-trade chain', S.hours, S.visited.length, S.talks, S.reasked ? ' · ' + plural(S.reasked, 'asked again', 'asked again') : '') + '</div>' +
+      '<p>That is a great deal of effort just to <em>identify</em> a trading chain, before any actual trading happens.' + (S.wasted ? ' And ' + plural(S.wasted, 'day was', 'days were') + ' lost acting on something misremembered.' : '') + '</p>' +
+      (S.reasked ? '<div class="box warn"><strong class="t">You had to ask ' + plural(S.reasked, 'person', 'people') + ' twice.</strong>The information had already been produced once. It was lost because there was nowhere to keep it but your head.</div>' : '<div class="box info"><strong class="t">You held it all in your head.</strong>Not everyone could. One forgotten detail would have meant walking back to ask again.</div>') +
+      '<p>The cost of producing information <strong>escalates</strong> as chains get longer. More trades mean more people to identify, more places to visit, more conversations to have, and more to remember.</p>' +
+      '<p>A two-trade chain might take a day or two. A three-trade chain could take a week. A five-trade chain? Most people would give up. This is why complex trades often fail: not because they are impossible, but because the <strong>information costs</strong> are overwhelming.</p>' +
+      '<div class="row"><button class="btn primary" data-act="go" data-to="complete">Continue</button></div>' +
+    '</div></div>';
+  };
 
-            // Restart
-            const handleRestart = () => {
-                playContinueClick();
-                setPhase('intro');
-                setAnswer('');
-                setAttempts(0);
-                setSubmitted(false);
-                setFeedback('');
-                setCurrentLocation(null);
-                setLocationsVisited([]);
-                setTotalTime(0);
-                setTravelLog([]);
-                setPeopleSpokenTo([]);
-                window.scrollTo(0, 0);
-            };
+  VIEWS.complete = function () {
+    return '<div class="card narrow"><div class="body">' +
+      '<h2>Deep dive complete</h2>' +
+      '<ul class="keys">' +
+        '<li><strong>Double coincidence of wants.</strong> A direct trade requires each party to have what the other wants.</li>' +
+        '<li><strong>Trading chains are costly.</strong> More trades mean more information to gather.</li>' +
+        '<li><strong>Costs escalate.</strong> A three-trade chain isn\u2019t half as hard again as a two-trade chain. It is much worse.</li>' +
+        '<li><strong>Memory is a limit.</strong> Information that cannot be kept has to be produced again.</li>' +
+      '</ul>' +
+      '<div class="box info"><strong class="t">Two things to carry forward</strong>Somewhere to <em>keep</em> what you have learned would have saved the second walk: that is a hint of why writing will matter. And something that <em>everyone</em> will accept would turn every trade into a direct one, with no chain at all: that is a hint of why money will matter.</div>' +
+      '<div class="row"><a class="btn primary" href="../experience-1.html" style="text-decoration:none;text-align:center">Return to Experience 1</a></div>' +
+    '</div></div>';
+  };
 
-            // Progress calculation
-            const getProgress = () => {
-                const idx = phases.indexOf(phase);
-                return Math.round((idx / (phases.length - 1)) * 100);
-            };
+  // ───────────────────────── Actions ─────────────────────────
+  function nightfall(msg) { S.day += 1; S.light = DAY; snd.night(); save(); render(false); say(msg); }
+  var ACT = {
+    go: function (el) { snd.click(); if (el.dataset.to === 'report') S.reportMsg = null; go(el.dataset.to); },
+    walk: function (el) {
+      var to = el.dataset.to, w = walk(S.at, to);
+      if (w > S.light || to === S.at) return;
+      snd.step();
+      var wk = $('#walker'); if (wk) { wk.style.left = (PLACES[to].x / 6) + '%'; wk.style.top = (PLACES[to].y / 4.2) + '%'; }
+      Array.prototype.forEach.call(app.querySelectorAll('button'), function (b) { b.disabled = true; });
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(function () {
+        S.light -= w; S.hours += w; S.at = to;
+        if (to !== 'home' && S.visited.indexOf(to) < 0) S.visited.push(to);
+        save(); render(false);
+        var h = $('.placehead h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+        say('You walk ' + hrs(w) + ' to ' + PLACES[to].name + '. ' + (S.light > 0 ? hrs(S.light) + ' of light left.' : 'The light is gone.'));
+      }, reduce ? 0 : 950);
+    },
+    talk: function (el) {
+      var p = BYID[el.dataset.id], cost = PLACES[p.at].talk, i = S.spoken.indexOf(p.id);
+      if (S.light < cost || (i >= 0 && remembered(p.id))) return;
+      if (i >= 0) { S.spoken.splice(i, 1); S.reasked += 1; }
+      S.light -= cost; S.hours += cost; S.talks += 1; S.spoken.push(p.id);
+      snd.click(); save(); render(false); say(p.name + ' says: ' + p.says);
+    },
+    sleep: function () { if (S.at !== 'home') nightfall('You sleep beside a stranger\u2019s fire. It is now day ' + (S.day + 1) + '.'); else nightfall('A day passes. It is now day ' + (S.day + 1) + '.'); },
+    report: function () {
+      var f = $('input[name="first"]:checked', app), s2 = $('input[name="second"]:checked', app);
+      S.first = f ? f.value : null; S.second = s2 ? s2.value : null;
+      if (!S.first || !S.second) { save(); say('Choose one person for each trade.'); return; }
+      if (S.first === 'ravi' && S.second === 'ulric') { S.reportMsg = null; snd.good(); go('result'); return; }
+      var a = BYID[S.first], b = BYID[S.second], why;
+      if (a.wants !== 'fish') why = 'Your neighbour carries his fish to ' + esc(PLACES[a.at].long) + '. ' + esc(a.name) + ' wants ' + esc(a.wants) + ', not fish.';
+      else if (b.has !== 'spices') why = esc(a.name) + ' takes the fish gladly. But ' + esc(b.name) + ' has ' + esc(b.has) + ', not spices.';
+      else why = esc(a.name) + ' takes the fish and gives ' + esc(a.has) + '. But ' + esc(b.name) + ' wants ' + esc(b.wants) + ', and the chain breaks.';
+      S.day += 1; S.wasted += 1; S.light = DAY; S.reportMsg = why + ' He comes home with nothing to show for the day. Each link must want what the one before it gives.';
+      snd.bad(); save(); render(false); var box = $('.box.bad', app); if (box) box.scrollIntoView({ block: 'center' });
+    }
+  };
 
-            // Time formatting
-            const formatTime = (hours) => {
-                if (hours >= 8) return `${Math.round(hours / 8)} day(s)`;
-                if (hours >= 4) return '~half day';
-                if (hours === 0.5) return '30 min';
-                if (hours === 1) return '1 hour';
-                return `${hours} hours`;
-            };
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    var fn = ACT[el.dataset.act]; if (fn) fn(el);
+  });
 
-            // Travel handlers
-            const handleTravel = (locationId) => {
-                const loc = locations.find(l => l.id === locationId);
-                if (!locationsVisited.includes(locationId)) {
-                    setLocationsVisited([...locationsVisited, locationId]);
-                    setTotalTime(totalTime + loc.time);
-                }
-                setCurrentLocation(locationId);
-            };
+  // Header controls
+  var soundBtn = $('#soundBtn');
+  function paintSound() { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+  soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem(SOUNDKEY, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); snd.click(); });
+  paintSound();
+  var dlg = $('#glossary');
+  $('#glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  $('#glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+  var restartBtn = $('#restartBtn'), restartArmed = null;
+  restartBtn.addEventListener('click', function () {
+    if (S.phase !== 'intro' && !restartArmed) { // ask once, in the page, before discarding progress
+      restartBtn.textContent = 'Really restart?';
+      say('Press again to start this experience from the beginning.');
+      restartArmed = setTimeout(function () { restartArmed = null; restartBtn.textContent = 'Restart'; }, 5000);
+      return;
+    }
+    clearTimeout(restartArmed); restartArmed = null; restartBtn.textContent = 'Restart';
+    S = fresh(); save(); render(true); window.scrollTo(0, 0);
+  });
 
-            const handleTalkTo = (person, locationId) => {
-                const entry = { location: locationId, name: person.name, has: person.has, wants: person.wants };
-                if (!peopleSpokenTo.includes(person.name)) {
-                    setPeopleSpokenTo([...peopleSpokenTo, person.name]);
-                    setTravelLog([...travelLog, entry]);
-                }
-            };
-
-            // Validate search answer
-            const validateSearchAnswer = (answerText) => {
-                const clean = answerText.toLowerCase().replace(/[^a-z,]/g, '');
-                if (clean.includes('ravi') && clean.includes('ulric')) {
-                    return { isCorrect: true };
-                }
-                return {
-                    isCorrect: false,
-                    feedback: "Look at your travel log. Who wants fish? What do they have? Then who wants THAT and has spices?"
-                };
-            };
-
-            // Submit handler for text questions
-            const handleSubmit = (evaluator) => {
-                const result = evaluator(answer);
-                if (result.isCorrect || result === true) {
-                    playSuccessTone();
-                    setSubmitted(true);
-                    setFeedback('');
-                } else {
-                    const newAttempts = attempts + 1;
-                    setAttempts(newAttempts);
-                    if (newAttempts >= 3) {
-                        playBuzzer();
-                        setSubmitted(true);
-                    } else {
-                        playSoftNope();
-                        setFeedback(result.feedback || `Not quite. Try again! (${3 - newAttempts} attempts remaining)`);
-                    }
-                }
-            };
-
-            // Helper for Enter key submission
-            const handleKeyDown = (e, evaluator) => {
-                if (e.key === 'Enter' && !e.shiftKey && answer.trim()) {
-                    e.preventDefault();
-                    handleSubmit(evaluator);
-                }
-            };
-
-            // Styles
-            const styles = {
-                container: {
-                    minHeight: '100vh',
-                    background: `linear-gradient(135deg, ${colors.sandLight} 0%, ${colors.sand} 100%)`,
-                },
-                header: {
-                    background: `linear-gradient(135deg, ${colors.deepDive} 0%, #6d28d9 100%)`,
-                    color: 'white',
-                    padding: '16px',
-                },
-                headerContent: {
-                    maxWidth: '800px',
-                    margin: '0 auto',
-                },
-                headerTop: {
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                    marginBottom: '12px',
-                },
-                headerTitle: {
-                    cursor: 'pointer',
-                },
-                headerTitleText: {
-                    fontSize: '1.25rem',
-                    fontWeight: 'bold',
-                    marginBottom: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                },
-                headerSubtitle: {
-                    fontSize: '0.875rem',
-                    opacity: 0.85,
-                },
-                headerButtons: {
-                    display: 'flex',
-                    gap: '8px',
-                },
-                headerButton: {
-                    background: 'rgba(255,255,255,0.15)',
-                    border: 'none',
-                    borderRadius: '8px',
-                    padding: '8px',
-                    color: 'white',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                },
-                progressContainer: {
-                    marginTop: '12px',
-                },
-                progressLabel: {
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    fontSize: '0.75rem',
-                    opacity: 0.7,
-                    marginBottom: '4px',
-                },
-                progressBar: {
-                    height: '8px',
-                    background: 'rgba(255,255,255,0.2)',
-                    borderRadius: '4px',
-                    overflow: 'hidden',
-                },
-                progressFill: {
-                    height: '100%',
-                    background: colors.accent,
-                    borderRadius: '4px',
-                    transition: 'width 0.3s ease',
-                },
-                devPanel: {
-                    marginTop: '12px',
-                    paddingTop: '12px',
-                    borderTop: '1px solid rgba(255,255,255,0.2)',
-                },
-                devLabel: {
-                    fontSize: '0.75rem',
-                    opacity: 0.7,
-                    marginBottom: '8px',
-                },
-                devButtons: {
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '4px',
-                },
-                devButton: {
-                    padding: '4px 8px',
-                    fontSize: '0.75rem',
-                    borderRadius: '4px',
-                    border: 'none',
-                    cursor: 'pointer',
-                },
-                main: {
-                    maxWidth: '800px',
-                    margin: '0 auto',
-                    padding: '24px 16px',
-                },
-                card: {
-                    background: 'white',
-                    borderRadius: '12px',
-                    boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
-                    border: `1px solid ${colors.earthLight}`,
-                    overflow: 'hidden',
-                },
-                narrativeBlock: {
-                    padding: '20px',
-                    background: colors.sand,
-                    borderLeft: `4px solid ${colors.deepDive}`,
-                    fontFamily: "'Cormorant Garamond', serif",
-                    fontSize: '1.1rem',
-                    lineHeight: 1.7,
-                    color: colors.textDark,
-                    fontStyle: 'italic',
-                },
-                contentBlock: {
-                    padding: '24px',
-                },
-                question: {
-                    fontSize: '1rem',
-                    fontWeight: 500,
-                    color: colors.earthDark,
-                    marginBottom: '16px',
-                    lineHeight: 1.6,
-                },
-                input: {
-                    width: '100%',
-                    padding: '12px',
-                    border: `2px solid ${colors.earthLight}`,
-                    borderRadius: '8px',
-                    fontSize: '1rem',
-                    fontFamily: "'Source Sans 3', sans-serif",
-                    resize: 'none',
-                },
-                hintBox: {
-                    padding: '12px',
-                    background: colors.warningBg,
-                    borderLeft: `3px solid ${colors.warning}`,
-                    borderRadius: '0 8px 8px 0',
-                    fontSize: '0.875rem',
-                    color: '#92400e',
-                    marginTop: '12px',
-                },
-                feedbackBox: {
-                    padding: '12px',
-                    background: colors.warningBg,
-                    borderLeft: `3px solid ${colors.warning}`,
-                    borderRadius: '0 8px 8px 0',
-                    fontSize: '0.875rem',
-                    color: '#92400e',
-                    marginTop: '12px',
-                },
-                successBox: {
-                    padding: '16px',
-                    background: colors.successBg,
-                    borderLeft: `4px solid ${colors.success}`,
-                    borderRadius: '0 8px 8px 0',
-                    marginTop: '16px',
-                },
-                buttonRow: {
-                    display: 'flex',
-                    gap: '12px',
-                    marginTop: '20px',
-                },
-                buttonPrimary: {
-                    flex: 1,
-                    padding: '14px 20px',
-                    background: colors.deepDive,
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '8px',
-                    fontSize: '1rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '8px',
-                },
-                buttonSecondary: {
-                    flex: 1,
-                    padding: '14px 20px',
-                    background: colors.sand,
-                    color: colors.earthDark,
-                    border: 'none',
-                    borderRadius: '8px',
-                    fontSize: '1rem',
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                },
-                locationGrid: {
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(2, 1fr)',
-                    gap: '12px',
-                    marginBottom: '16px',
-                },
-                locationCard: {
-                    padding: '12px',
-                    borderRadius: '8px',
-                    border: `2px solid ${colors.earthLight}`,
-                    background: 'white',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    transition: 'all 0.2s',
-                },
-                locationCardVisited: {
-                    borderColor: colors.success,
-                    background: colors.successBg,
-                },
-                travelLog: {
-                    marginTop: '16px',
-                    padding: '12px',
-                    background: '#f0fff4',
-                    border: `1px solid #86efac`,
-                    borderRadius: '8px',
-                },
-                statsBar: {
-                    display: 'flex',
-                    justifyContent: 'center',
-                    gap: '24px',
-                    padding: '12px',
-                    background: '#f0f7ff',
-                    borderRadius: '8px',
-                    fontSize: '0.875rem',
-                    marginBottom: '16px',
-                },
-                goalBanner: {
-                    padding: '8px 16px',
-                    background: '#fef3c7',
-                    borderRadius: '8px',
-                    textAlign: 'center',
-                    fontSize: '0.875rem',
-                    fontWeight: 500,
-                    color: '#92400e',
-                    marginBottom: '16px',
-                },
-            };
-
-            // Location Selector Component
-            const LocationSelector = ({ onSelect }) => (
-                <div style={styles.locationGrid}>
-                    {locations.map(loc => {
-                        const isVisited = locationsVisited.includes(loc.id);
-                        const Icon = locationIcons[loc.id] || MapPinIcon;
-                        return (
-                            <button
-                                key={loc.id}
-                                onClick={() => onSelect(loc.id)}
-                                style={{
-                                    ...styles.locationCard,
-                                    ...(isVisited ? styles.locationCardVisited : {}),
-                                }}
-                            >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                                    <span style={{ color: isVisited ? colors.success : colors.earth }}><Icon /></span>
-                                    <span style={{ fontWeight: 500, fontSize: '0.875rem', color: colors.earthDark }}>{loc.name}</span>
-                                    {isVisited && <span style={{ marginLeft: 'auto', color: colors.success }}><CheckIcon /></span>}
-                                </div>
-                                <div style={{ fontSize: '0.75rem', color: colors.textMuted }}>{loc.distance}</div>
-                                <div style={{ fontSize: '0.75rem', fontWeight: 500, color: colors.deepDive }}>{loc.timeLabel}</div>
-                            </button>
-                        );
-                    })}
-                </div>
-            );
-
-            // At Location View Component
-            const AtLocationView = ({ locationId, onBack }) => {
-                const loc = locations.find(l => l.id === locationId);
-                const people = peopleByLocation[locationId] || [];
-                const Icon = locationIcons[locationId] || MapPinIcon;
-
-                return (
-                    <div style={{ border: `1px solid ${colors.earthLight}`, borderRadius: '8px', overflow: 'hidden' }}>
-                        <div style={{ padding: '12px', background: colors.sand, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{ color: colors.earth }}><Icon /></span>
-                            <span style={{ fontWeight: 500, color: colors.earthDark }}>{loc.name}</span>
-                            <span style={{ fontSize: '0.75rem', color: colors.textMuted }}>({loc.timeLabel} travel)</span>
-                        </div>
-                        <div style={{ padding: '12px' }}>
-                            <p style={{ fontSize: '0.875rem', color: colors.textMuted, marginBottom: '12px' }}>
-                                You find {people.length} people here. Talk to them to learn what they have and want.
-                            </p>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                {people.map((person, i) => {
-                                    const hasSpoken = peopleSpokenTo.includes(person.name);
-                                    const info = travelLog.find(p => p.name === person.name);
-                                    return (
-                                        <div key={i} style={{
-                                            padding: '8px 12px',
-                                            borderRadius: '6px',
-                                            border: `1px solid ${hasSpoken ? '#bfdbfe' : colors.earthLight}`,
-                                            background: hasSpoken ? '#eff6ff' : 'white',
-                                        }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                                <span style={{ fontWeight: 500, fontSize: '0.875rem', color: colors.earthDark }}>{person.name}</span>
-                                                {!hasSpoken ? (
-                                                    <button
-                                                        onClick={() => handleTalkTo(person, locationId)}
-                                                        style={{
-                                                            padding: '4px 10px',
-                                                            background: colors.deepDive,
-                                                            color: 'white',
-                                                            border: 'none',
-                                                            borderRadius: '4px',
-                                                            fontSize: '0.75rem',
-                                                            cursor: 'pointer',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            gap: '4px',
-                                                        }}
-                                                    >
-                                                        <MessageIcon /> Talk
-                                                    </button>
-                                                ) : (
-                                                    <span style={{ fontSize: '0.75rem', color: colors.deepDive }}>Spoke</span>
-                                                )}
-                                            </div>
-                                            {hasSpoken && info && (
-                                                <div style={{ marginTop: '6px', fontSize: '0.75rem' }}>
-                                                    <span style={{ color: '#166534' }}>Has: {info.has}</span>
-                                                    <span style={{ margin: '0 8px', color: colors.earthLight }}>|</span>
-                                                    <span style={{ color: '#c2410c' }}>Wants: {info.wants}</span>
-                                                </div>
-                                            )}
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                            <button
-                                onClick={onBack}
-                                style={{
-                                    marginTop: '12px',
-                                    width: '100%',
-                                    padding: '10px',
-                                    background: colors.sand,
-                                    color: colors.earthDark,
-                                    border: 'none',
-                                    borderRadius: '6px',
-                                    fontSize: '0.875rem',
-                                    cursor: 'pointer',
-                                }}
-                            >
-                                Travel somewhere else
-                            </button>
-                        </div>
-                    </div>
-                );
-            };
-
-            // Travel Log Component
-            const TravelLog = () => (
-                <div style={styles.travelLog}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                        <span style={{ fontWeight: 500, fontSize: '0.875rem', color: '#166534' }}>Travel Log</span>
-                        <span style={{ fontSize: '0.75rem', color: '#22c55e' }}>({travelLog.length} {travelLog.length === 1 ? 'person' : 'people'})</span>
-                    </div>
-                    {travelLog.length === 0 ? (
-                        <p style={{ fontSize: '0.75rem', color: '#166534', fontStyle: 'italic' }}>
-                            No information gathered yet. Travel and talk to people.
-                        </p>
-                    ) : (
-                        <table style={{ width: '100%', fontSize: '0.75rem', borderCollapse: 'collapse' }}>
-                            <thead>
-                                <tr style={{ color: '#166534', textAlign: 'left' }}>
-                                    <th style={{ paddingBottom: '4px' }}>Location</th>
-                                    <th style={{ paddingBottom: '4px' }}>Person</th>
-                                    <th style={{ paddingBottom: '4px' }}>Has</th>
-                                    <th style={{ paddingBottom: '4px' }}>Wants</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {travelLog.map((entry, i) => (
-                                    <tr key={i} style={{ borderTop: '1px solid #86efac' }}>
-                                        <td style={{ padding: '4px 0', textTransform: 'capitalize' }}>{entry.location}</td>
-                                        <td style={{ padding: '4px 0', fontWeight: 500 }}>{entry.name}</td>
-                                        <td style={{ padding: '4px 0', color: '#166534' }}>{entry.has}</td>
-                                        <td style={{ padding: '4px 0', color: '#c2410c' }}>{entry.wants}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    )}
-                    {travelLog.length > 0 && (
-                        <p style={{ fontSize: '0.75rem', color: '#166534', marginTop: '8px', fontStyle: 'italic' }}>
-                            Use this to find connections: who wants fish? What do they have? Who wants that?
-                        </p>
-                    )}
-                </div>
-            );
-
-            // Header Component
-            const Header = () => (
-                <header style={styles.header}>
-                    <div style={styles.headerContent}>
-                        <div style={styles.headerTop}>
-                            <div style={styles.headerTitle} onClick={handleTitleClick}>
-                                <h1 style={styles.headerTitleText}>
-                                    <DeepDiveIcon />
-                                    Deep Dive: Trade Chains
-                                </h1>
-                                <p style={styles.headerSubtitle}>The Double Coincidence of Wants</p>
-                            </div>
-                            <div style={styles.headerButtons}>
-                                <button onClick={handleRestart} style={styles.headerButton} title="Restart">
-                                    <RestartIcon />
-                                </button>
-                            </div>
-                        </div>
-                        <div style={styles.progressContainer}>
-                            <div style={styles.progressLabel}>
-                                <span>Progress</span>
-                                <span>{getProgress()}%</span>
-                            </div>
-                            <div style={styles.progressBar}>
-                                <div style={{ ...styles.progressFill, width: `${getProgress()}%` }} />
-                            </div>
-                        </div>
-                        {devMode && (
-                            <div style={styles.devPanel}>
-                                <p style={styles.devLabel}>Dev Mode: Jump to phase</p>
-                                <div style={styles.devButtons}>
-                                    {phases.map(p => (
-                                        <button
-                                            key={p}
-                                            onClick={() => goToPhase(p)}
-                                            style={{
-                                                ...styles.devButton,
-                                                background: phase === p ? 'white' : 'rgba(255,255,255,0.2)',
-                                                color: phase === p ? colors.deepDive : 'white',
-                                            }}
-                                        >
-                                            {p}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </header>
-            );
-
-            // Render phases
-            const renderPhase = () => {
-                switch (phase) {
-                    case 'intro':
-                        return (
-                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
-                                <div style={{ padding: '24px', background: `linear-gradient(135deg, ${colors.deepDive} 0%, #6d28d9 100%)`, color: 'white' }}>
-                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '8px' }}>When Direct Trade Fails</h2>
-                                    <p style={{ opacity: 0.9 }}>The double coincidence problem</p>
-                                </div>
-                                <div style={styles.narrativeBlock}>
-                                    <p>Your neighbor has a problem.</p>
-                                    <p style={{ marginTop: '12px' }}>"I have dried fish, but I need spices. No one at the river camps has spices, and the traders who have spices don't want fish."</p>
-                                    <p style={{ marginTop: '12px' }}>He sighs. "I'll need two trades. Fish for something, then that for spices."</p>
-                                </div>
-                                <div style={styles.contentBlock}>
-                                    <p style={{ marginBottom: '16px', lineHeight: 1.7, color: colors.textDark }}>
-                                        This is the <strong>double coincidence of wants</strong> problem. For a direct trade to work, each person must have exactly what the other wants. When that doesn't happen, you need a <strong>trading chain</strong>.
-                                    </p>
-                                    <div style={{
-                                        padding: '16px',
-                                        background: colors.deepDiveBg,
-                                        borderLeft: `4px solid ${colors.deepDive}`,
-                                        borderRadius: '0 8px 8px 0',
-                                        marginBottom: '16px',
-                                    }}>
-                                        <p style={{ fontWeight: 600, color: colors.deepDive, marginBottom: '8px' }}>
-                                            Trading chains multiply information costs.
-                                        </p>
-                                        <p style={{ fontSize: '0.875rem', color: colors.textMuted }}>
-                                            To complete a two-trade chain, you need information about two people whose trades connect. That's harder than finding one direct match.
-                                        </p>
-                                    </div>
-                                    <button onClick={() => goToPhase('search')} style={styles.buttonPrimary}>
-                                        Help your neighbor <ChevronRight />
-                                    </button>
-                                </div>
-                            </div>
-                        );
-
-                    case 'search':
-                        return (
-                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
-                                <div style={styles.narrativeBlock}>
-                                    <p>Your neighbor sets out. He has dried fish. He needs spices.</p>
-                                    <p style={{ marginTop: '12px' }}>He needs information about two people:</p>
-                                    <p style={{ marginTop: '8px', paddingLeft: '16px' }}>1. Someone who wants fish and what they have</p>
-                                    <p style={{ paddingLeft: '16px' }}>2. Someone who wants THAT and has spices</p>
-                                    <p style={{ marginTop: '12px' }}>"This could take all day," he mutters.</p>
-                                </div>
-                                <div style={styles.contentBlock}>
-                                    <div style={styles.goalBanner}>
-                                        Goal: He HAS fish. He NEEDS spices.
-                                    </div>
-
-                                    {!submitted && (
-                                        <>
-                                            <div style={styles.statsBar}>
-                                                <span style={{ color: colors.deepDive }}>{locationsVisited.length} locations</span>
-                                                <span style={{ color: colors.earth }}>{formatTime(totalTime)}</span>
-                                                <span style={{ color: colors.earthDark }}>{peopleSpokenTo.length} conversations</span>
-                                            </div>
-
-                                            {currentLocation ? (
-                                                <AtLocationView
-                                                    locationId={currentLocation}
-                                                    onBack={() => setCurrentLocation(null)}
-                                                />
-                                            ) : (
-                                                <LocationSelector onSelect={handleTravel} />
-                                            )}
-
-                                            <TravelLog />
-
-                                            <p style={{ ...styles.question, marginTop: '20px' }}>
-                                                Find a two-trade chain: Fish then ??? then Spices. List both people IN ORDER (First, Second):
-                                            </p>
-                                            <input
-                                                type="text"
-                                                value={answer}
-                                                onChange={(e) => setAnswer(e.target.value)}
-                                                onKeyDown={(e) => handleKeyDown(e, validateSearchAnswer)}
-                                                placeholder="Your answer..."
-                                                style={styles.input}
-                                            />
-                                            {attempts > 0 && (
-                                                <div style={styles.hintBox}>
-                                                    <p>Look at your travel log. Who wants fish? Talk to people to find out. Then look for who wants what THEY have.</p>
-                                                </div>
-                                            )}
-                                            {feedback && <div style={styles.feedbackBox}>{feedback}</div>}
-                                            <div style={styles.buttonRow}>
-                                                <button onClick={() => goToPhase('intro')} style={styles.buttonSecondary}>Back</button>
-                                                <button
-                                                    onClick={() => handleSubmit(validateSearchAnswer)}
-                                                    disabled={!answer.trim()}
-                                                    style={{ ...styles.buttonPrimary, opacity: answer.trim() ? 1 : 0.5 }}
-                                                >
-                                                    Submit
-                                                </button>
-                                            </div>
-                                        </>
-                                    )}
-
-                                    {submitted && (
-                                        <div style={styles.successBox}>
-                                            <p style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>The chain works!</p>
-                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
-                                                <strong>Fish then Ravi (pottery) then Ulric (spices)</strong>
-                                            </p>
-                                            <p style={{ color: colors.textMuted, fontSize: '0.875rem' }}>
-                                                You visited {locationsVisited.length} location(s), traveled {formatTime(totalTime)}, and talked to {peopleSpokenTo.length} people gathering information. That's a lot of effort just to identify a trading chain—before any actual trading happens.
-                                            </p>
-                                            <div style={styles.buttonRow}>
-                                                <button onClick={() => goToPhase('search')} style={styles.buttonSecondary}>Back</button>
-                                                <button onClick={() => goToPhase('note')} style={styles.buttonPrimary}>
-                                                    Continue <ChevronRight />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        );
-
-                    case 'note':
-                        return (
-                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
-                                <div style={{ padding: '16px', background: colors.sand, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <span style={{ fontSize: '1.25rem' }}>Note</span>
-                                    <h2 style={{ fontWeight: 'bold', color: colors.deepDive }}>About the Travel Log</h2>
-                                </div>
-                                <div style={styles.contentBlock}>
-                                    <div style={styles.narrativeBlock}>
-                                        <p>Your neighbor returns, exhausted but with a plan.</p>
-                                        <p style={{ marginTop: '12px' }}>"I kept it all in my head," he says. "Every place I went, every person I talked to, what they had, what they wanted. It's a lot to remember."</p>
-                                    </div>
-                                    <div style={{ marginTop: '20px' }}>
-                                        <p style={{ marginBottom: '12px', color: colors.textDark, lineHeight: 1.7 }}>
-                                            The travel log you used doesn't exist in this world. There's no writing yet—that innovation is still centuries away.
-                                        </p>
-                                        <p style={{ marginBottom: '12px', color: colors.textDark, lineHeight: 1.7 }}>
-                                            In reality, your neighbor had to hold all that information in his head. If he forgot something, he'd have to make the trip again just to recover information he'd already gathered.
-                                        </p>
-                                        <p style={{ marginBottom: '12px', color: colors.textDark, lineHeight: 1.7 }}>
-                                            We gave you the travel log to reduce frustration. But notice what it did: it <strong>stored information externally</strong>, so you could see it all at once and spot connections.
-                                        </p>
-                                        <div style={{
-                                            padding: '12px',
-                                            background: colors.deepDiveBg,
-                                            borderLeft: `4px solid ${colors.deepDive}`,
-                                            borderRadius: '0 8px 8px 0',
-                                        }}>
-                                            <p style={{ color: colors.deepDive, fontSize: '0.9rem' }}>
-                                                This hints at why writing will matter so much when it finally arrives.
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div style={styles.buttonRow}>
-                                        <button onClick={() => goToPhase('search')} style={styles.buttonSecondary}>Back</button>
-                                        <button onClick={() => goToPhase('pattern')} style={styles.buttonPrimary}>
-                                            Continue <ChevronRight />
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        );
-
-                    case 'pattern':
-                        return (
-                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
-                                <div style={styles.narrativeBlock}>
-                                    <p>That evening, your neighbor compares his search to a direct trade.</p>
-                                </div>
-                                <div style={styles.contentBlock}>
-                                    <div style={{
-                                        display: 'grid',
-                                        gridTemplateColumns: '1fr 1fr',
-                                        gap: '16px',
-                                        padding: '16px',
-                                        background: colors.sand,
-                                        borderRadius: '8px',
-                                        marginBottom: '20px',
-                                    }}>
-                                        <div style={{ textAlign: 'center' }}>
-                                            <p style={{ fontSize: '0.75rem', color: colors.textMuted }}>Direct trade (typical)</p>
-                                            <p style={{ fontWeight: 'bold', color: colors.earthDark }}>{directSearchData.locations} location</p>
-                                            <p style={{ fontSize: '0.875rem', color: colors.earth }}>{formatTime(directSearchData.time)}</p>
-                                            <p style={{ fontSize: '0.75rem', color: colors.textMuted }}>{directSearchData.conversations} conversations</p>
-                                        </div>
-                                        <div style={{ textAlign: 'center' }}>
-                                            <p style={{ fontSize: '0.75rem', color: colors.textMuted }}>Two-trade chain</p>
-                                            <p style={{ fontWeight: 'bold', color: colors.earthDark }}>{locationsVisited.length} locations</p>
-                                            <p style={{ fontSize: '0.875rem', color: colors.earth }}>{formatTime(totalTime)}</p>
-                                            <p style={{ fontSize: '0.75rem', color: colors.textMuted }}>{peopleSpokenTo.length} conversations</p>
-                                        </div>
-                                    </div>
-
-                                    <p style={styles.question}>
-                                        Compare the two searches. What pattern emerges as trading chains get longer?
-                                    </p>
-
-                                    {!submitted ? (
-                                        <>
-                                            <textarea
-                                                value={answer}
-                                                onChange={(e) => setAnswer(e.target.value)}
-                                                onKeyDown={(e) => handleKeyDown(e, (a) => {
-                                                    const lower = a.toLowerCase();
-                                                    if (lower.length > 10 && (lower.includes('more') || lower.includes('increase') || lower.includes('longer') || lower.includes('harder') || lower.includes('escal') || lower.includes('worse'))) {
-                                                        return { isCorrect: true };
-                                                    }
-                                                    return { isCorrect: false, feedback: 'Think about how costs change as chains get longer.' };
-                                                })}
-                                                placeholder="Your answer..."
-                                                rows={3}
-                                                style={styles.input}
-                                            />
-                                            {attempts > 0 && (
-                                                <div style={styles.hintBox}>
-                                                    <p>Look at the numbers: locations visited, time spent, people talked to. Each additional trade = more information to gather...</p>
-                                                </div>
-                                            )}
-                                            {feedback && <div style={styles.feedbackBox}>{feedback}</div>}
-                                            <div style={styles.buttonRow}>
-                                                <button onClick={() => goToPhase('note')} style={styles.buttonSecondary}>Back</button>
-                                                <button
-                                                    onClick={() => handleSubmit((a) => {
-                                                        const lower = a.toLowerCase();
-                                                        if (lower.length > 10 && (lower.includes('more') || lower.includes('increase') || lower.includes('longer') || lower.includes('harder') || lower.includes('escal') || lower.includes('worse'))) {
-                                                            return { isCorrect: true };
-                                                        }
-                                                        return { isCorrect: false, feedback: 'Think about how costs change as chains get longer.' };
-                                                    })}
-                                                    disabled={!answer.trim()}
-                                                    style={{ ...styles.buttonPrimary, opacity: answer.trim() ? 1 : 0.5 }}
-                                                >
-                                                    Submit
-                                                </button>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <div style={styles.successBox}>
-                                            <p style={{ fontWeight: 'bold', color: '#166534', marginBottom: '8px' }}>Correct!</p>
-                                            <p style={{ color: colors.textDark, marginBottom: '12px' }}>
-                                                The cost of producing information <strong>escalates</strong> as chains get longer. More trades mean more people to identify, more locations to visit, more conversations to have.
-                                            </p>
-                                            <p style={{ color: colors.textMuted, fontSize: '0.875rem' }}>
-                                                A two-trade chain might take a day. A three-trade chain could take a week. A five-trade chain? Most people would give up.
-                                            </p>
-                                            <p style={{ color: colors.textMuted, fontSize: '0.875rem', marginTop: '8px' }}>
-                                                This is why complex trades often fail—not because they're impossible, but because the <strong>information costs</strong> are overwhelming.
-                                            </p>
-                                            <div style={styles.buttonRow}>
-                                                <button onClick={() => goToPhase('pattern')} style={styles.buttonSecondary}>Back</button>
-                                                <button onClick={() => goToPhase('complete')} style={styles.buttonPrimary}>
-                                                    Complete <ChevronRight />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        );
-
-                    case 'complete':
-                        return (
-                            <div style={styles.card} className={fadeIn ? 'fade-in' : ''}>
-                                <div style={{
-                                    padding: '24px',
-                                    background: `linear-gradient(135deg, ${colors.deepDive} 0%, #6d28d9 100%)`,
-                                    color: 'white',
-                                    textAlign: 'center',
-                                }}>
-                                    <div style={{ fontSize: '3rem', marginBottom: '8px' }}>Deep Dive Complete</div>
-                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '8px' }}>Trade Chains</h2>
-                                    <p style={{ opacity: 0.9 }}>You've explored how trading chains multiply information costs</p>
-                                </div>
-                                <div style={styles.contentBlock}>
-                                    <div style={{
-                                        padding: '16px',
-                                        background: colors.deepDiveBg,
-                                        borderLeft: `4px solid ${colors.deepDive}`,
-                                        borderRadius: '0 8px 8px 0',
-                                        marginBottom: '20px',
-                                    }}>
-                                        <h3 style={{ fontWeight: 'bold', color: colors.deepDive, marginBottom: '12px' }}>Key Insights</h3>
-                                        {[
-                                            ['Double coincidence of wants', 'direct trade requires each party to have what the other wants'],
-                                            ['Trading chains are costly', 'more trades = more information to gather'],
-                                            ['Costs escalate non-linearly', 'a 3-trade chain isn\'t 50% harder than 2—it\'s much worse'],
-                                            ['External memory helps', 'writing (eventually) will transform how we handle complex trades']
-                                        ].map(([title, desc], i) => (
-                                            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
-                                                <span style={{ color: colors.success }}>Checkmark</span>
-                                                <div style={{ fontSize: '0.875rem' }}>
-                                                    <strong>{title}</strong>—{desc}
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-
-                                    <div style={{
-                                        padding: '16px',
-                                        background: colors.sand,
-                                        borderRadius: '8px',
-                                        marginBottom: '20px',
-                                        textAlign: 'center',
-                                    }}>
-                                        <p style={{ color: colors.textMuted, fontSize: '0.875rem' }}>
-                                            This escalating cost is one reason why <strong>money</strong> becomes so valuable. With a universally accepted medium of exchange, every trade becomes a direct trade. No more chains.
-                                        </p>
-                                    </div>
-
-                                    <a href="../experience-1.html" style={{
-                                        display: 'block',
-                                        padding: '14px 20px',
-                                        background: colors.deepDive,
-                                        color: 'white',
-                                        border: 'none',
-                                        borderRadius: '8px',
-                                        fontSize: '1rem',
-                                        fontWeight: 600,
-                                        cursor: 'pointer',
-                                        textDecoration: 'none',
-                                        textAlign: 'center',
-                                    }}>
-                                        Return to Experience 1
-                                    </a>
-                                </div>
-                            </div>
-                        );
-
-                    default:
-                        return null;
-                }
-            };
-
-            return (
-                <div style={styles.container}>
-                    <Header />
-                    <main style={styles.main}>
-                        {renderPhase()}
-                    </main>
-                </div>
-            );
-        }
-
-        ReactDOM.render(<TradeChains />, document.getElementById('root'));
-    </script>
+  render(false);
+})();
+</script>
 </body>
 </html>
