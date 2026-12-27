@@ -503,7 +503,7 @@
     var detail = cur ? '<div class="box ' + (cur.cause ? 'ok' : 'info') + '" role="status"><strong class="t">' + esc(cur.name) + '</strong><span class="note" style="display:block">' + esc(cur.what) + '</span>' + esc(cur.find) + '</div>' : '<p class="note">Choose a part of the granary to search with your lamp.</p>';
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>Master Nabu hands you a lamp. \u201cThe tablets cannot tell us where the grain went. Only the granary itself can.\u201d The tablet still says 585. The count still says 577.</em></p></div>' +
-      '<div class="body"><h2>Searching the granary</h2>' + plan + detail +
+      '<div class="body"><h2>Searching the granary</h2>' + plan + '<p class="note">The granary seen from above. The brown ovals are the clay jars that hold the grain.</p>' + detail +
       '<p class="note">Searched: ' + S.searched.length + ' of 4 places.</p>' +
       (found ? nabuSays('You report to Master Nabu: rats, in the northwest corner. \u201cThe grain left the granary,\u201d he says, \u201cbut not through any door a scribe could see. Now we know what happened. The tablet still says 585. How shall we write it down?\u201d', 'think') : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="choice">← Back</button><button class="btn primary" data-act="go" data-to="path"' + (found ? '' : ' disabled') + '>Continue</button></div>' +
