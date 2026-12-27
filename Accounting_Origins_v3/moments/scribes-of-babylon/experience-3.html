@@ -440,7 +440,7 @@
     var t = current(), top;
     if (t) {
       top = '<div class="report stick" role="status"><span class="who">Shipment ' + (S.done.length + 1) + ' of ' + TX.length + '</span><p class="serif">\u201c' + esc(t.say) + '\u201d</p></div>' +
-        '<p class="q">Press two marks of ' + t.n + ': one where the grain leaves, one where it arrives. Then seal the entry.</p>' +
+        '<p class="q">\u201cWhat else moved?\u201d Nabu asks. Press two marks of ' + t.n + ': one where the grain leaves, one where it arrives. Then seal the entry.</p>' +
         (S.msg ? '<div class="box warn" role="alert">' + S.msg + '</div>' : '');
     } else {
       top = nabuSays('He examines the tablets. Every shipment is recorded twice: once where the grain left, once where it arrived. The amounts match. \u201cThis,\u201d he says, \u201cis how records should speak. With one voice.\u201d', 'pleased');
@@ -480,7 +480,7 @@
         '<div class="box ok"><strong class="t">The new way</strong>One event, two records, made together. A gap between them cannot go unnoticed.</div>' +
       '</div>' +
       '<div class="box info"><strong class="t">Where double-entry begins</strong>This principle, one event and two records that must agree, is the beginning of what modern accountants call <strong>double-entry bookkeeping</strong>. In the modern system, every transaction has a debit (left) and a credit (right), always equal.</div>' +
-      '<p>The Babylonian system isn\u2019t complete yet. It matches flows transaction by transaction, but the tablets as a whole are not yet built around an accounting identity. That takes accounts for equities or net assets, to close the books, and that refinement is still centuries away. But the core idea starts here, in clay.</p>' +
+      '<p>The Babylonian system isn\u2019t complete yet. It matches flows transaction by transaction, but the tablets as a whole are not yet built around an accounting identity. That takes an account for the difference between recorded assets and recorded liabilities, which each kind of entity names in its own way, and that refinement is still centuries away. But the core idea starts here, in clay.</p>' +
       '<div class="box warn"><strong class="t">What it still cannot do</strong>Two tablets that agree tell you the two scribes recorded the same thing. They do not tell you the grain is still in the granary tonight. For that, somebody has to go and count.</div>' +
       aside('Where do \u201cdebit\u201d and \u201ccredit\u201d come from?', [
         'When the Granary sends 60 measures to the Army, two things happen at once. The Granary\u2019s tablet records 60 on the right: grain distributed, entrusted to another. The Army\u2019s tablet records 60 on the left: grain received, which the Army is now responsible for.',

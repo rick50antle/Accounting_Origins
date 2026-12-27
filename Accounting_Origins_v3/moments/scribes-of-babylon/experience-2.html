@@ -285,9 +285,9 @@
     { id: 'tax', label: 'The Tax Collector\u2019s summary was added up wrongly', best: true },
     { id: 'carry', label: 'Yesterday\u2019s balance was carried forward wrongly', fb: 'The Granary\u2019s tablet starts from 2,970, adds 200, takes away 170, and your count found exactly 3,000. The carry-forward is sound.' } ];
   var Q1 = [
-    { id: 'sums', label: 'Its sums were wrong', fb: 'Its sums were right, and the count of grain matched them.' },
-    { id: 'match', label: 'It could not show whether what it recorded as received matched what others said they sent', best: true },
-    { id: 'count', label: 'The grain had been miscounted', fb: 'You counted it yourself, and it matched.' } ];
+    { id: 'sums', label: 'Its sums were wrong', fb: 'Its sums were right, and the count of grain agreed with them.' },
+    { id: 'match', label: 'It could not show whether what it recorded as received agreed with what others said they sent', best: true },
+    { id: 'count', label: 'The grain had been miscounted', fb: 'You counted it yourself, and it agreed.' } ];
   var Q2 = [
     { id: 'deliver', label: 'When the tax grain was delivered', fb: 'At the granary door, the granary scribe recorded 50. Nobody from the Tax Collector\u2019s hall was there with the summary tablet.' },
     { id: 'summary', label: 'When the summary tablet was written', fb: 'The assistant scribe wrote the summary alone, in his own hall, and filed it.' },
@@ -458,7 +458,7 @@
       return '<p class="serif" style="font-size:1.15rem">You run through the corridors, past guards who recognise your scribe\u2019s seal. At the granary, the chief scribe presents today\u2019s tablet.</p>' +
         tablet('The Royal Granary, today', [{ label: 'From the Royal Fields', n: 150 }, { label: 'From the Tax Collector', n: 50, cls: S.counted ? 'hi' : '' }], [{ label: 'To Construction', n: 170 }], { totals: true, foot: 'Yesterday 2,970 + 200 \u2212 170 = 3,000 in store' }) +
         (S.counted
-          ? '<div class="box ok" role="status"><strong class="t">3,000 measures, confirmed by your own count.</strong>The Granary\u2019s tablet adds up, and it matches the grain. Whatever went wrong did not go wrong here. But look at what the Granary says it received from the Tax Collector.</div>'
+          ? '<div class="box ok" role="status"><strong class="t">3,000 measures, confirmed by your own count.</strong>The Granary\u2019s tablet adds up, and it agrees with the grain. Whatever went wrong did not go wrong here. But look at what the Granary says it received from the Tax Collector.</div>'
           : '<div class="row"><button class="btn primary" data-act="countgrain">Go into the storage chambers and count</button></div>');
     }
     if (id === 'fields') {
@@ -525,7 +525,7 @@
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>\u201cThe error is found,\u201d Master Nabu says. \u201cBut here is the deeper question. Why did it take a crisis in the throne room to reveal a mistake made the day before?\u201d</em></p></div>' +
       '<div class="body"><h2>Why did it hide?</h2>' +
-      q('q1', 'The Granary\u2019s tablet added up perfectly, and matched the grain. Why wasn\u2019t that enough?', Q1, S.q1Done, S.q1fb, 'A record can be consistent with itself, every mark correct and every sum accurate, and still disagree with records kept elsewhere. The Granary\u2019s tablet told the whole story of what <em>the Granary</em> recorded. It could not say whether that matched what others said they sent.') +
+      q('q1', 'The Granary\u2019s tablet added up perfectly, and agreed with the grain. Why wasn\u2019t that enough?', Q1, S.q1Done, S.q1fb, 'A record can be consistent with itself, every mark correct and every sum accurate, and still disagree with records kept elsewhere. The Granary\u2019s tablet told the whole story of what <em>the Granary</em> recorded. It could not say whether that matched what others said they sent.') +
       (S.q1Done ? q('q2', 'When was the first moment anyone set the Tax Collector\u2019s number beside the Granary\u2019s?', Q2, S.q2Done, S.q2fb, 'Each department keeps its tablets in its own hall. The Tax Collector\u2019s scribes never see the Granary\u2019s tablets, and the Granary\u2019s scribes never see theirs. The first comparison happens standing before the King. By then the tablets are filed, the scribes have gone home, and a discrepancy means a crisis.') : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="verdict">← Back</button><button class="btn primary" data-act="go" data-to="king"' + (S.q2Done ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
@@ -541,7 +541,7 @@
       nabuSays('He draws you aside. \u201cYou did well, apprentice. Quick thinking, quick feet. But observe what happened. Because the counts did not agree, we knew there was an error. We did not know <em>where</em>. To find it, you had to run to every hall and read every tablet.\u201d', 'think') +
       '<div class="cols">' +
         '<div class="box ok"><strong class="t">Sound on its own</strong>The Granary\u2019s tablet agreed with itself and with the grain. The Fields\u2019 tablets agreed with each other. Even the faulty summary looked sound to anyone who saw only that tablet.</div>' +
-        '<div class="box bad"><strong class="t">Unchecked between</strong>At the boundary, where one office\u2019s outflow should equal another\u2019s inflow, nothing made the two numbers meet.</div>' +
+        '<div class="box bad"><strong class="t">Unchecked between</strong>At the handover, where one office\u2019s outflow should equal another\u2019s inflow, nothing made the two numbers meet.</div>' +
       '</div>' +
       nabuSays('\u201cConsider: what the Tax Collector sends, the Granary receives. If both recorded correctly, their counts would agree. So the question is not what went wrong. It is how we might keep records so that such an error cannot hide.\u201d', 'calm') +
       '<div class="row"><button class="btn second" data-act="go" data-to="why">← Back</button><button class="btn primary" data-act="go" data-to="complete">Continue</button></div>' +
@@ -552,9 +552,10 @@
     return '<div class="card narrow"><div class="body">' +
       '<h2>Experience complete</h2>' +
       '<ul class="keys">' +
-        '<li><strong>A record can look sound on its own and still disagree with another.</strong> The Granary\u2019s tablet added up and matched the grain, yet it did not match what was reported as sent.</li>' +
-        '<li><strong>Errors hide at boundaries.</strong> Where grain passes from one office to another, nothing forced the two records to meet.</li>' +
+        '<li><strong>A record can look sound on its own and still disagree with another.</strong> The Granary\u2019s tablet added up and agreed with the grain, yet it did not agree with what was reported as sent.</li>' +
+        '<li><strong>Errors hide at handovers.</strong> Where grain passes from one office to another, nothing forced the two records to meet.</li>' +
         '<li><strong>Comparison is what reveals an error.</strong> It took setting one record beside another, and then a search you made on foot, hall by hall' + (S.seen.length ? ' (' + plural(S.seen.length, 'hall', 'halls') + ' in your case)' : '') + '.</li>' +
+        '<li><strong>A total answers some questions. Others take the lines underneath.</strong> The Tax Collector\u2019s summary said 40. Only the five taxpayer tablets showed 50.</li>' +
         '<li><strong>Late comparison is costly.</strong> The first time the numbers met was in front of the King.</li>' +
       '</ul>' +
       '<h3>Next: Experience 3, Tablets That Speak with One Voice</h3>' +

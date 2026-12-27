@@ -256,11 +256,11 @@
 <dialog id="glossary" aria-labelledby="glossTitle">
   <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
   <dl class="dlg-body">
-    <div><dt>Physical count</dt><dd>Counting the actual goods in storage: the final check on whether records match reality.</dd></div>
+    <div><dt>Physical count</dt><dd>Counting the actual goods in storage: the final check on whether records agree with what is there.</dd></div>
     <div><dt>Losses tablet</dt><dd>A record that treats unexplained disappearances as real flows to a named destination, instead of silently erasing them.</dd></div>
-    <div><dt>Adjustment</dt><dd>Changing a record to match reality. A silent adjustment erases information; a recorded adjustment preserves it.</dd></div>
+    <div><dt>Adjustment</dt><dd>Changing a record to agree with a count. A silent adjustment erases information; a recorded adjustment preserves it.</dd></div>
     <div><dt>Conservation principle</dt><dd>Every outflow from one account must be an inflow to another. Grain does not appear from nothing or vanish into nothing.</dd></div>
-    <div><dt>Discipline of balance</dt><dd>The practice of refusing unexplained adjustments. Every change to a record must be a named entry with a source and a destination.</dd></div>
+    <div><dt>Discipline of balance</dt><dd>The practice of refusing unexplained adjustments. Every change gets a match or a reason: a second mark on another tablet, or a reason written on a tablet of its own.</dd></div>
     <div><dt>Abstract account</dt><dd>An account that stands for a category, not a physical place or person. &quot;Losses&quot; is not a storeroom.</dd></div>
   </dl>
 </dialog>
@@ -275,14 +275,14 @@
   // If the student quietly adjusts, the losses go on, unseen.
   var MONTHS = [ { lost: 8, shows: 577 }, { lost: 12, shows: 640 }, { lost: 20, shows: 598 }, { lost: 35, shows: 612 } ];
   var KINGQ = [
-    { id: 'total', q: 'How much grain have we lost in all?', a: 'You do not know. Each month the tablet was changed to match the count, and the old number was smoothed away.' },
+    { id: 'total', q: 'How much grain have we lost in all?', a: 'You do not know. Each month the tablet was changed to agree with the count, and the old number was smoothed away.' },
     { id: 'when', q: 'When did the losses start?', a: 'You cannot say. Nothing on any tablet marks the first evening the count came up short.' },
     { id: 'where', q: 'Where in the granary is it happening?', a: 'Nobody looked. There was never a record that said anything was missing.' },
     { id: 'worse', q: 'Is it getting worse?', a: 'It is: 8, then 12, then 20, then 35. But you know that only because this page told you. The tablets show four tidy balances.' }
   ];
   var AREAS = [
-    { id: 'main', name: 'Main storage', x: 34, y: 88, what: 'The central chamber where most grain is kept in large clay jars.', find: 'The jars are sealed and full. Nothing unusual. The grain here matches the jar labels.' },
-    { id: 'dock', name: 'Loading dock', x: 73, y: 72, what: 'Where grain is measured and loaded onto carts for distribution.', find: 'The measuring vessels are clean and true. The loading records match the distribution tablets. No spillage to speak of.' },
+    { id: 'main', name: 'Main storage', x: 34, y: 88, what: 'The central chamber where most grain is kept in large clay jars.', find: 'The jars are sealed and full. Nothing unusual. The grain here agrees with the jar labels.' },
+    { id: 'dock', name: 'Loading dock', x: 73, y: 72, what: 'Where grain is measured and loaded onto carts for distribution.', find: 'The measuring vessels are clean and true. The loading records agree with the distribution tablets. No spillage to speak of.' },
     { id: 'nw', name: 'Northwest corner', x: 17, y: 16, what: 'A darker section of the granary, furthest from the main entrance.', find: 'You notice small holes at the base of the wall. Dark droppings on the floor. A trail of scattered grain leads from a cracked jar to the holes. Rats.', cause: true },
     { id: 'desk', name: 'Scribe\u2019s station', x: 74, y: 24, what: 'Where the granary scribe keeps his tablets and counting board.', find: 'The tablets are orderly. The stylus marks are clean. The scribe\u2019s arithmetic is correct. No errors here.' }
   ];
@@ -412,7 +412,7 @@
   // ───────────────────────── Views ─────────────────────────
   VIEWS.intro = function () {
     return '<div class="card narrow">' +
-      '<div class="narr"><p><em>Weeks pass. The coordinated system you helped build is working beautifully. Every shipment is recorded on two tablets. Every evening, the records are compared. Every morning, the reports to the King match.</em></p>' +
+      '<div class="narr"><p><em>Weeks pass. The coordinated system you helped build is working beautifully. Every shipment is recorded on two tablets. Every evening, the records are compared. Every morning, the reports to the King agree.</em></p>' +
       '<p>The officials are calm. No angry summons. No surrendered seals. Master Nabu is proud of your work, and you can feel it.</p></div>' +
       '<div class="body"><h2>A runner at dusk</h2>' +
       '<p class="serif" style="font-size:1.2rem">Then one evening, the Granary Chief sends a runner to Master Nabu. \u201cThe records all agree,\u201d the message says. \u201cBut the grain does not.\u201d</p>' +
@@ -425,7 +425,7 @@
     if (S.gapDone) msg = '<div class="box ' + (S.gap === '8' ? 'ok' : 'info') + '" role="status"><strong class="t">585 expected. 577 counted. 8 measures are gone.</strong>Every department\u2019s records agree. Every shipment was marked on two tablets. Yet 8 measures have left the granary, and no tablet records their departure.</div>';
     else if (S.gapTries) msg = '<div class="box warn" role="alert">Take what was counted from what the tablet says should remain.</div>';
     return '<div class="card narrow">' +
-      '<div class="narr"><p><em>The Granary Chief is pacing. \u201cLook at the tablets,\u201d he says. \u201cEverything matches. Every shipment in, every shipment out, every department agrees. But when we counted the grain this evening...\u201d</em></p></div>' +
+      '<div class="narr"><p><em>The Granary Chief is pacing. \u201cLook at the tablets,\u201d he says. \u201cEverything agrees. Every shipment in, every shipment out, every department agrees. But when we counted the grain this evening...\u201d</em></p></div>' +
       '<div class="body"><h2>The count</h2>' + granaryTablet(false) +
       '<div class="countbox"><span>Counted in the storage chambers this evening</span><b>577</b><span>measures</span></div>' +
       '<p class="q" id="gq">How much grain is missing?</p>' +
@@ -439,7 +439,7 @@
       nabuSays('He stares at the tablets, then turns to you. \u201cWhat do you think? Should we simply adjust the number? Or should we record the loss and investigate?\u201d', 'think') +
       (S.triedAdjust ? '<div class="box info">You have seen where quiet adjustment leads. Choose again.</div>' : '') +
       '<div class="choices">' +
-        '<button type="button" class="opt" data-act="pick" data-id="adjust"><b>Adjust the record.</b><span class="note" style="display:block;font-weight:400">Change 585 to 577. The tablet will match the grain, and nobody need be troubled.</span></button>' +
+        '<button type="button" class="opt" data-act="pick" data-id="adjust"><b>Adjust the record.</b><span class="note" style="display:block;font-weight:400">Change 585 to 577. The tablet will agree with the grain, and nobody need be troubled.</span></button>' +
         '<button type="button" class="opt" data-act="pick" data-id="record"><b>Record the loss and investigate.</b><span class="note" style="display:block;font-weight:400">Write the 8 measures to a Losses tablet, then find out why.</span></button>' +
       '</div>' +
       '<div class="row"><button class="btn second" data-act="go" data-to="count">← Back</button></div>' +
@@ -448,7 +448,7 @@
 
   function adjustPath() {
     var m = S.month, done = m >= MONTHS.length, rows = '';
-    MONTHS.slice(0, m).forEach(function (x, i) { rows += '<li><span>Month ' + (i + 1) + '</span><span class="tidy">Tablet says <b>' + x.shows + '</b>. Count says <b>' + x.shows + '</b>. They match.</span></li>'; });
+    MONTHS.slice(0, m).forEach(function (x, i) { rows += '<li><span>Month ' + (i + 1) + '</span><span class="tidy">Tablet says <b>' + x.shows + '</b>. Count says <b>' + x.shows + '</b>. They agree.</span></li>'; });
     var inner;
     if (!done) {
       inner = '<p>You smooth the clay and press a new number. The tablet now agrees with the grain.</p>' + (rows ? '<ul class="months">' + rows + '</ul>' : '') +
@@ -474,14 +474,14 @@
         return '<button type="button" class="tside ' + side + ' press' + (picked ? ' picked' : '') + '" data-act="press" data-acct="' + acct + '" data-side="' + side + '" aria-pressed="' + picked + '" aria-label="' + label + (picked ? ', marked 8' : '') + '"><h4>' + (side === 'in' ? 'Received' : 'Distributed') + '</h4>' + (picked ? '<div class="trow new hi"><span>' + (side === 'out' ? 'Leaving' : 'Arriving') + '</span><b>8</b></div>' : '') + '</button>';
       }
       inner = nabuSays('He nods. \u201cThe grain left the granary. It may have gone nowhere in particular, but it went <em>somewhere</em>. So record it. Take a fresh tablet and call it Losses.\u201d', 'calm') +
-        '<p class="q">Make the entry the way you learned: two marks of 8, one where the grain leaves and one where it arrives.</p>' +
+        '<p class="q">Eight measures left the Granary. What else moved? No other tablet. So the second mark goes on Losses. Make the entry the way you learned: two marks of 8, one where the grain leaves and one where it arrives.</p>' +
         (S.entryMsg ? '<div class="box warn" role="alert">' + S.entryMsg + '</div>' : '') +
         '<div class="board"><div class="tablet small"><div class="ttitle">Granary</div><div class="tcols">' + half('granary', 'in', 'Granary, left side, received') + half('granary', 'out', 'Granary, right side, distributed') + '</div></div>' +
         '<div class="tablet small"><div class="ttitle">Losses</div><div class="tcols">' + half('losses', 'in', 'Losses, left side, received') + half('losses', 'out', 'Losses, right side, distributed') + '</div></div></div>' +
         '<div class="row"><button class="btn primary" data-act="seal"' + (S.picks.length === 2 ? '' : ' disabled') + '>Seal the entry</button></div>';
     } else {
       inner = '<div class="tabletgrid">' + granaryTablet(true) + lossesTablet('cause unknown') + '</div>' +
-        '<div class="box ok" role="status"><strong class="t">The tablet now matches the count, and nothing has been erased.</strong>The Granary\u2019s balance drops by 8, to 577. But the discrepancy is still there to be read, on two tablets, by anyone who asks. Now you must find out <em>why</em>.</div>' +
+        '<div class="box ok" role="status"><strong class="t">The tablet now agrees with the count, and nothing has been erased.</strong>The Granary\u2019s balance drops by 8, to 577. But the discrepancy is still there to be read, on two tablets, by anyone who asks. Now you must find out <em>why</em>.</div>' +
         nabuSays('He hands you a lamp. \u201cSearch the granary. The tablets cannot tell us where the grain went. Only the granary itself can.\u201d', 'calm') +
         '<div class="row"><button class="btn primary" data-act="go" data-to="search">Take the lamp</button></div>';
     }
@@ -514,7 +514,7 @@
   VIEWS.insight = function () {
     return '<div class="card narrow"><div class="body"><h2>The discipline of balance</h2>' +
       nabuSays('\u201cThe Granary says 8 measures went to Losses. The Losses tablet says where and why. The tablets speak with one voice, and we have not erased a single mark.\u201d', 'pleased') +
-      '<div class="box info"><strong class="t">The rule</strong>We refuse unexplained adjustments. Every change to a record must be a named entry, with a source, a destination and a reason. If grain left the granary, it went <em>somewhere</em>, even if that somewhere is \u201cLosses.\u201d</div>' +
+      '<div class="box info"><strong class="t">The rule</strong>The scribes refuse unexplained adjustments. <strong>Every change gets a match or a reason.</strong> When grain moves from one tablet to another, the second mark is the match. When nothing else moved, the reason is written down, on a tablet of its own. Here that tablet is \u201cLosses.\u201d</div>' +
       '<div class="cols">' +
         '<div class="box ok"><strong class="t">First</strong>Every outflow is still an inflow somewhere, even to a Losses tablet. The two-mark rule holds, so the tablets stay consistent with one another.</div>' +
         '<div class="box ok"><strong class="t">Second, and deeper</strong>Recording a loss turns a mystery into data. What would have vanished into a smoothed patch of clay can now be seen, traced and acted on.</div>' +
@@ -553,7 +553,7 @@
     go: function (el) { snd.click(); S.started = true; if (el.dataset.to === 'complete') S.finished = true; go(el.dataset.to); },
     gap: function (el) { S.gap = el.dataset.id; S.gapTries += 1; if (S.gap === '8' || S.gapTries >= 2) { S.gapDone = true; if (S.gap === '8') snd.good(); else snd.bad(); } else snd.bad(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent); focusFirst('.pill:not(:disabled)') || focusFirst('.row .btn.primary'); },
     pick: function (el) { S.choice = el.dataset.id; snd.click(); if (S.choice === 'adjust') { S.triedAdjust = true; S.month = 0; S.asked = []; } S.phase = 'path'; save(); render(true); window.scrollTo(0, 0); },
-    month: function () { if (S.month < MONTHS.length) S.month += 1; snd.press(); save(); render(false); var x = MONTHS[S.month - 1]; say('Month ' + S.month + '. The tablet is changed to ' + x.shows + ' and matches the count.'); focusFirst('[data-act="month"]') || focusFirst('.opt'); },
+    month: function () { if (S.month < MONTHS.length) S.month += 1; snd.press(); save(); render(false); var x = MONTHS[S.month - 1]; say('Month ' + S.month + '. The tablet is changed to ' + x.shows + ' and agrees with the count.'); focusFirst('[data-act="month"]') || focusFirst('.opt'); },
     ask: function (el) { var id = el.dataset.id; if (S.asked.indexOf(id) < 0) S.asked.push(id); snd.bad(); save(); render(false); var b = $('.opt[data-id="' + id + '"]', app); if (b) { b.focus(); var bx = b.parentNode.querySelector('.box'); if (bx) say(bx.textContent); } },
     reconsider: function () { S.choice = null; S.phase = 'choice'; snd.click(); save(); render(true); window.scrollTo(0, 0); },
     press: function (el) {

@@ -18,8 +18,8 @@
     1. Works out in their head what the palace will have once promises are kept.
     2. Is asked to show the tablet where that number is written, and finds
        that no tablet holds it.
-    3. Records five promises on two new tablets: promises received on the
-       left of one, promises made on the right of the other.
+    3. Records five promises on two new tablets: the palace's rights on the
+       left of one, the palace's promises on the right of the other.
   Progress is saved in the browser.
 -->
 <style>
@@ -247,9 +247,10 @@
 <dialog id="glossary" aria-labelledby="glossTitle">
   <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
   <dl class="dlg-body">
-    <div><dt>Promise</dt><dd>A commitment to a future flow: either to deliver something or to pay something.</dd></div>
-    <div><dt>Receivable</dt><dd>A future inflow owed to you: something others have promised to deliver.</dd></div>
-    <div><dt>Payable</dt><dd>A future outflow you owe: something you have promised to deliver or pay.</dd></div>
+    <div><dt>Promise</dt><dd>A commitment the palace has made to deliver or pay something later.</dd></div>
+    <div><dt>Right</dt><dd>What others have committed to deliver to the palace.</dd></div>
+    <div><dt>Receivable</dt><dd>A right: something others have promised to deliver to you.</dd></div>
+    <div><dt>Payable</dt><dd>A promise: something you have committed to deliver or pay.</dd></div>
     <div><dt>Fulfilment</dt><dd>When a promise is kept and the promised flow actually happens.</dd></div>
     <div><dt>Outstanding</dt><dd>A promise not yet fulfilled. Still owed.</dd></div>
     <div><dt>Measure</dt><dd>The unit of grain volume used throughout these experiences.</dd></div>
@@ -276,7 +277,7 @@
     { id: 'moved', label: 'It records only grain that has already moved', best: true },
     { id: 'error', label: 'The granary scribe has made an error', fb: 'His tablet is correct. Three thousand measures are in the granary. The King is asking about something else.' }
   ];
-  var TABS = { taxes: { name: 'Taxes Promised', lh: 'Promised to us', rh: 'Settled' }, wages: { name: 'Wages Promised', lh: 'Paid', rh: 'Promised by us' } };
+  var TABS = { taxes: { name: 'Taxes Due', lh: 'Due to the palace', rh: 'Settled' }, wages: { name: 'Wages Promised', lh: 'Paid', rh: 'Promised by the palace' } };
 
   var PHASES = ['intro', 'head', 'where', 'idea', 'record', 'insight', 'complete'];
   var KEY = 'timeMachine.babylon.promises.v1';
@@ -458,20 +459,20 @@
       (S.gaveUp
         ? '<div class="box ok" role="status"><strong class="t">It is on no tablet.</strong>The Granary tablet shows 3,000. That is what is physically there tonight. The taxes and the wages are not on it, because they have not happened yet.</div>' +
           '<p class="q">Why can\u2019t the Granary tablet answer the King\u2019s question?</p><div class="choices">' + optList(WHYNOT, S.whySeen, S.whyDone, 'whynot') + '</div>' +
-          (S.whyDone ? '<div class="box ok" role="status">The tablet records only physical flows: grain that has already moved. It cannot show promises, obligations or commitments. The future is invisible to it.</div>' : '')
+          (S.whyDone ? '<div class="box ok" role="status">The tablet records only physical flows: grain that has already moved. It cannot show what is due to the palace or what the palace has promised. The future is invisible to it.</div>' : '')
         : '<div class="row"><button class="btn second" data-act="giveup"' + (S.looked.length ? '' : ' disabled') + '>It is not written anywhere</button></div>') +
       '<div class="row"><button class="btn second" data-act="go" data-to="head">← Back</button><button class="btn primary" data-act="go" data-to="idea"' + (S.whyDone ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
 
   VIEWS.idea = function () {
-    return '<div class="card narrow"><div class="body"><h2>Tablets for promises</h2>' +
-      nabuSays('\u201cTablets that track what <em>should</em> move would let us answer him. Think about the taxes. Sippar has promised 200 measures. From the palace\u2019s side, we have <em>received a promise</em>. And when we receive something, where does it go on our tablets?\u201d', 'think') +
+    return '<div class="card narrow"><div class="body"><h2>Tablets for rights and promises</h2>' +
+      nabuSays('\u201cTablets that track what <em>should</em> move would let us answer him. Think about the taxes. Sippar has promised 200 measures. From the palace\u2019s side, that is a <em>right</em>: a right to grain the palace does not yet hold. And when the palace receives something, where does it go on the tablets?\u201d', 'think') +
       '<div class="cols">' +
-        '<div class="box info"><strong class="t">A promise received</strong>Others have committed to deliver to us. Like any receipt, it goes on the <strong>left</strong>. When they deliver, the promise is settled, and that goes on the right.</div>' +
-        '<div class="box info"><strong class="t">A promise made</strong>We have committed to deliver to others. We sent a promise out, so like any outflow it goes on the <strong>right</strong>. When we pay, that goes on the left.</div>' +
+        '<div class="box info"><strong class="t">A right</strong>Others have committed to deliver to the palace. The palace has received a right, and like any receipt it goes on the <strong>left</strong>. When they deliver, the right is settled, and that goes on the right-hand side.</div>' +
+        '<div class="box info"><strong class="t">A promise</strong>The palace has committed to deliver to others. It sent a promise out, so like any outflow it goes on the <strong>right</strong>. When the palace pays, that goes on the left.</div>' +
       '</div>' +
-      nabuSays('He sets two fresh tablets before you. \u201cOne for promises made to the palace. One for promises the palace has made. Record this month\u2019s promises.\u201d', 'calm') +
+      nabuSays('He sets two fresh tablets before you. \u201cOne for the palace\u2019s rights: what others have promised to it. One for the palace\u2019s own promises. Record this month\u2019s.\u201d', 'calm') +
       '<div class="row"><button class="btn second" data-act="go" data-to="where">← Back</button><button class="btn primary" data-act="go" data-to="record">Take up the stylus</button></div>' +
     '</div></div>';
   };
@@ -479,9 +480,9 @@
   VIEWS.record = function () {
     var p = current(), top;
     if (p) top = '<div class="report stick" role="status"><span class="who">Promise ' + (S.done.length + 1) + ' of ' + PROM.length + '</span><p class="serif">' + esc(p.say) + '</p></div>' +
-      '<p class="q">Is the palace receiving this promise or making it? Press the mark of ' + p.n + ' where it belongs.</p>' + (S.msg ? '<div class="box warn" role="alert">' + S.msg + '</div>' : '');
-    else top = '<div class="box ok" role="status"><strong class="t">Every promise is on clay.</strong>530 measures are owed to the palace. 200 are owed by it. Neither number was written anywhere this morning.</div>';
-    return '<div class="card"><div class="body"><h2>' + (p ? 'Recording promises' : 'Two new tablets') + '</h2>' + top + board(true) +
+      '<p class="q">Is this a right of the palace, or a promise by the palace? Press the mark of ' + p.n + ' where it belongs.</p>' + (S.msg ? '<div class="box warn" role="alert">' + S.msg + '</div>' : '');
+    else top = '<div class="box ok" role="status"><strong class="t">Every right and every promise is on clay.</strong>530 measures are owed to the palace. 200 are owed by it. Neither number was written anywhere this morning.</div>';
+    return '<div class="card"><div class="body"><h2>' + (p ? 'Recording rights and promises' : 'Two new tablets') + '</h2>' + top + board(true) +
       '<div class="row"><button class="btn second" data-act="go" data-to="idea">← Back</button><button class="btn primary" data-act="go" data-to="insight"' + (p ? ' disabled' : '') + '>Continue</button></div>' +
     '</div></div>';
   };
@@ -489,11 +490,11 @@
   VIEWS.insight = function () {
     return '<div class="card narrow"><div class="body"><h2>What these tablets hold</h2>' + board(false) +
       '<div class="cols">' +
-        '<div class="box ok"><strong class="t">Receivable</strong>A promise received: a commitment by others to deliver something to you. Recorded on the left. When it is fulfilled, recorded on the right. What remains is still owed to you.</div>' +
-        '<div class="box ok"><strong class="t">Payable</strong>A promise made: a commitment you have made to deliver something to others. Recorded on the right. When it is fulfilled, recorded on the left. What remains is what you still owe.</div>' +
+        '<div class="box ok"><strong class="t">Receivable</strong>A right: a commitment by others to deliver something to you. Recorded on the left. When it is fulfilled, recorded on the right. What remains is still owed to you.</div>' +
+        '<div class="box ok"><strong class="t">Payable</strong>A promise: a commitment you have made to deliver something to others. Recorded on the right. When it is fulfilled, recorded on the left. What remains is what you still owe.</div>' +
       '</div>' +
-      '<p>Like the Losses tablet, these are not storerooms. No grain sits in \u201cTaxes Promised.\u201d They record something that exists only as a commitment, and they use exactly the same two sides.</p>' +
-      '<div class="box warn"><strong class="t">What they are, and are not</strong>A promise on clay is information about what <em>should</em> happen. It is not grain. Whether Sippar actually delivers is something only time, and another entry, will show.</div>' +
+      '<p>Like the Losses tablet, these are not storerooms. No grain sits in \u201cTaxes Due.\u201d They record something that exists only as a commitment, and they use exactly the same two sides.</p>' +
+      '<div class="box warn"><strong class="t">What they are, and are not</strong>A right or a promise on clay is information about what <em>should</em> happen. It is not grain. Whether Sippar actually delivers is something only time, and another entry, will show.</div>' +
       aside('Promissory tablets', [
         'Tablets recording debts are among the commonest finds from ancient Mesopotamia. Thousands survive in museum collections.',
         'A typical loan tablet named the amount, the date for repayment and the witnesses, and was sealed. Some were enclosed in a clay envelope with the text repeated on the outside, so that the inner tablet could settle any dispute about tampering.',
@@ -508,8 +509,8 @@
       '<ul class="keys">' +
         '<li><strong>Tablets of grain show only the past.</strong> They record what has already moved.</li>' +
         '<li><strong>A number in your head is not a record.</strong> Nobody else can check it, and it does not outlast you.</li>' +
-        '<li><strong>Promises can be recorded with the same two sides.</strong> Received on the left, made on the right.</li>' +
-        '<li><strong>A recorded promise is information about what should happen.</strong> It is not yet grain.</li>' +
+        '<li><strong>Rights and promises can be recorded with the same two sides.</strong> Rights on the left, promises on the right.</li>' +
+        '<li><strong>A recorded right or promise is information about what should happen.</strong> It is not yet grain.</li>' +
       '</ul>' +
       '<h3>Next: Experience 7, Answering the King</h3>' +
       '<p>A messenger arrives: the Sippar caravan is at the gate with the tax grain. A promise is about to be kept. What happens to your tablets?</p>' +
@@ -538,8 +539,8 @@
         var n = current(); say('Marked. ' + (n ? 'Next: ' + n.say : 'All promises are recorded.')); focusFirst('.press') || focusFirst('.row .btn.primary'); return;
       }
       S.tries += 1; S.slips += 1;
-      var who = p.kind === 'rec' ? 'Others have promised to deliver to the palace: the palace has <strong>received</strong> a promise.' : 'The palace has promised to deliver to others: the palace has <strong>made</strong> a promise.';
-      S.msg = el.dataset.tab !== want.tab ? who + ' Which tablet is for that kind?' : who + ' You have the right tablet. A promise ' + (p.kind === 'rec' ? 'received goes on the left, like any receipt.' : 'made goes on the right, like anything sent out.');
+      var who = p.kind === 'rec' ? 'Others have promised to deliver to the palace: the palace has a <strong>right</strong>.' : 'The palace has promised to deliver to others: the palace has made a <strong>promise</strong>.';
+      S.msg = el.dataset.tab !== want.tab ? who + ' Which tablet is for that kind?' : who + ' You have the correct tablet. ' + (p.kind === 'rec' ? 'A right goes on the left, like any receipt.' : 'A promise goes on the right, like anything sent out.');
       if (S.tries >= 2) S.msg += ' Press the <strong>' + (want.side === 'in' ? 'left' : 'right') + '</strong> side of <strong>' + TABS[want.tab].name + '</strong>.';
       snd.bad(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent);
     }

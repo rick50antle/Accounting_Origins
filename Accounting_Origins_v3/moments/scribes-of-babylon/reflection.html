@@ -256,8 +256,8 @@
     <div><dt>Verification</dt><dd>Checking a record against something else: another record of the same events, or a physical count.</dd></div>
     <div><dt>Double-entry bookkeeping</dt><dd>A system in which every transaction is recorded twice, as a debit and a credit of equal amount.</dd></div>
     <div><dt>Losses tablet</dt><dd>A record that treats unexplained disappearances as real flows to a named destination.</dd></div>
-    <div><dt>Receivable</dt><dd>A promise received: something others have committed to deliver to you.</dd></div>
-    <div><dt>Payable</dt><dd>A promise made: something you have committed to deliver to others.</dd></div>
+    <div><dt>Receivable</dt><dd>A right: something others have committed to deliver to you.</dd></div>
+    <div><dt>Payable</dt><dd>A promise: something you have committed to deliver to others.</dd></div>
     <div><dt>Accrual accounting</dt><dd>Recording a transaction when it is earned or owed, not when cash is paid.</dd></div>
   </dl>
 </dialog>
@@ -269,11 +269,11 @@
   // ───────────────────────── Data ─────────────────────────
   var RECAP = [
     { n: 1, key: 'craft', title: 'The Scribe\u2019s Craft', text: 'You pressed a day of grain reports onto one tablet: received on the left, distributed on the right. You tallied each side and worked out what should remain.', point: 'A single tablet tracks flows. It does not check itself.' },
-    { n: 2, key: 'reports', title: 'The Morning Reports', text: 'Four officials reported, and the numbers did not agree. You searched three halls to find one sum added up wrongly.', point: 'A record can look sound alone and still disagree with another. Errors hide at boundaries.' },
+    { n: 2, key: 'reports', title: 'The Morning Reports', text: 'Four officials reported, and the numbers did not agree. You searched three halls to find one sum added up wrongly.', point: 'A record can look sound alone and still disagree with another. Errors hide at handovers.' },
     { n: 3, key: 'voice', title: 'Tablets That Speak with One Voice', text: 'You recorded each shipment as two marks, made together: on the right of the tablet it left, on the left of the tablet it reached.', point: 'One event, two records that must agree. This is where double-entry begins.' },
     { n: 4, key: 'count', title: 'The Count', text: 'The tablets agreed with each other, but not with the grain. You chose between smoothing the number away and recording the loss.', point: 'Refuse unexplained adjustments. A loss goes to a named tablet.' },
     { n: 5, key: 'losses', title: 'What Losses Teach', text: 'A year of Losses tablets showed one granary, in one season, far out of line. The pattern led you to a cracked foundation.', point: 'Recorded losses become patterns, and patterns point to causes.' },
-    { n: 6, key: 'promises', title: 'Tablets That See the Future', text: 'The King asked what he would have, and no tablet could say. You made new tablets for promises received and promises made.', point: 'The same two sides can record commitments, not only grain.' },
+    { n: 6, key: 'promises', title: 'Tablets That See the Future', text: 'The King asked what he would have, and no tablet could say. You made new tablets for the palace\u2019s rights and the palace\u2019s promises.', point: 'The same two sides can record commitments, not only grain.' },
     { n: 7, key: 'king', title: 'Answering the King', text: 'As promises were kept, you marked each one on two tablets, on opposite sides, and read the King his answer from the clay.', point: 'What you have, plus what you are owed, less what you owe.' }
   ];
   var WHAT = [ { id: 'one', label: 'One tablet alone' }, { id: 'two', label: 'Two tablets together' }, { id: 'count', label: 'Only a count' } ];
@@ -288,9 +288,9 @@
   var Q = { q: 'Which statement best describes the system you built?', opts: [
       { id: 'self', label: 'Each tablet verifies itself, so comparing tablets adds nothing', fb: 'Think of the mark on the wrong side in your first lesson, or the Tax Collector\u2019s summary. Each looked perfectly sound to anyone who saw only that tablet.' },
       { id: 'begin', label: 'It matches each event on two tablets. That is the beginning of double-entry, though the tablets as a whole are not yet built around an accounting identity', best: true },
-      { id: 'full', label: 'It is complete double-entry bookkeeping, just as used today', fb: 'It matches flows event by event. But the tablets as a whole are not built around an accounting identity. That takes accounts for equities or net assets, which nobody has invented yet.' },
+      { id: 'full', label: 'It is complete double-entry bookkeeping, just as used today', fb: 'It matches flows event by event. But the tablets as a whole are not built around an accounting identity. That takes an account for the difference between recorded assets and recorded liabilities, which each kind of entity names in its own way. Nobody has invented one yet.' },
       { id: 'not', label: 'It has nothing to do with double-entry, which was invented in Italy', fb: 'Italian merchants worked the system out fully and gave it its names. But the core idea, one event recorded in two places that must agree, is exactly what you did in clay.' } ],
-    answer: 'The system records each event from two perspectives, and the two must agree. That is where double-entry begins. It is not yet complete: the tablets as a whole are not built around an accounting identity. That takes accounts for equities or net assets, to close the books, and that refinement takes centuries.' };
+    answer: 'The system records each event from two perspectives, and the two must agree. That is where double-entry begins. It is not yet complete: the tablets as a whole are not built around an accounting identity. That takes an account for the difference between recorded assets and recorded liabilities, which each kind of entity names in its own way, and that refinement takes centuries.' };
 
   var PHASES = ['recap', 'sort', 'begin', 'ideas', 'summary'];
   var KEY = 'timeMachine.babylon.reflection.v1';
@@ -473,7 +473,7 @@
         'This is where double-entry bookkeeping begins. In the modern system every transaction has a debit and a credit, always equal.') +
       idea(3, 'Record the gap, don\u2019t erase it', 'When reality disagreed with the records, you recorded the difference as a flow to a named destination, and patterns emerged from what would have been smoothed away.',
         'Shrinkage, write-offs and impairment charges are all descendants of the Losses tablet: named accounts for things that left through no one\u2019s door.') +
-      idea(4, 'Records can hold promises', 'Tablets of grain showed only what had moved. Promise tablets showed what was owed, in both directions, and let the King see ahead.',
+      idea(4, 'Records can hold rights and promises', 'Tablets of grain showed only what had moved. Two new tablets showed what was owed, in both directions, and let the King see ahead.',
         'This is the heart of accrual accounting. Recorded assets, including what is owed to you, less recorded liabilities: a modern balance sheet is built around that difference.') +
       '<div class="box info"><strong class="t">A question to take with you</strong>The system you used had no computers, no spreadsheets, no databases. Yet it could detect errors across departments, turn unexplained losses into visible patterns, and show a king his future. What made that possible? And what, if anything, has fundamentally changed in the 4,000 years since?</div>' +
       '<label class="notelabel" for="note">If you would like to, write your thoughts here. This is for you alone: it is kept in this browser and is not checked or sent anywhere.</label>' +
@@ -490,7 +490,7 @@
         '<li>A single tablet tracks flows but proves nothing by itself.</li>' +
         '<li>Tablets marked together reveal whether the parties to an event agree.</li>' +
         '<li>When the records disagree with reality, the scribe records the gap and does not hide it.</li>' +
-        '<li>The same two sides can record promises as well as grain.</li>' +
+        '<li>The same two sides can record rights and promises as well as grain.</li>' +
       '</ul>' +
       '<div class="row"><button class="btn second" data-act="go" data-to="ideas">← Back</button><a class="btn primary" href="departure.html" style="text-decoration:none;text-align:center">Continue to Departure →</a></div>' +
     '</div></div>';

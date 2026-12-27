@@ -241,8 +241,8 @@
   <dl class="dlg-body">
     <div><dt>Cross-tablet entry</dt><dd>A single event, such as fulfilling a promise, that requires marks on more than one tablet.</dd></div>
     <div><dt>Opposite-sides discipline</dt><dd>One event is recorded on opposite sides of two different tablets: an inflow on one, a settlement on the other.</dd></div>
-    <div><dt>Receivable</dt><dd>A promise received: a commitment by others to deliver something to you.</dd></div>
-    <div><dt>Payable</dt><dd>A promise made: a commitment you have made to deliver something to others.</dd></div>
+    <div><dt>Receivable</dt><dd>A right: a commitment by others to deliver something to you.</dd></div>
+    <div><dt>Payable</dt><dd>A promise: a commitment you have made to deliver something to others.</dd></div>
     <div><dt>Settlement</dt><dd>When a promise is fulfilled.</dd></div>
     <div><dt>Accrual accounting</dt><dd>Recording a transaction when it is earned or owed, not when cash is paid.</dd></div>
   </dl>
@@ -254,7 +254,7 @@
 
   // ───────────────────────── Data ─────────────────────────
   var START = 3000;
-  var TABS = { granary: { name: 'Granary', lh: 'Received', rh: 'Distributed' }, taxes: { name: 'Taxes Promised', lh: 'Promised to us', rh: 'Settled' }, wages: { name: 'Wages Promised', lh: 'Paid', rh: 'Promised by us' } };
+  var TABS = { granary: { name: 'Granary', lh: 'Received', rh: 'Distributed' }, taxes: { name: 'Taxes Due', lh: 'Due to the palace', rh: 'Settled' }, wages: { name: 'Wages Promised', lh: 'Paid', rh: 'Promised by the palace' } };
   var ORDER = ['granary', 'taxes', 'wages'];
   // Promises as they stood at the end of Experience 6.
   var OWED_TO = [ { label: 'Sippar', n: 200 }, { label: 'Kish', n: 150 }, { label: 'Nippur', n: 180 } ];
@@ -269,15 +269,15 @@
   ];
   function want(e) { return e.kind === 'collect' ? [{ tab: 'granary', side: 'in' }, { tab: 'taxes', side: 'out' }] : [{ tab: 'granary', side: 'out' }, { tab: 'wages', side: 'in' }]; }
   var PATTERN = [
-    { id: 'same', label: 'Both marks always go on the left', fb: 'Look again at Sippar: the grain went on the Granary\u2019s left, and the settlement on the right of Taxes Promised.' },
+    { id: 'same', label: 'Both marks always go on the left', fb: 'Look again at Sippar: the grain went on the Granary\u2019s left, and the settlement on the right of Taxes Due.' },
     { id: 'opp', label: 'One event, two tablets, opposite sides', best: true },
-    { id: 'one', label: 'Only the Granary tablet changes', fb: 'Then Taxes Promised would still say Sippar owes 200 after Sippar has paid. The King would send soldiers to collect a debt already settled.' }
+    { id: 'one', label: 'Only the Granary tablet changes', fb: 'Then Taxes Due would still say Sippar owes 200 after Sippar has paid. The King would send soldiers to collect a debt already settled.' }
   ];
   var WHO = [ { id: 'sippar', label: 'Sippar' }, { id: 'kish', label: 'Kish' }, { id: 'nippur', label: 'Nippur', best: true }, { id: 'none', label: 'Nobody. All is settled.' } ];
   var FINAL = [ { id: '3250', label: '3,250' }, { id: '3330', label: '3,330', best: true }, { id: '3430', label: '3,430' } ];
   var MODERN = [
     { id: 'cash', label: 'Nothing yet. Record it when the money arrives.', fb: 'That is the old Granary tablet: it sees only what has moved. For thirty days the company would have no record that it is owed anything.' },
-    { id: 'accrual', label: 'Goods go out on one record, and a promise received goes onto another: two records, opposite sides.', best: true },
+    { id: 'accrual', label: 'Goods go out on one record, and a right goes onto another: two records, opposite sides.', best: true },
     { id: 'both', label: 'Record the money as received now, since it is certain to come.', fb: 'Then the records would say the cash is in the chest when it is not. A promise is not yet grain, and not yet money.' }
   ];
 
@@ -434,7 +434,7 @@
       '<div class="narr"><p><em>A messenger arrives, out of breath. \u201cThe Sippar caravan has arrived with the tax grain!\u201d</em></p></div>' +
       '<div class="body"><h2>A promise is kept</h2>' +
       nabuSays('\u201cGood. Now watch carefully. Sippar promised us 200 measures, and here they are. When Sippar delivers, what happens to our tablets?\u201d', 'calm') +
-      '<div class="box info"><strong class="t">Think of it as two things happening at once</strong>Grain comes into the granary. And a promise that was outstanding is now settled. Each needs a mark, on its own tablet.</div>' +
+      '<div class="box info"><strong class="t">Think of it as two things happening at once</strong>Grain comes into the granary. And a right that was outstanding is now settled. Each needs a mark, on its own tablet.</div>' +
       '<div class="row"><button class="btn primary" data-act="go" data-to="keep">Take up the stylus</button></div>' +
     '</div></div>';
   };
@@ -442,7 +442,7 @@
   VIEWS.keep = function () {
     var e = current(), top;
     if (e) top = '<div class="report stick" role="status"><span class="who">Event ' + (S.done.length + 1) + ' of ' + EV.length + '</span><p class="serif">' + esc(e.say) + '</p></div>' +
-      '<p class="q">Press two marks of ' + e.n + ': one for the grain, one for the promise. Then seal the entry.</p>' + (S.msg ? '<div class="box warn" role="alert">' + S.msg + '</div>' : '');
+      '<p class="q">Press two marks of ' + e.n + ': one for the grain, one for the right or promise it settles. Then seal the entry.</p>' + (S.msg ? '<div class="box warn" role="alert">' + S.msg + '</div>' : '');
     else top = nabuSays('He reads across the three tablets. \u201cEvery delivery, every payment: one event, marked in two places. And see what is left standing.\u201d', 'pleased');
     return '<div class="card"><div class="body"><h2>' + (e ? 'When promises are kept' : 'Three tablets, up to date') + '</h2>' + top + board(true) +
       (e ? '<div class="row"><button class="btn second" data-act="clear"' + (S.picks.length ? '' : ' disabled') + '>Smooth out these marks</button><button class="btn primary" data-act="seal"' + (S.picks.length === 2 ? '' : ' disabled') + '>Seal the entry</button></div>'
@@ -453,11 +453,11 @@
   VIEWS.pattern = function () {
     return '<div class="card narrow"><div class="body"><h2>Do you see the pattern?</h2>' +
       '<div class="cols">' +
-        '<div class="box info"><strong class="t">When Sippar delivered</strong>Granary: <strong>left</strong> (grain received).<br>Taxes Promised: <strong>right</strong> (promise settled).</div>' +
+        '<div class="box info"><strong class="t">When Sippar delivered</strong>Granary: <strong>left</strong> (grain received).<br>Taxes Due: <strong>right</strong> (right settled).</div>' +
         '<div class="box info"><strong class="t">When the garrison was paid</strong>Granary: <strong>right</strong> (grain distributed).<br>Wages Promised: <strong>left</strong> (promise paid).</div>' +
       '</div>' +
       '<p class="q">What do the two cases have in common?</p><div class="choices">' + optList(PATTERN, S.patSeen, S.patDone, 'pattern') + '</div>' +
-      (S.patDone ? '<div class="box ok" role="status"><strong class="t">One event, two perspectives.</strong>Grain comes in at one place, and a promise settles at another. Marking opposite sides of two tablets means neither can be recorded without the other. It is the same discipline you used when grain moved between departments, now applied to promises.</div>' +
+      (S.patDone ? '<div class="box ok" role="status"><strong class="t">One event, two perspectives.</strong>Grain comes in at one place, and a right settles at another. Marking opposite sides of two tablets means neither can be recorded without the other. It is the same discipline you used when grain moved between departments, now applied to rights and promises.</div>' +
         '<p>Centuries later, in Venice, merchants will call this <strong>double entry</strong>. The principle is already at work here, on clay.</p>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="keep">← Back</button><button class="btn primary" data-act="go" data-to="king"' + (S.patDone ? '' : ' disabled') + '>Go before the King</button></div>' +
     '</div></div>';
@@ -465,13 +465,13 @@
 
   VIEWS.king = function () {
     var q1 = '<p class="q" id="kq1">The King asks: \u201cWho has not delivered what they promised?\u201d</p>' + pillQ('kq1', WHO, 'who', S.whoDone) +
-      (S.whoDone ? '<div class="box ok" role="status"><strong class="t">Nippur still owes 80.</strong>Taxes Promised shows 180 promised and 100 settled. Nobody has to remember it. The King can decide what to do: wait for the next harvest, forgive the debt, or send someone to ask.</div>' : (S.whoTries ? '<div class="box warn" role="alert">Read Taxes Promised. Compare what each district promised with what has been settled.</div>' : ''));
+      (S.whoDone ? '<div class="box ok" role="status"><strong class="t">Nippur still owes 80.</strong>Taxes Due shows 180 due and 100 settled. Nobody has to remember it. The King can decide what to do: wait for the next harvest, forgive the debt, or send someone to ask.</div>' : (S.whoTries ? '<div class="box warn" role="alert">Read Taxes Promised. Compare what each district promised with what has been settled.</div>' : ''));
     var q2 = S.whoDone ? '<p class="q" id="kq2">\u201cAnd when every promise is kept, how much grain will I have?\u201d</p>' + pillQ('kq2', FINAL, 'fin', S.finDone) +
       (S.finDone ? '<div class="box ok" role="status"><strong class="t">3,330 measures.</strong>3,250 shown on the Granary tablet, plus 80 still owed to the palace, less nothing still owed by it. The same answer you worked out in your head at the start. The difference is that now it stands on clay, where the King can check it and where it will change by itself as promises are kept.</div>' : (S.finTries ? '<div class="box warn" role="alert">Start with what is in the granary. Add what is still owed to the palace. Take away what the palace still owes.</div>' : '')) : '';
     return '<div class="card"><div class="body"><h2>Answering the King</h2>' +
       nabuSays('\u201cBefore, you could only calculate. Now you can <em>show</em> him.\u201d', 'pleased') + board(false) + q1 + q2 +
       (S.finDone ? aside('When a promise cannot be kept', [
-        'What happens when a district cannot pay its taxes? The promise tablet shows a balance that never settles. The palace must decide: forgive the debt, press for it, or renegotiate.',
+        'What happens when a district cannot pay its taxes? The Taxes Due tablet shows a balance that never settles. The palace must decide: forgive the debt, press for it, or renegotiate.',
         'A promise that <em>will not</em> be kept is different from one that <em>cannot</em> be. Drought, invasion or plague could make collection impossible whatever the debtor intends. Modern companies face the same question and keep an \u201callowance for doubtful accounts.\u201d',
         'Babylonian kings sometimes cancelled certain debts by decree, an act known as <em>m\u012b\u0161arum</em>, a setting-straight.' ]) : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="pattern">← Back</button><button class="btn primary" data-act="go" data-to="today"' + (S.finDone ? '' : ' disabled') + '>Continue</button></div>' +
@@ -483,7 +483,7 @@
       nabuSays('\u201cYou have learned this on clay. But will it work wherever goods and promises flow?\u201d', 'think') +
       '<p class="q">A modern company ships products to a customer who will pay in 30 days. Using what you have learned, how should it record the shipment today?</p>' +
       '<div class="choices">' + optList(MODERN, S.modSeen, S.modDone, 'modern') + '</div>' +
-      (S.modDone ? '<div class="box ok" role="status"><strong class="t">The same discipline.</strong>The goods record shows product leaving (right). A receivable appears (left): a promise received. \u201cTaxes Promised\u201d becomes Accounts Receivable. \u201cWages Promised\u201d becomes Accounts Payable. The labels change. The logic does not.</div>' +
+      (S.modDone ? '<div class="box ok" role="status"><strong class="t">The same discipline.</strong>The goods record shows product leaving (right). A receivable appears (left): a right. \u201cTaxes Due\u201d becomes Accounts Receivable. \u201cWages Promised\u201d becomes Accounts Payable. The labels change. The logic does not.</div>' +
         '<div class="cols">' +
           '<div class="box warn"><strong class="t">Cash basis</strong>Like the old Granary tablet: it sees only what has already moved.</div>' +
           '<div class="box ok"><strong class="t">Accrual basis</strong>Like the King\u2019s three tablets: it also sees commitments that have not yet settled. Revenue is recorded when it is earned, not when the cash arrives.</div>' +
@@ -498,8 +498,8 @@
       '<h2>Experience complete</h2>' +
       '<ul class="keys">' +
         '<li><strong>Keeping a promise is one event with two marks,</strong> on opposite sides of two tablets.</li>' +
-        '<li><strong>Neither mark can be made without the other.</strong> Grain cannot arrive while the promise stays open.</li>' +
-        '<li><strong>The promise tablets show what is still outstanding,</strong> and who owes it, without anyone having to remember.</li>' +
+        '<li><strong>Neither mark can be made without the other.</strong> Grain cannot arrive while the right stays open.</li>' +
+        '<li><strong>The two new tablets show what is still outstanding,</strong> and who owes it, without anyone having to remember.</li>' +
         '<li><strong>Goods on hand, plus what is owed to you, less what you owe:</strong> the King\u2019s answer, and the outline of a modern balance sheet.</li>' +
       '</ul>' +
       '<h3>Next: Reflection</h3>' +
@@ -534,7 +534,7 @@
       S.tries += 1; S.slips += 1;
       var grainOk = S.picks.some(function (p) { return p.tab === w[0].tab && p.side === w[0].side; });
       var m = e.kind === 'collect'
-        ? (grainOk ? 'The grain is right: it came into the Granary. Now the promise. Sippar and the others <em>promised to us</em> on the left of Taxes Promised. Where does a promise go when it is settled?' : 'Start with the grain. Did it come into the Granary or leave it? Then mark the promise as settled on Taxes Promised.')
+        ? (grainOk ? 'The grain is right: it came into the Granary. Now the right. What Sippar and the others promised sits on the left of Taxes Due. Where does a right go when it is settled?' : 'Start with the grain. Did it come into the Granary or leave it? Then mark the right as settled on Taxes Due.')
         : (grainOk ? 'The grain is right: it left the Granary. Now the promise. The palace\u2019s promise sits on the right of Wages Promised. Where does it go when it is paid?' : 'Start with the grain. Did it come into the Granary or leave it? Then mark the promise as paid on Wages Promised.');
       if (S.tries >= 3) { S.picks = w.slice(); m = 'Master Nabu guides your hand: ' + TABS[w[0].tab].name + ' on the ' + (w[0].side === 'in' ? 'left' : 'right') + ', ' + TABS[w[1].tab].name + ' on the ' + (w[1].side === 'in' ? 'left' : 'right') + '. Opposite sides. Seal it when you see why.'; }
       S.msg = m; snd.bad(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent);

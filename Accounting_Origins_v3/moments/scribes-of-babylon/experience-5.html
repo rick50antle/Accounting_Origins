@@ -290,7 +290,7 @@
   var CAUSES = [ { id: 'place', label: 'Something about that building' }, { id: 'season', label: 'The weather or the season' }, { id: 'person', label: 'One person' }, { id: 'handling', label: 'Loading and measuring' } ];
   var CAUSEFB = { place: 'It follows the place and nothing else: look at the building itself. A damp wall, a bad roof, a nest of rats.', season: 'It follows the calendar and ignores the place: an environmental cause that touches every granary alike.', person: 'It follows a person from post to post. That is the clearest signature there is.', handling: 'It follows the amount of movement, not the amount stored: grain is being lost in handling.' };
   var SHOP = [
-    { id: 'fix', label: 'Correct the stock records to match the shelves each month and carry on', fb: 'That is the Granary Chief\u2019s quiet adjustment. The records will match, and nobody will ever learn why they did not.' },
+    { id: 'fix', label: 'Correct the stock records to agree with the shelves each month and carry on', fb: 'That is the Granary Chief\u2019s quiet adjustment. The records will agree, and nobody will ever learn why they did not.' },
     { id: 'track', label: 'Record each shortfall by location, date and product, and look for patterns', best: true },
     { id: 'stop', label: 'Stop counting. It only causes trouble', fb: 'Then the records and the shelves drift apart unseen, and the first sign of trouble is an empty shelf.' }
   ];
@@ -500,7 +500,7 @@
 
   VIEWS.today = function () {
     return '<div class="card narrow"><div class="body"><h2>Four thousand years later</h2>' +
-      '<p class="q">A modern shop finds that its stock records don\u2019t match what is on the shelves. Using what the scribes worked out, what should it do?</p>' +
+      '<p class="q">A modern shop finds that its stock records don\u2019t agree with what is on the shelves. Using what the scribes worked out, what should it do?</p>' +
       '<div class="choices">' + optList(SHOP, S.shopSeen, S.shopDone, 'shop') + '</div>' +
       (S.shopDone ? '<div class="box ok" role="status"><strong class="t">Record it, sort it, and read it.</strong>By tracking shortfalls by location, period and product, the shop can tell theft from damage from clerical error, and act on the cause. Retailers call the account \u201cshrinkage.\u201d Manufacturers analyse \u201cvariances.\u201d Both are Losses tablets.</div>' +
         '<div class="box info"><strong class="t">From keeping track to understanding why</strong>A record of what happened becomes far more useful once it also holds what went wrong. That is the step from memory to analysis: using records to understand operations, not only to list them.</div>' : '') +
@@ -512,6 +512,7 @@
     return '<div class="card narrow"><div class="body">' +
       '<h2>Experience complete</h2>' +
       '<ul class="keys">' +
+        '<li><strong>The amount tells what moved. Only the reason tells what happened.</strong> The Losses tablet is the second side of each entry, written down when nothing else moved.</li>' +
         '<li><strong>One recorded loss is a fact. Many are a pattern.</strong> Which place? Which season? Which goods?</li>' +
         '<li><strong>Patterns point to causes.</strong> A loss that follows a building, a season, a person or the volume of handling tells you where to look.</li>' +
         '<li><strong>Causes can be mended before they grow.</strong> But only if the losses were written down.</li>' +
