@@ -490,10 +490,27 @@
   VIEWS.path = function () { return S.choice === 'adjust' ? adjustPath() : recordPath(); };
 
   VIEWS.search = function () {
-    var plan = '<div class="plan"><svg viewBox="0 0 400 260" aria-hidden="true" focusable="false"><rect x="4" y="4" width="392" height="252" rx="8" fill="#e8dcc8" stroke="#8b6d3f" stroke-width="4"/>' +
-      '<path d="M4 110 H150 M250 4 V110 H396 M150 150 V256" stroke="#8b6d3f" stroke-width="3" stroke-dasharray="8 6" fill="none"/>' +
-      '<g fill="#b5653b" stroke="#7d4022">' + [[60,150],[100,150],[60,200],[100,200],[140,200],[190,180],[230,150]].map(function (p) { return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="14" ry="18"/>'; }).join('') + '</g>' +
-      '<rect x="180" y="250" width="50" height="8" fill="#5c4d3d"/></svg>';
+    var W = '#8b6d3f', nwSeen = S.searched.indexOf('nw') >= 0;
+    function jar(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="13" fill="#b5653b" stroke="#7d4022" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="8" fill="#d9b25a" stroke="#7d4022" stroke-width="1"/>'; }
+    var jars = [[28,140],[60,140],[92,140],[124,140],[28,174],[60,174],[92,174],[124,174],[28,208],[60,208],[28,240],[60,240],[128,28],[128,62],[60,86],[92,86]].map(function (p) { return jar(p[0], p[1]); }).join('');
+    // The jar by the west wall of the northwest corner. Its crack and the rat holes show once that corner has been searched.
+    var corner = jar(26, 86) + (nwSeen
+      ? '<path d="M20 78 L27 86 L22 93 L30 98" stroke="#3a2414" stroke-width="2" fill="none"/>' +
+        '<g fill="#d9b25a" stroke="#a8842f" stroke-width="0.5"><circle cx="17" cy="100" r="1.8"/><circle cx="13" cy="96" r="1.8"/><circle cx="20" cy="104" r="1.8"/><circle cx="12" cy="103" r="1.8"/><circle cx="9" cy="99" r="1.8"/></g>' +
+        '<g fill="#2b1d12"><path d="M4 92 a5 5 0 0 1 0 10 z"/><path d="M4 66 a4 4 0 0 1 0 8 z"/></g>'
+      : '');
+    var plan = '<div class="plan"><svg viewBox="0 0 400 260" aria-hidden="true" focusable="false">' +
+      '<rect x="4" y="4" width="392" height="252" fill="#e8dcc8"/>' +
+      // Outer wall, with the doorway in the south wall beside the loading dock.
+      '<path d="M300 256 H4 V4 H396 V256 H360" stroke="' + W + '" stroke-width="7" fill="none" stroke-linejoin="miter"/>' +
+      // Inner walls, each with a doorway.
+      '<path d="M4 112 H96 M132 112 H150 V4 M250 4 V112 H268 M304 112 H396 M250 150 V112" stroke="' + W + '" stroke-width="5" fill="none"/>' +
+      jars + corner +
+      // The scribe\u2019s table and tablets.
+      '<rect x="346" y="24" width="30" height="62" rx="3" fill="#a07a48" stroke="#6b4f2a" stroke-width="2"/><g fill="#d9c7a3" stroke="#8b6d3f"><rect x="351" y="30" width="20" height="13" rx="2"/><rect x="351" y="48" width="20" height="13" rx="2"/><rect x="351" y="66" width="20" height="13" rx="2"/></g>' +
+      // A cart at the loading dock, by the door.
+      '<rect x="312" y="216" width="40" height="24" rx="2" fill="#a07a48" stroke="#6b4f2a" stroke-width="2"/><g fill="#6b4f2a"><rect x="318" y="210" width="10" height="5"/><rect x="336" y="210" width="10" height="5"/><rect x="318" y="241" width="10" height="5"/><rect x="336" y="241" width="10" height="5"/></g><path d="M332 240 V254" stroke="#6b4f2a" stroke-width="3"/>' +
+      '</svg>';
     AREAS.forEach(function (a) {
       var seen = S.searched.indexOf(a.id) >= 0;
       plan += '<button type="button" class="area' + (seen ? ' seen' : '') + (S.area === a.id ? ' on' : '') + (seen && a.cause ? ' cause' : '') + '" style="left:' + a.x + '%;top:' + a.y + '%" data-act="area" data-id="' + a.id + '" aria-label="Search the ' + esc(a.name) + (seen ? ', already searched' : '') + '">' + esc(a.name) + '</button>';
@@ -503,7 +520,7 @@
     var detail = cur ? '<div class="box ' + (cur.cause ? 'ok' : 'info') + '" role="status"><strong class="t">' + esc(cur.name) + '</strong><span class="note" style="display:block">' + esc(cur.what) + '</span>' + esc(cur.find) + '</div>' : '<p class="note">Choose a part of the granary to search with your lamp.</p>';
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>Master Nabu hands you a lamp. \u201cThe tablets cannot tell us where the grain went. Only the granary itself can.\u201d The tablet still says 585. The count still says 577.</em></p></div>' +
-      '<div class="body"><h2>Searching the granary</h2>' + plan + '<p class="note">The granary seen from above. The brown ovals are the clay jars that hold the grain.</p>' + detail +
+      '<div class="body"><h2>Searching the granary</h2>' + plan + '<p class="note">The granary seen from above. The thick lines are walls, with gaps for doorways. The round shapes are clay jars of grain.</p>' + detail +
       '<p class="note">Searched: ' + S.searched.length + ' of 4 places.</p>' +
       (found ? nabuSays('You report to Master Nabu: rats, in the northwest corner. \u201cThe grain left the granary,\u201d he says, \u201cbut not through any door a scribe could see. Now we know what happened. The tablet still says 585. How shall we write it down?\u201d', 'think') : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="choice">← Back</button><button class="btn primary" data-act="go" data-to="path"' + (found ? '' : ' disabled') + '>Continue</button></div>' +
