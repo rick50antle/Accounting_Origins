@@ -16,3 +16,5 @@ Wording follows the accounting-pedagogy standards. In particular: say "accountin
 Babylon shares its vocabulary with Deep Background (the Bike Repair course): every change gets "a match or a reason"; a "promise" is what the palace owes and a "right" is what is owed to it; the difference between recorded assets and recorded liabilities is left unnamed; "match" means the second line that moved, so records "agree with" a count.
 
 Babylon never shows learners the term "accounting identity": it has not been introduced there. What is missing is said in terms the learner has met: nothing yet ties all the tablets together.
+
+Sardis ("A Standard of Worth", `moments/standard-of-worth/`) is one moment of six experiences. It folds in the earlier "The Nature of Money", whose ground is covered by Experiences 1, 2 and 6. Weighed silver (old) is kept apart from the stamp (Lydia's step). The rates between barley, linen and silver are invented and are the same on every page: last year 1 shekel = 8 baskets = 2 bolts; this year 1 shekel = 40 baskets = 2 bolts. Storage keys are `timeMachine.sardis.<question|trials|scales|stamp|books|leads|reflection>.v1`.

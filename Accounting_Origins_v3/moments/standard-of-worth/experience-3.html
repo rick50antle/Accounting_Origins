@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experience 3: Scales and Touchstone | The Accounting Time Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Experience 3: Scales and Touchstone
+  A Standard of Worth (Sardis). The Accounting Time Machine, version 3
+
+  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
+
+  What the student does:
+    1. Serves four customers who pay in uncoined silver. For each, the student
+       may weigh the silver, test it on a touchstone, both or neither, then
+       accept it or send it back. Each check lengthens the queue.
+    2. Learns at noon what each piece really was: one is short, one is
+       alloyed. Unchecked acceptances cost Lyra silver.
+    3. Says what made the morning slow or risky.
+  The cost is felt before any remedy is shown. Progress is saved in the browser.
+-->
+<style>
+  :root {
+    --primary: #00356b; --primary-light: #1a4a7a;
+    --sand: #f5f1e8; --sand-light: #faf8f3;
+    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
+    --accent: #c9a227; --accent-dark: #8a6d0f;
+    --text: #2c2416; --muted: #6b5d4d;
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warning: #b45309; --warning-bg: #fffbeb;
+    --error: #b91c1c; --error-bg: #fef2f2;
+    --info-bg: #eef5fb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+    min-height: 100vh; line-height: 1.5;
+  }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
+  .top-inner { max-width: 1100px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .top h1 { font-size: 1.25rem; font-weight: 600; }
+  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
+  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.28); }
+  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .card + .card { margin-top: 16px; }
+  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
+  .narr p + p { margin-top: 10px; }
+  .narr em { font-style: italic; }
+  .body { padding: 20px; }
+  .body > * + * { margin-top: 14px; }
+  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
+  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
+  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
+  .box.ok { background: var(--success-bg); border-color: var(--success); }
+  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
+  .box.bad { background: var(--error-bg); border-color: var(--error); }
+  .box.info { background: var(--info-bg); border-color: var(--primary); }
+  .box strong.t { display: block; margin-bottom: 4px; }
+  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
+
+  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-light); }
+  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
+  .btn.second:hover { background: #ece5d6; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 160px; }
+  a.link { color: var(--primary); font-weight: 600; }
+
+  /* Prediction */
+  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Report and sort */
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover { border-color: var(--primary); }
+  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
+  .opt b { display: block; }
+  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
+  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
+  .stat span { font-size: 0.85rem; color: var(--muted); }
+  ul.keys { list-style: none; display: grid; gap: 10px; }
+  ul.keys li { padding-left: 28px; position: relative; }
+  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .cols ul { margin-left: 18px; }
+
+  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
+  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
+  footer.nav a:hover { text-decoration: underline; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
+  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
+  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
+
+  .fade { animation: fade 0.35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    .walker, .sunbar > div, .bar > div { transition: none; }
+    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
+  }
+
+
+  .pillrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pillrow.col { flex-direction: column; }
+  .pill { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 16px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; text-align: left; flex: 1 1 140px; }
+  .pillrow.col .pill { flex: 0 0 auto; }
+  .pill:hover:not(:disabled) { border-color: var(--primary); }
+  .pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .pill:disabled { cursor: default; opacity: 0.55; }
+  .pill.best:disabled { opacity: 1; background: var(--success); border-color: var(--success); color: #fff; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .stepbtn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.6rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .speaker { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
+  .speaker .face { display: block; }
+  .speaker p { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.5; }
+  .speaker .who { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); display: block; }
+  details.aside { border: 2px dashed #a78bfa; border-radius: 10px; background: #f5f3ff; }
+  details.aside summary { cursor: pointer; padding: 12px 14px; font-weight: 700; color: #5b21b6; min-height: 48px; display: flex; align-items: center; gap: 8px; }
+  details.aside summary::before { content: "+"; font-size: 1.2rem; width: 1em; }
+  details.aside[open] summary::before { content: "\2212"; }
+  details.aside .in { padding: 0 14px 14px; display: grid; gap: 8px; }
+  figure.artifact { text-align: center; }
+  figure.artifact img { max-width: min(320px, 100%); height: auto; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+  figure.artifact figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+  .opt.best:disabled { opacity: 1; border-color: var(--success); background: var(--success-bg); }
+  .opt:disabled { cursor: default; opacity: 0.6; }
+  .hold { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .holdcard { background: var(--sand-light, #faf6ec); border: 1px solid var(--earth-light); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+  .holdcard h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; color: var(--primary); text-align: center; }
+  .goodrow { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; }
+  .goodrow b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; }
+  .goodrow small { display: block; color: var(--muted); font-size: 0.82rem; }
+  .rate { background: #fdf3cf; border: 2px solid var(--accent); border-radius: 12px; padding: 10px 14px; display: grid; gap: 4px; }
+  .rate .who { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5f4708; }
+  .sum { width: 100%; border-collapse: collapse; }
+  .sum th, .sum td { padding: 8px 10px; border-bottom: 1px solid var(--earth-light); text-align: right; }
+  .sum th:first-child, .sum td:first-child { text-align: left; }
+  .sum thead th { font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .sum tr.tot td { font-weight: 700; border-top: 2px solid var(--earth-dark); border-bottom: 0; font-size: 1.1rem; }
+  .sum td.blank { color: var(--muted); font-style: italic; }
+  .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .verdict > div { border-radius: 12px; padding: 12px; text-align: center; border: 2px solid; }
+  .verdict .up { border-color: var(--success); background: var(--success-bg); }
+  .verdict .down { border-color: var(--error); background: var(--error-bg); }
+  .verdict b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; }
+  @media (max-width: 520px) { .hold, .verdict { grid-template-columns: 1fr; } }
+  .report { background: #fdf3cf; border: 2px solid var(--accent); border-radius: 12px; padding: 12px 16px; }
+  .report .who { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5f4708; }
+  .report .serif { font-size: 1.3rem; line-height: 1.4; }
+  .report.stick { position: sticky; top: 8px; z-index: 4; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+
+  .bench { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tool { border: 1px solid var(--earth-light); border-radius: 12px; background: var(--sand); padding: 12px; display: grid; gap: 8px; justify-items: center; text-align: center; align-content: start; }
+  .tool .draw { min-height: 92px; display: grid; place-items: center; }
+  .tool .btn { width: 100%; }
+  .outcomes { list-style: none; display: grid; gap: 8px; }
+  .outcomes li { border-left: 4px solid; border-radius: 0 8px 8px 0; padding: 10px 14px; display: grid; gap: 2px; }
+  .outcomes li.ok { background: var(--success-bg); border-color: var(--success); }
+  .outcomes li.bad { background: var(--error-bg); border-color: var(--error); }
+  .outcomes li.warn { background: var(--warning-bg); border-color: var(--warning); }
+  @media (max-width: 520px) { .bench { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to the experience</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="top-row">
+      <div>
+        <h1>Experience 3: Scales and Touchstone</h1>
+        <p class="sub">Taking payment in weighed silver</p>
+      </div>
+      <div class="top-btns">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        <button class="icon-btn" id="glossBtn" type="button">Glossary</button>
+        <button class="icon-btn" id="restartBtn" type="button">Restart</button>
+      </div>
+    </div>
+    <div class="bar-label"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="bar" role="progressbar" aria-label="Progress through this experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div style="width:0%"></div></div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<footer class="nav">
+  <a href="experience-2.html">← Back to Experience 2</a> |
+  <a href="../../index.html">Return to Time Machine</a>
+</footer>
+
+<dialog id="glossary" aria-labelledby="glossTitle">
+  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
+  <dl class="dlg-body">
+    <div><dt>Shekel</dt><dd>A unit of weight, a little over eight grams, used for weighing silver.</dd></div>
+    <div><dt>Touchstone</dt><dd>A dark, fine-grained stone. Metal rubbed on it leaves a streak whose colour shows how pure it is.</dd></div>
+    <div><dt>Alloy</dt><dd>A mixture of metals. Silver mixed with copper looks much like silver and commands less.</dd></div>
+  </dl>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  // ───────────────────────── Data ─────────────────────────
+  // Four customers. says: the weight they state. w: what the scales show. pure: what the touchstone shows.
+  var PAYS = [
+    { id: 'farmer', who: 'A farmer from the hills', line: '\u201cFour shekels, for eight bolts. Weighed it myself.\u201d', says: 4, w: 4, pure: true },
+    { id: 'stranger', who: 'A stranger off a ship', line: '\u201cSix shekels. Good island silver. I am in a hurry.\u201d', says: 6, w: 6, pure: false },
+    { id: 'kleon', who: 'Kleon, a neighbour', line: '\u201cFive shekels, same as always. You know me.\u201d', says: 5, w: 4.5, pure: true },
+    { id: 'weaver', who: 'A weaver, a regular customer', line: '\u201cThree shekels. Take your time, I can wait.\u201d', says: 3, w: 3, pure: true }
+  ];
+  var PHASES = ['intro', 'counter', 'tally', 'why', 'complete'];
+  var KEY = 'timeMachine.sardis.scales.v1';
+  var SOUNDKEY = 'timeMachine.sound';
+
+  // ───────────────────────── State ─────────────────────────
+  function fresh() { return { phase: 'intro', started: false, finished: false, q: {}, i: 0, pay: {} }; }
+  var S = fresh();
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0) S = Object.assign(fresh(), saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUNDKEY) !== 'off'; } catch (e) {}
+
+  // ───────────────────────── Helpers ─────────────────────────
+  var app = document.getElementById('app');
+  var live = document.getElementById('live');
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 40); }
+
+  var actx = null;
+  function tone(freqs, dur, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * dur * 0.8;
+        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.01, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02);
+      });
+    } catch (e) {}
+  }
+  var snd = {
+    click: function () { tone([600], 0.08, 0.12); },
+    good: function () { tone([523, 659, 784], 0.16, 0.2); },
+    bad: function () { tone([220, 196], 0.2, 0.18, 'triangle'); },
+    counter: function () { tone([330, 294], 0.14, 0.1, 'triangle'); }
+  };
+
+  snd.press = function () { tone([180, 140], 0.09, 0.14, 'triangle'); };
+  snd.step = function () { tone([300, 340], 0.12, 0.08, 'triangle'); };
+  snd.coin = function () { tone([1400, 1900], 0.12, 0.07, 'sine'); };
+
+  // ───────────────────────── Sardis drawings ─────────────────────────
+  // Lyra, a merchant of Sardis.
+  function lyra(mood, size) {
+    var brows = { calm: 'M42 50 Q48 47 54 50 M66 50 Q72 47 78 50', think: 'M42 50 L54 47 M66 50 Q72 46 78 49', pleased: 'M42 49 Q48 45 54 49 M66 49 Q72 45 78 49', worried: 'M42 47 L54 51 M66 51 L78 47' }[mood || 'calm'];
+    var mouth = { calm: 'M52 78 Q60 81 68 78', think: 'M54 79 Q60 77 67 80', pleased: 'M50 76 Q60 85 70 76', worried: 'M52 81 Q60 76 68 81' }[mood || 'calm'];
+    return '<svg class="face" width="' + (size || 72) + '" height="' + (size || 72) + '" viewBox="0 0 120 120" role="img" aria-label="Lyra">' +
+      '<circle cx="60" cy="60" r="58" fill="#f5f1e8" stroke="#d4c4a8" stroke-width="2"/>' +
+      '<path d="M26 120 Q28 96 60 94 Q92 96 94 120 Z" fill="#7a2e4d"/><path d="M44 97 Q60 108 76 97" fill="none" stroke="#c9a227" stroke-width="4"/>' +
+      '<path d="M28 62 Q22 24 60 20 Q98 24 92 62 Q94 84 86 96 L80 70 Q60 40 40 70 L34 96 Q26 84 28 62 Z" fill="#3a2a22"/>' +
+      '<ellipse cx="60" cy="62" rx="27" ry="33" fill="#c99872"/>' +
+      '<path d="M33 52 Q40 30 60 30 Q80 30 87 52 Q74 40 60 40 Q46 40 33 52 Z" fill="#3a2a22"/>' +
+      '<path d="M32 46 Q60 34 88 46" fill="none" stroke="#c9a227" stroke-width="3"/>' +
+      '<circle cx="48" cy="59" r="3" fill="#2b1d12"/><circle cx="72" cy="59" r="3" fill="#2b1d12"/>' +
+      '<path d="' + brows + '" fill="none" stroke="#2b1d12" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path d="M60 61 q-3 9 2 11" fill="none" stroke="#2b1d12" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>' +
+      '<path d="' + mouth + '" fill="none" stroke="#7a2e2e" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
+  function lyraSays(text, mood) { return '<div class="speaker">' + lyra(mood, 72) + '<p><span class="who">Lyra</span>' + text + '</p></div>'; }
+  function aside(title, paras) { return '<details class="aside"><summary>' + esc(title) + '</summary><div class="in">' + paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div></details>'; }
+  // Small drawings of the goods.
+  function icon(kind, size) {
+    var s = size || 40, g = {
+      barley: '<path d="M8 30 h24 l-3 8 h-18 z" fill="#a07a48" stroke="#6b4f2a" stroke-width="1.5"/><path d="M9 30 Q20 12 31 30 Z" fill="#d9b25a" stroke="#a8842f" stroke-width="1.5"/><path d="M14 26 l2 -5 M20 25 v-6 M26 26 l-2 -5" stroke="#a8842f" stroke-width="1.5"/>',
+      linen: '<rect x="6" y="12" width="28" height="18" rx="9" fill="#e9e2d0" stroke="#8b7355" stroke-width="1.5"/><ellipse cx="29" cy="21" rx="5" ry="9" fill="#d4c9ad" stroke="#8b7355" stroke-width="1.5"/><path d="M29 16 a3 5 0 0 1 0 10" fill="none" stroke="#8b7355" stroke-width="1"/><path d="M10 15 h14 M9 21 h15 M10 27 h14" stroke="#b8ac8e" stroke-width="1"/>',
+      sheep: '<ellipse cx="19" cy="22" rx="12" ry="8" fill="#f3efe4" stroke="#8b7355" stroke-width="1.5"/><circle cx="31" cy="17" r="5" fill="#4a3a2c"/><path d="M12 29 v6 M17 30 v6 M23 30 v6 M27 29 v6" stroke="#4a3a2c" stroke-width="2"/>',
+      silver: '<path d="M6 28 l5 -9 h18 l5 9 z" fill="#c9ced6" stroke="#6b7280" stroke-width="1.5"/><path d="M11 19 l3 -6 h12 l3 6" fill="#e3e7ec" stroke="#6b7280" stroke-width="1.5"/><path d="M13 24 h14" stroke="#fff" stroke-width="1.5" opacity="0.8"/>',
+      coin: '<circle cx="20" cy="20" r="13" fill="#d7dbe2" stroke="#6b7280" stroke-width="1.5"/><circle cx="20" cy="20" r="10" fill="none" stroke="#9aa1ad" stroke-width="1"/><path d="M13 23 q2 -8 7 -7 q4 -3 7 1 l-2 2 q1 4 -3 5 h-7 z" fill="#8b93a1"/>'
+    }[kind];
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true" focusable="false">' + g + '</svg>';
+  }
+  function fmt(n) { return (Math.round(n * 10) / 10).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  // ───────────────────────── Questions with choices ─────────────────────────
+  // QS[key] is a list of { id, label, best, fb }. S.q[key] remembers what has been tried.
+  var QS = {};
+  function qstate(key) { if (!S.q) S.q = {}; if (!S.q[key]) S.q[key] = { seen: [], done: false }; return S.q[key]; }
+  function qdone(key) { return qstate(key).done; }
+  function ask(key, text) {
+    var st = qstate(key);
+    return '<p class="q" id="q_' + key + '">' + text + '</p><div class="choices" role="group" aria-labelledby="q_' + key + '">' + QS[key].map(function (o) {
+      var seen = st.seen.indexOf(o.id) >= 0;
+      return '<div><button type="button" class="opt' + (st.done && o.best ? ' best' : '') + '" data-act="ans" data-key="' + key + '" data-id="' + o.id + '"' + (st.done ? ' disabled' : '') + ' aria-pressed="' + (st.done && !!o.best) + '"><b>' + o.label + '</b></button>' +
+        (seen && !o.best && o.fb ? '<div class="box warn" role="alert" style="margin-top:8px">' + o.fb + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
+  function answer(el) {
+    var key = el.dataset.key, st = qstate(key), o = QS[key].filter(function (v) { return v.id === el.dataset.id; })[0];
+    if (st.seen.indexOf(o.id) < 0) st.seen.push(o.id);
+    var wrong = st.seen.filter(function (id) { return !QS[key].filter(function (v) { return v.id === id; })[0].best; }).length;
+    if (o.best || wrong >= 3 || wrong >= QS[key].length - 1) st.done = true;
+    if (o.best) snd.good(); else snd.bad();
+    S.started = true; save(); render(false);
+    var b = $('.opt[data-key="' + key + '"][data-id="' + o.id + '"]', app);
+    if (st.done) { var ok = $('[data-after="' + key + '"]', app); if (ok) say(ok.textContent); focusFirst('.row .btn.primary:not(:disabled)') || (b && b.focus()); }
+    else if (b) { b.focus(); var bx = b.parentNode.querySelector('.box'); if (bx) say(bx.textContent); }
+  }
+
+  // ───────────────────────── Rendering ─────────────────────────
+  function setProgress() {
+    var i = PHASES.indexOf(S.phase), pct = Math.round(i / (PHASES.length - 1) * 100);
+    $('#pct').textContent = pct + '%'; $('#pbar').setAttribute('aria-valuenow', pct); $('#pbar > div').style.width = pct + '%';
+  }
+  function go(phase) { S.phase = phase; save(); render(true); window.scrollTo(0, 0); }
+  function render(focus) {
+    setProgress();
+    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + VIEWS[S.phase]() + '</div>'; // fade only when the screen changes
+    if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  }
+  var VIEWS = {};
+
+
+  QS.why = [
+    { id: 'poor', label: 'Silver is a poor standard after all.', fb: 'It came through the five trials better than anything else. The trouble this morning was not silver. It was finding out about each lump of it.' },
+    { id: 'cheats', label: 'The customers were dishonest.', fb: 'Two lumps in four were not as stated, and Kleon may not have known his was short. Honest or not, there was no telling without checking.' },
+    { id: 'info', label: 'Every lump raised two questions, how much and how pure, and whoever received it had to answer them afresh.', best: true } ];
+
+  function st(p) { if (!S.pay[p.id]) S.pay[p.id] = { w: false, t: false, dec: null }; return S.pay[p.id]; }
+  function checks() { var n = 0; PAYS.forEach(function (p) { var s = st(p); if (s.w) n += 1; if (s.t) n += 1; }); return n; }
+  function sh(n) { return (n === Math.floor(n) ? n : Math.floor(n) + '\u00bd') + (n === 1 ? ' shekel' : ' shekels'); }
+  function streak(pure) { return '<svg width="120" height="34" viewBox="0 0 120 34" aria-hidden="true" focusable="false"><rect x="2" y="2" width="116" height="30" rx="6" fill="#2b2b2b"/><path d="M14 20 Q40 10 62 18 T106 14" fill="none" stroke="' + (pure ? '#f1f3f6' : '#c98a62') + '" stroke-width="6" stroke-linecap="round"/></svg>'; }
+  function scale(p, shown) {
+    return '<svg width="150" height="92" viewBox="0 0 150 92" aria-hidden="true" focusable="false"><path d="M75 12 V80 M55 84 H95" stroke="#6b4f2a" stroke-width="4" stroke-linecap="round"/><path d="M25 22 H125" stroke="#6b4f2a" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M25 22 L12 54 H38 Z M125 22 L112 54 H138 Z" fill="none" stroke="#8b7355" stroke-width="1.5"/><path d="M8 54 Q25 68 42 54 Z M108 54 Q125 68 142 54 Z" fill="#c9a227" stroke="#8a6d10" stroke-width="1.5"/>' +
+      '<path d="M17 52 l4 -7 h8 l4 7 z" fill="#c9ced6" stroke="#6b7280"/>' + (shown ? '<g fill="#5c4d3d"><rect x="116" y="46" width="8" height="8"/><rect x="126" y="48" width="6" height="6"/></g>' : '') + '</svg>';
+  }
+
+  // ───────────────────────── Views ─────────────────────────
+  VIEWS.intro = function () {
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>Lyra has put you at the counter for the morning. Linen is selling at two bolts to the shekel, and every customer pays in silver: strips, lumps, a broken ring, whatever they have.</em></p></div>' +
+      '<div class="body"><h2>At the counter</h2>' +
+      lyraSays('\u201cHere are the scales, and here is the touchstone. Rub the silver on the stone. A bright white streak is good silver. A reddish one has copper in it. Use them or do not, as you judge. But there is a queue, and what you accept, I am stuck with.\u201d', 'calm') +
+      '<div class="row"><button class="btn primary" data-act="go" data-to="counter">Serve the first customer</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.counter = function () {
+    var p = PAYS[S.i], s = st(p), last = S.i === PAYS.length - 1;
+    var body = '<div class="report"><span class="who">Customer ' + (S.i + 1) + ' of ' + PAYS.length + ' \u00b7 ' + esc(p.who) + '</span><p class="serif" style="font-size:1.25rem">' + p.line + '</p></div>' +
+      '<div class="bench">' +
+        '<div class="tool"><div class="draw">' + scale(p, s.w) + '</div>' + (s.w ? '<p role="status"><strong>The scales say ' + sh(p.w) + '.</strong>' + (p.w < p.says ? ' Stated: ' + sh(p.says) + '.' : ' As stated.') + '</p>' : '<button type="button" class="btn second" data-act="weigh"' + (s.dec ? ' disabled' : '') + '>Weigh it</button>') + '</div>' +
+        '<div class="tool"><div class="draw">' + (s.t ? streak(p.pure) : '<svg width="120" height="34" viewBox="0 0 120 34" aria-hidden="true" focusable="false"><rect x="2" y="2" width="116" height="30" rx="6" fill="#2b2b2b"/></svg>') + '</div>' + (s.t ? '<p role="status"><strong>' + (p.pure ? 'A bright white streak.' : 'A reddish streak.') + '</strong> ' + (p.pure ? 'Good silver.' : 'There is copper in this.') + '</p>' : '<button type="button" class="btn second" data-act="test"' + (s.dec ? ' disabled' : '') + '>Rub it on the touchstone</button>') + '</div>' +
+      '</div>' +
+      '<p class="note">Checks made this morning: ' + checks() + '. People waiting behind this customer: ' + (2 + checks()) + '.</p>';
+    if (!s.dec) body += '<p class="q">Do you take it as ' + sh(p.says) + '?</p><div class="row"><button class="btn primary" data-act="decide" data-d="accept">Accept it</button><button class="btn second" data-act="decide" data-d="refuse">Send it back</button></div>';
+    else body += '<div class="box info" role="status">' + (s.dec === 'accept' ? 'You drop the silver in the box and hand over the linen.' : 'You push the silver back across the counter. The customer leaves without linen.') + '</div>' +
+      '<div class="row"><button class="btn primary" data-act="' + (last ? 'go' : 'next') + '"' + (last ? ' data-to="tally"' : '') + '>' + (last ? 'Close the counter' : 'Next customer') + '</button></div>';
+    return '<div class="card narrow"><div class="body"><h2>A payment in silver</h2>' + body + '</div></div>';
+  };
+
+  VIEWS.tally = function () {
+    var lost = 0, turned = 0, rows = '';
+    PAYS.forEach(function (p) {
+      var s = st(p), good = p.pure && p.w === p.says, truth = good ? 'As stated: ' + sh(p.w) + ' of good silver.' : (!p.pure ? sh(p.w) + ', but a third of it copper. Good silver in it: ' + sh(4) + '.' : 'Half a shekel short: ' + sh(p.w) + '.');
+      var out, cls;
+      if (s.dec === 'accept' && good) { out = 'Accepted. A sound sale.'; cls = 'ok'; }
+      else if (s.dec === 'accept') { var l = !p.pure ? 2 : p.says - p.w; lost += l; out = 'Accepted as ' + sh(p.says) + '. Lyra is out ' + sh(l) + '.'; cls = 'bad'; }
+      else if (good) { turned += 1; out = 'Sent back. A sale lost, and a customer who will remember.'; cls = 'warn'; }
+      else { out = 'Sent back. Rightly.'; cls = 'ok'; }
+      rows += '<li class="' + cls + '"><strong>' + esc(p.who) + '</strong><span>' + truth + '</span><span>' + (s.w || s.t ? 'You ' + (s.w && s.t ? 'weighed and tested it' : s.w ? 'weighed it only' : 'tested it only') + '. ' : 'You checked nothing. ') + out + '</span></li>';
+    });
+    var n = checks(), say1;
+    if (lost > 0) say1 = '\u201cQuick work. And I am out ' + sh(lost) + ' of silver that was never there.\u201d';
+    else if (turned > 0) say1 = '\u201cNothing bad got past you. But you turned away good silver, and that customer will buy elsewhere.\u201d';
+    else say1 = '\u201cNothing got past you. ' + n + ' checks for four sales, and the queue reached the street.\u201d';
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>At noon Lyra takes the box to the silversmith, who weighs and tests every piece. She comes back with the truth about each one.</em></p></div>' +
+      '<div class="body"><h2>What was in the box</h2><ul class="outcomes">' + rows + '</ul>' +
+      lyraSays(say1, lost > 0 ? 'worried' : 'calm') +
+      '<p class="note">Checks you made: ' + n + ' of a possible 8.</p>' +
+      '<div class="row"><button class="btn second" data-act="again">Serve the morning again</button><button class="btn primary" data-act="go" data-to="why">Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.why = function () {
+    var d = qdone('why');
+    return '<div class="card narrow"><div class="body"><h2>Why was that so slow?</h2>' +
+      lyraSays('\u201cYesterday silver beat everything in the market. This morning it wore you out. What went wrong?\u201d', 'think') +
+      ask('why', 'What made taking silver slow, or risky?') +
+      (d ? '<div class="box ok" role="status" data-after="why"><strong class="t">The silver was fine. The information was missing.</strong>A lump does not say what it weighs or how pure it is. Someone has to find out, with scales, a stone, some skill and some time. And when you pay it on to the next merchant, they find out all over again.</div>' +
+        '<div class="cols"><div class="box info"><strong class="t">Check everything</strong>Nothing bad gets through. Every sale takes longer, and the queue grows.</div><div class="box warn"><strong class="t">Check nothing</strong>Every sale is quick. Some of what is in the box is not what it was said to be.</div></div>' +
+        '<p>In the river valley, the cost was finding a trading partner. Here the partner is standing in front of you, and the cost is finding out what they are handing over.</p>' +
+        aside('Did merchants really do this?', [
+          'Yes, for a very long time. Across Mesopotamia, Anatolia and the Levant, payments were made in weighed silver for well over a thousand years before coins. Hoards of cut and broken silver, snipped to make up exact weights, have been found from Spain to Iran.',
+          'Sets of stone weights survive in great numbers, and so do touchstones. Lydia was known in antiquity for a dark stone used to test gold and silver by the colour of the streak.' ]) : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="tally">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.complete = function () {
+    return '<div class="card narrow"><div class="body">' +
+      '<h2>Experience complete</h2>' +
+      '<ul class="keys">' +
+        '<li><strong>A lump of silver carries no information about itself.</strong> Its weight and its purity have to be found out.</li>' +
+        '<li><strong>Finding out costs scales, a stone, skill and time,</strong> and it is done again every time the silver changes hands.</li>' +
+        '<li><strong>Skipping the checks is quicker and riskier.</strong> Either way there is a cost.</li>' +
+      '</ul>' +
+      '<h3>Next: Experience 4, The King\u2019s Stamp</h3>' +
+      '<p>A customer pays with something new: small lumps of metal, all the same size, each with a lion pressed into it.</p>' +
+      '<div class="row"><a class="btn primary" href="experience-4.html" style="text-decoration:none;text-align:center">Continue to Experience 4 \u2192</a></div>' +
+    '</div></div>';
+  };
+
+  // ───────────────────────── Actions ─────────────────────────
+  var ACT = {
+    go: function (el) { snd.click(); S.started = true; if (el.dataset.to === 'complete') S.finished = true; go(el.dataset.to); },
+    ans: answer,
+    weigh: function () { var p = PAYS[S.i]; st(p).w = true; S.started = true; snd.step(); save(); render(false); say('The scales say ' + sh(p.w) + '.'); focusFirst('[data-act="test"]') || focusFirst('[data-act="decide"]'); },
+    test: function () { var p = PAYS[S.i]; st(p).t = true; S.started = true; snd.press(); save(); render(false); say(p.pure ? 'A bright white streak. Good silver.' : 'A reddish streak. There is copper in this.'); focusFirst('[data-act="weigh"]') || focusFirst('[data-act="decide"]'); },
+    decide: function (el) { st(PAYS[S.i]).dec = el.dataset.d; S.started = true; snd.click(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent); focusFirst('.row .btn.primary'); },
+    next: function () { S.i += 1; snd.click(); save(); render(true); window.scrollTo(0, 0); },
+    again: function () { S.i = 0; S.pay = {}; S.phase = 'counter'; snd.click(); save(); render(true); window.scrollTo(0, 0); }
+  };
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    var fn = ACT[el.dataset.act]; if (fn) fn(el);
+  });
+
+  // Header controls
+  var soundBtn = $('#soundBtn');
+  function paintSound() { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+  soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem(SOUNDKEY, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); snd.click(); });
+  paintSound();
+  var dlg = $('#glossary');
+  $('#glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  $('#glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+  var restartBtn = $('#restartBtn'), restartArmed = null;
+  restartBtn.addEventListener('click', function () {
+    if (S.phase !== 'intro' && !restartArmed) { // ask once, in the page, before discarding progress
+      restartBtn.textContent = 'Really restart?';
+      say('Press again to start this experience from the beginning.');
+      restartArmed = setTimeout(function () { restartArmed = null; restartBtn.textContent = 'Restart'; }, 5000);
+      return;
+    }
+    clearTimeout(restartArmed); restartArmed = null; restartBtn.textContent = 'Restart';
+    S = fresh(); save(); render(true); window.scrollTo(0, 0);
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>

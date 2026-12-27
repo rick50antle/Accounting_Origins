@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experience 6: Where the Stamp Leads | The Accounting Time Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Experience 6: Where the Stamp Leads
+  A Standard of Worth (Sardis). The Accounting Time Machine, version 3
+
+  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
+  Draws on the earlier moment "The Nature of Money".
+
+  What the student does: follows payment forward through three stops, asking
+  each time what changes hands and what the receiver relies on.
+    1. Sichuan, about 1000 CE: a payment made with a paper note.
+    2. Venice, about 1400 CE: a payment made by entries in a banker's book.
+    3. Today: entries in banks' records, and notes that promise no metal.
+  A table fills in as the student goes. The stops are in historical order.
+  Progress is saved in the browser.
+-->
+<style>
+  :root {
+    --primary: #00356b; --primary-light: #1a4a7a;
+    --sand: #f5f1e8; --sand-light: #faf8f3;
+    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
+    --accent: #c9a227; --accent-dark: #8a6d0f;
+    --text: #2c2416; --muted: #6b5d4d;
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warning: #b45309; --warning-bg: #fffbeb;
+    --error: #b91c1c; --error-bg: #fef2f2;
+    --info-bg: #eef5fb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+    min-height: 100vh; line-height: 1.5;
+  }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
+  .top-inner { max-width: 1100px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .top h1 { font-size: 1.25rem; font-weight: 600; }
+  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
+  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.28); }
+  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .card + .card { margin-top: 16px; }
+  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
+  .narr p + p { margin-top: 10px; }
+  .narr em { font-style: italic; }
+  .body { padding: 20px; }
+  .body > * + * { margin-top: 14px; }
+  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
+  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
+  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
+  .box.ok { background: var(--success-bg); border-color: var(--success); }
+  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
+  .box.bad { background: var(--error-bg); border-color: var(--error); }
+  .box.info { background: var(--info-bg); border-color: var(--primary); }
+  .box strong.t { display: block; margin-bottom: 4px; }
+  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
+
+  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-light); }
+  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
+  .btn.second:hover { background: #ece5d6; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 160px; }
+  a.link { color: var(--primary); font-weight: 600; }
+
+  /* Prediction */
+  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Report and sort */
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover { border-color: var(--primary); }
+  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
+  .opt b { display: block; }
+  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
+  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
+  .stat span { font-size: 0.85rem; color: var(--muted); }
+  ul.keys { list-style: none; display: grid; gap: 10px; }
+  ul.keys li { padding-left: 28px; position: relative; }
+  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .cols ul { margin-left: 18px; }
+
+  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
+  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
+  footer.nav a:hover { text-decoration: underline; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
+  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
+  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
+
+  .fade { animation: fade 0.35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    .walker, .sunbar > div, .bar > div { transition: none; }
+    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
+  }
+
+
+  .pillrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pillrow.col { flex-direction: column; }
+  .pill { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 16px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; text-align: left; flex: 1 1 140px; }
+  .pillrow.col .pill { flex: 0 0 auto; }
+  .pill:hover:not(:disabled) { border-color: var(--primary); }
+  .pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .pill:disabled { cursor: default; opacity: 0.55; }
+  .pill.best:disabled { opacity: 1; background: var(--success); border-color: var(--success); color: #fff; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .stepbtn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.6rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .speaker { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
+  .speaker .face { display: block; }
+  .speaker p { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.5; }
+  .speaker .who { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); display: block; }
+  details.aside { border: 2px dashed #a78bfa; border-radius: 10px; background: #f5f3ff; }
+  details.aside summary { cursor: pointer; padding: 12px 14px; font-weight: 700; color: #5b21b6; min-height: 48px; display: flex; align-items: center; gap: 8px; }
+  details.aside summary::before { content: "+"; font-size: 1.2rem; width: 1em; }
+  details.aside[open] summary::before { content: "\2212"; }
+  details.aside .in { padding: 0 14px 14px; display: grid; gap: 8px; }
+  figure.artifact { text-align: center; }
+  figure.artifact img { max-width: min(320px, 100%); height: auto; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+  figure.artifact figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+  .opt.best:disabled { opacity: 1; border-color: var(--success); background: var(--success-bg); }
+  .opt:disabled { cursor: default; opacity: 0.6; }
+  .hold { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .holdcard { background: var(--sand-light, #faf6ec); border: 1px solid var(--earth-light); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+  .holdcard h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; color: var(--primary); text-align: center; }
+  .goodrow { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; }
+  .goodrow b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; }
+  .goodrow small { display: block; color: var(--muted); font-size: 0.82rem; }
+  .rate { background: #fdf3cf; border: 2px solid var(--accent); border-radius: 12px; padding: 10px 14px; display: grid; gap: 4px; }
+  .rate .who { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5f4708; }
+  .sum { width: 100%; border-collapse: collapse; }
+  .sum th, .sum td { padding: 8px 10px; border-bottom: 1px solid var(--earth-light); text-align: right; }
+  .sum th:first-child, .sum td:first-child { text-align: left; }
+  .sum thead th { font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .sum tr.tot td { font-weight: 700; border-top: 2px solid var(--earth-dark); border-bottom: 0; font-size: 1.1rem; }
+  .sum td.blank { color: var(--muted); font-style: italic; }
+  .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .verdict > div { border-radius: 12px; padding: 12px; text-align: center; border: 2px solid; }
+  .verdict .up { border-color: var(--success); background: var(--success-bg); }
+  .verdict .down { border-color: var(--error); background: var(--error-bg); }
+  .verdict b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; }
+  @media (max-width: 520px) { .hold, .verdict { grid-template-columns: 1fr; } }
+
+  .narr .place { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--earth-dark); }
+  .ftwrap { overflow-x: auto; }
+  .ftable { width: 100%; border-collapse: collapse; min-width: 420px; }
+  .ftable th, .ftable td { padding: 8px 10px; border-bottom: 1px solid var(--earth-light); text-align: left; vertical-align: top; font-size: 0.95rem; }
+  .ftable thead th { font-size: 0.76rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .ftable tbody th small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+  .ftable tr.dim td { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to the experience</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="top-row">
+      <div>
+        <h1>Experience 6: Where the Stamp Leads</h1>
+        <p class="sub">Coin, note, entry</p>
+      </div>
+      <div class="top-btns">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        <button class="icon-btn" id="glossBtn" type="button">Glossary</button>
+        <button class="icon-btn" id="restartBtn" type="button">Restart</button>
+      </div>
+    </div>
+    <div class="bar-label"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="bar" role="progressbar" aria-label="Progress through this experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div style="width:0%"></div></div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<footer class="nav">
+  <a href="experience-5.html">← Back to Experience 5</a> |
+  <a href="../../index.html">Return to Time Machine</a>
+</footer>
+
+<dialog id="glossary" aria-labelledby="glossTitle">
+  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
+  <dl class="dlg-body">
+    <div><dt>Ducat</dt><dd>The gold coin of Venice.</dd></div>
+    <div><dt>Banker</dt><dd>Someone who keeps other people’s money and records what he owes each of them.</dd></div>
+    <div><dt>Note</dt><dd>A written promise by its issuer to pay a stated sum to whoever holds it.</dd></div>
+    <div><dt>Issuer</dt><dd>Whoever makes the coin or the note and stands behind it.</dd></div>
+  </dl>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  // ───────────────────────── Data ─────────────────────────
+  var PHASES = ['intro', 'sichuan', 'venice', 'today', 'complete'];
+  var KEY = 'timeMachine.sardis.leads.v1';
+  var SOUNDKEY = 'timeMachine.sound';
+  var ROWS = [
+    { form: 'Weighed silver', where: 'Before Lydia', hands: 'Metal', relies: 'Their own scales and stone' },
+    { form: 'Coin', where: 'Sardis, ~550 BCE', hands: 'Metal with a stamp', relies: 'The issuer of the coin' },
+    { form: 'A note', where: 'Sichuan, ~1000 CE', hands: 'A written promise', relies: 'The issuer of the note', key: 'note' },
+    { form: 'A banker\u2019s entry', where: 'Venice, ~1400 CE', hands: 'Nothing. Two lines in a book change', relies: 'The banker\u2019s records, and that he can pay', key: 'entry' },
+    { form: 'Money today', where: 'Now', hands: 'Usually an entry, sometimes a note', relies: 'The bank, and the state behind the money', key: 'today' } ];
+
+  // ───────────────────────── State ─────────────────────────
+  function fresh() { return { phase: 'intro', started: false, finished: false, q: {} }; }
+  var S = fresh();
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0) S = Object.assign(fresh(), saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUNDKEY) !== 'off'; } catch (e) {}
+
+  // ───────────────────────── Helpers ─────────────────────────
+  var app = document.getElementById('app');
+  var live = document.getElementById('live');
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 40); }
+
+  var actx = null;
+  function tone(freqs, dur, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * dur * 0.8;
+        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.01, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02);
+      });
+    } catch (e) {}
+  }
+  var snd = {
+    click: function () { tone([600], 0.08, 0.12); },
+    good: function () { tone([523, 659, 784], 0.16, 0.2); },
+    bad: function () { tone([220, 196], 0.2, 0.18, 'triangle'); },
+    counter: function () { tone([330, 294], 0.14, 0.1, 'triangle'); }
+  };
+
+  snd.press = function () { tone([180, 140], 0.09, 0.14, 'triangle'); };
+  snd.step = function () { tone([300, 340], 0.12, 0.08, 'triangle'); };
+  snd.coin = function () { tone([1400, 1900], 0.12, 0.07, 'sine'); };
+
+  // ───────────────────────── Sardis drawings ─────────────────────────
+  // Lyra, a merchant of Sardis.
+  function lyra(mood, size) {
+    var brows = { calm: 'M42 50 Q48 47 54 50 M66 50 Q72 47 78 50', think: 'M42 50 L54 47 M66 50 Q72 46 78 49', pleased: 'M42 49 Q48 45 54 49 M66 49 Q72 45 78 49', worried: 'M42 47 L54 51 M66 51 L78 47' }[mood || 'calm'];
+    var mouth = { calm: 'M52 78 Q60 81 68 78', think: 'M54 79 Q60 77 67 80', pleased: 'M50 76 Q60 85 70 76', worried: 'M52 81 Q60 76 68 81' }[mood || 'calm'];
+    return '<svg class="face" width="' + (size || 72) + '" height="' + (size || 72) + '" viewBox="0 0 120 120" role="img" aria-label="Lyra">' +
+      '<circle cx="60" cy="60" r="58" fill="#f5f1e8" stroke="#d4c4a8" stroke-width="2"/>' +
+      '<path d="M26 120 Q28 96 60 94 Q92 96 94 120 Z" fill="#7a2e4d"/><path d="M44 97 Q60 108 76 97" fill="none" stroke="#c9a227" stroke-width="4"/>' +
+      '<path d="M28 62 Q22 24 60 20 Q98 24 92 62 Q94 84 86 96 L80 70 Q60 40 40 70 L34 96 Q26 84 28 62 Z" fill="#3a2a22"/>' +
+      '<ellipse cx="60" cy="62" rx="27" ry="33" fill="#c99872"/>' +
+      '<path d="M33 52 Q40 30 60 30 Q80 30 87 52 Q74 40 60 40 Q46 40 33 52 Z" fill="#3a2a22"/>' +
+      '<path d="M32 46 Q60 34 88 46" fill="none" stroke="#c9a227" stroke-width="3"/>' +
+      '<circle cx="48" cy="59" r="3" fill="#2b1d12"/><circle cx="72" cy="59" r="3" fill="#2b1d12"/>' +
+      '<path d="' + brows + '" fill="none" stroke="#2b1d12" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path d="M60 61 q-3 9 2 11" fill="none" stroke="#2b1d12" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>' +
+      '<path d="' + mouth + '" fill="none" stroke="#7a2e2e" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
+  function lyraSays(text, mood) { return '<div class="speaker">' + lyra(mood, 72) + '<p><span class="who">Lyra</span>' + text + '</p></div>'; }
+  function aside(title, paras) { return '<details class="aside"><summary>' + esc(title) + '</summary><div class="in">' + paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div></details>'; }
+  // Small drawings of the goods.
+  function icon(kind, size) {
+    var s = size || 40, g = {
+      barley: '<path d="M8 30 h24 l-3 8 h-18 z" fill="#a07a48" stroke="#6b4f2a" stroke-width="1.5"/><path d="M9 30 Q20 12 31 30 Z" fill="#d9b25a" stroke="#a8842f" stroke-width="1.5"/><path d="M14 26 l2 -5 M20 25 v-6 M26 26 l-2 -5" stroke="#a8842f" stroke-width="1.5"/>',
+      linen: '<rect x="6" y="12" width="28" height="18" rx="9" fill="#e9e2d0" stroke="#8b7355" stroke-width="1.5"/><ellipse cx="29" cy="21" rx="5" ry="9" fill="#d4c9ad" stroke="#8b7355" stroke-width="1.5"/><path d="M29 16 a3 5 0 0 1 0 10" fill="none" stroke="#8b7355" stroke-width="1"/><path d="M10 15 h14 M9 21 h15 M10 27 h14" stroke="#b8ac8e" stroke-width="1"/>',
+      sheep: '<ellipse cx="19" cy="22" rx="12" ry="8" fill="#f3efe4" stroke="#8b7355" stroke-width="1.5"/><circle cx="31" cy="17" r="5" fill="#4a3a2c"/><path d="M12 29 v6 M17 30 v6 M23 30 v6 M27 29 v6" stroke="#4a3a2c" stroke-width="2"/>',
+      silver: '<path d="M6 28 l5 -9 h18 l5 9 z" fill="#c9ced6" stroke="#6b7280" stroke-width="1.5"/><path d="M11 19 l3 -6 h12 l3 6" fill="#e3e7ec" stroke="#6b7280" stroke-width="1.5"/><path d="M13 24 h14" stroke="#fff" stroke-width="1.5" opacity="0.8"/>',
+      coin: '<circle cx="20" cy="20" r="13" fill="#d7dbe2" stroke="#6b7280" stroke-width="1.5"/><circle cx="20" cy="20" r="10" fill="none" stroke="#9aa1ad" stroke-width="1"/><path d="M13 23 q2 -8 7 -7 q4 -3 7 1 l-2 2 q1 4 -3 5 h-7 z" fill="#8b93a1"/>'
+    }[kind];
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true" focusable="false">' + g + '</svg>';
+  }
+  function fmt(n) { return (Math.round(n * 10) / 10).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  // ───────────────────────── Questions with choices ─────────────────────────
+  // QS[key] is a list of { id, label, best, fb }. S.q[key] remembers what has been tried.
+  var QS = {};
+  function qstate(key) { if (!S.q) S.q = {}; if (!S.q[key]) S.q[key] = { seen: [], done: false }; return S.q[key]; }
+  function qdone(key) { return qstate(key).done; }
+  function ask(key, text) {
+    var st = qstate(key);
+    return '<p class="q" id="q_' + key + '">' + text + '</p><div class="choices" role="group" aria-labelledby="q_' + key + '">' + QS[key].map(function (o) {
+      var seen = st.seen.indexOf(o.id) >= 0;
+      return '<div><button type="button" class="opt' + (st.done && o.best ? ' best' : '') + '" data-act="ans" data-key="' + key + '" data-id="' + o.id + '"' + (st.done ? ' disabled' : '') + ' aria-pressed="' + (st.done && !!o.best) + '"><b>' + o.label + '</b></button>' +
+        (seen && !o.best && o.fb ? '<div class="box warn" role="alert" style="margin-top:8px">' + o.fb + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
+  function answer(el) {
+    var key = el.dataset.key, st = qstate(key), o = QS[key].filter(function (v) { return v.id === el.dataset.id; })[0];
+    if (st.seen.indexOf(o.id) < 0) st.seen.push(o.id);
+    var wrong = st.seen.filter(function (id) { return !QS[key].filter(function (v) { return v.id === id; })[0].best; }).length;
+    if (o.best || wrong >= 3 || wrong >= QS[key].length - 1) st.done = true;
+    if (o.best) snd.good(); else snd.bad();
+    S.started = true; save(); render(false);
+    var b = $('.opt[data-key="' + key + '"][data-id="' + o.id + '"]', app);
+    if (st.done) { var ok = $('[data-after="' + key + '"]', app); if (ok) say(ok.textContent); focusFirst('.row .btn.primary:not(:disabled)') || (b && b.focus()); }
+    else if (b) { b.focus(); var bx = b.parentNode.querySelector('.box'); if (bx) say(bx.textContent); }
+  }
+
+  // ───────────────────────── Rendering ─────────────────────────
+  function setProgress() {
+    var i = PHASES.indexOf(S.phase), pct = Math.round(i / (PHASES.length - 1) * 100);
+    $('#pct').textContent = pct + '%'; $('#pbar').setAttribute('aria-valuenow', pct); $('#pbar > div').style.width = pct + '%';
+  }
+  function go(phase) { S.phase = phase; save(); render(true); window.scrollTo(0, 0); }
+  function render(focus) {
+    setProgress();
+    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + VIEWS[S.phase]() + '</div>'; // fade only when the screen changes
+    if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  }
+  var VIEWS = {};
+
+
+  QS.entry = [
+    { id: 'nothing', label: 'Nothing changed.', fb: 'The shipowner can now draw 100 ducats that he could not draw this morning. Something changed.' },
+    { id: 'shelf', label: 'The banker moved 100 coins from one shelf to another.', fb: 'The strongbox was never opened.' },
+    { id: 'lines', label: 'Two lines in the banker\u2019s book: 100 less owed to the spice merchant, 100 more owed to the shipowner.', best: true } ];
+  QS.note = [
+    { id: 'metal', label: 'The metal in the note.', fb: 'It is a sheet of paper with writing and a seal on it. There is no metal in it.' },
+    { id: 'payer', label: 'The tea merchant who handed it over.', fb: 'The note does not name her. Whoever holds it can claim the coins.' },
+    { id: 'issuer', label: 'That the house which issued the note will hand over the coins when asked.', best: true } ];
+  QS.today = [
+    { id: 'metal', label: 'There is still metal behind it.', fb: 'There is not. Today\u2019s notes and balances cannot be handed in to the issuer for silver or gold.' },
+    { id: 'none', label: 'Nothing. It is a different thing altogether.', fb: 'Prices, debts and accounts are still stated in one unit, as Lyra\u2019s came to be stated in shekels.' },
+    { id: 'same', label: 'Amounts are still expressed in one common standard, and taking payment still relies on someone\u2019s mark or records.', best: true } ];
+
+  function table() {
+    var h = '<div class="ftwrap"><table class="ftable"><thead><tr><th scope="col">Form</th><th scope="col">What changes hands</th><th scope="col">What the receiver relies on</th></tr></thead><tbody>';
+    ROWS.forEach(function (r) {
+      var open = !r.key || qdone(r.key);
+      h += '<tr' + (open ? '' : ' class="dim"') + '><th scope="row">' + r.form + '<small>' + r.where + '</small></th><td>' + (open ? r.hands : '?') + '</td><td>' + (open ? r.relies : '?') + '</td></tr>';
+    });
+    return h + '</tbody></table></div>';
+  }
+  function scene(place, text) { return '<div class="narr"><p class="place">' + place + '</p><p><em>' + text + '</em></p></div>'; }
+
+  // ───────────────────────── Views ─────────────────────────
+  VIEWS.intro = function () {
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>You leave Lyra at her counter. The Time Machine runs forward, stopping three times.</em></p></div>' +
+      '<div class="body"><h2>Metal, and what is known about it</h2>' +
+      '<p>At Lyra\u2019s counter you handled two things at once: the metal, and information about the metal. With weighed silver you found the information out for yourself. With coin, the stamp carried it.</p>' +
+      '<p>At each stop ahead, ask the same two questions. What changes hands? And what is the person receiving it relying on?</p>' + table() +
+      '<div class="row"><button class="btn primary" data-act="go" data-to="sichuan">First stop: Sichuan</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.sichuan = function () {
+    var d = qdone('note');
+    return '<div class="card narrow">' + scene('Sichuan, China, about 1000 CE', 'The coins here are iron, and heavy. A purchase of any size takes more coin than a person can carry. So merchants leave their coin with a trusted house in the city, which gives them a printed and sealed sheet of paper stating the sum.') +
+      '<div class="body"><h2>A payment in paper</h2>' +
+      '<p>A tea merchant owes a silk dealer a large sum. She hands him one of these sheets. He looks at the seal, folds it into his sleeve, and gives her the silk.</p>' +
+      ask('note', 'He took paper in place of coin. What is he relying on?') +
+      (d ? '<div class="box ok" role="status" data-after="note"><strong class="t">The information travels without the metal.</strong>The coins stay in the issuing house. What changes hands is a written statement of what the house owes, and whoever holds the sheet can claim it.</div>' +
+        '<div class="box info"><strong class="t">A promise and a right</strong>For the house, the note is a promise: coin it owes. For whoever holds it, the note is a right. The scribes of Babylon kept promises and rights on clay. Here one is being used to pay.</div>' +
+        '<div class="box warn"><strong class="t">The same weak point as the stamp</strong>A note is only as good as its issuer. The private notes of Sichuan ran into trouble, and in 1023 the government took over issuing them.</div>' : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="intro">\u2190 Back</button><button class="btn primary" data-act="go" data-to="venice"' + (d ? '' : ' disabled') + '>Next stop: Venice</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.venice = function () {
+    var d = qdone('entry');
+    return '<div class="card narrow">' + scene('Venice, about 1400 CE', 'On the Rialto the bankers sit at their benches with their great books open. A spice merchant and a shipowner both keep money with the same banker, and his book shows what he owes each of them. This morning the merchant owes the shipowner 100 ducats for freight.') +
+      '<div class="body"><h2>A payment at the banker\u2019s bench</h2>' +
+      '<p>The two of them walk to the bench together. The merchant says a few words. The banker writes in his book. The shipowner nods and goes back to his ship. Nobody touched a coin, and nobody wrote a note.</p>' +
+      ask('entry', 'What changed?') +
+      (d ? '<div class="box ok" role="status" data-after="entry"><strong class="t">The payment was made in the records.</strong>The banker owed the merchant, and now owes the shipowner. The coin stayed where it was. What moved was who has a right to it.</div>' +
+        '<div class="box info"><strong class="t">The record is the payment</strong>In Sichuan a piece of paper still changed hands. Here nothing does. The entry in the book is all there is, so everything rests on how that book is kept.</div>' : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="sichuan">\u2190 Back</button><button class="btn primary" data-act="go" data-to="today"' + (d ? '' : ' disabled') + '>Last stop: today</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.today = function () {
+    var d = qdone('today');
+    return '<div class="card narrow">' + scene('Today', 'You pay for a coffee with a card. A number in one bank\u2019s records goes down, and a number in another\u2019s goes up. The notes in your pocket promise no metal. Most of the money there is exists only as entries.') +
+      '<div class="body"><h2>A payment today</h2>' +
+      ask('today', 'What has stayed the same since Lyra\u2019s counter?') +
+      (d ? '<div class="box ok" role="status" data-after="today"><strong class="t">The standard and the reliance. Not the metal.</strong>The metal dropped away. What remains is what the metal was used for: one unit in which amounts are expressed, and a way of knowing that a payment is good.</div>' + table() +
+        '<p>Read down the last column. At every step the work of finding out moved further from the person at the counter, and what they rely on grew.</p>' +
+        aside('Why is today\u2019s money accepted at all?', [
+          'Nothing stands behind it in the way silver stood behind a coin. People take it because they expect others to take it in turn. Governments support that expectation by accepting only their own money for taxes, and by the laws around banks and central banks.',
+          'That is a reliance on institutions and their records. When it weakens, people do what Lyra did with the doubtful coins: they look for something they can check for themselves.' ]) +
+        aside('What about digital currencies?', [
+          'They ask the same two questions and answer them differently. What changes hands is an entry in a shared record. What the receiver relies on is the rules by which that record is kept, not a bank or a state.',
+          'Whether they serve as a common standard is another matter. Go back to the five trials: what a unit of most of them commands has swung far more widely than silver ever did.' ]) : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="venice">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.complete = function () {
+    return '<div class="card narrow"><div class="body">' +
+      '<h2>Experience complete</h2>' +
+      '<ul class="keys">' +
+        '<li><strong>A coin is metal plus information about the metal.</strong> Later forms keep the information and let go of the metal.</li>' +
+        '<li><strong>A payment can be made in records alone:</strong> who is owed changes, and nothing else moves.</li>' +
+        '<li><strong>A note is the issuer\u2019s promise and the holder\u2019s right,</strong> written so that it can be handed on.</li>' +
+        '<li><strong>Each step saves checking and adds reliance</strong> on an issuer or a record keeper.</li>' +
+        '<li><strong>The common standard outlasts every form.</strong> Amounts are still expressed in one unit.</li>' +
+      '</ul>' +
+      '<h3>Next: Reflection</h3>' +
+      '<p>Gather what Sardis taught you.</p>' +
+      '<div class="row"><a class="btn primary" href="reflection.html" style="text-decoration:none;text-align:center">Continue to the Reflection \u2192</a></div>' +
+    '</div></div>';
+  };
+
+  // ───────────────────────── Actions ─────────────────────────
+  var ACT = {
+    go: function (el) { snd.click(); S.started = true; if (el.dataset.to === 'complete') S.finished = true; go(el.dataset.to); },
+    ans: answer
+  };
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    var fn = ACT[el.dataset.act]; if (fn) fn(el);
+  });
+
+  // Header controls
+  var soundBtn = $('#soundBtn');
+  function paintSound() { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+  soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem(SOUNDKEY, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); snd.click(); });
+  paintSound();
+  var dlg = $('#glossary');
+  $('#glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  $('#glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+  var restartBtn = $('#restartBtn'), restartArmed = null;
+  restartBtn.addEventListener('click', function () {
+    if (S.phase !== 'intro' && !restartArmed) { // ask once, in the page, before discarding progress
+      restartBtn.textContent = 'Really restart?';
+      say('Press again to start this experience from the beginning.');
+      restartArmed = setTimeout(function () { restartArmed = null; restartBtn.textContent = 'Restart'; }, 5000);
+      return;
+    }
+    clearTimeout(restartArmed); restartArmed = null; restartBtn.textContent = 'Restart';
+    S = fresh(); save(); render(true); window.scrollTo(0, 0);
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>
