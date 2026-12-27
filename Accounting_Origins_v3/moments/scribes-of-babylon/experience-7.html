@@ -244,7 +244,7 @@
     <div><dt>Receivable</dt><dd>A right: a commitment by others to deliver something to you.</dd></div>
     <div><dt>Payable</dt><dd>A promise: a commitment you have made to deliver something to others.</dd></div>
     <div><dt>Settlement</dt><dd>When a promise is fulfilled.</dd></div>
-    <div><dt>Accrual accounting</dt><dd>Recording a transaction when it is earned or owed, not when cash is paid.</dd></div>
+    <div><dt>Accrual accounting</dt><dd>Recording rights and promises when they arise, not only when cash moves.</dd></div>
   </dl>
 </dialog>
 
@@ -276,9 +276,9 @@
   var WHO = [ { id: 'sippar', label: 'Sippar' }, { id: 'kish', label: 'Kish' }, { id: 'nippur', label: 'Nippur', best: true }, { id: 'none', label: 'Nobody. All is settled.' } ];
   var FINAL = [ { id: '3250', label: '3,250' }, { id: '3330', label: '3,330', best: true }, { id: '3430', label: '3,430' } ];
   var MODERN = [
-    { id: 'cash', label: 'Nothing yet. Record it when the money arrives.', fb: 'That is the old Granary tablet: it sees only what has moved. For thirty days the company would have no record that it is owed anything.' },
-    { id: 'accrual', label: 'Goods go out on one record, and a right goes onto another: two records, opposite sides.', best: true },
-    { id: 'both', label: 'Record the money as received now, since it is certain to come.', fb: 'Then the records would say the cash is in the chest when it is not. A promise is not yet grain, and not yet money.' }
+    { id: 'cash', label: 'Record the cash coming in, and nothing else.', fb: 'Then the records would still show the customer owing 500 after paying. That is Taxes Due still saying Sippar owes 200.' },
+    { id: 'accrual', label: 'Cash comes in on one record, and what the customer owed is settled on another: two records, opposite sides.', best: true },
+    { id: 'both', label: 'Nothing. What the customer owed was already recorded last month.', fb: 'Then the records would show a right still open and no cash received. Neither is so.' }
   ];
 
   var PHASES = ['intro', 'keep', 'pattern', 'king', 'today', 'complete'];
@@ -481,12 +481,13 @@
   VIEWS.today = function () {
     return '<div class="card narrow"><div class="body"><h2>Will it work anywhere else?</h2>' +
       nabuSays('\u201cYou have learned this on clay. But will it work wherever goods and promises flow?\u201d', 'think') +
-      '<p class="q">A modern company ships products to a customer who will pay in 30 days. Using what you have learned, how should it record the shipment today?</p>' +
+      '<p class="q">The records of a modern company show a customer owing it 500 for work billed last month. Today the customer pays. Using what you have learned, how should the company record the payment?</p>' +
       '<div class="choices">' + optList(MODERN, S.modSeen, S.modDone, 'modern') + '</div>' +
-      (S.modDone ? '<div class="box ok" role="status"><strong class="t">The same discipline.</strong>The goods record shows product leaving (right). A receivable appears (left): a right. \u201cTaxes Due\u201d becomes Accounts Receivable. \u201cWages Promised\u201d becomes Accounts Payable. The labels change. The logic does not.</div>' +
+      (S.modDone ? '<div class="box ok" role="status"><strong class="t">The same discipline.</strong>Cash takes the mark on its left: money received. Accounts Receivable takes the mark on its right: the right is settled. \u201cTaxes Due\u201d becomes Accounts Receivable. \u201cWages Promised\u201d becomes Accounts Payable. The labels change. The logic does not.</div>' +
+        '<div class="box warn"><strong class="t">Where the likeness stops</strong>This holds for settling what is owed. Recording a sale in the first place is another matter. A modern company does not mark goods out on one record and the same amount owed on another. The goods leave at what they cost. The customer is billed the price charged. The two are recorded separately, through accounts for revenue and expense that the scribes do not have. That belongs to a more complete system.</div>' +
         '<div class="cols">' +
           '<div class="box warn"><strong class="t">Cash basis</strong>Like the old Granary tablet: it sees only what has already moved.</div>' +
-          '<div class="box ok"><strong class="t">Accrual basis</strong>Like the King\u2019s three tablets: it also sees commitments that have not yet settled. Revenue is recorded when it is earned, not when the cash arrives.</div>' +
+          '<div class="box ok"><strong class="t">Accrual basis</strong>Like the King\u2019s three tablets: it also shows rights and promises that have not yet settled.</div>' +
         '</div>' +
         '<p>And the debit and credit language that puzzles every beginning accounting student? It is a formal name for what you have been doing: recording one event on opposite sides of two records. Left and right on clay. Debit and credit in a ledger.</p>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="king">← Back</button><button class="btn primary" data-act="go" data-to="complete"' + (S.modDone ? '' : ' disabled') + '>Continue</button></div>' +
