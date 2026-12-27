@@ -4,7 +4,7 @@ The current edition of Accounting Origins. Open `index.html`.
 
 - Pages are plain HTML, CSS and JavaScript, each file self-contained. There is no build step and no outside library (the three deep dives in Before the Markets are carried over from the earlier edition and still load React).
 - Progress is saved in the visitor's browser.
-- `moments/before-the-markets/` is rebuilt. Other moments open the earlier edition in `../Accounting_Origins_TimeMachine/` until they are rebuilt here.
+- `moments/before-the-markets/` and `moments/scribes-of-babylon/` are rebuilt. The Babylon moment combines what were three (Scribes of Babylon, Losses That Teach, Promises and Payments). Other moments open the earlier edition in `../Accounting_Origins_TimeMachine/` until they are rebuilt here.
 - `assets/images/` holds the museum photographs, with credits in `CREDITS.md`.
 
 Earlier editions, kept for reference and not to be edited: `../Accounting_Origins_TimeMachine/` (second edition) and `../Accounting_Origins_v1/` (first edition, local copy).

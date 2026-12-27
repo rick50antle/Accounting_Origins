@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experience 5: What Losses Teach | The Accounting Time Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Experience 5: What Losses Teach
+  Scribes of Babylon, The Accounting Time Machine, version 3
+
+  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
+  Drawn from the earlier "Losses That Teach" moment and its deep dive.
+
+  What the student does:
+    1. Rearranges a year of Losses tablets (by granary or season, in measures
+       or as a share) and presses the one that stands out.
+    2. Decides what kind of cause the pattern points to, then visits
+       Granary Two and finds water coming through the foundation.
+    3. Practises reading four other patterns: by place, season, person, handling.
+    4. Applies the same thinking to a modern shop.
+  Progress is saved in the browser.
+-->
+<style>
+  :root {
+    --primary: #00356b; --primary-light: #1a4a7a;
+    --sand: #f5f1e8; --sand-light: #faf8f3;
+    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
+    --accent: #c9a227; --accent-dark: #8a6d0f;
+    --text: #2c2416; --muted: #6b5d4d;
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warning: #b45309; --warning-bg: #fffbeb;
+    --error: #b91c1c; --error-bg: #fef2f2;
+    --info-bg: #eef5fb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+    min-height: 100vh; line-height: 1.5;
+  }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
+  .top-inner { max-width: 1100px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .top h1 { font-size: 1.25rem; font-weight: 600; }
+  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
+  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.28); }
+  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .card + .card { margin-top: 16px; }
+  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
+  .narr p + p { margin-top: 10px; }
+  .narr em { font-style: italic; }
+  .body { padding: 20px; }
+  .body > * + * { margin-top: 14px; }
+  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
+  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
+  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
+  .box.ok { background: var(--success-bg); border-color: var(--success); }
+  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
+  .box.bad { background: var(--error-bg); border-color: var(--error); }
+  .box.info { background: var(--info-bg); border-color: var(--primary); }
+  .box strong.t { display: block; margin-bottom: 4px; }
+  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
+
+  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-light); }
+  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
+  .btn.second:hover { background: #ece5d6; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 160px; }
+  a.link { color: var(--primary); font-weight: 600; }
+
+  /* Prediction */
+  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Report and sort */
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover { border-color: var(--primary); }
+  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
+  .opt b { display: block; }
+  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
+  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
+  .stat span { font-size: 0.85rem; color: var(--muted); }
+  ul.keys { list-style: none; display: grid; gap: 10px; }
+  ul.keys li { padding-left: 28px; position: relative; }
+  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .cols ul { margin-left: 18px; }
+
+  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
+  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
+  footer.nav a:hover { text-decoration: underline; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
+  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
+  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
+
+  .fade { animation: fade 0.35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    .walker, .sunbar > div, .bar > div { transition: none; }
+    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
+  }
+
+
+  .pillrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pillrow.col { flex-direction: column; }
+  .pill { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 16px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; text-align: left; flex: 1 1 140px; }
+  .pillrow.col .pill { flex: 0 0 auto; }
+  .pill:hover:not(:disabled) { border-color: var(--primary); }
+  .pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .pill:disabled { cursor: default; opacity: 0.55; }
+  .pill.best:disabled { opacity: 1; background: var(--success); border-color: var(--success); color: #fff; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .stepbtn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.6rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Babylon: clay tablets */
+  .tablet { background: linear-gradient(160deg, #cbb083 0%, #c4a574 45%, #b8975f 100%); border: 3px solid #8b6d3f; border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px; box-shadow: inset 0 2px 6px rgba(255,255,255,0.35), inset 0 -4px 10px rgba(92,60,20,0.25), 0 4px 10px rgba(0,0,0,0.18); overflow: hidden; color: #3d2914; }
+  .tablet .ttitle { background: rgba(232,220,200,0.75); border-bottom: 2px solid #8b6d3f; padding: 8px 12px; text-align: center; font-weight: 700; letter-spacing: 0.06em; font-size: 0.85rem; text-transform: uppercase; }
+  .tablet .tcols { display: grid; grid-template-columns: 1fr 1fr; }
+  .tablet .tside { padding: 8px 10px 10px; min-height: 84px; }
+  .tablet .tside + .tside { border-left: 3px solid #8b6d3f; }
+  .tablet .tside h4 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px dashed rgba(92,60,20,0.5); }
+  .tablet .tside.in h4 { color: #0b4f7a; } .tablet .tside.out h4 { color: #8a2f0e; }
+  .tablet .trow { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: baseline; padding: 3px 0; font-size: 0.9rem; line-height: 1.25; }
+  .tablet .trow b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; white-space: nowrap; }
+  .tablet .trow.new { animation: press 0.5s ease-out; }
+  .tablet .trow.bad { color: #8a1c1c; text-decoration: line-through; }
+  .tablet .trow.fixed { background: rgba(21,128,61,0.18); border-radius: 4px; padding-left: 4px; padding-right: 4px; }
+  .tablet .trow.hi { background: rgba(201,162,39,0.4); border-radius: 4px; padding-left: 4px; padding-right: 4px; }
+  .tablet .tempty { font-style: italic; opacity: 0.6; font-size: 0.85rem; }
+  .tablet .tfoot { border-top: 2px solid #8b6d3f; background: rgba(232,220,200,0.55); padding: 8px 12px; text-align: center; font-weight: 700; }
+  .tablet .ttot { border-top: 2px solid rgba(92,60,20,0.6); margin-top: 6px; padding-top: 4px; font-weight: 700; }
+  .cune { display: inline-block; vertical-align: middle; margin-left: 4px; opacity: 0.75; }
+  @keyframes press { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
+  .tabletgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .speaker { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
+  .speaker .face { display: block; }
+  .speaker p { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.5; }
+  .speaker .who { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); display: block; }
+  details.aside { border: 2px dashed #a78bfa; border-radius: 10px; background: #f5f3ff; }
+  details.aside summary { cursor: pointer; padding: 12px 14px; font-weight: 700; color: #5b21b6; min-height: 48px; display: flex; align-items: center; gap: 8px; }
+  details.aside summary::before { content: "+"; font-size: 1.2rem; width: 1em; }
+  details.aside[open] summary::before { content: "\2212"; }
+  details.aside .in { padding: 0 14px 14px; display: grid; gap: 8px; }
+  figure.artifact { text-align: center; }
+  figure.artifact img { max-width: min(320px, 100%); height: auto; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+  figure.artifact figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+  .numin { font: inherit; font-size: 1.3rem; font-weight: 700; width: 110px; padding: 8px 10px; border: 2px solid var(--earth-light); border-radius: 8px; text-align: center; color: var(--primary); background: #fff; }
+  .numin:focus { border-color: var(--primary); outline: 3px solid var(--accent); outline-offset: 1px; }
+  .numrow3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .numrow3 label { display: grid; gap: 4px; font-weight: 600; color: var(--earth-dark); justify-items: start; }
+  .report { background: #fdf3cf; border: 2px solid var(--accent); border-radius: 12px; padding: 12px 16px; }
+  .report .who { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5f4708; }
+  .report .serif { font-size: 1.3rem; line-height: 1.4; }
+  .report.stick { position: sticky; top: 8px; z-index: 4; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; align-items: start; }
+  .tablet.small .ttitle { padding: 6px 10px; }
+  .tablet.small .tside { min-height: 96px; }
+  button.tside { font: inherit; color: inherit; text-align: left; background: transparent; border: 0; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; border-radius: 0; }
+  .tablet .tcols > button.tside:nth-child(2) { border-left: 3px solid #8b6d3f; }
+  button.tside:hover { background: rgba(255,255,255,0.28); }
+  button.tside.picked { background: rgba(201,162,39,0.35); box-shadow: inset 0 0 0 3px var(--accent); }
+  button.tside:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+  @media (prefers-reduced-motion: reduce) { .tablet .trow.new { animation: none; } }
+
+  .toggles { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; font-weight: 600; color: var(--earth-dark); }
+  .toggles > span { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .toggles .seg button { min-width: 0; padding: 6px 12px; }
+  .lchart { display: grid; gap: 6px; }
+  .lgroup { font-weight: 700; color: var(--primary); margin-top: 6px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; }
+  .lbar { display: grid; grid-template-columns: 130px 1fr 110px; gap: 10px; align-items: center; width: 100%; font: inherit; text-align: left; color: #3d2914; background: linear-gradient(160deg, #e3d3b0, #d4c095); border: 2px solid #8b6d3f; border-radius: 10px 12px 9px 13px; padding: 8px 12px; min-height: 48px; }
+  button.lbar { cursor: pointer; }
+  button.lbar:hover { box-shadow: 0 0 0 3px rgba(0,53,107,0.25); }
+  .lbar .track { height: 16px; background: rgba(255,255,255,0.55); border-radius: 8px; overflow: hidden; }
+  .lbar .track i { display: block; height: 100%; background: #8a2f0e; border-radius: 8px; transition: width 0.4s ease; }
+  .lbar .val { font-weight: 700; text-align: right; white-space: nowrap; }
+  .lbar.odd { border-color: var(--success); box-shadow: 0 0 0 3px rgba(21,128,61,0.3); }
+  .lbar.miss { border-color: var(--warning); }
+  @media (max-width: 480px) { .lbar { grid-template-columns: 96px 1fr 84px; font-size: 0.85rem; gap: 6px; padding: 8px; } }
+  @media (prefers-reduced-motion: reduce) { .lbar .track i { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to the experience</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="top-row">
+      <div>
+        <h1>Experience 5: What Losses Teach</h1>
+        <p class="sub">Reading a year of losses</p>
+      </div>
+      <div class="top-btns">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        <button class="icon-btn" id="glossBtn" type="button">Glossary</button>
+        <button class="icon-btn" id="restartBtn" type="button">Restart</button>
+      </div>
+    </div>
+    <div class="bar-label"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="bar" role="progressbar" aria-label="Progress through this experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div style="width:0%"></div></div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<footer class="nav">
+  <a href="experience-4.html">← Back to Experience 4</a> |
+  <a href="../../index.html">Return to Time Machine</a>
+</footer>
+
+<dialog id="glossary" aria-labelledby="glossTitle">
+  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
+  <dl class="dlg-body">
+    <div><dt>Pattern</dt><dd>A repeated or recurring feature in data that reveals something systematic, not random.</dd></div>
+    <div><dt>Variance</dt><dd>In modern accounting, the difference between expected and actual results.</dd></div>
+    <div><dt>Shrinkage</dt><dd>The difference between what inventory records say should be there and what is actually there.</dd></div>
+    <div><dt>Management accounting</dt><dd>Using accounting information to understand operations and make decisions, not only to record past events.</dd></div>
+    <div><dt>Losses tablet</dt><dd>A record that treats unexplained disappearances as real flows to a named destination.</dd></div>
+  </dl>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  // ───────────────────────── Data ─────────────────────────
+  // A year of Losses tablets: measures lost, and that loss as a share of the grain handled.
+  var LOSS = [
+    { id: 'g1f', g: 'Granary One', s: 'Flood season', n: 30, pct: 1.2 }, { id: 'g1h', g: 'Granary One', s: 'Harvest season', n: 25, pct: 1.0 },
+    { id: 'g2f', g: 'Granary Two', s: 'Flood season', n: 180, pct: 7.5, odd: true }, { id: 'g2h', g: 'Granary Two', s: 'Harvest season', n: 45, pct: 1.8 },
+    { id: 'g3f', g: 'Granary Three', s: 'Flood season', n: 60, pct: 2.5 }, { id: 'g3h', g: 'Granary Three', s: 'Harvest season', n: 55, pct: 2.3 }
+  ];
+  var MEANS = [
+    { id: 'thief', label: 'Someone at Granary Two is stealing', fb: 'A thief would not stop for the harvest season. Granary Two\u2019s harvest-season loss is ordinary.' },
+    { id: 'count', label: 'The scribes everywhere are counting carelessly', fb: 'Then every granary would show it, in every season. Five of the six tablets are small and alike.' },
+    { id: 'place', label: 'Something about that building goes wrong in flood season', best: true },
+    { id: 'natural', label: 'It is ordinary shrinkage', fb: 'Ordinary shrinkage is what the other five tablets show: one or two parts in a hundred. This is several times that.' }
+  ];
+  // Reading other patterns: each signature points toward a different kind of cause.
+  var SIGNS = [
+    { id: 's1', sign: 'One granary loses grain all year round. The others do not.', best: 'place' },
+    { id: 's2', sign: 'Every granary loses more in the same season.', best: 'season' },
+    { id: 's3', sign: 'Losses jump while one overseer is posted there, and fall when he moves on.', best: 'person' },
+    { id: 's4', sign: 'The more grain a granary moves in and out, the more it loses.', best: 'handling' }
+  ];
+  var CAUSES = [ { id: 'place', label: 'Something about that building' }, { id: 'season', label: 'The weather or the season' }, { id: 'person', label: 'One person' }, { id: 'handling', label: 'Loading and measuring' } ];
+  var CAUSEFB = { place: 'It follows the place and nothing else: look at the building itself. A damp wall, a bad roof, a nest of rats.', season: 'It follows the calendar and ignores the place: an environmental cause that touches every granary alike.', person: 'It follows a person from post to post. That is the clearest signature there is.', handling: 'It follows the amount of movement, not the amount stored: grain is being lost in handling.' };
+  var SHOP = [
+    { id: 'fix', label: 'Correct the stock records to match the shelves each month and carry on', fb: 'That is the Granary Chief\u2019s quiet adjustment. The records will match, and nobody will ever learn why they did not.' },
+    { id: 'track', label: 'Record each shortfall by location, date and product, and look for patterns', best: true },
+    { id: 'stop', label: 'Stop counting. It only causes trouble', fb: 'Then the records and the shelves drift apart unseen, and the first sign of trouble is an empty shelf.' }
+  ];
+
+  var PHASES = ['intro', 'read', 'mean', 'visit', 'signs', 'today', 'complete'];
+  var KEY = 'timeMachine.babylon.losses.v1';
+  var SOUNDKEY = 'timeMachine.sound';
+
+  // ───────────────────────── State ─────────────────────────
+  function fresh() { return { phase: 'intro', started: false, finished: false, by: 'granary', unit: 'n', pick: null, pickDone: false, pickMiss: 0, meanSeen: [], meanDone: false, sign: 0, signPick: null, signMiss: 0, signFb: null, shopSeen: [], shopDone: false }; }
+  var S = fresh();
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0) S = Object.assign(fresh(), saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUNDKEY) !== 'off'; } catch (e) {}
+
+  // ───────────────────────── Helpers ─────────────────────────
+  var app = document.getElementById('app');
+  var live = document.getElementById('live');
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 40); }
+
+  var actx = null;
+  function tone(freqs, dur, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * dur * 0.8;
+        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.01, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02);
+      });
+    } catch (e) {}
+  }
+  var snd = {
+    click: function () { tone([600], 0.08, 0.12); },
+    good: function () { tone([523, 659, 784], 0.16, 0.2); },
+    bad: function () { tone([220, 196], 0.2, 0.18, 'triangle'); },
+    counter: function () { tone([330, 294], 0.14, 0.1, 'triangle'); }
+  };
+
+  snd.press = function () { tone([180, 140], 0.09, 0.14, 'triangle'); };
+  snd.step = function () { tone([300, 340], 0.12, 0.08, 'triangle'); };
+
+  // ───────────────────────── Babylon drawings ─────────────────────────
+  // A number as a scribe would press it: upright wedges for ones, corner wedges for tens,
+  // and a new group for each sixty (there was no sign for zero).
+  function cune(n) {
+    var groups = [], x = n; if (x <= 0) return '';
+    while (x > 0) { groups.unshift(x % 60); x = Math.floor(x / 60); }
+    var svg = '', cx = 0;
+    groups.forEach(function (g, gi) {
+      var tens = Math.floor(g / 10), ones = g % 10;
+      if (g === 0) { cx += 10; return; }
+      for (var t = 0; t < tens; t++) { svg += '<path d="M' + (cx + 6) + ' 2 L' + cx + ' 8 L' + (cx + 6) + ' 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'; cx += 6; }
+      if (tens) cx += 3;
+      for (var o = 0; o < ones; o++) { var row = o < 5 ? 0 : 1, col = o % 5; svg += '<path d="M' + (cx + col * 5) + ' ' + (1 + row * 8) + ' h4 l-2 3 v4 z" fill="currentColor"/>'; }
+      if (ones) cx += Math.min(ones, 5) * 5 + 1;
+      cx += 6;
+    });
+    return '<svg class="cune" width="' + cx + '" height="16" viewBox="0 0 ' + cx + ' 16" aria-hidden="true" focusable="false">' + svg + '</svg>';
+  }
+  // A clay tablet with a RECEIVED side and a DISTRIBUTED side.
+  // rows: { label, n, cls }. opts: lh, rh (column headings), foot (html), totals (bool), name (for screen readers)
+  function tablet(title, left, right, opts) {
+    opts = opts || {};
+    function side(rows, cls, head) {
+      var h = '<div class="tside ' + cls + '"><h4>' + head + '</h4>', tot = 0;
+      if (!rows.length) h += '<div class="tempty">(empty)</div>';
+      rows.forEach(function (r) { if (r.cls !== 'bad') tot += r.n; h += '<div class="trow ' + (r.cls || '') + '"><span>' + esc(r.label) + '</span><b>' + r.n + cune(r.n) + '</b></div>'; });
+      if (opts.totals && rows.length) h += '<div class="trow ttot"><span>Total</span><b>' + tot + '</b></div>';
+      return h + '</div>';
+    }
+    function words(rows) { return rows.length ? rows.map(function (r) { return r.label + ' ' + r.n; }).join(', ') : 'nothing'; }
+    var lh = opts.lh || 'Received', rh = opts.rh || 'Distributed';
+    return '<div class="tablet" role="group" aria-label="' + esc((opts.name || title) + ' tablet. ' + lh + ': ' + words(left) + '. ' + rh + ': ' + words(right) + '.') + '">' +
+      '<div class="ttitle">' + esc(title) + '</div><div class="tcols">' + side(left, 'in', lh) + side(right, 'out', rh) + '</div>' +
+      (opts.foot ? '<div class="tfoot">' + opts.foot + '</div>' : '') + '</div>';
+  }
+  // Master Nabu, the king's head scribe.
+  function nabu(mood, size) {
+    var brows = { calm: 'M40 50 L54 49 M66 49 L80 50', stern: 'M40 47 L54 52 M66 52 L80 47', pleased: 'M40 48 Q47 44 54 48 M66 48 Q73 44 80 48', think: 'M40 49 L54 46 M66 50 L80 51' }[mood || 'calm'];
+    var mouth = { calm: 'M52 80 Q60 82 68 80', stern: 'M52 82 L68 82', pleased: 'M50 78 Q60 86 70 78', think: 'M54 81 Q59 79 67 82' }[mood || 'calm'];
+    return '<svg class="face" width="' + (size || 72) + '" height="' + (size || 72) + '" viewBox="0 0 120 120" role="img" aria-label="Master Nabu">' +
+      '<circle cx="60" cy="60" r="58" fill="#f5f1e8" stroke="#d4c4a8" stroke-width="2"/>' +
+      '<path d="M28 120 Q30 98 60 96 Q90 98 92 120 Z" fill="#00356b"/><path d="M52 98 h16 v22 h-16 z" fill="#c9a227"/>' +
+      '<ellipse cx="60" cy="60" rx="30" ry="36" fill="#b98560"/>' +
+      '<path d="M30 46 Q32 20 60 18 Q88 20 90 46 Q76 34 60 34 Q44 34 30 46 Z" fill="#e8dcc8" stroke="#8b7355" stroke-width="2"/><path d="M30 44 Q60 30 90 44" fill="none" stroke="#c9a227" stroke-width="4"/>' +
+      '<path d="M34 70 Q36 110 60 114 Q84 110 86 70 Q80 92 60 92 Q40 92 34 70 Z" fill="#6b6257"/>' +
+      '<path d="M44 84 v22 M52 88 v24 M60 90 v24 M68 88 v24 M76 84 v22" stroke="#4a443c" stroke-width="2" opacity="0.6"/>' +
+      '<circle cx="47" cy="58" r="3" fill="#3d2914"/><circle cx="73" cy="58" r="3" fill="#3d2914"/>' +
+      '<path d="' + brows + '" fill="none" stroke="#3d2914" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M60 60 q-4 10 2 12" fill="none" stroke="#3d2914" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>' +
+      '<path d="' + mouth + '" fill="none" stroke="#f5e9da" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
+  function nabuSays(text, mood) { return '<div class="speaker">' + nabu(mood, 72) + '<p><span class="who">Master Nabu</span>' + text + '</p></div>'; }
+  function aside(title, paras) { return '<details class="aside"><summary>' + esc(title) + '</summary><div class="in">' + paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div></details>'; }
+  function hnum(h) { var w = Math.floor(h), half = h - w >= 0.5; return (w === 0 && half) ? '\u00bd' : w + (half ? '\u00bd' : ''); }
+
+  // ───────────────────────── Rendering ─────────────────────────
+  function setProgress() {
+    var i = PHASES.indexOf(S.phase), pct = Math.round(i / (PHASES.length - 1) * 100);
+    $('#pct').textContent = pct + '%'; $('#pbar').setAttribute('aria-valuenow', pct); $('#pbar > div').style.width = pct + '%';
+  }
+  function go(phase) { S.phase = phase; save(); render(true); window.scrollTo(0, 0); }
+  function render(focus) {
+    setProgress();
+    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + VIEWS[S.phase]() + '</div>'; // fade only when the screen changes
+    if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  }
+  var VIEWS = {};
+
+
+  // The six Losses tablets as bars the student can rearrange and press.
+  function chart(pressable) {
+    var rows = LOSS.slice(), max = S.unit === 'n' ? 180 : 7.5, h = '';
+    if (S.by === 'season') rows.sort(function (a, b) { return a.s === b.s ? 0 : (a.s === 'Flood season' ? -1 : 1); });
+    var lastGroup = null;
+    rows.forEach(function (r) {
+      var group = S.by === 'season' ? r.s : r.g, label = S.by === 'season' ? r.g : r.s, v = S.unit === 'n' ? r.n : r.pct;
+      if (group !== lastGroup) { h += '<div class="lgroup">' + esc(group) + '</div>'; lastGroup = group; }
+      var inner = '<span class="lab">' + esc(label) + '</span><span class="track"><i style="width:' + (v / max * 100) + '%"></i></span><span class="val">' + (S.unit === 'n' ? r.n + ' measures' : r.pct.toFixed(1) + '%') + '</span>';
+      var cls = 'lbar' + (S.pickDone && r.odd ? ' odd' : '') + (S.pick === r.id && !S.pickDone ? ' miss' : '');
+      h += pressable && !S.pickDone ? '<button type="button" class="' + cls + '" data-act="pick" data-id="' + r.id + '" aria-label="' + esc(r.g + ', ' + r.s + ': ' + r.n + ' measures, ' + r.pct + ' percent') + '">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
+    });
+    return '<div class="lchart">' + h + '</div>';
+  }
+  function toggles() {
+    function seg(key, opts) { return '<span class="seg" role="group">' + opts.map(function (o) { return '<button type="button" data-act="view" data-key="' + key + '" data-v="' + o[0] + '" aria-pressed="' + (S[key] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>'; }
+    return '<div class="toggles"><span>Arrange ' + seg('by', [['granary', 'by granary'], ['season', 'by season']]) + '</span><span>Show ' + seg('unit', [['n', 'measures'], ['pct', 'share lost']]) + '</span></div>';
+  }
+  function optList(list, seen, done, act) {
+    return list.map(function (o) {
+      var open = seen.indexOf(o.id) >= 0 || (done && o.best);
+      return '<div><button type="button" class="opt" data-act="' + act + '" data-id="' + o.id + '" aria-expanded="' + open + '"' + (done ? ' disabled' : '') + '><b>' + esc(o.label) + '</b></button>' + (open && !o.best ? '<div class="box warn" style="margin-top:8px">' + esc(o.fb) + '</div>' : '') + '</div>';
+    }).join('');
+  }
+
+  // ───────────────────────── Views ─────────────────────────
+  VIEWS.intro = function () {
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>Months pass. You have now recorded losses at every granary reconciliation, following Master Nabu\u2019s method. The tablets accumulate in the record hall.</em></p></div>' +
+      '<div class="body"><h2>A year of losses</h2>' +
+      nabuSays('He spreads six small tablets on the table, one for each granary in each season. \u201cNow we read what the losses teach us.\u201d', 'calm') +
+      '<div class="row"><button class="btn primary" data-act="go" data-to="read">Look at the tablets</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.read = function () {
+    var msg = '';
+    if (S.pickDone) msg = '<div class="box ok" role="status"><strong class="t">Granary Two, in flood season.</strong>It lost 180 measures, 7.5 parts in every hundred. Every other tablet shows between one and two and a half. The same granary in harvest season is unremarkable.</div>';
+    else if (S.pickMiss) msg = '<div class="box warn" role="alert">' + (S.pickMiss === 1 ? 'That one looks much like its neighbours. Look for the tablet that is unlike all the others.' : 'Try showing the share lost, not just the measures. One bar is several times the rest.') + '</div>';
+    return '<div class="card narrow"><div class="body"><h2>Which tablet does not belong?</h2>' +
+      '<p>Six Losses tablets, a year\u2019s worth. Rearrange them any way you like, then <strong>press the one that stands out</strong>.</p>' +
+      toggles() + chart(true) + msg +
+      '<div class="row"><button class="btn second" data-act="go" data-to="intro">← Back</button><button class="btn primary" data-act="go" data-to="mean"' + (S.pickDone ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.mean = function () {
+    return '<div class="card narrow"><div class="body"><h2>What does the pattern point to?</h2>' +
+      chart(false) +
+      '<p class="q">Granary Two loses far more than the others, but only in flood season. What is the likeliest kind of cause?</p>' +
+      '<div class="choices">' + optList(MEANS, S.meanSeen, S.meanDone, 'mean') + '</div>' +
+      (S.meanDone ? '<div class="box ok" role="status"><strong class="t">It follows one place and one season.</strong>Not the people, who are there all year. Not the weather alone, which falls on all three granaries. Something about that building, when the river is high.</div>' : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="read">← Back</button><button class="btn primary" data-act="go" data-to="visit"' + (S.meanDone ? '' : ' disabled') + '>Go to Granary Two</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.visit = function () {
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>You investigate Granary Two. During flood season, water seeps through a crack in the foundation. Grain near the walls turns to mush. Workers have been quietly disposing of it.</em></p></div>' +
+      '<div class="body"><h2>What the pattern found</h2>' +
+      '<p>The loss wasn\u2019t theft. It wasn\u2019t rats. It was structural damage that could be mended, <strong>but only if someone knew to look</strong>.</p>' +
+      '<div class="cols">' +
+        '<div class="box ok"><strong class="t">Because the losses were recorded</strong>One tablet stood out from five. It named a building and a season. A mason can repair a foundation in a week.</div>' +
+        '<div class="box bad"><strong class="t">Had they been adjusted away</strong>Each year\u2019s shortfall would have been smoothed out of the clay. The foundation would have gone on crumbling. By the fifth year, the north wall might have come down in flood season, with thousands of measures behind it.</div>' +
+      '</div>' +
+      nabuSays('\u201cThis is why we record what we cannot see. Not to punish. Not to accuse. But to learn. Losses have causes. Causes have patterns. Patterns can be mended.\u201d', 'pleased') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="mean">← Back</button><button class="btn primary" data-act="go" data-to="signs">Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.signs = function () {
+    var done = S.sign >= SIGNS.length, inner;
+    if (!done) {
+      var sg = SIGNS[S.sign];
+      inner = '<div class="report"><span class="who">Pattern ' + (S.sign + 1) + ' of ' + SIGNS.length + '</span><p class="serif">' + esc(sg.sign) + '</p></div>' +
+        '<p class="q" id="cq">Where would you look first?</p><div class="pillrow" role="group" aria-labelledby="cq">' +
+        CAUSES.map(function (c) { return '<button type="button" class="pill" data-act="sign" data-id="' + c.id + '" aria-pressed="' + (S.signPick === c.id) + '">' + c.label + '</button>'; }).join('') + '</div>' +
+        (S.signFb ? '<div class="box warn" role="alert">' + esc(S.signFb) + '</div>' : '');
+    } else {
+      inner = '<ul class="plain">' + SIGNS.map(function (sg) { return '<li><strong>' + esc(sg.sign) + '</strong> ' + esc(CAUSEFB[sg.best]) + '</li>'; }).join('') + '</ul>' +
+        '<div class="box info"><strong class="t">Without recorded losses, you have silence.</strong>With recorded losses, you have a signal, and different signals point in different directions. A small, steady loss everywhere, with no pattern at all, is a signal too: ordinary shrinkage, not worth a search.</div>';
+    }
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>\u201cGranary Two was one kind of pattern,\u201d Master Nabu says. \u201cThere are others. Learn to tell them apart, and the tablets will tell you where to send your lamp.\u201d</em></p></div>' +
+      '<div class="body"><h2>Reading other patterns</h2>' + inner +
+      '<div class="row"><button class="btn second" data-act="go" data-to="visit">← Back</button><button class="btn primary" data-act="go" data-to="today"' + (done ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.today = function () {
+    return '<div class="card narrow"><div class="body"><h2>Four thousand years later</h2>' +
+      '<p class="q">A modern shop finds that its stock records don\u2019t match what is on the shelves. Using what the scribes worked out, what should it do?</p>' +
+      '<div class="choices">' + optList(SHOP, S.shopSeen, S.shopDone, 'shop') + '</div>' +
+      (S.shopDone ? '<div class="box ok" role="status"><strong class="t">Record it, sort it, and read it.</strong>By tracking shortfalls by location, period and product, the shop can tell theft from damage from clerical error, and act on the cause. Retailers call the account \u201cshrinkage.\u201d Manufacturers analyse \u201cvariances.\u201d Both are Losses tablets.</div>' +
+        '<div class="box info"><strong class="t">From keeping track to understanding why</strong>A record of what happened becomes far more useful once it also holds what went wrong. That is the step from memory to analysis: using records to understand operations, not only to list them.</div>' : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="signs">← Back</button><button class="btn primary" data-act="go" data-to="complete"' + (S.shopDone ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.complete = function () {
+    return '<div class="card narrow"><div class="body">' +
+      '<h2>Experience complete</h2>' +
+      '<ul class="keys">' +
+        '<li><strong>One recorded loss is a fact. Many are a pattern.</strong> Which place? Which season? Which goods?</li>' +
+        '<li><strong>Patterns point to causes.</strong> A loss that follows a building, a season, a person or the volume of handling tells you where to look.</li>' +
+        '<li><strong>Causes can be mended before they grow.</strong> But only if the losses were written down.</li>' +
+        '<li><strong>\u201cWhy did this happen?\u201d is worth more than \u201cit balanced.\u201d</strong></li>' +
+      '</ul>' +
+      '<h3>Next: Experience 6, Tablets That See the Future</h3>' +
+      '<p>Your tablets now track every measure that has moved, and every measure that went missing. Then the King asks a question none of them can answer.</p>' +
+      '<div class="row"><a class="btn primary" href="experience-6.html" style="text-decoration:none;text-align:center">Continue to Experience 6 →</a></div>' +
+    '</div></div>';
+  };
+
+  // ───────────────────────── Actions ─────────────────────────
+  function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
+  function choose(list, seenKey, doneKey, id) {
+    var o = list.filter(function (v) { return v.id === id; })[0];
+    if (S[seenKey].indexOf(o.id) < 0) S[seenKey].push(o.id);
+    if (o.best) { S[doneKey] = true; snd.good(); } else snd.bad();
+    save(); render(false);
+    var b = $('.opt[data-id="' + o.id + '"]', app); if (b && !b.disabled) b.focus(); else focusFirst('.row .btn.primary');
+    var bx = o.best ? $('.box.ok[role]', app) : (b && b.parentNode.querySelector('.box')); if (bx) say(bx.textContent);
+  }
+  var ACT = {
+    go: function (el) { snd.click(); S.started = true; if (el.dataset.to === 'complete') S.finished = true; go(el.dataset.to); },
+    view: function (el) { S[el.dataset.key] = el.dataset.v; snd.click(); save(); render(false); focusFirst('.toggles button[data-key="' + el.dataset.key + '"][data-v="' + el.dataset.v + '"]'); },
+    pick: function (el) {
+      var r = LOSS.filter(function (x) { return x.id === el.dataset.id; })[0]; S.pick = r.id;
+      if (r.odd) { S.pickDone = true; snd.good(); } else { S.pickMiss += 1; snd.bad(); if (S.pickMiss >= 3) S.pickDone = true; }
+      save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent); focusFirst('.row .btn.primary:not(:disabled)') || focusFirst('.lbar');
+    },
+    mean: function (el) { choose(MEANS, 'meanSeen', 'meanDone', el.dataset.id); },
+    shop: function (el) { choose(SHOP, 'shopSeen', 'shopDone', el.dataset.id); },
+    sign: function (el) {
+      var sg = SIGNS[S.sign]; S.signPick = el.dataset.id;
+      if (el.dataset.id === sg.best) { S.sign += 1; S.signPick = null; S.signFb = null; S.signMiss = 0; snd.good(); save(); render(false); say('Yes. ' + CAUSEFB[sg.best]); focusFirst('.pill') || focusFirst('.row .btn.primary'); return; }
+      S.signMiss += 1; S.signFb = S.signMiss >= 2 ? CAUSEFB[sg.best] : 'Ask what the loss travels with. Does it stay with a building, a time of year, a person, or the amount of grain moved?';
+      snd.bad(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent);
+    }
+  };
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    var fn = ACT[el.dataset.act]; if (fn) fn(el);
+  });
+
+
+  // Header controls
+  var soundBtn = $('#soundBtn');
+  function paintSound() { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+  soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem(SOUNDKEY, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); snd.click(); });
+  paintSound();
+  var dlg = $('#glossary');
+  $('#glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  $('#glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+  var restartBtn = $('#restartBtn'), restartArmed = null;
+  restartBtn.addEventListener('click', function () {
+    if (S.phase !== 'intro' && !restartArmed) { // ask once, in the page, before discarding progress
+      restartBtn.textContent = 'Really restart?';
+      say('Press again to start this experience from the beginning.');
+      restartArmed = setTimeout(function () { restartArmed = null; restartBtn.textContent = 'Restart'; }, 5000);
+      return;
+    }
+    clearTimeout(restartArmed); restartArmed = null; restartBtn.textContent = 'Restart';
+    S = fresh(); save(); render(true); window.scrollTo(0, 0);
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reflection: Scribes of Babylon | The Accounting Time Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Reflection: Scribes of Babylon
+  The Accounting Time Machine, version 3
+
+  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
+
+  The student looks back over the seven experiences (with their own results
+  shown when this browser remembers them), sorts what one tablet, two tablets
+  and a count can each tell you, and judges how far the scribes' system goes
+  toward double-entry. A closing question is left open, with an optional note
+  that stays in the browser. Progress is saved in the browser.
+-->
+<style>
+  :root {
+    --primary: #00356b; --primary-light: #1a4a7a;
+    --sand: #f5f1e8; --sand-light: #faf8f3;
+    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
+    --accent: #c9a227; --accent-dark: #8a6d0f;
+    --text: #2c2416; --muted: #6b5d4d;
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warning: #b45309; --warning-bg: #fffbeb;
+    --error: #b91c1c; --error-bg: #fef2f2;
+    --info-bg: #eef5fb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+    min-height: 100vh; line-height: 1.5;
+  }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
+  .top-inner { max-width: 1100px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .top h1 { font-size: 1.25rem; font-weight: 600; }
+  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
+  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.28); }
+  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .card + .card { margin-top: 16px; }
+  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
+  .narr p + p { margin-top: 10px; }
+  .narr em { font-style: italic; }
+  .body { padding: 20px; }
+  .body > * + * { margin-top: 14px; }
+  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
+  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
+  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
+  .box.ok { background: var(--success-bg); border-color: var(--success); }
+  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
+  .box.bad { background: var(--error-bg); border-color: var(--error); }
+  .box.info { background: var(--info-bg); border-color: var(--primary); }
+  .box strong.t { display: block; margin-bottom: 4px; }
+  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
+
+  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-light); }
+  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
+  .btn.second:hover { background: #ece5d6; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 160px; }
+  a.link { color: var(--primary); font-weight: 600; }
+
+  /* Prediction */
+  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Report and sort */
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover { border-color: var(--primary); }
+  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
+  .opt b { display: block; }
+  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
+  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
+  .stat span { font-size: 0.85rem; color: var(--muted); }
+  ul.keys { list-style: none; display: grid; gap: 10px; }
+  ul.keys li { padding-left: 28px; position: relative; }
+  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .cols ul { margin-left: 18px; }
+
+  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
+  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
+  footer.nav a:hover { text-decoration: underline; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
+  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
+  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
+
+  .fade { animation: fade 0.35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    .walker, .sunbar > div, .bar > div { transition: none; }
+    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
+  }
+
+
+  .pillrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pillrow.col { flex-direction: column; }
+  .pill { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 16px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; text-align: left; flex: 1 1 140px; }
+  .pillrow.col .pill { flex: 0 0 auto; }
+  .pill:hover:not(:disabled) { border-color: var(--primary); }
+  .pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .pill:disabled { cursor: default; opacity: 0.55; }
+  .pill.best:disabled { opacity: 1; background: var(--success); border-color: var(--success); color: #fff; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .stepbtn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.6rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Babylon: clay tablets */
+  .tablet { background: linear-gradient(160deg, #cbb083 0%, #c4a574 45%, #b8975f 100%); border: 3px solid #8b6d3f; border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px; box-shadow: inset 0 2px 6px rgba(255,255,255,0.35), inset 0 -4px 10px rgba(92,60,20,0.25), 0 4px 10px rgba(0,0,0,0.18); overflow: hidden; color: #3d2914; }
+  .tablet .ttitle { background: rgba(232,220,200,0.75); border-bottom: 2px solid #8b6d3f; padding: 8px 12px; text-align: center; font-weight: 700; letter-spacing: 0.06em; font-size: 0.85rem; text-transform: uppercase; }
+  .tablet .tcols { display: grid; grid-template-columns: 1fr 1fr; }
+  .tablet .tside { padding: 8px 10px 10px; min-height: 84px; }
+  .tablet .tside + .tside { border-left: 3px solid #8b6d3f; }
+  .tablet .tside h4 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px dashed rgba(92,60,20,0.5); }
+  .tablet .tside.in h4 { color: #0b4f7a; } .tablet .tside.out h4 { color: #8a2f0e; }
+  .tablet .trow { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: baseline; padding: 3px 0; font-size: 0.9rem; line-height: 1.25; }
+  .tablet .trow b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; white-space: nowrap; }
+  .tablet .trow.new { animation: press 0.5s ease-out; }
+  .tablet .trow.bad { color: #8a1c1c; text-decoration: line-through; }
+  .tablet .trow.fixed { background: rgba(21,128,61,0.18); border-radius: 4px; padding-left: 4px; padding-right: 4px; }
+  .tablet .trow.hi { background: rgba(201,162,39,0.4); border-radius: 4px; padding-left: 4px; padding-right: 4px; }
+  .tablet .tempty { font-style: italic; opacity: 0.6; font-size: 0.85rem; }
+  .tablet .tfoot { border-top: 2px solid #8b6d3f; background: rgba(232,220,200,0.55); padding: 8px 12px; text-align: center; font-weight: 700; }
+  .tablet .ttot { border-top: 2px solid rgba(92,60,20,0.6); margin-top: 6px; padding-top: 4px; font-weight: 700; }
+  .cune { display: inline-block; vertical-align: middle; margin-left: 4px; opacity: 0.75; }
+  @keyframes press { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
+  .tabletgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .speaker { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
+  .speaker .face { display: block; }
+  .speaker p { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.5; }
+  .speaker .who { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); display: block; }
+  details.aside { border: 2px dashed #a78bfa; border-radius: 10px; background: #f5f3ff; }
+  details.aside summary { cursor: pointer; padding: 12px 14px; font-weight: 700; color: #5b21b6; min-height: 48px; display: flex; align-items: center; gap: 8px; }
+  details.aside summary::before { content: "+"; font-size: 1.2rem; width: 1em; }
+  details.aside[open] summary::before { content: "\2212"; }
+  details.aside .in { padding: 0 14px 14px; display: grid; gap: 8px; }
+  figure.artifact { text-align: center; }
+  figure.artifact img { max-width: min(320px, 100%); height: auto; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+  figure.artifact figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+  .numin { font: inherit; font-size: 1.3rem; font-weight: 700; width: 110px; padding: 8px 10px; border: 2px solid var(--earth-light); border-radius: 8px; text-align: center; color: var(--primary); background: #fff; }
+  .numin:focus { border-color: var(--primary); outline: 3px solid var(--accent); outline-offset: 1px; }
+  .numrow3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .numrow3 label { display: grid; gap: 4px; font-weight: 600; color: var(--earth-dark); justify-items: start; }
+  .report { background: #fdf3cf; border: 2px solid var(--accent); border-radius: 12px; padding: 12px 16px; }
+  .report .who { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5f4708; }
+  .report .serif { font-size: 1.3rem; line-height: 1.4; }
+  .report.stick { position: sticky; top: 8px; z-index: 4; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; align-items: start; }
+  .tablet.small .ttitle { padding: 6px 10px; }
+  .tablet.small .tside { min-height: 96px; }
+  button.tside { font: inherit; color: inherit; text-align: left; background: transparent; border: 0; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; border-radius: 0; }
+  .tablet .tcols > button.tside:nth-child(2) { border-left: 3px solid #8b6d3f; }
+  button.tside:hover { background: rgba(255,255,255,0.28); }
+  button.tside.picked { background: rgba(201,162,39,0.35); box-shadow: inset 0 0 0 3px var(--accent); }
+  button.tside:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+  @media (prefers-reduced-motion: reduce) { .tablet .trow.new { animation: none; } }
+
+  .acc { border: 1px solid var(--earth-light); border-radius: 10px; overflow: hidden; }
+  .acc + .acc { margin-top: 8px; }
+  .acchead { width: 100%; display: grid; grid-template-columns: 36px 1fr 24px; gap: 12px; align-items: center; text-align: left; font: inherit; font-weight: 700; color: var(--earth-dark); background: #e8dcc8; border: 0; padding: 10px 14px; min-height: 52px; cursor: pointer; }
+  .acchead .n { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; }
+  .acchead .chev { font-size: 1.4rem; text-align: center; }
+  .accbody { padding: 14px 16px; display: grid; gap: 8px; background: #fff; }
+  .mine { background: var(--info-bg); border-left: 4px solid var(--primary); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.95rem; }
+  .sortitem.three { display: grid; gap: 8px; }
+  .sortitem.three .seg { flex-wrap: wrap; }
+  .sortitem.three .seg button { flex: 1 1 110px; min-width: 0; }
+  .idea { background: var(--sand-light); border: 1px solid var(--earth-light); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+  .idea h3 { display: flex; align-items: center; gap: 10px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; color: var(--primary); }
+  .idea h3 .n { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: 'Source Sans 3', sans-serif; font-size: 1rem; flex-shrink: 0; }
+  .idea .now { border-top: 1px dashed var(--earth-light); padding-top: 6px; color: var(--earth-dark); }
+  .notelabel { font-size: 0.92rem; color: var(--muted); display: block; }
+  .note-ta { width: 100%; font: inherit; padding: 12px; border: 2px solid var(--earth-light); border-radius: 8px; resize: vertical; }
+  .note-ta:focus { border-color: var(--primary); outline: 3px solid var(--accent); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to the experience</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="top-row">
+      <div>
+        <h1>Reflection</h1>
+        <p class="sub">Scribes of Babylon</p>
+      </div>
+      <div class="top-btns">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        <button class="icon-btn" id="glossBtn" type="button">Glossary</button>
+        <button class="icon-btn" id="restartBtn" type="button">Restart</button>
+      </div>
+    </div>
+    <div class="bar-label"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="bar" role="progressbar" aria-label="Progress through this experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div style="width:0%"></div></div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<footer class="nav">
+  <a href="experience-7.html">← Back to Experience 7</a> |
+  <a href="../../index.html">Return to Time Machine</a>
+</footer>
+
+<dialog id="glossary" aria-labelledby="glossTitle">
+  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
+  <dl class="dlg-body">
+    <div><dt>Verification</dt><dd>Checking a record against something else: another record of the same events, or a physical count.</dd></div>
+    <div><dt>Double-entry bookkeeping</dt><dd>A system in which every transaction is recorded twice, as a debit and a credit of equal amount.</dd></div>
+    <div><dt>Losses tablet</dt><dd>A record that treats unexplained disappearances as real flows to a named destination.</dd></div>
+    <div><dt>Receivable</dt><dd>A promise received: something others have committed to deliver to you.</dd></div>
+    <div><dt>Payable</dt><dd>A promise made: something you have committed to deliver to others.</dd></div>
+    <div><dt>Accrual accounting</dt><dd>Recording a transaction when it is earned or owed, not when cash is paid.</dd></div>
+  </dl>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  // ───────────────────────── Data ─────────────────────────
+  var RECAP = [
+    { n: 1, key: 'craft', title: 'The Scribe\u2019s Craft', text: 'You pressed a day of grain reports onto one tablet: received on the left, distributed on the right. You tallied each side and worked out what should remain.', point: 'A single tablet tracks flows. It does not check itself.' },
+    { n: 2, key: 'reports', title: 'The Morning Reports', text: 'Four officials reported, and the numbers did not agree. You searched three halls to find one sum added up wrongly.', point: 'A record can look sound alone and still disagree with another. Errors hide at boundaries.' },
+    { n: 3, key: 'voice', title: 'Tablets That Speak with One Voice', text: 'You recorded each shipment as two marks, made together: on the right of the tablet it left, on the left of the tablet it reached.', point: 'One event, two records that must agree. This is where double-entry begins.' },
+    { n: 4, key: 'count', title: 'The Count', text: 'The tablets agreed with each other, but not with the grain. You chose between smoothing the number away and recording the loss.', point: 'Refuse unexplained adjustments. A loss goes to a named tablet.' },
+    { n: 5, key: 'losses', title: 'What Losses Teach', text: 'A year of Losses tablets showed one granary, in one season, far out of line. The pattern led you to a cracked foundation.', point: 'Recorded losses become patterns, and patterns point to causes.' },
+    { n: 6, key: 'promises', title: 'Tablets That See the Future', text: 'The King asked what he would have, and no tablet could say. You made new tablets for promises received and promises made.', point: 'The same two sides can record commitments, not only grain.' },
+    { n: 7, key: 'king', title: 'Answering the King', text: 'As promises were kept, you marked each one on two tablets, on opposite sides, and read the King his answer from the clay.', point: 'What you have, plus what you are owed, less what you owe.' }
+  ];
+  var WHAT = [ { id: 'one', label: 'One tablet alone' }, { id: 'two', label: 'Two tablets together' }, { id: 'count', label: 'Only a count' } ];
+  var SORT = [
+    { id: 'a', text: 'Shows what came in and what went out', is: 'one' },
+    { id: 'b', text: 'Shows that sender and receiver recorded the same amount', is: 'two' },
+    { id: 'c', text: 'Shows whether the grain is really in the store tonight', is: 'count' },
+    { id: 'd', text: 'Gives what should remain', is: 'one' },
+    { id: 'e', text: 'Raises the alarm at the moment of handover', is: 'two' },
+    { id: 'f', text: 'Reveals that grain left with nobody recording it', is: 'count' }
+  ];
+  var Q = { q: 'Which statement best describes the system you built?', opts: [
+      { id: 'self', label: 'Each tablet verifies itself, so no comparison is needed', fb: 'Think of the mark on the wrong side in your first lesson, or the Tax Collector\u2019s summary. Each looked perfectly sound to anyone who saw only that tablet.' },
+      { id: 'begin', label: 'It matches each event on two tablets. That is the beginning of double-entry, though the whole set of tablets does not yet balance as one equation', best: true },
+      { id: 'full', label: 'It is complete double-entry bookkeeping, just as used today', fb: 'It matches flows event by event. But there is no single equation for the whole set of tablets. That needs accounts for the owner\u2019s stake, which nobody has invented yet.' },
+      { id: 'not', label: 'It has nothing to do with double-entry, which was invented in Italy', fb: 'Italian merchants worked the system out fully and gave it its names. But the core idea, one event recorded in two places that must agree, is exactly what you did in clay.' } ],
+    answer: 'The system records each event from two perspectives, and the two must agree. That is where double-entry begins. It is not yet complete: the whole set of tablets will not balance as a single equation until someone invents equity or net asset accounts to close the books. That refinement takes centuries.' };
+
+  var PHASES = ['recap', 'sort', 'begin', 'ideas', 'summary'];
+  var KEY = 'timeMachine.babylon.reflection.v1';
+  var SOUNDKEY = 'timeMachine.sound';
+
+  // ───────────────────────── State ─────────────────────────
+  function fresh() { return { phase: 'recap', started: false, finished: false, open: null, sort: {}, sortTries: 0, sortDone: false, pick: null, tries: 0, done: false, hint: null, note: '' }; }
+  var S = fresh();
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0) S = Object.assign(fresh(), saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  // What the student actually did, when this browser remembers it.
+  function mine(key) {
+    try {
+      var d = JSON.parse(localStorage.getItem('timeMachine.babylon.' + key + '.v1')); if (!d) return '';
+      if (key === 'craft' && d.marks) { var n = 0, sides = { army: 'out', temple: 'out', tax: 'in', seed: 'out', canal: 'out', back: 'in', king: 'out', north: 'in', build: 'out' }; Object.keys(d.marks).forEach(function (k) { if (d.marks[k] !== sides[k]) n += 1; }); if (!Object.keys(d.marks).length) return ''; return n ? 'You pressed ' + n + (n === 1 ? ' mark' : ' marks') + ' on the wrong side, and the tablet gave no sign of it.' : 'You pressed all nine marks on the correct side.'; }
+      if (key === 'reports' && d.seen && d.seen.length) return 'You searched ' + d.seen.length + ' of the 3 halls before reporting to Master Nabu.';
+      if (key === 'voice' && d.done && d.done.length) return d.slips ? 'The two-mark rule stopped ' + d.slips + (d.slips === 1 ? ' slip' : ' slips') + ' of yours before anything was filed.' : 'You sealed all five entries without a slip.';
+      if (key === 'count' && d.choice) return d.triedAdjust ? 'You tried quiet adjustment first, and could not answer the King\u2019s questions four months later.' : 'You chose to record the loss at the first count.';
+      if (key === 'losses' && d.pickDone) return d.pickMiss ? 'It took you ' + (d.pickMiss + 1) + ' looks to find the tablet that did not belong.' : 'You found the tablet that did not belong at the first look.';
+      if (key === 'king' && d.finDone) return 'You showed the King 3,330 measures on clay, and that Nippur still owed 80.';
+    } catch (e) {}
+    return '';
+  }
+
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUNDKEY) !== 'off'; } catch (e) {}
+
+  // ───────────────────────── Helpers ─────────────────────────
+  var app = document.getElementById('app');
+  var live = document.getElementById('live');
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 40); }
+
+  var actx = null;
+  function tone(freqs, dur, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * dur * 0.8;
+        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.01, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02);
+      });
+    } catch (e) {}
+  }
+  var snd = {
+    click: function () { tone([600], 0.08, 0.12); },
+    good: function () { tone([523, 659, 784], 0.16, 0.2); },
+    bad: function () { tone([220, 196], 0.2, 0.18, 'triangle'); },
+    counter: function () { tone([330, 294], 0.14, 0.1, 'triangle'); }
+  };
+
+
+  // ───────────────────────── Babylon drawings ─────────────────────────
+  // A number as a scribe would press it: upright wedges for ones, corner wedges for tens,
+  // and a new group for each sixty (there was no sign for zero).
+  function cune(n) {
+    var groups = [], x = n; if (x <= 0) return '';
+    while (x > 0) { groups.unshift(x % 60); x = Math.floor(x / 60); }
+    var svg = '', cx = 0;
+    groups.forEach(function (g, gi) {
+      var tens = Math.floor(g / 10), ones = g % 10;
+      if (g === 0) { cx += 10; return; }
+      for (var t = 0; t < tens; t++) { svg += '<path d="M' + (cx + 6) + ' 2 L' + cx + ' 8 L' + (cx + 6) + ' 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'; cx += 6; }
+      if (tens) cx += 3;
+      for (var o = 0; o < ones; o++) { var row = o < 5 ? 0 : 1, col = o % 5; svg += '<path d="M' + (cx + col * 5) + ' ' + (1 + row * 8) + ' h4 l-2 3 v4 z" fill="currentColor"/>'; }
+      if (ones) cx += Math.min(ones, 5) * 5 + 1;
+      cx += 6;
+    });
+    return '<svg class="cune" width="' + cx + '" height="16" viewBox="0 0 ' + cx + ' 16" aria-hidden="true" focusable="false">' + svg + '</svg>';
+  }
+  // A clay tablet with a RECEIVED side and a DISTRIBUTED side.
+  // rows: { label, n, cls }. opts: lh, rh (column headings), foot (html), totals (bool), name (for screen readers)
+  function tablet(title, left, right, opts) {
+    opts = opts || {};
+    function side(rows, cls, head) {
+      var h = '<div class="tside ' + cls + '"><h4>' + head + '</h4>', tot = 0;
+      if (!rows.length) h += '<div class="tempty">(empty)</div>';
+      rows.forEach(function (r) { if (r.cls !== 'bad') tot += r.n; h += '<div class="trow ' + (r.cls || '') + '"><span>' + esc(r.label) + '</span><b>' + r.n + cune(r.n) + '</b></div>'; });
+      if (opts.totals && rows.length) h += '<div class="trow ttot"><span>Total</span><b>' + tot + '</b></div>';
+      return h + '</div>';
+    }
+    function words(rows) { return rows.length ? rows.map(function (r) { return r.label + ' ' + r.n; }).join(', ') : 'nothing'; }
+    var lh = opts.lh || 'Received', rh = opts.rh || 'Distributed';
+    return '<div class="tablet" role="group" aria-label="' + esc((opts.name || title) + ' tablet. ' + lh + ': ' + words(left) + '. ' + rh + ': ' + words(right) + '.') + '">' +
+      '<div class="ttitle">' + esc(title) + '</div><div class="tcols">' + side(left, 'in', lh) + side(right, 'out', rh) + '</div>' +
+      (opts.foot ? '<div class="tfoot">' + opts.foot + '</div>' : '') + '</div>';
+  }
+  // Master Nabu, the king's head scribe.
+  function nabu(mood, size) {
+    var brows = { calm: 'M40 50 L54 49 M66 49 L80 50', stern: 'M40 47 L54 52 M66 52 L80 47', pleased: 'M40 48 Q47 44 54 48 M66 48 Q73 44 80 48', think: 'M40 49 L54 46 M66 50 L80 51' }[mood || 'calm'];
+    var mouth = { calm: 'M52 80 Q60 82 68 80', stern: 'M52 82 L68 82', pleased: 'M50 78 Q60 86 70 78', think: 'M54 81 Q59 79 67 82' }[mood || 'calm'];
+    return '<svg class="face" width="' + (size || 72) + '" height="' + (size || 72) + '" viewBox="0 0 120 120" role="img" aria-label="Master Nabu">' +
+      '<circle cx="60" cy="60" r="58" fill="#f5f1e8" stroke="#d4c4a8" stroke-width="2"/>' +
+      '<path d="M28 120 Q30 98 60 96 Q90 98 92 120 Z" fill="#00356b"/><path d="M52 98 h16 v22 h-16 z" fill="#c9a227"/>' +
+      '<ellipse cx="60" cy="60" rx="30" ry="36" fill="#b98560"/>' +
+      '<path d="M30 46 Q32 20 60 18 Q88 20 90 46 Q76 34 60 34 Q44 34 30 46 Z" fill="#e8dcc8" stroke="#8b7355" stroke-width="2"/><path d="M30 44 Q60 30 90 44" fill="none" stroke="#c9a227" stroke-width="4"/>' +
+      '<path d="M34 70 Q36 110 60 114 Q84 110 86 70 Q80 92 60 92 Q40 92 34 70 Z" fill="#6b6257"/>' +
+      '<path d="M44 84 v22 M52 88 v24 M60 90 v24 M68 88 v24 M76 84 v22" stroke="#4a443c" stroke-width="2" opacity="0.6"/>' +
+      '<circle cx="47" cy="58" r="3" fill="#3d2914"/><circle cx="73" cy="58" r="3" fill="#3d2914"/>' +
+      '<path d="' + brows + '" fill="none" stroke="#3d2914" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M60 60 q-4 10 2 12" fill="none" stroke="#3d2914" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>' +
+      '<path d="' + mouth + '" fill="none" stroke="#f5e9da" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
+  function nabuSays(text, mood) { return '<div class="speaker">' + nabu(mood, 72) + '<p><span class="who">Master Nabu</span>' + text + '</p></div>'; }
+  function aside(title, paras) { return '<details class="aside"><summary>' + esc(title) + '</summary><div class="in">' + paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div></details>'; }
+  function hnum(h) { var w = Math.floor(h), half = h - w >= 0.5; return (w === 0 && half) ? '\u00bd' : w + (half ? '\u00bd' : ''); }
+
+  // ───────────────────────── Rendering ─────────────────────────
+  function setProgress() {
+    var i = PHASES.indexOf(S.phase), pct = Math.round(i / (PHASES.length - 1) * 100);
+    $('#pct').textContent = pct + '%'; $('#pbar').setAttribute('aria-valuenow', pct); $('#pbar > div').style.width = pct + '%';
+  }
+  function go(phase) { S.phase = phase; save(); render(true); window.scrollTo(0, 0); }
+  function render(focus) {
+    setProgress();
+    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + VIEWS[S.phase]() + '</div>'; // fade only when the screen changes
+    if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  }
+  var VIEWS = {};
+
+
+  // ───────────────────────── Views ─────────────────────────
+  VIEWS.recap = function () {
+    var list = '';
+    RECAP.forEach(function (r) {
+      var open = S.open === r.n, m = mine(r.key);
+      list += '<div class="acc"><button type="button" class="acchead" data-act="open" data-n="' + r.n + '" aria-expanded="' + open + '"><span class="n">' + r.n + '</span><span>' + r.title + '</span><span class="chev" aria-hidden="true">' + (open ? '\u2212' : '+') + '</span></button>' +
+        (open ? '<div class="accbody"><p>' + r.text + '</p><p><strong>' + r.point + '</strong></p>' + (m ? '<p class="mine">' + esc(m) + '</p>' : '') + '</div>' : '') + '</div>';
+    });
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>You have walked through the record hall of Babylon. You have held the stylus, pressed the clay, and faced the choices every scribe faces. Before you leave this place, take a moment to gather what you have learned.</em></p></div>' +
+      '<div class="body"><h2>Seven lessons</h2><p>Open any of them to recall it.</p>' + list +
+      '<figure class="artifact"><img src="../../assets/images/tablet-malt-barley-groats-met-dp293245.jpg" alt="A clay tablet divided into boxes filled with impressed signs" loading="lazy"><figcaption>Administrative tablet, malt and barley groats, about 3100 BCE. The Metropolitan Museum of Art, public domain (CC0).</figcaption></figure>' +
+      '<div class="row"><button class="btn primary" data-act="go" data-to="sort">What can a tablet tell you?</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.sort = function () {
+    var items = '', checked = S.sortTries > 0, reveal = S.sortDone, msg = '';
+    SORT.forEach(function (it) {
+      var v = S.sort[it.id], cls = '';
+      if (reveal) cls = ' right'; else if (checked && v !== undefined) cls = (v === it.is ? ' right' : ' wrong');
+      var cur = reveal ? it.is : v;
+      items += '<div class="sortitem three' + cls + '"><span id="s-' + it.id + '">' + esc(it.text) + '</span><span class="seg" role="group" aria-labelledby="s-' + it.id + '">' +
+        WHAT.map(function (w) { return '<button type="button" data-act="sort" data-id="' + it.id + '" data-v="' + w.id + '" aria-pressed="' + (cur === w.id) + '"' + (reveal ? ' disabled' : '') + '>' + w.label + '</button>'; }).join('') + '</span></div>';
+    });
+    var allSet = SORT.every(function (it) { return S.sort[it.id] !== undefined; });
+    if (reveal) msg = '<div class="box ok" role="status"><strong class="t">' + (S.sortRight ? 'That is right.' : 'Here is how it sorts.') + '</strong>A single tablet tracks flows and gives an expectation, but proves nothing by itself. Two tablets marked together reveal whether the parties to an event agree. And when the combined records disagree with reality, only going and counting will show it.</div>';
+    else if (checked) msg = '<div class="box warn" role="alert"><strong class="t">Not quite. ' + plural(3 - S.sortTries, 'try', 'tries') + ' left.</strong>For each one, ask what you would need in front of you to learn it: one tablet, two tablets, or the grain itself.</div>';
+    return '<div class="card narrow"><div class="body"><h2>What can a tablet tell you?</h2>' +
+      '<p class="q">For each thing below, choose the least you need in order to learn it.</p>' +
+      '<div class="choices">' + items + '</div>' + msg +
+      '<div class="row"><button class="btn second" data-act="go" data-to="recap">← Back</button>' +
+      (reveal ? '<button class="btn primary" data-act="go" data-to="begin">Continue</button>' : '<button class="btn primary" data-act="checksort"' + (allSet ? '' : ' disabled') + '>Check</button>') + '</div>' +
+    '</div></div>';
+  };
+
+  VIEWS.begin = function () {
+    var opts = Q.opts.map(function (o) { return '<button type="button" class="pill' + (S.done && o.best ? ' best' : '') + '" data-act="pick" data-id="' + o.id + '" aria-pressed="' + (S.done ? !!o.best : S.pick === o.id) + '"' + (S.done ? ' disabled' : '') + '>' + esc(o.label) + '</button>'; }).join('');
+    var msg = S.done ? '<div class="box ok" role="status"><strong class="t">' + (S.right ? 'That is right.' : 'Here is the answer.') + '</strong>' + Q.answer + '</div>' : (S.hint ? '<div class="box warn" role="alert"><strong class="t">Not quite. ' + plural(3 - S.tries, 'try', 'tries') + ' left.</strong>' + esc(S.hint) + '</div>' : '');
+    return '<div class="card narrow"><div class="body"><h2>How far did the scribes get?</h2>' +
+      '<p class="q" id="qq">' + Q.q + '</p><div class="pillrow col" role="group" aria-labelledby="qq">' + opts + '</div>' + msg +
+      '<div class="row"><button class="btn second" data-act="go" data-to="sort">← Back</button>' +
+      (S.done ? '<button class="btn primary" data-act="go" data-to="ideas">Continue</button>' : '<button class="btn primary" data-act="check"' + (S.pick ? '' : ' disabled') + '>Check</button>') + '</div>' +
+    '</div></div>';
+  };
+
+  VIEWS.ideas = function () {
+    function idea(n, title, then, now) { return '<div class="idea"><h3><span class="n">' + n + '</span>' + title + '</h3><p>' + then + '</p><p class="now"><strong>Today.</strong> ' + now + '</p></div>'; }
+    return '<div class="card narrow"><div class="body"><h2>What the scribes taught you</h2>' +
+      idea(1, 'No record verifies itself', 'A single tablet tracks what came in and what went out. Verification only happens when you combine records, or set a record beside a count.',
+        'A ledger account records activity, but assurance comes from comparing it with something else: a bank statement, a subledger, a confirmation from the other party, a physical count.') +
+      idea(2, 'One event, two records', 'When grain moved, you marked both tablets at once. What left one arrived at the other. Later you did the same when a promise was kept.',
+        'This is where double-entry bookkeeping begins. In the modern system every transaction has a debit and a credit, always equal.') +
+      idea(3, 'Record the gap, don\u2019t erase it', 'When reality disagreed with the records, you recorded the difference as a flow to a named destination, and patterns emerged from what would have been smoothed away.',
+        'Shrinkage, write-offs and impairment charges are all descendants of the Losses tablet: named accounts for things that left through no one\u2019s door.') +
+      idea(4, 'Records can hold promises', 'Tablets of grain showed only what had moved. Promise tablets showed what was owed, in both directions, and let the King see ahead.',
+        'This is the heart of accrual accounting. Assets, including what you are owed, less liabilities, is the question every finance chief answers at the end of a quarter.') +
+      '<div class="box info"><strong class="t">A question to take with you</strong>The system you used had no computers, no spreadsheets, no databases. Yet it could detect errors across departments, turn unexplained losses into visible patterns, and show a king his future. What made that possible? And what, if anything, has fundamentally changed in the 4,000 years since?</div>' +
+      '<label class="notelabel" for="note">If you would like to, write your thoughts here. This is for you alone: it is kept in this browser and is not checked or sent anywhere.</label>' +
+      '<textarea id="note" class="note-ta" rows="4" placeholder="Take your time...">' + esc(S.note) + '</textarea>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="begin">← Back</button><button class="btn primary" data-act="go" data-to="summary">Finish the reflection</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.summary = function () {
+    return '<div class="card narrow"><div class="body">' +
+      '<h2>Reflection complete</h2>' +
+      '<p>There is no single right answer to the last question. It is one that accounting theorists, auditors and systems designers have been thinking about for a very long time.</p>' +
+      '<ul class="keys">' +
+        '<li>A single tablet tracks flows but proves nothing by itself.</li>' +
+        '<li>Tablets marked together reveal whether the parties to an event agree.</li>' +
+        '<li>When the records disagree with reality, the scribe records the gap and does not hide it.</li>' +
+        '<li>The same two sides can record promises as well as grain.</li>' +
+      '</ul>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="ideas">← Back</button><a class="btn primary" href="departure.html" style="text-decoration:none;text-align:center">Continue to Departure →</a></div>' +
+    '</div></div>';
+  };
+
+  // ───────────────────────── Actions ─────────────────────────
+  function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
+  var ACT = {
+    go: function (el) { var ta = $('#note', app); if (ta) S.note = ta.value; snd.click(); S.started = true; if (el.dataset.to === 'summary') S.finished = true; go(el.dataset.to); },
+    open: function (el) { var n = +el.dataset.n; S.open = S.open === n ? null : n; snd.click(); save(); render(false); focusFirst('.acchead[data-n="' + n + '"]'); },
+    sort: function (el) { snd.click(); S.sort[el.dataset.id] = el.dataset.v; save(); render(false); focusFirst('.seg button[data-id="' + el.dataset.id + '"][data-v="' + el.dataset.v + '"]'); },
+    checksort: function () {
+      var right = SORT.every(function (it) { return S.sort[it.id] === it.is; }); S.sortTries += 1;
+      if (right) { S.sortDone = true; S.sortRight = true; snd.good(); } else if (S.sortTries >= 3) { S.sortDone = true; S.sortRight = false; snd.bad(); } else snd.bad();
+      save(); render(false); var box = $('.box[role]', app); if (box) { say(box.textContent); box.scrollIntoView({ block: 'center' }); }
+    },
+    pick: function (el) { S.pick = el.dataset.id; S.hint = null; snd.click(); save(); render(false); focusFirst('.pill[data-id="' + S.pick + '"]'); },
+    check: function () {
+      var o = Q.opts.filter(function (x) { return x.id === S.pick; })[0]; S.tries += 1;
+      if (o.best) { S.done = true; S.right = true; snd.good(); } else if (S.tries >= 3) { S.done = true; S.right = false; snd.bad(); } else { S.hint = o.fb; snd.bad(); }
+      save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent); if (S.done) focusFirst('.row .btn.primary');
+    }
+  };
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    var fn = ACT[el.dataset.act]; if (fn) fn(el);
+  });
+  app.addEventListener('input', function (e) { if (e.target.id === 'note') { S.note = e.target.value; save(); } });
+
+
+  // Header controls
+  var soundBtn = $('#soundBtn');
+  function paintSound() { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+  soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem(SOUNDKEY, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); snd.click(); });
+  paintSound();
+  var dlg = $('#glossary');
+  $('#glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  $('#glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+  var restartBtn = $('#restartBtn'), restartArmed = null;
+  restartBtn.addEventListener('click', function () {
+    if (S.phase !== 'intro' && !restartArmed) { // ask once, in the page, before discarding progress
+      restartBtn.textContent = 'Really restart?';
+      say('Press again to start this experience from the beginning.');
+      restartArmed = setTimeout(function () { restartArmed = null; restartBtn.textContent = 'Restart'; }, 5000);
+      return;
+    }
+    clearTimeout(restartArmed); restartArmed = null; restartBtn.textContent = 'Restart';
+    S = fresh(); save(); render(true); window.scrollTo(0, 0);
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>

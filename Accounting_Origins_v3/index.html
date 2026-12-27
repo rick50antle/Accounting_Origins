@@ -247,15 +247,9 @@
 <li><span class="when">~3500 BCE</span><a href="moments/before-the-markets/arrival.html" data-btm>
       <span class="tags"><span class="chip">Imagined scenario</span><span class="chip done">Rebuilt</span><span class="chip going" data-progress hidden></span></span>
       <span class="eraname">THE DAWN OF TRADE</span><strong>Before the Markets</strong><em>A River Valley</em><span class="desc">You are a farmer with surplus barley who needs wool for winter. But there’s no marketplace, no currency, no posted prices.</span></a></li>
-<li><span class="when">~1800 BCE</span><a href="../Accounting_Origins_TimeMachine/moments/scribes-of-babylon/arrival.html">
-      <span class="tags"><span class="chip">Rich archaeological record</span><span class="chip ">Earlier version</span></span>
-      <span class="eraname">THE BIRTH OF RECORDS</span><strong>Scribes of Babylon</strong><em>Babylon</em><span class="desc">You are an apprentice scribe learning to keep the king’s grain. When departmental records disagree, you’ll discover why centralization matters.</span></a></li>
-<li><span class="when">~1800 BCE</span><a href="../Accounting_Origins_TimeMachine/moments/promises-and-payments/arrival.html">
-      <span class="tags"><span class="chip">Rich archaeological record</span><span class="chip ">Earlier version</span></span>
-      <span class="eraname">THE BIRTH OF RECORDS</span><strong>Promises and Payments</strong><em>Babylon</em><span class="desc">The two-column tablet tracks what has moved. But the king wants to know what will move. Extend the system to track promises.</span></a></li>
-<li><span class="when">~1800 BCE</span><a href="../Accounting_Origins_TimeMachine/moments/losses-that-teach/arrival.html">
-      <span class="tags"><span class="chip">Rich archaeological record</span><span class="chip ">Earlier version</span></span>
-      <span class="eraname">THE BIRTH OF RECORDS</span><strong>Losses That Teach</strong><em>Babylon</em><span class="desc">The granary count doesn’t match your tablets. You could quietly adjust the numbers, or record the discrepancy and learn from it.</span></a></li>
+<li><span class="when">~1800 BCE</span><a href="moments/scribes-of-babylon/arrival.html" data-bab>
+      <span class="tags"><span class="chip">Rich archaeological record</span><span class="chip done">Rebuilt</span><span class="chip going" data-progress-bab hidden></span></span>
+      <span class="eraname">THE BIRTH OF RECORDS</span><strong>Scribes of Babylon</strong><em>Babylon</em><span class="desc">You are an apprentice scribe keeping the king’s grain. Learn what one tablet can and cannot tell you, why records must meet, what to do when the grain does not match, and how to put a promise on clay.</span></a></li>
 <li><span class="when">~550 BCE</span><a href="../Accounting_Origins_TimeMachine/moments/standard-of-worth/arrival.html">
       <span class="tags"><span class="chip">Documented period</span><span class="chip ">Earlier version</span></span>
       <span class="eraname">THE INVENTION OF MONEY</span><strong>A Standard of Worth</strong><em>Sardis</em><span class="desc">You are a merchant’s apprentice at the crossroads of Greek and Persian trade. Your records track quantities perfectly, but quantities don’t capture worth.</span></a></li>
@@ -283,6 +277,12 @@
   keys.forEach(function (k) {
     try { var d = JSON.parse(localStorage.getItem('timeMachine.beforeTheMarkets.' + k + '.v2')); if (d && d.phase) { started = true; if (d.phase === 'complete') done += 1; } } catch (e) {}
   });
+  var bkeys = ['craft', 'reports', 'voice', 'count', 'losses', 'promises', 'king'], bdone = 0, bstart = false;
+  bkeys.forEach(function (k) {
+    try { var d = JSON.parse(localStorage.getItem('timeMachine.babylon.' + k + '.v1')); if (d && d.started) { bstart = true; if (d.finished) bdone += 1; } } catch (e) {}
+  });
+  var bchip = document.querySelector('[data-progress-bab]');
+  if (bchip && bstart) { bchip.hidden = false; bchip.textContent = bdone === bkeys.length ? 'All 7 finished' : bdone + ' of 7 finished'; if (bdone === bkeys.length) bchip.className = 'chip done'; }
   var chip = document.querySelector('[data-progress]');
   if (chip && started) { chip.hidden = false; chip.textContent = done === keys.length ? 'All 5 finished' : done + ' of 5 finished'; if (done === keys.length) chip.className = 'chip done'; }
 })();
