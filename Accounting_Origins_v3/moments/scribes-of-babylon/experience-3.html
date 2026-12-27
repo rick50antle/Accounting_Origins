@@ -21,8 +21,8 @@
     3. Meets a handover where the two marks disagree (200 and 180) and
        decides what to do. Recounting on the spot finds the cause.
   Fixed points from the author: this is where double-entry begins; the system
-  matches flows transaction by transaction but does not yet balance as one
-  equation; agreement between tablets is not agreement with the grain.
+  matches flows transaction by transaction but is not yet built around an
+  accounting identity; agreement between tablets is not agreement with the grain.
   Progress is saved in the browser.
 -->
 <style>
@@ -265,10 +265,10 @@
     { id: 4, say: 'One hundred and fifty measures of harvest delivered from the Royal Fields to the Granary.', n: 150, from: 'fields', to: 'granary' },
     { id: 5, say: 'Thirty measures of rations sent from the Granary to the Construction crews.', n: 30, from: 'granary', to: 'construction' }
   ];
-  var SAME = [ { id: 'same', label: 'They must show the same amount', best: true }, { id: 'more', label: 'The sender\u2019s should be larger, to allow for spillage' }, { id: 'none', label: 'Nothing in particular. They are separate records' } ];
+  var SAME = [ { id: 'same', label: 'They must show the same amount', best: true }, { id: 'more', label: 'The sender\u2019s may be a little larger. Counts are never exact' }, { id: 'none', label: 'Nothing in particular. They are separate records' } ];
   var CATCH = [
     { id: 'seal', label: 'Seal it anyway. The carts are waiting.', fb: 'Master Nabu takes the stylus from your hand. \u201cThen we are back where we began: two tablets that disagree, and nobody knows it until the King does.\u201d' },
-    { id: 'lower', label: 'Change the Granary\u2019s mark to 180 so the two agree.', fb: '\u201cAnd the twenty measures?\u201d Nabu asks. \u201cYou would make the tablets agree by making one of them false. The grain left the Granary. Two hundred of it.\u201d' },
+    { id: 'lower', label: 'Change the Granary\u2019s mark to 180 so the two agree.', fb: '\u201cOn whose word?\u201d Nabu asks. \u201cNeither of you has checked. You would make the tablets agree by guessing which one is wrong.\u201d' },
     { id: 'recount', label: 'Stop the handover and recount, here, with both scribes present.', best: true }
   ];
 
@@ -457,7 +457,7 @@
       var open = S.catchSeen.indexOf(o.id) >= 0 || (S.catchDone && o.best);
       opts += '<div><button type="button" class="opt" data-act="catch" data-id="' + o.id + '" aria-expanded="' + open + '"' + (S.catchDone ? ' disabled' : '') + '><b>' + esc(o.label) + '</b></button>' +
         (open ? '<div class="box ' + (o.best ? 'ok' : 'warn') + '" style="margin-top:8px"' + (o.best ? ' role="status"' : '') + '>' + (o.best
-          ? 'You recount on the spot. One hundred and eighty measures on the carts. A sack split on the canal barge, and twenty measures went into the water. Now there is something true to record: 180 arrived at the Army, and 20 were lost on the way. Everyone who needs to know is standing right there.'
+          ? 'You recount on the spot, with both scribes watching. Two carts had not yet been unloaded when the quartermaster made his tally. Two hundred measures, just as the Granary said. The Army\u2019s mark is pressed as 200 and the entry is sealed, while everyone who had a hand in it is still standing there.'
           : o.fb) + '</div>' : '') + '</div>';
     });
     return '<div class="card narrow">' +
@@ -480,7 +480,7 @@
         '<div class="box ok"><strong class="t">The new way</strong>One event, two records, made together. A gap between them cannot go unnoticed.</div>' +
       '</div>' +
       '<div class="box info"><strong class="t">Where double-entry begins</strong>This principle, one event and two records that must agree, is the beginning of what modern accountants call <strong>double-entry bookkeeping</strong>. In the modern system, every transaction has a debit (left) and a credit (right), always equal.</div>' +
-      '<p>The Babylonian system isn\u2019t complete yet. It matches flows transaction by transaction, but the whole set of tablets won\u2019t balance as a single equation until someone invents equity or net asset accounts to close the books. That refinement is still centuries away. But the core idea starts here, in clay.</p>' +
+      '<p>The Babylonian system isn\u2019t complete yet. It matches flows transaction by transaction, but the tablets as a whole are not yet built around an accounting identity. That takes accounts for equities or net assets, to close the books, and that refinement is still centuries away. But the core idea starts here, in clay.</p>' +
       '<div class="box warn"><strong class="t">What it still cannot do</strong>Two tablets that agree tell you the two scribes recorded the same thing. They do not tell you the grain is still in the granary tonight. For that, somebody has to go and count.</div>' +
       aside('Where do \u201cdebit\u201d and \u201ccredit\u201d come from?', [
         'When the Granary sends 60 measures to the Army, two things happen at once. The Granary\u2019s tablet records 60 on the right: grain distributed, entrusted to another. The Army\u2019s tablet records 60 on the left: grain received, which the Army is now responsible for.',
@@ -503,7 +503,7 @@
       '<ul class="keys">' +
         '<li><strong>One event, two records.</strong> What leaves one tablet on the right arrives on another on the left, for the same amount.</li>' +
         '<li><strong>The check is built into the act of recording.</strong> A mismatch shows at once, not at the next morning\u2019s reports.</li>' +
-        '<li><strong>This is where double-entry begins.</strong> It is not yet complete: there is no single equation for the whole set of tablets.</li>' +
+        '<li><strong>This is where double-entry begins.</strong> It is not yet complete: the tablets as a whole are not yet built around an accounting identity.</li>' +
         '<li><strong>Agreement between tablets is not agreement with the grain.</strong> That needs a count.</li>' +
       '</ul>' +
       (S.slips ? '<p class="note">You sealed all five entries, with ' + plural(S.slips, 'slip', 'slips') + ' that the two-mark rule caught before anything was filed.</p>' : '') +
@@ -520,7 +520,7 @@
     same: function (el) {
       var o = SAME.filter(function (x) { return x.id === el.dataset.id; })[0]; S.same = o.id;
       if (o.best) { S.sameDone = true; snd.good(); }
-      else { S.sameFb = o.id === 'more' ? 'If the Granary truly sent sixty and nothing was lost, how many did the Army receive? And if something was lost on the way, would you not want the records to show it?' : 'They describe the same grain moving at the same moment. Can both be right if the numbers differ?'; snd.bad(); }
+      else { S.sameFb = o.id === 'more' ? 'If the Granary truly sent sixty, how many arrived? Both scribes are counting the same sacks.' : 'They describe the same grain moving at the same moment. Can both be right if the numbers differ?'; snd.bad(); }
       save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent); focusFirst('.pill:not(:disabled)') || focusFirst('.row .btn.primary');
     },
     press: function (el) {

@@ -385,8 +385,8 @@
     else out = ['1 barley commands \u00bc pot', '1 wool commands \u00bd pot (2 barley, at 4 barley a pot)', 'So 3 wool should buy 1\u00bd pots. The stall gives 2.'];
     var all = S.lensSeen.length === LENS.length;
     return '<div class="card narrow"><div class="body"><h2>Was barley special?</h2>' +
-      '<p>We used barley as the common standard. Was that necessary? Look at the original three rates through each good in turn.</p>' +
-      '<div class="pillrow" role="group" aria-label="Choose the standard">' + LENS.map(function (o) { return '<button type="button" class="pill" data-act="lens" data-id="' + o.id + '" aria-pressed="' + (S.lens === o.id) + '">Measure in ' + o.label + '</button>'; }).join('') + '</div>' +
+      '<p>Barley served as the common standard. Was that necessary? Look at the original three rates through each good in turn.</p>' +
+      '<div class="pillrow" role="group" aria-label="Choose the standard">' + LENS.map(function (o) { return '<button type="button" class="pill" data-act="lens" data-id="' + o.id + '" aria-pressed="' + (S.lens === o.id) + '">Express in ' + o.label + '</button>'; }).join('') + '</div>' +
       '<ul class="rates" role="status"><li>' + out[0] + '</li><li>' + out[1] + '</li><li><strong>' + out[2] + '</strong></li></ul>' +
       (all ? '<div class="box ok"><strong class="t">The same gap shows through every lens.</strong>The choice of barley was a convenience, not a fundamental truth. What matters is having <em>a</em> common standard, not <em>which</em> one. Arbitrage knits the rates together into a consistent structure. The common standard lets you read that structure.</div>' : '<p class="note">Try all three to continue.</p>') +
       '<div class="row"><button class="btn second" data-act="go" data-to="adjust">← Back</button><button class="btn primary" data-act="go" data-to="complete"' + (all ? '' : ' disabled') + '>Continue</button></div>' +

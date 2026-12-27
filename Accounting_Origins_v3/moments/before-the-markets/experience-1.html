@@ -221,7 +221,7 @@
     <div><dt>Transaction costs</dt><dd>The costs of making an exchange happen: finding partners, negotiating terms, verifying quality. These are driven by information problems.</dd></div>
     <div><dt>Search costs</dt><dd>Time and effort spent producing information about potential trading partners: who has what, who wants what, where they are.</dd></div>
     <div><dt>Double coincidence of wants</dt><dd>The requirement that each trader has what the other wants. Without this, direct trade is impossible.</dd></div>
-    <div><dt>Trading chain</dt><dd>A sequence of trades needed when there is no double coincidence. Fish for pottery, then pottery for spices, requires finding two connected trades.</dd></div>
+    <div><dt>Trading chain</dt><dd>A sequence of trades used when there is no double coincidence. Fish for pottery, then pottery for spices, requires finding two connected trades.</dd></div>
   </dl>
 </dialog>
 
@@ -470,8 +470,8 @@
       '<p>Suppose you have a basket of barley. It has value. But what does that mean?</p>' +
       '<p>It means there are things your barley could become through exchange. You might trade it for pottery, rope, or wool. <strong>But you don\u2019t know those possibilities until you produce the information.</strong></p>' +
       '<p>Who would trade with you? Where are they? What do they want? This information doesn\u2019t come free.</p>' +
-      '<div class="box info"><strong class="t">Transaction costs are driven by information problems.</strong>Exchange requires information about who might be a trading partner and what terms they will accept. This information is costly to produce. When it is too costly, trades simply don\u2019t happen.</div>' +
-      '<p class="serif" style="font-size:1.25rem;text-align:center">In this experience, you won\u2019t learn about transaction costs.<br><strong>You\u2019ll live them.</strong></p>' +
+      '<div class="box info"><strong class="t">Exchange runs on information.</strong>Exchange requires information about who might be a trading partner and what terms they will accept. This information is costly to produce. When it is too costly, trades simply don\u2019t happen.</div>' +
+      '<p class="serif" style="font-size:1.25rem;text-align:center">In this experience, you won\u2019t read about these costs.<br><strong>You\u2019ll live them.</strong></p>' +
       '<div class="row"><button class="btn primary" data-act="go" data-to="predict">Begin</button></div>' +
     '</div></div>';
   };
@@ -623,7 +623,7 @@
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>That night, you lie awake.</em></p><p>The information exists. It is just scattered across the valley, locked in people\u2019s heads. You had to walk to each place and talk to each person to gather it.</p></div>' +
       '<div class="body"><h2>What would make this cheaper?</h2>' +
-      '<p class="q">What would most reduce the time and effort needed to find a trading partner? Try any of these ideas and see what would follow.</p>' +
+      '<p class="q">What would most reduce the time and effort it takes to find a trading partner? Try any of these ideas and see what would follow.</p>' +
       '<div class="choices">' + opts + '</div>' +
       '<div class="row"><button class="btn second" data-act="go" data-to="result">← Back</button><button class="btn primary" data-act="go" data-to="bridge"' + (seenBest ? '' : ' disabled') + '>Continue</button></div>' +
       (seenBest ? '' : '<p class="note">One of these ideas will change the valley. Find it to continue.</p>') +
@@ -664,6 +664,7 @@
       '<h2>Experience complete</h2>' +
       '<ul class="keys">' +
         '<li><strong>Information requires travel and conversation.</strong> Each place is a walk, each person is a conversation.</li>' +
+        '<li><strong>These costs have names.</strong> The effort of finding a partner is a <em>search cost</em>. Along with the cost of agreeing terms, it is one of the <em>transaction costs</em> of exchange.</li>' +
         '<li><strong>Information costs are real time.</strong> Your search took ' + hrs(S.hours) + ' of daylight across ' + plural(S.day, 'day', 'days') + '.</li>' +
         '<li><strong>What people have is easier to learn than what they want.</strong> A trade needs both.</li>' +
         '<li><strong>Finding a partner is not enough.</strong> You want the one with the best terms.</li>' +

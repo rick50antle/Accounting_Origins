@@ -385,7 +385,7 @@
       '<p>Experience what happens when the common standard itself becomes abundant.</p>' +
       '<p class="serif" style="font-size:1.15rem">Years have passed since you first learned to trade at the Crossing. You\u2019re no longer running errands. You\u2019re responsible for your family\u2019s yearly trading now.</p>' +
       '<p class="serif" style="font-size:1.15rem">The market is well-established. Traders know each other by name. You\u2019ve learned to think in barley: every rate, every comparison, expressed in barley without effort.</p>' +
-      '<div class="box info"><strong class="t">What you\u2019ll discover</strong><ul style="margin-left:18px"><li>When the common standard\u2019s supply changes, all barley-rates shift</li><li>The difference between nominal amounts (barley-numbers) and real purchasing power</li><li>Why a commodity standard has an inherent limitation</li></ul></div>' +
+      '<div class="box info"><strong class="t">This year</strong>Your wool is about to fetch twice the barley it did last year. Find out what that does, and does not, buy you.</div>' +
       '<div class="row"><button class="btn primary" data-act="go" data-to="memory">Begin</button></div>' +
     '</div></div>';
   };
@@ -484,15 +484,15 @@
       rows += '<tr class="' + (same ? 'same' : 'moved') + '"><th scope="row">' + SHORT[g] + '</th><td>' + fmt(a) + '</td><td>' + fmt(b) + '</td><td>' + (same ? 'No change' : (b > a ? 'Doubled' : 'Halved')) + '</td></tr>';
     });
     var seenAll = S.sticksSeen.length >= STICKS.length;
-    var note = st === 'barley' ? 'Measured in barley, <strong>everything</strong> seems to have changed.' : 'Measured in ' + SHORT[st].toLowerCase() + ', <strong>only barley</strong> has changed. Everything else is exactly where it was.';
+    var note = st === 'barley' ? 'Expressed in barley, <strong>everything</strong> seems to have changed.' : 'Expressed in ' + SHORT[st].toLowerCase() + ', <strong>only barley</strong> has changed. Everything else is exactly where it was.';
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>\u201cLet me show you something,\u201d the elder says. \u201cForget the barley numbers for a moment. Think about what actually trades for what.\u201d</em></p></div>' +
-      '<div class="body"><h2>Change the measuring stick</h2>' +
+      '<div class="body"><h2>Change the standard</h2>' +
       '<p class="q" id="stq">Price everything in a different good and see what moved between last year and this year.</p>' +
-      '<div class="pillrow" role="group" aria-labelledby="stq">' + STICKS.map(function (o) { return '<button type="button" class="pill" data-act="stick" data-id="' + o.id + '" aria-pressed="' + (st === o.id) + '">Measure in ' + o.label.toLowerCase() + '</button>'; }).join('') + '</div>' +
+      '<div class="pillrow" role="group" aria-labelledby="stq">' + STICKS.map(function (o) { return '<button type="button" class="pill" data-act="stick" data-id="' + o.id + '" aria-pressed="' + (st === o.id) + '">Express in ' + o.label.toLowerCase() + '</button>'; }).join('') + '</div>' +
       '<table class="cmp sticks"><caption>' + { barley: 'What one unit of each good costs, in barley', wool: 'What one bundle of wool buys', pot: 'What one pot buys' }[st] + '</caption><thead><tr><th scope="col">Good</th><th scope="col">Last year</th><th scope="col">This year</th><th scope="col"></th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div class="box ' + (st === 'barley' ? 'warn' : 'ok') + '" role="status">' + note + '</div>' +
-      (seenAll ? '<div class="box info"><strong class="t">The pattern</strong>Only the barley-rates changed, and they all changed together. The real exchange rates between goods stayed exactly the same. Wool still trades for the same amount of pottery and the same amount of sesame oil.</div>' : '<p class="note">Try all three measuring sticks to continue.</p>') +
+      (seenAll ? '<div class="box info"><strong class="t">The pattern</strong>Only the barley-rates changed, and they all changed together. The real exchange rates between goods stayed exactly the same. Wool still trades for the same amount of pottery and the same amount of sesame oil.</div>' : '<p class="note">Try all three standards to continue.</p>') +
       '<div class="row"><button class="btn second" data-act="go" data-to="why">← Back</button><button class="btn primary" data-act="go" data-to="insight"' + (seenAll ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };

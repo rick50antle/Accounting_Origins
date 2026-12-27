@@ -278,12 +278,12 @@
   var VALUE = [
     { id: 'father', label: '2 mina per sila, because that is what your father said it must fetch',
       fb: 'That was his walk-away point, not what the barley can command. He named the least he would accept, knowing no more than you did about what the shepherds would give.' },
-    { id: 'fixed', label: 'It has one true worth, whatever anyone offers for it',
+    { id: 'fixed', label: 'A fixed amount that belongs to the barley itself, whatever anyone offers',
       fb: 'If that were so, you could have learned it by looking at the grain. Nothing about the barley changed between the eastern slope and the stone pens, yet it commanded different amounts of wool.' },
     { id: 'meren', label: '3 mina per sila, the most Meren would give',
-      fb: 'Meren would go to 3. But someone else in the hills would give more for the same basket. Would you say your barley is worth 3 when you could get 4?' },
+      fb: 'Meren would go to 3. But someone else in the hills would give more for the same basket. Would you say your barley commands 3 when you could get 4?' },
     { id: 'best', label: '4 mina per sila, the best exchange available to you', best: true,
-      fb: 'Your barley is worth whatever gets you the most wool. That is Asha\u2019s rate: 4 mina per sila. The value of your barley is not a number attached to the grain itself. It is determined by the best exchange available to you.' }
+      fb: 'Your barley commands whatever the best available exchange will give. That is Asha\u2019s rate: 4 mina per sila. It is not a number attached to the grain itself. It depends on the best exchange open to you.' }
   ];
 
   // ───────────────────────── State ─────────────────────────
@@ -505,7 +505,7 @@
     scale += '</div><p class="note" style="text-align:center">Mina of wool per sila of barley. Any rate between your father\u2019s minimum and a shepherd\u2019s limit would have suited you both.</p>';
 
     var outcome;
-    if (!got) outcome = '<p>You made no trade. Yet a deal that suited everyone existed: Asha would have gone to 4, Meren to 3, and your family needed only 2. <strong>A trade that would have made both sides better off did not happen</strong>, because neither side could see the other\u2019s limit.</p>';
+    if (!got) outcome = '<p>You made no trade. Yet a deal that suited everyone existed: Asha would have gone to 4, Meren to 3, and your family would have settled for 2. <strong>A trade that would have made both sides better off did not happen</strong>, because neither side could see the other\u2019s limit.</p>';
     else if (got === 4) outcome = '<p>You got <strong>4 mina of wool per sila</strong> from ' + who + '. That was the best rate anyone in the hills would give. But notice: you could not have known that when you shook hands.</p>';
     else outcome = '<p>You got <strong>' + got + ' mina of wool per sila</strong> from ' + who + '. The best possible was <strong>4</strong>, Asha\u2019s true limit. The gap is <strong>' + (4 - got) + ' mina of wool for every sila</strong> that your family will not have this winter.</p>';
     var missed = [];
@@ -536,10 +536,10 @@
     });
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>You have the information now: what each shepherd would really have given.</em></p><p><strong>But what does it mean?</strong></p></div>' +
-      '<div class="body"><h2>What is your barley worth?</h2>' +
-      '<p class="q">Knowing what you know now, what is a sila of your barley \u201cworth\u201d?</p>' +
+      '<div class="body"><h2>What can your barley command?</h2>' +
+      '<p class="q">Knowing what you know now, what can a sila of your barley command?</p>' +
       '<div class="choices">' + opts + '</div>' +
-      (S.valueDone ? '<div class="box info">This is why search mattered in Experience 1. The more potential partners you find, the more likely you are to find the best terms. And the best terms determine the value of what you have.</div>' : '') +
+      (S.valueDone ? '<div class="box info">This is why search mattered in Experience 1. The more potential partners you find, the more likely you are to find the best terms. And the best terms determine what your goods can command.</div>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="reveal">← Back</button><button class="btn primary" data-act="go" data-to="complete"' + (S.valueDone ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
@@ -550,8 +550,8 @@
       '<ul class="keys">' +
         '<li><strong>Negotiation extracts hidden information</strong> through offers and counter-offers.</li>' +
         '<li><strong>Information asymmetry has costs:</strong> worse outcomes, wasted effort, lingering uncertainty.</li>' +
-        '<li><strong>Value depends on the best available exchange.</strong> It is not an intrinsic property of goods.</li>' +
-        '<li><strong>Better search means better options, and higher value.</strong> Finding more partners matters.</li>' +
+        '<li><strong>What a good can command depends on the best available exchange.</strong> It is not a property of the good itself.</li>' +
+        '<li><strong>Better search means better options.</strong> The more partners you find, the more your goods can command.</li>' +
       '</ul>' +
       '<h3>Next: Experience 3, The Marketplace</h3>' +
       '<p>What if there was a place where everyone who wanted to trade gathered together? Where you could see all the available partners and terms at once?</p>' +

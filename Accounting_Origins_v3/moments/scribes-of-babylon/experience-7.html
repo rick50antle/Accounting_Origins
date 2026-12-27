@@ -271,7 +271,7 @@
   var PATTERN = [
     { id: 'same', label: 'Both marks always go on the left', fb: 'Look again at Sippar: the grain went on the Granary\u2019s left, and the settlement on the right of Taxes Promised.' },
     { id: 'opp', label: 'One event, two tablets, opposite sides', best: true },
-    { id: 'one', label: 'Only the Granary tablet needs to change', fb: 'Then Taxes Promised would still say Sippar owes 200 after Sippar has paid. The King would send soldiers to collect a debt already settled.' }
+    { id: 'one', label: 'Only the Granary tablet changes', fb: 'Then Taxes Promised would still say Sippar owes 200 after Sippar has paid. The King would send soldiers to collect a debt already settled.' }
   ];
   var WHO = [ { id: 'sippar', label: 'Sippar' }, { id: 'kish', label: 'Kish' }, { id: 'nippur', label: 'Nippur', best: true }, { id: 'none', label: 'Nobody. All is settled.' } ];
   var FINAL = [ { id: '3250', label: '3,250' }, { id: '3330', label: '3,330', best: true }, { id: '3430', label: '3,430' } ];
@@ -405,7 +405,7 @@
     return [L, R];
   }
   function balance(tab) { var r = rowsFor(tab); return tab === 'wages' ? sum(r[1]) - sum(r[0]) : sum(r[0]) - sum(r[1]); }
-  function footFor(tab) { var b = balance(tab); return tab === 'granary' ? 'In the granary: ' + b.toLocaleString('en-US') : (tab === 'taxes' ? 'Still owed to the palace: ' + b : 'Still owed by the palace: ' + b); }
+  function footFor(tab) { var b = balance(tab); return tab === 'granary' ? 'Granary tablet shows: ' + b.toLocaleString('en-US') : (tab === 'taxes' ? 'Still owed to the palace: ' + b : 'Still owed by the palace: ' + b); }
   function board(pressable) {
     var e = current(), h = '<div class="board">';
     ORDER.forEach(function (tab) {
@@ -467,7 +467,7 @@
     var q1 = '<p class="q" id="kq1">The King asks: \u201cWho has not delivered what they promised?\u201d</p>' + pillQ('kq1', WHO, 'who', S.whoDone) +
       (S.whoDone ? '<div class="box ok" role="status"><strong class="t">Nippur still owes 80.</strong>Taxes Promised shows 180 promised and 100 settled. Nobody has to remember it. The King can decide what to do: wait for the next harvest, forgive the debt, or send someone to ask.</div>' : (S.whoTries ? '<div class="box warn" role="alert">Read Taxes Promised. Compare what each district promised with what has been settled.</div>' : ''));
     var q2 = S.whoDone ? '<p class="q" id="kq2">\u201cAnd when every promise is kept, how much grain will I have?\u201d</p>' + pillQ('kq2', FINAL, 'fin', S.finDone) +
-      (S.finDone ? '<div class="box ok" role="status"><strong class="t">3,330 measures.</strong>3,250 in the granary, plus 80 still owed to the palace, less nothing still owed by it. The same answer you worked out in your head at the start. The difference is that now it stands on clay, where the King can check it and where it will change by itself as promises are kept.</div>' : (S.finTries ? '<div class="box warn" role="alert">Start with what is in the granary. Add what is still owed to the palace. Take away what the palace still owes.</div>' : '')) : '';
+      (S.finDone ? '<div class="box ok" role="status"><strong class="t">3,330 measures.</strong>3,250 shown on the Granary tablet, plus 80 still owed to the palace, less nothing still owed by it. The same answer you worked out in your head at the start. The difference is that now it stands on clay, where the King can check it and where it will change by itself as promises are kept.</div>' : (S.finTries ? '<div class="box warn" role="alert">Start with what is in the granary. Add what is still owed to the palace. Take away what the palace still owes.</div>' : '')) : '';
     return '<div class="card"><div class="body"><h2>Answering the King</h2>' +
       nabuSays('\u201cBefore, you could only calculate. Now you can <em>show</em> him.\u201d', 'pleased') + board(false) + q1 + q2 +
       (S.finDone ? aside('When a promise cannot be kept', [

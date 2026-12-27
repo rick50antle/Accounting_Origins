@@ -210,6 +210,18 @@
   .numin:focus { border-color: var(--primary); outline: 3px solid var(--accent); outline-offset: 1px; }
   .numrow3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
   .numrow3 label { display: grid; gap: 4px; font-weight: 600; color: var(--earth-dark); justify-items: start; }
+  .report { background: #fdf3cf; border: 2px solid var(--accent); border-radius: 12px; padding: 12px 16px; }
+  .report .who { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5f4708; }
+  .report .serif { font-size: 1.3rem; line-height: 1.4; }
+  .report.stick { position: sticky; top: 8px; z-index: 4; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; align-items: start; }
+  .tablet.small .ttitle { padding: 6px 10px; }
+  .tablet.small .tside { min-height: 96px; }
+  button.tside { font: inherit; color: inherit; text-align: left; background: transparent; border: 0; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; border-radius: 0; }
+  .tablet .tcols > button.tside:nth-child(2) { border-left: 3px solid #8b6d3f; }
+  button.tside:hover { background: rgba(255,255,255,0.28); }
+  button.tside.picked { background: rgba(201,162,39,0.35); box-shadow: inset 0 0 0 3px var(--accent); }
+  button.tside:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
   @media (prefers-reduced-motion: reduce) { .tablet .trow.new { animation: none; } }
 </style>
 </head>
@@ -244,10 +256,10 @@
 
   <section class="card note-card"><div class="body">
     <h2>A Note on Historical Fiction</h2>
-    <p><strong>The characters are invented. The record-keeping is not.</strong> Hundreds of thousands of cuneiform tablets survive from ancient Mesopotamia, and a great many of them are administrative records: grain received, rations issued, debts owed. We know a good deal about how scribes tracked grain and reconciled their counts.</p>
-    <p><strong>Two things here are our own devices.</strong></p>
-    <p>First, the tablets you will keep have two facing columns: received on the left, distributed on the right. Surviving tablets were not laid out that way. Scribes usually listed their entries one after another. We use left and right because it makes the logic easy to see, and because it is the layout bookkeepers settled on much later.</p>
-    <p>Second, the tablets in the photographs are real, but most are older than our story by a thousand years or more. They are here to show you what such records looked like, not to illustrate the particular events you will take part in.</p>
+    <p><strong>The characters are invented. The record-keeping is not.</strong> Hundreds of thousands of cuneiform tablets survive from ancient Mesopotamia, and a great many of them are administrative records: grain received, rations issued, debts owed. A good deal is known about how scribes tracked grain and reconciled their counts.</p>
+    <p><strong>Two things here are devices of this course.</strong></p>
+    <p>First, the tablets you will keep have two facing columns: received on the left, distributed on the right. Surviving tablets were not laid out that way. Scribes usually listed their entries one after another. Left and right are used here because they make the logic easy to see, and because that is the layout bookkeepers settled on much later.</p>
+    <p>Second, the tablets in the photographs are real, but most are older than this story by a thousand years or more. They are here to show you what such records looked like, not to illustrate the particular events you will take part in.</p>
     <figure class="artifact" style="margin-top:8px"><img src="../../assets/images/british-museum-room-55-tablets-chohan-cc-by-sa-4.jpg" alt="Dozens of clay tablets of different sizes displayed in a museum case" style="max-width:min(520px,100%)" loading="lazy">
     <figcaption>Cuneiform tablets on display in Room 55 of the British Museum. Photo: Mujtaba Chohan, CC BY-SA 4.0.</figcaption></figure>
   </div></section>

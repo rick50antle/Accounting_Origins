@@ -283,7 +283,7 @@
     { id: 'granary', label: 'The Granary miscounted its grain', fb: 'You counted the grain yourself. Three thousand measures, exactly what the Granary\u2019s tablet says.' },
     { id: 'fields', label: 'The Royal Fields sent more than they reported', fb: 'The Fields\u2019 tablets agree with each other and with the Granary: 150 harvested, 150 sent, 150 received.' },
     { id: 'tax', label: 'The Tax Collector\u2019s summary was added up wrongly', best: true },
-    { id: 'theft', label: 'Someone stole ten measures', fb: 'Nothing is missing. The grain in the Granary matches its tablet. The trouble is that ten measures arrived which one report did not mention.' } ];
+    { id: 'carry', label: 'Yesterday\u2019s balance was carried forward wrongly', fb: 'The Granary\u2019s tablet starts from 2,970, adds 200, takes away 170, and your count found exactly 3,000. The carry-forward is sound.' } ];
   var Q1 = [
     { id: 'sums', label: 'Its sums were wrong', fb: 'Its sums were right, and the count of grain matched them.' },
     { id: 'match', label: 'It could not show whether what it recorded as received matched what others said they sent', best: true },
@@ -534,7 +534,7 @@
   VIEWS.king = function () {
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>What follows is terrible to witness. The King\u2019s face darkens like the sky before a sandstorm.</em></p>' +
-      '<p>\u201cTen measures of barley entered my granary without proper account. This is not theft. The grain is there, counted and confirmed. But this is something perhaps worse: carelessness with the royal counts.\u201d</p>' +
+      '<p>\u201cTen measures of barley entered my granary without proper account. Nothing is missing. The grain is there, counted and confirmed. But this is something perhaps worse: carelessness with the royal counts.\u201d</p>' +
       '<p>\u201cHow can I govern if I cannot trust the counts brought before me? How can I plan for siege or famine if my officials cannot report accurately what passes through their hands? Today it is ten measures. Tomorrow it could be a thousand.\u201d</p></div>' +
       '<div class="body"><h2>The cost of a small error</h2>' +
       '<ul class="plain"><li><strong>Seals surrendered.</strong> The officials are stripped of authority while their records are examined.</li><li><strong>Personal liability.</strong> They must supply the ten measures from their own stores.</li><li><strong>Careers at risk.</strong> All because of one sum, added wrongly, in a hall nobody else looked into.</li></ul>' +

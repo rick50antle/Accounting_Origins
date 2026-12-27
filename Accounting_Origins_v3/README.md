@@ -10,3 +10,5 @@ The current edition of Accounting Origins. Open `index.html`.
 Earlier editions, kept for reference and not to be edited: `../Accounting_Origins_TimeMachine/` (second edition) and `../Accounting_Origins_v1/` (first edition, local copy).
 
 Framing to keep throughout: accounting systems produce information used in economic activity. Avoid claims about why accounting "exists" or what it was "invented to solve".
+
+Wording follows the accounting-pedagogy standards. In particular: say "accounting identity", never "equation"; "equities" (plural); no "measure" or "measurement" for worth (use "express", "standard", "command"); records "show", entities "have"; information is worth producing, never "needed"; no narrator "we"; let the learner meet a problem before naming the term. In Babylon, no loss appears before the rats in Experience 4.

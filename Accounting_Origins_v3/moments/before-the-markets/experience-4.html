@@ -256,7 +256,7 @@
   <dl class="dlg-body">
     <div><dt>Exchange rate</dt><dd>The rate at which two goods trade directly (for example, &quot;2 barley for 1 wool&quot;).</dd></div>
     <div><dt>Common standard</dt><dd>A good used as a reference point to express what other goods can command. Makes comparison easier.</dd></div>
-    <div><dt>Commensurable</dt><dd>Able to be compared because they are expressed in the same terms.</dd></div>
+    <div><dt>In the same terms</dt><dd>Able to be compared because they are expressed in the same terms.</dd></div>
     <div><dt>Arbitrage</dt><dd>Profiting from inconsistent rates by trading in a cycle. Not cheating, just using information.</dd></div>
   </dl>
 </dialog>
@@ -422,7 +422,7 @@
     var n = S.goods, pairs = n * (n - 1) / 2, enough = n >= 5;
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>You watch the market, trying to make sense of the rates.</em></p></div>' +
-      '<div class="body"><h2>How many rates would you need to know?</h2>' +
+      '<div class="body"><h2>How many rates would there be to know?</h2>' +
       '<p>Every line below is a rate you would have to carry in your head. Bring more goods to the market and watch what happens.</p>' +
       '<div class="webwrap">' + web(n, S.lensOn) +
         '<div class="count"><b>' + (S.lensOn ? n - 1 : pairs) + '</b><span>' + (S.lensOn ? 'prices in barley' : (pairs === 1 ? 'rate to remember' : 'rates to remember')) + '</span><span class="note">' + n + ' goods</span></div></div>' +
@@ -534,7 +534,7 @@
     });
     var allSet = SORT.every(function (it) { return S.sort[it.id] !== undefined; });
     if (reveal) msg = '<div class="box ok" role="status"><strong class="t">' + (S.sortRight ? 'That is right.' : 'Here is how it sorts.') + '</strong>The barley standard is a <strong>lens</strong> for viewing exchange relationships, not the source of them. It makes them visible. It does not create them, it does not settle what anything is \u201creally\u201d worth, and barley itself can fluctuate.</div>';
-    else if (checked) msg = '<div class="box warn" role="alert"><strong class="t">Not quite. ' + plural(3 - S.sortTries, 'try', 'tries') + ' left.</strong>Does barley create value? Or does it just let you see relationships that already exist?</div>';
+    else if (checked) msg = '<div class="box warn" role="alert"><strong class="t">Not quite. ' + plural(3 - S.sortTries, 'try', 'tries') + ' left.</strong>Does barley create the exchange relationships? Or does it just let you see relationships that already exist?</div>';
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>Exchange creates a web of relationships. Barley to wool. Wool to pottery. Pottery to tools. All connected.</em></p><p>The common standard doesn\u2019t create these relationships. It just makes them <em>visible</em>.</p></div>' +
       '<div class="body"><h2>What the barley standard does, and doesn\u2019t</h2>' +

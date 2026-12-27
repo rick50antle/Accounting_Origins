@@ -268,7 +268,7 @@
   <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
   <dl class="dlg-body">
     <div><dt>Market</dt><dd>A gathering where traders meet, dramatically reducing the cost of finding partners and learning terms.</dd></div>
-    <div><dt>Price discovery</dt><dd>The process by which observable trades reveal what things are &quot;worth&quot;: rates cluster as information spreads.</dd></div>
+    <div><dt>Price discovery</dt><dd>The process by which observable trades reveal what things can command: rates cluster as information spreads.</dd></div>
     <div><dt>Posted offer</dt><dd>A publicly announced willingness to trade at specific terms. Before writing, the original &quot;price.&quot;</dd></div>
     <div><dt>Going rate</dt><dd>The typical exchange rate for a good, emerging from the clustering of observed trades.</dd></div>
   </dl>
@@ -550,13 +550,13 @@
     var rows = '<table class="cmp"><caption class="sr-only">What it cost to learn each thing</caption><thead><tr><th scope="col">Question</th><th scope="col">Before</th><th scope="col">Today</th></tr></thead><tbody>' +
       '<tr><th scope="row">Who has wool, and where?</th><td>' + (e.search ? hrsTxt(e.search.hours) + ' of walking and ' + plural(e.search.talks, 'conversation', 'conversations') : 'Hours of walking, one conversation at a time') + '</td><td>You showed up</td></tr>' +
       '<tr><th scope="row">What terms will they accept?</th><td>' + (e.rounds ? plural(e.rounds, 'round', 'rounds') + ' of offers and counter-offers' + (e.rate ? ', ending at ' + e.rate + ' mina' : ', and no deal') : 'Rounds of offers and counter-offers') + '</td><td>You listened for an hour</td></tr></tbody></table>';
-    if (done) msg = '<div class="box ok" role="status"><strong class="t">' + (S.insightRight ? 'Exactly.' : 'Here is the answer.') + '</strong>Your barley is worth <strong>5 mina of wool per sila</strong>, because that is the best exchange rate available to you. In Experience 2, you thought your barley was worth 4. That was the best you could find through costly negotiation. But the market revealed something better. It did not create value that wasn\u2019t there. It made information about existing options <strong>cheaper to gather</strong>.</div>' +
-      '<div class="box info"><strong class="t">The core insight</strong>Value isn\u2019t something your goods have. It is something that emerges when people trade, and becomes visible when those trades are observable.</div>';
+    if (done) msg = '<div class="box ok" role="status"><strong class="t">' + (S.insightRight ? 'Exactly.' : 'Here is the answer.') + '</strong>Your barley commands <strong>5 mina of wool per sila</strong>, because that is the best exchange rate available to you. In Experience 2, you found your barley could command 4. That was the best you could find through costly negotiation. But the market revealed something better. It did not create anything that wasn\u2019t there. It made information about existing options <strong>cheaper to gather</strong>.</div>' +
+      '<div class="box info"><strong class="t">The core insight</strong>What your goods can command isn\u2019t a property of the goods. It emerges when people trade, and becomes visible when those trades can be observed.</div>';
     else if (S.insightTries) msg = '<div class="box warn" role="alert"><strong class="t">Not quite. ' + plural(3 - S.insightTries, 'try', 'tries') + ' left.</strong>What was the best rate available to you? And how did you learn that rate existed?</div>';
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>You walk home with your wool' + (s.rate === 5 ? ', more than you expected to get.' : ', a fair trade.') + '</em></p><p>In Experience 1, you asked: who has wool? Where are they? In Experience 2, you asked: what terms will they accept? Both required costly information production. Today, you got answers to both by showing up and watching.</p></div>' +
-      '<div class="body"><h2>What is your barley worth now?</h2>' + rows +
-      '<p class="q" id="wq">What is a sila of your barley \u201cworth\u201d?</p><div class="pillrow" role="group" aria-labelledby="wq">' + pills(WORTH, 'worth', 'wq', done) + '</div>' +
+      '<div class="body"><h2>What can your barley command now?</h2>' + rows +
+      '<p class="q" id="wq">What can a sila of your barley command?</p><div class="pillrow" role="group" aria-labelledby="wq">' + pills(WORTH, 'worth', 'wq', done) + '</div>' +
       '<p class="q" id="hq">How do you know?</p><div class="pillrow col" role="group" aria-labelledby="hq">' + pills(HOW, 'how', 'hq', done) + '</div>' + msg +
       '<div class="row"><button class="btn second" data-act="go" data-to="choose">← Back</button>' +
       (done ? '<button class="btn primary" data-act="go" data-to="complete">Continue</button>' : '<button class="btn primary" data-act="checkinsight"' + (S.worth && S.how ? '' : ' disabled') + '>Check</button>') + '</div>' +
@@ -570,7 +570,7 @@
         '<li><strong>Markets concentrate traders,</strong> reducing search costs dramatically.</li>' +
         '<li><strong>Public trades reveal information.</strong> You can see terms before committing.</li>' +
         '<li><strong>Observable prices emerge.</strong> The going rate becomes visible to all.</li>' +
-        '<li><strong>Value discovery becomes cheap.</strong> Watching costs less than negotiating.</li>' +
+        '<li><strong>Finding out what goods command becomes cheap.</strong> Watching costs less than negotiating.</li>' +
       '</ul>' +
       '<h3>Next: Experience 4, The Common Standard</h3>' +
       '<p>What if there was a way to compare wool and pottery and fish and tools, all at once? What if one good became the lens through which all exchange relationships become visible?</p>' +

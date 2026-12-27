@@ -324,7 +324,7 @@
   VIEWS.grow = function () {
     var enough = S.maxSeen >= 10;
     return '<div class="card narrow"><div class="body"><h2>Watch the connections multiply</h2>' +
-      '<p>Each line is an exchange rate you would need to know. Drag the slider, or use the arrow keys, to bring more goods to market.</p>' +
+      '<p>Each line is an exchange rate there would be to know. Drag the slider, or use the arrow keys, to bring more goods to market.</p>' +
       '<div class="webwrap">' + web(S.n, S.star) + '<div class="count"><b>' + (S.star ? S.n - 1 : pairs(S.n)) + '</b><span>' + (S.star ? 'prices in barley' : 'rates to track') + '</span><span class="note">' + S.n + ' goods</span></div></div>' +
       '<label class="slide">Number of goods in the market: <strong>' + S.n + '</strong><input type="range" min="2" max="12" step="1" value="' + S.n + '" data-slider="n" aria-valuetext="' + S.n + ' goods, ' + pairs(S.n) + ' rates"></label>' +
       '<div class="row"><button class="btn second" data-act="star" aria-pressed="' + S.star + '">' + (S.star ? 'Show every pairwise rate' : 'Price everything in barley') + '</button></div>' +
