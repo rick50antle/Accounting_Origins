@@ -395,7 +395,8 @@
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>You leave Lyra at her counter. The Time Machine runs forward, stopping three times.</em></p></div>' +
       '<div class="body"><h2>Metal, and what is known about it</h2>' +
-      '<p>At Lyra\u2019s counter you handled two things at once: the metal, and information about the metal. With weighed silver you found the information out for yourself. With coin, the stamp carried it.</p>' +
+      '<p>In the market you found that a payment is information, and that silver was the best thing Lyra\u2019s world had to carry it in. At her counter you saw how much work the carrying took: weighing and testing, until the stamp did that once for everyone.</p>' +
+      '<p>If the information is the point and the metal is the carrier, then better ways of carrying information should change what money looks like. They did.</p>' +
       '<p>At each stop ahead, ask the same two questions. What changes hands? And what is the person receiving it relying on?</p>' + table() +
       '<div class="row"><button class="btn primary" data-act="go" data-to="sichuan">First stop: Sichuan</button></div>' +
     '</div></div>';
@@ -431,14 +432,14 @@
     return '<div class="card narrow">' + scene('Today', 'You pay for a coffee with a card. A number in one bank\u2019s records goes down, and a number in another\u2019s goes up. The notes in your pocket promise no metal. Most of the money there is exists only as entries.') +
       '<div class="body"><h2>A payment today</h2>' +
       ask('today', 'What has stayed the same since Lyra\u2019s counter?') +
-      (d ? '<div class="box ok" role="status" data-after="today"><strong class="t">The standard and the reliance. Not the metal.</strong>The metal dropped away. What remains is what the metal was used for: one unit in which amounts are expressed, and a way of knowing that a payment is good.</div>' + table() +
-        '<p>Read down the last column. At every step the work of finding out moved further from the person at the counter, and what they rely on grew.</p>' +
+      (d ? '<div class="box ok" role="status" data-after="today"><strong class="t">The information. Not the metal.</strong>The metal dropped away, and money went on working. So the metal was never the essence. It was the carrier: the best that the technology of Lyra\u2019s time allowed. What money is, then and now, is information: how much its holder can command, stated in a common standard, in a form others will accept.</div>' + table() +
+        '<p>Read down the middle column. Each carrier is what its time could manage: metal when only a thing could be trusted, paper once printing and seals could be, a banker\u2019s book once records could be, and entries in computers now. Then read down the last column. At every step the work of finding out moved further from the person at the counter, and what they rely on grew.</p>' +
         aside('Why is today\u2019s money accepted at all?', [
           'Nothing stands behind it in the way silver stood behind a coin. People take it because they expect others to take it in turn. Governments support that expectation by accepting only their own money for taxes, and by the laws around banks and central banks.',
           'That is a reliance on institutions and their records. When it weakens, people do what Lyra did with the doubtful coins: they look for something they can check for themselves.' ]) +
         aside('What about digital currencies?', [
           'They ask the same two questions and answer them differently. What changes hands is an entry in a shared record. What the receiver relies on is the rules by which that record is kept, not a bank or a state.',
-          'Whether they serve as a common standard is another matter. Go back to the five trials: what a unit of most of them commands has swung far more widely than silver ever did.' ]) : '') +
+          'As carriers they keep, split and travel very well. Whether they serve as a common standard is another matter. Go back to the fourth trial: what a unit of most of them commands has swung far more widely than silver ever did.' ]) : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="venice">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
@@ -447,7 +448,8 @@
     return '<div class="card narrow"><div class="body">' +
       '<h2>Experience complete</h2>' +
       '<ul class="keys">' +
-        '<li><strong>A coin is metal plus information about the metal.</strong> Later forms keep the information and let go of the metal.</li>' +
+        '<li><strong>The essence of money is information.</strong> Metal, paper and entries are carriers, each the best its time could manage.</li>' +
+        '<li><strong>Keeping, splitting, travelling, holding steady and being alike</strong> are what made silver a good carrier. An entry in a record does all five with no metal at all.</li>' +
         '<li><strong>A payment can be made in records alone:</strong> who is owed changes, and nothing else moves.</li>' +
         '<li><strong>A note is the issuer\u2019s promise and the holder\u2019s right,</strong> written so that it can be handed on.</li>' +
         '<li><strong>Each step saves checking and adds reliance</strong> on an issuer or a record keeper.</li>' +

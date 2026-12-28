@@ -251,11 +251,11 @@
   // ───────────────────────── Data ─────────────────────────
   var STEPS = [
     { n: 1, key: 'question', title: 'Lyra\u2019s Question', text: 'Exact counts of barley and linen could not say whether her goods command more than a year ago. In barley the answer was far more. In linen it was less.', point: 'Unlike things have to be expressed in one standard before they can be added. The answer depends on the standard.' },
-    { n: 2, key: 'trials', title: 'Which Standard?', text: 'You put barley, linen, sheep and silver through five trials. Silver came through best.', point: 'A standard serves well if it keeps, splits, travels, holds steady and comes in like units. It is a lens, not a source.' },
+    { n: 2, key: 'trials', title: 'Which Standard?', text: 'You put barley, linen, sheep and silver through five trials. Silver came through best.', point: 'A payment is information, carried in a thing. The trials test the carrier: does it keep, split, travel, hold steady and come in like units?' },
     { n: 3, key: 'scales', title: 'Scales and Touchstone', text: 'Every payment in silver raised two questions: how much, and how pure. You answered them yourself or took the risk.', point: 'A lump of silver carries no information about itself. Finding out has a cost, paid at every counter.' },
     { n: 4, key: 'stamp', title: 'The King\u2019s Stamp', text: 'Coins could be counted. Then a rumour made you ask what the count rested on.', point: 'A stamp is information found out once and carried with the metal. Taking it at the count relies on the issuer.' },
     { n: 5, key: 'books', title: 'Lyra\u2019s Books in Silver', text: 'In silver her storeroom came to 25 shekels, then 17. One trade came out even. Then silver itself moved, and the total doubled with nothing behind it.', point: 'One standard makes totals and comparisons possible. The total is what the goods would command, and it moves when the standard does.' },
-    { n: 6, key: 'leads', title: 'Where the Stamp Leads', text: 'A note in Sichuan, an entry in a Venetian banker\u2019s book, a card payment today.', point: 'The metal dropped away. The common standard, and reliance on someone\u2019s mark or records, carried on.' }
+    { n: 6, key: 'leads', title: 'Where the Stamp Leads', text: 'A note in Sichuan, an entry in a Venetian banker\u2019s book, a card payment today.', point: 'The metal dropped away and money went on working. The essence was the information. The metal was its carrier.' }
   ];
   var PHASES = ['look', 'ask', 'ideas', 'summary'];
   var KEY = 'timeMachine.sardis.reflection.v1';
@@ -382,7 +382,7 @@
   QS.chain = [
     { id: 'metal', label: 'The metal got better at each step.', fb: 'By the end there was no metal at all.' },
     { id: 'std', label: 'The standard changed at each step.', fb: 'Amounts went on being stated in one unit throughout. That part carried on.' },
-    { id: 'who', label: 'Who finds out about the payment, and who is relied on.', best: true } ];
+    { id: 'who', label: 'The carrier, and who is relied on. The information being carried stayed the same.', best: true } ];
 
   function mine(key) {
     try { var d = JSON.parse(localStorage.getItem('timeMachine.sardis.' + key + '.v1')); return d && d.finished ? 'done' : (d && d.started ? 'going' : null); } catch (e) { return null; }
@@ -408,7 +408,7 @@
       ask('lens', 'Expressed in barley, Lyra\u2019s goods more than tripled in a year in which she sold forty baskets and bought ten bolts. What does that show?') +
       (a ? '<div class="box ok" role="status" data-after="lens">Every total in a common standard is a view through that standard. It is the only way to add unlike things, and it is never the things themselves.</div>' +
         ask('chain', 'Weighed silver, coin, note, banker\u2019s entry. What changed from each one to the next?') : '') +
-      (b ? '<div class="box ok" role="status" data-after="chain">With weighed silver, the receiver found out for themselves. After that the finding out was done by a mint, an issuing house, a banker. Each step saved effort at the counter and placed more weight on somebody else\u2019s mark or records.</div>' : '') +
+      (b ? '<div class="box ok" role="status" data-after="chain">In every form, what passes is the same information: how much the holder can command, in a common standard. What changed is how it is carried, as technology allowed. With weighed silver, the receiver found out for themselves. After that the finding out was done by a mint, an issuing house, a banker. Each step saved effort at the counter and placed more weight on somebody else\u2019s mark or records.</div>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="look">\u2190 Back</button><button class="btn primary" data-act="go" data-to="ideas"' + (b ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
@@ -421,8 +421,8 @@
         'A total on a balance sheet is stated in money. It is not that much money. Each line is an amount assigned to something under the rules the records are kept by.') +
       idea(3, 'The standard can move', 'When silver became plentiful, the total doubled and the storeroom had not changed.',
         'What a unit of money commands changes over time. Amounts recorded in different years are mostly added together as though the unit were the same.') +
-      idea(4, 'Information can be carried', 'The stamp held what the mint had found out, so nobody had to find it out again. A note and a banker\u2019s entry went further.',
-        'Most payments now are entries in records. Taking one relies on whoever keeps those records.') +
+      idea(4, 'Money is information', 'Silver kept, split, travelled, held steady and came in like units. Those made it the best carrier Lyra\u2019s world had. The stamp, the note and the banker\u2019s entry each carried the same information with less metal, and then with none.',
+        'Most money now exists only as entries in records, and most payments are changes to those entries. Money is recorded information, and recorded information is what accounting systems produce.') +
       '<div class="box info"><strong class="t">A question to take with you</strong>Lyra\u2019s tablets now show counts and silver side by side. She can add up a storeroom and say whether one trade came out ahead. What can her tablets still not tell her about a whole year of trading?</div>' +
       '<label class="notelabel" for="note">If you would like to, write your thoughts here. This is for you alone: it is kept in this browser and is not checked or sent anywhere.</label>' +
       '<textarea id="note" class="note-ta" rows="4" placeholder="Take your time...">' + esc(S.note) + '</textarea>' +
@@ -436,7 +436,7 @@
       '<ul class="keys">' +
         '<li>Unlike things can be added only when they are expressed in one standard.</li>' +
         '<li>The standard is a lens. The total depends on it and moves with it.</li>' +
-        '<li>A stamp, a note and an entry each carry information so that the receiver does not have to find it out.</li>' +
+        '<li>The essence of money is information. Silver, coin, note and entry are carriers, each the best its time could manage.</li>' +
         '<li>Each of them relies on whoever made the mark or keeps the record.</li>' +
       '</ul>' +
       '<div class="row"><a class="btn primary" href="departure.html" style="text-decoration:none;text-align:center">Continue to the Departure \u2192</a></div>' +

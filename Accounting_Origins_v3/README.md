@@ -18,3 +18,5 @@ Babylon shares its vocabulary with Deep Background (the Bike Repair course): eve
 Babylon never shows learners the term "accounting identity": it has not been introduced there. What is missing is said in terms the learner has met: nothing yet ties all the tablets together.
 
 Sardis ("A Standard of Worth", `moments/standard-of-worth/`) is one moment of six experiences. It folds in the earlier "The Nature of Money", whose ground is covered by Experiences 1, 2 and 6. Weighed silver (old) is kept apart from the stamp (Lydia's step). The rates between barley, linen and silver are invented and are the same on every page: last year 1 shekel = 8 baskets = 2 bolts; this year 1 shekel = 40 baskets = 2 bolts. Storage keys are `timeMachine.sardis.<question|trials|scales|stamp|books|leads|reflection>.v1`.
+
+Sardis treats the essence of money as information. Durability, divisibility, portability, stability and uniformity are presented as what made silver a good carrier of that information given the technology of its time, not as what money is.
