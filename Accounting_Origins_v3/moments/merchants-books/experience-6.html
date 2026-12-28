@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experience 6: What the Books Cannot Say | The Accounting Time Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Experience 6: What the Books Cannot Say
+  The Merchant's Books (Venice). The Accounting Time Machine, version 3
+
+  Plain HTML, CSS and JavaScript. No build step and no outside libraries.
+
+  What the student does:
+    1. Takes an outside reader round the house and says, for seven things,
+       whether each is absent from the book or is in it at a figure that is
+       not what it would command today.
+    2. Says what the recorded difference of 1,115 does and does not tell him.
+    3. Says why some things are left out: a rule about evidence, kept on
+       purpose, which serves outside readers and has a cost.
+  Exclusions are presented as a convention chosen by people with interests,
+  never as an inability to put a number on something. Records show; the
+  house has. Progress is saved in the browser.
+-->
+<style>
+  :root {
+    --primary: #00356b; --primary-light: #1a4a7a;
+    --sand: #f5f1e8; --sand-light: #faf8f3;
+    --earth: #8b7355; --earth-light: #d4c4a8; --earth-dark: #5c4d3d;
+    --accent: #c9a227; --accent-dark: #8a6d0f;
+    --text: #2c2416; --muted: #6b5d4d;
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warning: #b45309; --warning-bg: #fffbeb;
+    --error: #b91c1c; --error-bg: #fef2f2;
+    --info-bg: #eef5fb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--text);
+    background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand) 100%);
+    min-height: 100vh; line-height: 1.5;
+  }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 50; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus, h2[tabindex="-1"]:focus-visible { outline: none; } /* headings take focus on a new screen, without a ring */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.top { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 16px; }
+  .top-inner { max-width: 1100px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .top h1 { font-size: 1.25rem; font-weight: 600; }
+  .top p.sub { font-size: 0.9rem; opacity: 0.9; }
+  .icon-btn { background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.28); }
+  .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  @media (max-width: 560px) { .top-row { flex-direction: column; } .top-btns { width: 100%; } .top-btns .icon-btn { flex: 1; } }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; margin-top: 12px; }
+  .bar { height: 8px; background: rgba(255,255,255,0.22); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--earth-light); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  .card + .card { margin-top: 16px; }
+  .narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .narr { background: var(--sand); border-left: 4px solid var(--accent); padding: 18px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.65; }
+  .narr p + p { margin-top: 10px; }
+  .narr em { font-style: italic; }
+  .body { padding: 20px; }
+  .body > * + * { margin-top: 14px; }
+  h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--primary); font-weight: 600; }
+  h3 { font-size: 1rem; color: var(--earth-dark); font-weight: 700; }
+  .q { font-weight: 600; color: var(--earth-dark); font-size: 1.05rem; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .box { border-radius: 0 8px 8px 0; padding: 14px 16px; border-left: 4px solid; }
+  .box.ok { background: var(--success-bg); border-color: var(--success); }
+  .box.warn { background: var(--warning-bg); border-color: var(--warning); }
+  .box.bad { background: var(--error-bg); border-color: var(--error); }
+  .box.info { background: var(--info-bg); border-color: var(--primary); }
+  .box strong.t { display: block; margin-bottom: 4px; }
+  .box.ok strong.t { color: var(--success); } .box.warn strong.t { color: var(--warning); } .box.bad strong.t { color: var(--error); } .box.info strong.t { color: var(--primary); }
+
+  .btn { font: inherit; font-weight: 600; font-size: 1rem; border: 0; border-radius: 8px; padding: 12px 18px; min-height: 48px; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-light); }
+  .btn.second { background: var(--sand); color: var(--earth-dark); border: 1px solid var(--earth-light); }
+  .btn.second:hover { background: #ece5d6; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 160px; }
+  a.link { color: var(--primary); font-weight: 600; }
+
+  /* Prediction */
+  .numrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .num { font: inherit; font-size: 1.2rem; font-weight: 700; min-height: 52px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Report and sort */
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--earth-light); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+  .choice:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+  .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt { text-align: left; width: 100%; font: inherit; border: 2px solid var(--earth-light); border-radius: 10px; padding: 14px; background: #fff; cursor: pointer; color: var(--text); }
+  .opt:hover { border-color: var(--primary); }
+  .opt[aria-expanded="true"] { border-color: var(--primary); background: var(--info-bg); }
+  .opt b { display: block; }
+  .sortitem { border: 1px solid var(--earth-light); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sortitem.right { border-color: var(--success); background: var(--success-bg); }
+  .sortitem.wrong { border-color: var(--error); background: var(--error-bg); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 44px; min-width: 96px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--sand); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--primary); font-family: 'Cormorant Garamond', Georgia, serif; }
+  .stat span { font-size: 0.85rem; color: var(--muted); }
+  ul.keys { list-style: none; display: grid; gap: 10px; }
+  ul.keys li { padding-left: 28px; position: relative; }
+  ul.keys li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .cols ul { margin-left: 18px; }
+
+  footer.nav { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; text-align: center; font-size: 0.9rem; }
+  footer.nav a { color: var(--primary); text-decoration: none; padding: 10px; display: inline-block; }
+  footer.nav a:hover { text-decoration: underline; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--earth-light); }
+  .dlg-body { padding: 18px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-body dt { font-weight: 700; color: var(--earth-dark); }
+  .dlg-body dd { color: var(--muted); font-size: 0.95rem; }
+
+  .fade { animation: fade 0.35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; }
+    .walker, .sunbar > div, .bar > div { transition: none; }
+    .place:hover:not(:disabled) { transform: translate(-50%, -50%); }
+  }
+
+
+  .pillrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pillrow.col { flex-direction: column; }
+  .pill { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 16px; border-radius: 10px; border: 2px solid var(--earth-light); background: #fff; color: var(--earth-dark); cursor: pointer; text-align: left; flex: 1 1 140px; }
+  .pillrow.col .pill { flex: 0 0 auto; }
+  .pill:hover:not(:disabled) { border-color: var(--primary); }
+  .pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .pill:disabled { cursor: default; opacity: 0.55; }
+  .pill.best:disabled { opacity: 1; background: var(--success); border-color: var(--success); color: #fff; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .stepbtn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-size: 1.6rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .stepbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .speaker { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
+  .speaker .face { display: block; }
+  .speaker p { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.5; }
+  .speaker .who { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); display: block; }
+  details.aside { border: 2px dashed #a78bfa; border-radius: 10px; background: #f5f3ff; }
+  details.aside summary { cursor: pointer; padding: 12px 14px; font-weight: 700; color: #5b21b6; min-height: 48px; display: flex; align-items: center; gap: 8px; }
+  details.aside summary::before { content: "+"; font-size: 1.2rem; width: 1em; }
+  details.aside[open] summary::before { content: "\2212"; }
+  details.aside .in { padding: 0 14px 14px; display: grid; gap: 8px; }
+  figure.artifact { text-align: center; }
+  figure.artifact img { max-width: min(320px, 100%); height: auto; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+  figure.artifact figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+  .opt.best:disabled { opacity: 1; border-color: var(--success); background: var(--success-bg); }
+  .opt:disabled { cursor: default; opacity: 0.6; }
+  .hold { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .holdcard { background: var(--sand-light, #faf6ec); border: 1px solid var(--earth-light); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+  .holdcard h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; color: var(--primary); text-align: center; }
+  .goodrow { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; }
+  .goodrow b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; }
+  .goodrow small { display: block; color: var(--muted); font-size: 0.82rem; }
+  .rate { background: #fdf3cf; border: 2px solid var(--accent); border-radius: 12px; padding: 10px 14px; display: grid; gap: 4px; }
+  .rate .who { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5f4708; }
+  .sum { width: 100%; border-collapse: collapse; }
+  .sum th, .sum td { padding: 8px 10px; border-bottom: 1px solid var(--earth-light); text-align: right; }
+  .sum th:first-child, .sum td:first-child { text-align: left; }
+  .sum thead th { font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .sum tr.tot td { font-weight: 700; border-top: 2px solid var(--earth-dark); border-bottom: 0; font-size: 1.1rem; }
+  .sum td.blank { color: var(--muted); font-style: italic; }
+  .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .verdict > div { border-radius: 12px; padding: 12px; text-align: center; border: 2px solid; }
+  .verdict .up { border-color: var(--success); background: var(--success-bg); }
+  .verdict .down { border-color: var(--error); background: var(--error-bg); }
+  .verdict b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; }
+  @media (max-width: 520px) { .hold, .verdict { grid-template-columns: 1fr; } }
+
+  /* Venice: ledger pages */
+  .ledger { background: linear-gradient(180deg, #f7efd9 0%, #f1e6c8 100%); border: 1px solid #b89b62; border-radius: 6px; box-shadow: inset 0 0 24px rgba(140,105,40,0.18), 0 3px 8px rgba(0,0,0,0.14); color: #3b2a14; overflow: hidden; }
+  .ledger .ltitle { text-align: center; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; font-weight: 600; padding: 8px 12px; border-bottom: 2px double #8b6d3f; }
+  .ledger .ltitle small { display: block; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6b5330; }
+  .ledger .lcols { display: grid; grid-template-columns: 1fr 1fr; }
+  .ledger .lside { padding: 8px 12px 10px; min-height: 70px; }
+  .ledger .lside + .lside { border-left: 2px solid #8b6d3f; }
+  .ledger .lside h4 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: #6b5330; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid rgba(107,83,48,0.45); }
+  .ledger .lrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline; padding: 3px 0; font-size: 0.95rem; line-height: 1.3; }
+  .ledger .lrow b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; white-space: nowrap; }
+  .ledger .lrow.hi { background: rgba(201,162,39,0.35); border-radius: 4px; padding-left: 4px; padding-right: 4px; }
+  .ledger .lrow.new { animation: inkin 0.6s ease-out; }
+  .ledger .ltot { border-top: 2px solid rgba(59,42,20,0.7); margin-top: 6px; padding-top: 4px; font-weight: 700; }
+  .ledger .lempty { font-style: italic; opacity: 0.6; font-size: 0.88rem; }
+  .ledger .lfoot { border-top: 2px double #8b6d3f; padding: 8px 12px; text-align: center; font-weight: 700; background: rgba(184,155,98,0.18); }
+  @keyframes inkin { from { opacity: 0; } to { opacity: 1; } }
+  .ledgers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start; }
+  .duc { white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .ledger .lrow.new { animation: none; } }
+  @media (max-width: 420px) { .ledger .lrow { font-size: 0.88rem; } .ledger .lrow b { font-size: 1.1rem; } }
+
+  .items { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+  .item { border: 2px solid var(--earth-light); border-radius: 12px; background: #fff; padding: 12px; display: grid; gap: 8px; align-content: start; }
+  .item.no { border-color: var(--primary); background: var(--info-bg); }
+  .item.fig { border-color: var(--warning); background: var(--warning-bg); }
+  .itxt span { display: block; font-size: 0.95rem; color: var(--earth-dark); margin-top: 2px; }
+  .ibtns { display: grid; gap: 8px; }
+  .iout { font-size: 0.95rem; }
+  .cols .box ul { margin-left: 18px; font-size: 0.95rem; }
+  .steps { display: grid; gap: 8px; }
+  .steps > div { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; background: var(--sand); border: 1px solid var(--earth-light); border-radius: 10px; padding: 10px 12px; }
+  .steps .n { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to the experience</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="top-row">
+      <div>
+        <h1>Experience 6: What the Books Cannot Say</h1>
+        <p class="sub">Records show, the house has</p>
+      </div>
+      <div class="top-btns">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        <button class="icon-btn" id="glossBtn" type="button">Glossary</button>
+        <button class="icon-btn" id="restartBtn" type="button">Restart</button>
+      </div>
+    </div>
+    <div class="bar-label"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="bar" role="progressbar" aria-label="Progress through this experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div style="width:0%"></div></div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<footer class="nav">
+  <a href="experience-5.html">← Back to Experience 5</a> |
+  <a href="../../index.html">Return to Time Machine</a>
+</footer>
+
+<dialog id="glossary" aria-labelledby="glossTitle">
+  <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
+  <dl class="dlg-body">
+    <div><dt>Factor</dt><dd>A merchant’s agent in a distant port, who buys and sells on his behalf.</dd></div>
+    <div><dt>Evidence</dt><dd>A bill, deed, note or count that someone outside the house could check a figure against.</dd></div>
+    <div><dt>The difference</dt><dd>What the trade has a right to, less what it owes, as the records show them.</dd></div>
+  </dl>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  // ───────────────────────── Data ─────────────────────────
+  // What the Florentine would like to know about. where: 'no' not in the book at all, 'fig' in the book at a figure that is not what it would command today.
+  var ITEMS = [
+    { id: 'factor', label: 'The factor in Alexandria', text: 'Twenty years in the port. He knows every pepper seller and which of them waters his sacks.', where: 'no', why: 'Nobody bought him and nobody can sell him. There is no bill, no deed, and no figure anyone could point to.' },
+    { id: 'pepper', label: 'The pepper in the warehouse', text: 'In the book at 400 ducats, what was paid. The price on the Rialto has fallen since. Today it would fetch about 330.', where: 'fig', why: 'It is in the book, at what was paid. That was the house\u2019s rule, and the rule does not follow the market down.' },
+    { id: 'name', label: 'The Morosini name', text: 'Suppliers ship to this house on its word alone, and at better terms than they give its neighbours.', where: 'no', why: 'It was built over forty years, not bought on a day. Nothing was ever paid for it that a bill could show.' },
+    { id: 'ship', label: 'The quarter share in the galley', text: 'In the book at 300 ducats. Last week another quarter of the same galley changed hands for 450.', where: 'fig', why: 'It is in the book, at what was paid. The sale next door is good evidence of what it would command, and the house\u2019s rule does not use it.' },
+    { id: 'weaver', label: 'The handshake with the weaver', text: 'Thirty bolts next month, from the best loom in the city, promised to this house and no other.', where: 'no', why: 'Nothing has moved and no price is fixed. You met this in the wager: the book is silent about it.' },
+    { id: 'padua', label: 'What the Padua buyer owes', text: 'In the book at 150 ducats. It is said in the market that his shop is failing.', where: 'fig', why: 'It is in the book, at what his note says. Whether he will pay it is another matter, and the page does not say.' },
+    { id: 'cont', label: 'Signor Contarini and his books', text: 'A bookkeeper who can answer any question about the trade in a quarter of an hour.', where: 'no', why: 'Wages paid to him would be written as they were paid. What he knows, and what these books do for whoever runs the trade, is nowhere in them.' }
+  ];
+  var PHASES = ['intro', 'look', 'pay', 'rule', 'insight', 'complete'];
+  var KEY = 'timeMachine.venice.cannot.v1';
+  var SOUNDKEY = 'timeMachine.sound';
+
+  // ───────────────────────── State ─────────────────────────
+  function fresh() { return { phase: 'intro', started: false, finished: false, q: {}, put: {}, miss: {}, last: null }; }
+  var S = fresh();
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0) S = Object.assign(fresh(), saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUNDKEY) !== 'off'; } catch (e) {}
+
+  // ───────────────────────── Helpers ─────────────────────────
+  var app = document.getElementById('app');
+  var live = document.getElementById('live');
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 40); }
+
+  var actx = null;
+  function tone(freqs, dur, vol, type) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * dur * 0.8;
+        o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.01, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02);
+      });
+    } catch (e) {}
+  }
+  var snd = {
+    click: function () { tone([600], 0.08, 0.12); },
+    good: function () { tone([523, 659, 784], 0.16, 0.2); },
+    bad: function () { tone([220, 196], 0.2, 0.18, 'triangle'); },
+    counter: function () { tone([330, 294], 0.14, 0.1, 'triangle'); }
+  };
+
+  snd.press = function () { tone([180, 140], 0.09, 0.14, 'triangle'); };
+  snd.step = function () { tone([300, 340], 0.12, 0.08, 'triangle'); };
+  snd.coin = function () { tone([1400, 1900], 0.12, 0.07, 'sine'); };
+
+  // ───────────────────────── Sardis drawings ─────────────────────────
+  // Lyra, a merchant of Sardis.
+  function lyra(mood, size) {
+    var brows = { calm: 'M42 50 Q48 47 54 50 M66 50 Q72 47 78 50', think: 'M42 50 L54 47 M66 50 Q72 46 78 49', pleased: 'M42 49 Q48 45 54 49 M66 49 Q72 45 78 49', worried: 'M42 47 L54 51 M66 51 L78 47' }[mood || 'calm'];
+    var mouth = { calm: 'M52 78 Q60 81 68 78', think: 'M54 79 Q60 77 67 80', pleased: 'M50 76 Q60 85 70 76', worried: 'M52 81 Q60 76 68 81' }[mood || 'calm'];
+    return '<svg class="face" width="' + (size || 72) + '" height="' + (size || 72) + '" viewBox="0 0 120 120" role="img" aria-label="Lyra">' +
+      '<circle cx="60" cy="60" r="58" fill="#f5f1e8" stroke="#d4c4a8" stroke-width="2"/>' +
+      '<path d="M26 120 Q28 96 60 94 Q92 96 94 120 Z" fill="#7a2e4d"/><path d="M44 97 Q60 108 76 97" fill="none" stroke="#c9a227" stroke-width="4"/>' +
+      '<path d="M28 62 Q22 24 60 20 Q98 24 92 62 Q94 84 86 96 L80 70 Q60 40 40 70 L34 96 Q26 84 28 62 Z" fill="#3a2a22"/>' +
+      '<ellipse cx="60" cy="62" rx="27" ry="33" fill="#c99872"/>' +
+      '<path d="M33 52 Q40 30 60 30 Q80 30 87 52 Q74 40 60 40 Q46 40 33 52 Z" fill="#3a2a22"/>' +
+      '<path d="M32 46 Q60 34 88 46" fill="none" stroke="#c9a227" stroke-width="3"/>' +
+      '<circle cx="48" cy="59" r="3" fill="#2b1d12"/><circle cx="72" cy="59" r="3" fill="#2b1d12"/>' +
+      '<path d="' + brows + '" fill="none" stroke="#2b1d12" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path d="M60 61 q-3 9 2 11" fill="none" stroke="#2b1d12" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>' +
+      '<path d="' + mouth + '" fill="none" stroke="#7a2e2e" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
+  function lyraSays(text, mood) { return '<div class="speaker">' + lyra(mood, 72) + '<p><span class="who">Lyra</span>' + text + '</p></div>'; }
+  function aside(title, paras) { return '<details class="aside"><summary>' + esc(title) + '</summary><div class="in">' + paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div></details>'; }
+  // Small drawings of the goods.
+  function icon(kind, size) {
+    var s = size || 40, g = {
+      barley: '<path d="M8 30 h24 l-3 8 h-18 z" fill="#a07a48" stroke="#6b4f2a" stroke-width="1.5"/><path d="M9 30 Q20 12 31 30 Z" fill="#d9b25a" stroke="#a8842f" stroke-width="1.5"/><path d="M14 26 l2 -5 M20 25 v-6 M26 26 l-2 -5" stroke="#a8842f" stroke-width="1.5"/>',
+      linen: '<rect x="6" y="12" width="28" height="18" rx="9" fill="#e9e2d0" stroke="#8b7355" stroke-width="1.5"/><ellipse cx="29" cy="21" rx="5" ry="9" fill="#d4c9ad" stroke="#8b7355" stroke-width="1.5"/><path d="M29 16 a3 5 0 0 1 0 10" fill="none" stroke="#8b7355" stroke-width="1"/><path d="M10 15 h14 M9 21 h15 M10 27 h14" stroke="#b8ac8e" stroke-width="1"/>',
+      sheep: '<ellipse cx="19" cy="22" rx="12" ry="8" fill="#f3efe4" stroke="#8b7355" stroke-width="1.5"/><circle cx="31" cy="17" r="5" fill="#4a3a2c"/><path d="M12 29 v6 M17 30 v6 M23 30 v6 M27 29 v6" stroke="#4a3a2c" stroke-width="2"/>',
+      silver: '<path d="M6 28 l5 -9 h18 l5 9 z" fill="#c9ced6" stroke="#6b7280" stroke-width="1.5"/><path d="M11 19 l3 -6 h12 l3 6" fill="#e3e7ec" stroke="#6b7280" stroke-width="1.5"/><path d="M13 24 h14" stroke="#fff" stroke-width="1.5" opacity="0.8"/>',
+      coin: '<ellipse cx="20" cy="20" rx="14" ry="12" fill="#d7dbe2" stroke="#6b7280" stroke-width="1.5"/><circle cx="15" cy="20" r="4.5" fill="#9aa1ad"/><circle cx="25" cy="20" r="4.5" fill="#9aa1ad"/>'
+    }[kind];
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true" focusable="false">' + g + '</svg>';
+  }
+  function fmt(n) { return (Math.round(n * 10) / 10).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  // ───────────────────────── Questions with choices ─────────────────────────
+  // QS[key] is a list of { id, label, best, fb }. S.q[key] remembers what has been tried.
+  var QS = {};
+  function qstate(key) { if (!S.q) S.q = {}; if (!S.q[key]) S.q[key] = { seen: [], done: false }; return S.q[key]; }
+  function qdone(key) { return qstate(key).done; }
+  function ask(key, text) {
+    var st = qstate(key);
+    return '<p class="q" id="q_' + key + '">' + text + '</p><div class="choices" role="group" aria-labelledby="q_' + key + '">' + QS[key].map(function (o) {
+      var seen = st.seen.indexOf(o.id) >= 0;
+      return '<div><button type="button" class="opt' + (st.done && o.best ? ' best' : '') + '" data-act="ans" data-key="' + key + '" data-id="' + o.id + '"' + (st.done ? ' disabled' : '') + ' aria-pressed="' + (st.done && !!o.best) + '"><b>' + o.label + '</b></button>' +
+        (seen && !o.best && o.fb ? '<div class="box warn" role="alert" style="margin-top:8px">' + o.fb + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
+  function answer(el) {
+    var key = el.dataset.key, st = qstate(key), o = QS[key].filter(function (v) { return v.id === el.dataset.id; })[0];
+    if (st.seen.indexOf(o.id) < 0) st.seen.push(o.id);
+    var wrong = st.seen.filter(function (id) { return !QS[key].filter(function (v) { return v.id === id; })[0].best; }).length;
+    if (o.best || wrong >= 3 || wrong >= QS[key].length - 1) st.done = true;
+    if (o.best) snd.good(); else snd.bad();
+    S.started = true; save(); render(false);
+    var b = $('.opt[data-key="' + key + '"][data-id="' + o.id + '"]', app);
+    if (st.done) { var ok = $('[data-after="' + key + '"]', app); if (ok) say(ok.textContent); focusFirst('.row .btn.primary:not(:disabled)') || (b && b.focus()); }
+    else if (b) { b.focus(); var bx = b.parentNode.querySelector('.box'); if (bx) say(bx.textContent); }
+  }
+
+  // ───────────────────────── Venice drawings ─────────────────────────
+  // Signor Contarini, the bookkeeper, and Signor Morosini, the merchant.
+  function face(who, mood, size) {
+    var s = size || 72, m = mood || 'calm';
+    var brows = { calm: 'M42 52 L54 51 M66 51 L78 52', think: 'M42 52 L54 49 M66 52 L78 53', pleased: 'M42 51 Q48 47 54 51 M66 51 Q72 47 78 51', worried: 'M42 49 L54 53 M66 53 L78 49', stern: 'M42 49 L54 54 M66 54 L78 49' }[m];
+    var mouth = { calm: 'M52 80 Q60 82 68 80', think: 'M54 81 Q60 79 67 82', pleased: 'M50 78 Q60 86 70 78', worried: 'M52 83 Q60 78 68 83', stern: 'M52 82 L68 82' }[m];
+    var cont = who === 'cont';
+    return '<svg class="face" width="' + s + '" height="' + s + '" viewBox="0 0 120 120" role="img" aria-label="' + (cont ? 'Signor Contarini' : 'Signor Morosini') + '">' +
+      '<circle cx="60" cy="60" r="58" fill="#f5f1e8" stroke="#d4c4a8" stroke-width="2"/>' +
+      '<path d="M24 120 Q26 96 60 94 Q94 96 96 120 Z" fill="' + (cont ? '#2f2a26' : '#7a1f1f') + '"/>' + (cont ? '<path d="M50 96 h20 v8 h-20 z" fill="#efe8d6"/>' : '<path d="M44 97 Q60 110 76 97" fill="none" stroke="#c9a227" stroke-width="4"/>') +
+      '<ellipse cx="60" cy="62" rx="28" ry="34" fill="' + (cont ? '#e3bd9c' : '#d6a57e') + '"/>' +
+      (cont ? '<path d="M30 50 Q32 22 60 20 Q88 22 90 50 Q76 40 60 40 Q44 40 30 50 Z" fill="#2f2a26"/><path d="M32 56 q-4 14 2 26 M88 56 q4 14 -2 26" stroke="#b9b2a6" stroke-width="5" fill="none" stroke-linecap="round"/>'
+            : '<path d="M28 48 Q30 18 60 16 Q92 18 92 48 Q78 36 60 36 Q42 36 28 48 Z" fill="#8f1d1d"/><path d="M36 74 Q40 104 60 106 Q80 104 84 74 Q78 90 60 90 Q42 90 36 74 Z" fill="#5a4636"/>') +
+      '<circle cx="48" cy="60" r="3" fill="#2b1d12"/><circle cx="72" cy="60" r="3" fill="#2b1d12"/>' +
+      '<path d="' + brows + '" fill="none" stroke="#2b1d12" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path d="M60 62 q-4 10 2 12" fill="none" stroke="#2b1d12" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>' +
+      '<path d="' + mouth + '" fill="none" stroke="' + (cont ? '#7a2e2e' : '#f2e3d2') + '" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
+  function contSays(text, mood) { return '<div class="speaker">' + face('cont', mood, 72) + '<p><span class="who">Signor Contarini, the bookkeeper</span>' + text + '</p></div>'; }
+  function morSays(text, mood) { return '<div class="speaker">' + face('mor', mood, 72) + '<p><span class="who">Signor Morosini, the merchant</span>' + text + '</p></div>'; }
+  function duc(n) { return '<span class="duc">' + fmt(n) + (n === 1 ? ' ducat' : ' ducats') + '</span>'; }
+  // A ledger page with a left and a right side. rows: { label, n, cls }.
+  function ledger(title, left, right, opts) {
+    opts = opts || {};
+    function side(rows, head) {
+      var h = '<div class="lside"><h4>' + head + '</h4>', tot = 0;
+      if (!rows.length) h += '<div class="lempty">(nothing yet)</div>';
+      rows.forEach(function (r) { tot += r.n; h += '<div class="lrow ' + (r.cls || '') + '"><span>' + esc(r.label) + '</span><b>' + fmt(r.n) + '</b></div>'; });
+      if (opts.totals && rows.length) h += '<div class="lrow ltot"><span>Total</span><b>' + fmt(tot) + '</b></div>';
+      return h + '</div>';
+    }
+    function words(rows) { return rows.length ? rows.map(function (r) { return r.label + ' ' + r.n; }).join(', ') : 'nothing'; }
+    var lh = opts.lh || 'Left', rh = opts.rh || 'Right';
+    return '<div class="ledger" role="group" aria-label="' + esc(title + '. ' + lh + ': ' + words(left) + '. ' + rh + ': ' + words(right) + '.') + '">' +
+      '<div class="ltitle">' + esc(title) + (opts.sub ? '<small>' + esc(opts.sub) + '</small>' : '') + '</div><div class="lcols">' + side(left, lh) + side(right, rh) + '</div>' +
+      (opts.foot ? '<div class="lfoot">' + opts.foot + '</div>' : '') + '</div>';
+  }
+
+  // ───────────────────────── Rendering ─────────────────────────
+  function setProgress() {
+    var i = PHASES.indexOf(S.phase), pct = Math.round(i / (PHASES.length - 1) * 100);
+    $('#pct').textContent = pct + '%'; $('#pbar').setAttribute('aria-valuenow', pct); $('#pbar > div').style.width = pct + '%';
+  }
+  function go(phase) { S.phase = phase; save(); render(true); window.scrollTo(0, 0); }
+  function render(focus) {
+    setProgress();
+    app.innerHTML = '<div' + (focus ? ' class="fade"' : '') + '>' + VIEWS[S.phase]() + '</div>'; // fade only when the screen changes
+    if (focus) { var h = $('h2', app); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  }
+  var VIEWS = {};
+
+
+  QS.pay = [
+    { id: 'exact', label: 'That the trade should change hands for 1,115 ducats.', fb: 'He would be paying nothing for the factor, the name and the weaver, and paying 400 for pepper that fetches 330.' },
+    { id: 'nothing', label: 'Nothing. A book that leaves so much out cannot be relied on.', fb: 'It can be relied on for what it covers. Every line in it has evidence behind it, and its pages agree. It was never a list of everything.' },
+    { id: 'gap', label: 'Only this: it is the gap between two recorded lists, kept by this house\u2019s rules. What to pay turns on what he expects the trade to bring in, and much of that is not on the page.', best: true } ];
+  QS.rule = [
+    { id: 'cannot', label: 'Because nobody is able to put a number on them.', fb: 'People put numbers on such things every day. The Florentine is about to. The question is whether the book should carry a number that rests on someone\u2019s judgement alone.' },
+    { id: 'forgot', label: 'Because Contarini overlooked them.', fb: 'He knows them better than anyone. He left them out on purpose.' },
+    { id: 'evidence', label: 'Because of the rule this house keeps: a line goes in when there is evidence of a right or an obligation, and of an amount. These have no bill, deed or note behind them.', best: true } ];
+
+  function placed() { return ITEMS.filter(function (i) { return S.put[i.id]; }).length; }
+
+  // ───────────────────────── Views ─────────────────────────
+  VIEWS.intro = function () {
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>A stranger in Florentine dress is shown up to the counting house. He has heard that Signor Morosini might take a partner, and he asks, very politely, to see the books.</em></p></div>' +
+      '<div class="body"><h2>A reader from outside</h2>' +
+      '<div class="cols"><div class="box info"><strong class="t">What the book shows today</strong>Has a right to: 1,765<br>Owes: 650<br>The difference: <strong>1,115</strong></div><div class="box info"><strong class="t">The Florentine</strong>\u201cEleven hundred and fifteen. And is that what the trade is, Signor? Is that what I would be buying into?\u201d</div></div>' +
+      contSays('He says nothing, and looks at you.', 'think') +
+      '<div class="row"><button class="btn primary" data-act="go" data-to="look">Walk him round the house</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.look = function () {
+    var done = placed() === ITEMS.length;
+    var cards = ITEMS.map(function (it) {
+      var p = S.put[it.id], miss = S.miss[it.id] || 0;
+      var head = '<div class="itxt"><strong>' + esc(it.label) + '</strong><span>' + esc(it.text) + '</span></div>';
+      if (p) return '<li class="item ' + it.where + '">' + head + '<div class="iout"' + (S.last === it.id ? ' role="status"' : '') + '><b>' + (it.where === 'no' ? 'Not in the book at all.' : 'In the book, at a figure that is not what it would command today.') + '</b> ' + it.why + '</div></li>';
+      return '<li class="item">' + head + '<div class="ibtns"><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="no">Not in the book at all</button><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="fig">In the book, at another figure</button></div>' +
+        (miss ? '<div class="box warn" role="alert">' + (miss >= 2 ? it.why : 'Was it listed at the opening, or written since, with a bill or a note behind it?') + '</div>' : '') + '</li>';
+    }).join('');
+    return '<div class="card"><div class="body"><h2>What he would like to know about</h2>' +
+      '<p class="q">For each of these, say how it stands in the book. Decided: ' + placed() + ' of ' + ITEMS.length + '.</p><ul class="items">' + cards + '</ul>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="intro">\u2190 Back</button><button class="btn primary" data-act="go" data-to="pay"' + (done ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.pay = function () {
+    var d = qdone('pay');
+    return '<div class="card narrow"><div class="body"><h2>What the 1,115 tells him</h2>' +
+      '<div class="cols"><div class="box info"><strong class="t">Not in the book at all</strong><ul><li>The factor in Alexandria</li><li>The Morosini name</li><li>The handshake with the weaver</li><li>Contarini and his books</li></ul></div><div class="box warn"><strong class="t">In the book, at another figure</strong><ul><li>Pepper: 400, would fetch 330</li><li>Galley share: 300, a like share sold for 450</li><li>The Padua buyer: 150, if he pays</li></ul></div></div>' +
+      ask('pay', 'What does the difference of 1,115 tell the Florentine?') +
+      (d ? '<div class="box ok" role="status" data-after="pay"><strong class="t">The records show. The house has.</strong>The book shows a difference of 1,115 ducats. It does not show what the house has, which includes a factor, a name and a promise from the best loom in Venice. Nor does it show what any of it would command today.</div>' +
+        '<div class="box info"><strong class="t">It is still worth having</strong>The Florentine now knows what the trade has rights to and what it owes, with evidence behind each line, and why the difference moved this season. He could not have learned that by walking round the warehouse. He has to add the rest himself.</div>' : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="look">\u2190 Back</button><button class="btn primary" data-act="go" data-to="rule"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.rule = function () {
+    var d = qdone('rule');
+    return '<div class="card narrow"><div class="body"><h2>Why are they left out?</h2>' +
+      contSays('\u201cHe will ask me why the factor is not in my book at five hundred ducats. What do I tell him?\u201d', 'calm') +
+      ask('rule', 'Why are the factor, the name and the weaver not in the book?') +
+      (d ? '<div class="box ok" role="status" data-after="rule"><strong class="t">A rule about evidence, kept on purpose.</strong>The line is drawn where someone outside the house could check the figure against a paper. That is a choice. Other houses, and other ages, have drawn it elsewhere.</div>' +
+        '<div class="cols"><div class="box ok"><strong class="t">Who the rule serves</strong>Anyone reading the book from outside: a partner, a lender, an heir. They are protected from figures that rest on the owner\u2019s own opinion of himself.</div><div class="box warn"><strong class="t">What it costs</strong>Some of the most useful things the house has never reach the page, and the things that do stay at old figures. The reader must know that and allow for it.</div></div>' +
+        '<div class="box info"><strong class="t">Rules have authors</strong>Signor Morosini might prefer the pepper at 520 when he is borrowing, and at 330 when the tax assessor calls. A fixed rule, written down and kept to, is what stops the book from saying whatever suits the day. Whoever sets such rules is choosing between interests, then and now.</div>' : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="pay">\u2190 Back</button><button class="btn primary" data-act="go" data-to="insight"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.insight = function () {
+    return '<div class="card narrow"><div class="body"><h2>Three choices under every figure</h2>' +
+      '<p>The book cannot be broken, and its pages always agree. All the same, every figure in it rests on choices that no arithmetic can reveal.</p>' +
+      '<div class="steps"><div><span class="n">1</span><p><strong>Where the line was drawn.</strong> The pearls out, the galley share in. A different line gives a different book.</p></div>' +
+      '<div><span class="n">2</span><p><strong>What is let onto the page, and at what figure.</strong> Things with evidence, at what was paid. A different rule gives different totals.</p></div>' +
+      '<div><span class="n">3</span><p><strong>The standard.</strong> Everything is in ducats, and what a ducat commands moves, as silver did in Sardis.</p></div></div>' +
+      '<div class="box info"><strong class="t">What the method guarantees, and what it does not</strong>It guarantees that every change to what the trade has or owes is written with two equal sides, and that the difference is always accounted for. It does not guarantee that the line, the rule or the reasons were well chosen. The first is arithmetic. The rest is judgement.</div>' +
+      aside('The same gap today', [
+        'A modern company\u2019s balance sheet shows recorded assets, recorded liabilities and the difference. What the whole company changes hands for is usually a very different number.',
+        'Part of the gap is what never reaches the page under the rules: a name built up over years, the people, the know-how. Part is that what is on the page stays close to what was paid. And part is that buyers are paying for what they expect to come, which no record of the past contains.' ]) +
+      '<div class="row"><button class="btn second" data-act="go" data-to="rule">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete">Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.complete = function () {
+    return '<div class="card narrow"><div class="body">' +
+      '<h2>Experience complete</h2>' +
+      '<ul class="keys">' +
+        '<li><strong>The records show. The house has.</strong> They are not the same.</li>' +
+        '<li><strong>Some things never reach the page,</strong> because the rule asks for evidence of a right or an obligation and of an amount.</li>' +
+        '<li><strong>What does reach the page stays at the figure the rule gives,</strong> not at what it would command today.</li>' +
+        '<li><strong>The rule is a choice.</strong> It serves readers from outside, and it has a cost.</li>' +
+        '<li><strong>The difference is a gap between two recorded lists.</strong> It is not what the trade would change hands for.</li>' +
+      '</ul>' +
+      '<h3>Next: Reflection</h3>' +
+      '<p>Gather what Venice taught you.</p>' +
+      '<div class="row"><a class="btn primary" href="reflection.html" style="text-decoration:none;text-align:center">Continue to the Reflection \u2192</a></div>' +
+    '</div></div>';
+  };
+
+  // ───────────────────────── Actions ─────────────────────────
+  var ACT = {
+    go: function (el) { snd.click(); S.started = true; S.last = null; if (el.dataset.to === 'complete') S.finished = true; go(el.dataset.to); },
+    ans: answer,
+    put: function (el) {
+      var it = ITEMS.filter(function (i) { return i.id === el.dataset.id; })[0]; S.started = true;
+      if (el.dataset.v === it.where) { S.put[it.id] = it.where; S.last = it.id; snd.good(); save(); render(false); say(it.why); focusFirst('.item:not(.no):not(.fig) .btn') || focusFirst('.row .btn.primary'); return; }
+      S.miss[it.id] = (S.miss[it.id] || 0) + 1; if (S.miss[it.id] >= 3) { S.put[it.id] = it.where; S.last = it.id; }
+      snd.bad(); save(); render(false); var b = $('.item .box[role]', app); if (b) say(b.textContent);
+    }
+  };
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    var fn = ACT[el.dataset.act]; if (fn) fn(el);
+  });
+
+  // Header controls
+  var soundBtn = $('#soundBtn');
+  function paintSound() { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+  soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem(SOUNDKEY, soundOn ? 'on' : 'off'); } catch (e) {} paintSound(); snd.click(); });
+  paintSound();
+  var dlg = $('#glossary');
+  $('#glossBtn').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  $('#glossClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+  var restartBtn = $('#restartBtn'), restartArmed = null;
+  restartBtn.addEventListener('click', function () {
+    if (S.phase !== 'intro' && !restartArmed) { // ask once, in the page, before discarding progress
+      restartBtn.textContent = 'Really restart?';
+      say('Press again to start this experience from the beginning.');
+      restartArmed = setTimeout(function () { restartArmed = null; restartBtn.textContent = 'Restart'; }, 5000);
+      return;
+    }
+    clearTimeout(restartArmed); restartArmed = null; restartBtn.textContent = 'Restart';
+    S = fresh(); save(); render(true); window.scrollTo(0, 0);
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>
