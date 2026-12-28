@@ -249,7 +249,7 @@
   var ROWS = [
     { form: 'Weighed silver', where: 'Before Lydia', hands: 'Metal', relies: 'Their own scales and stone' },
     { form: 'Coin', where: 'Sardis, ~550 BCE', hands: 'Metal with a stamp', relies: 'The issuer of the coin, and that others will take it' },
-    { form: 'A note', where: 'Sichuan, ~1000 CE', hands: 'A written promise', relies: 'The issuer of the note', key: 'note' },
+    { form: 'A note', where: 'Sichuan, ~1000 CE', hands: 'A written promise', relies: 'The issuer of the note, and the issuer\u2019s power', key: 'note' },
     { form: 'A banker\u2019s entry', where: 'Venice, ~1400 CE', hands: 'Nothing. Two lines in a book change', relies: 'The banker\u2019s records, and that he can pay', key: 'entry' },
     { form: 'Money today', where: 'Now', hands: 'Usually an entry, sometimes a note', relies: 'The bank, and the state behind the money', key: 'today' } ];
 
@@ -375,6 +375,10 @@
     { id: 'metal', label: 'The metal in the note.', fb: 'It is a sheet of paper with writing and a seal on it. There is no metal in it.' },
     { id: 'payer', label: 'The tea merchant who handed it over.', fb: 'The note does not name her. Whoever holds it can claim the coins.' },
     { id: 'issuer', label: 'That the house which issued the note will hand over the coins when asked.', best: true } ];
+  QS.forge = [
+    { id: 'shave', label: 'Shave a little off each note.', fb: 'There is nothing in a note to shave. A corner of the paper commands nothing.' },
+    { id: 'twice', label: 'Spend the same note twice.', fb: 'Once it is handed over it is gone, like a coin.' },
+    { id: 'forge', label: 'Copy the note itself: the printing and the seal.', best: true } ];
   QS.today = [
     { id: 'metal', label: 'There is still metal behind it.', fb: 'There is not. Today\u2019s notes and balances cannot be handed in to the issuer for silver or gold.' },
     { id: 'none', label: 'Nothing. It is a different thing altogether.', fb: 'Prices, debts and accounts are still stated in one unit, as Lyra\u2019s came to be stated in shekels.' },
@@ -403,15 +407,21 @@
   };
 
   VIEWS.sichuan = function () {
-    var d = qdone('note');
+    var d = qdone('note'), f = qdone('forge');
     return '<div class="card narrow">' + scene('Sichuan, China, about 1000 CE', 'The coins here are iron, and heavy. A purchase of any size takes more coin than a person can carry. So merchants leave their coin with a trusted house in the city, which gives them a printed and sealed sheet of paper stating the sum.') +
       '<div class="body"><h2>A payment in paper</h2>' +
       '<p>A tea merchant owes a silk dealer a large sum. She hands him one of these sheets. He looks at the seal, folds it into his sleeve, and gives her the silk.</p>' +
       ask('note', 'He took paper in place of coin. What is he relying on?') +
       (d ? '<div class="box ok" role="status" data-after="note"><strong class="t">The information travels without the metal.</strong>The coins stay in the issuing house. What changes hands is a written statement of what the house owes, and whoever holds the sheet can claim it.</div>' +
         '<div class="box info"><strong class="t">A promise and a right</strong>For the house, the note is a promise: coin it owes. For whoever holds it, the note is a right. The scribes of Babylon kept promises and rights on clay. Here one is being used to pay.</div>' +
-        '<div class="box warn"><strong class="t">The same weak point as the stamp</strong>A note is only as good as its issuer. The private notes of Sichuan ran into trouble, and in 1023 the government took over issuing them.</div>' : '') +
-      '<div class="row"><button class="btn second" data-act="go" data-to="intro">\u2190 Back</button><button class="btn primary" data-act="go" data-to="venice"' + (d ? '' : ' disabled') + '>Next stop: Venice</button></div>' +
+        ask('forge', 'A coin could be shaved: the metal taken, the mark left. What is the matching attack on a note?') : '') +
+      (d && f ? '<div class="box ok" role="status" data-after="forge"><strong class="t">With no metal, the mark is everything.</strong>A coin\u2019s silver was a pledge behind the issuer\u2019s word, and shaving stole some of the pledge. A note has no pledge in it. So the attack moves to the mark, and a forged note costs the forger almost nothing to make.</div>' +
+        '<div class="box warn"><strong class="t">What the issuer must now do</strong>With nothing in the note itself to fall back on, the issuer\u2019s own power has to do all the work: pay out when asked, take the notes back himself, see that others take them, punish forgers, and not print too many.</div>' +
+        aside('How that went in China', [
+          'The private notes of Sichuan ran into trouble, and in 1023 the government took over issuing them.',
+          'By the late 1200s, under Kublai Khan, paper was the money of all China. Marco Polo, who was there, reported that nobody dared refuse the Khan\u2019s notes on pain of death, that forging them was punished the same way, and that they were taken in payment across the empire. Polo is not always a reliable witness, but the notes themselves survive.',
+          'The last task proved the hardest. Under later rulers far too many notes were printed, and what a note commanded fell away.' ]) : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="intro">\u2190 Back</button><button class="btn primary" data-act="go" data-to="venice"' + (d && f ? '' : ' disabled') + '>Next stop: Venice</button></div>' +
     '</div></div>';
   };
 
@@ -432,7 +442,7 @@
     return '<div class="card narrow">' + scene('Today', 'You pay for a coffee with a card. A number in one bank\u2019s records goes down, and a number in another\u2019s goes up. The notes in your pocket promise no metal. Most of the money there is exists only as entries.') +
       '<div class="body"><h2>A payment today</h2>' +
       ask('today', 'What has stayed the same since Lyra\u2019s counter?') +
-      (d ? '<div class="box ok" role="status" data-after="today"><strong class="t">The information. Not the metal.</strong>The metal dropped away, and money went on working. So the metal was never the essence. It was the vehicle: the best that the technology of Lyra\u2019s time allowed. What money is, then and now, is information: how much its holder can command, stated in a common standard, in a form others will accept. It puts a number on the holder\u2019s ability to obtain goods and services. That is an ability and not a guarantee. It lasts as long as others go on accepting the money.</div>' +
+      (d ? '<div class="box ok" role="status" data-after="today"><strong class="t">The information. Not the metal.</strong>The metal dropped away, and money went on working. So the metal was never the essence. It was the vehicle, and the pledge behind the message while no issuer\u2019s word reached far enough to do without one: the best that the technology and the institutions of Lyra\u2019s time allowed. What money is, then and now, is information: how much its holder can command, stated in a common standard, in a form others will accept. It puts a number on the holder\u2019s ability to obtain goods and services. That is an ability and not a guarantee. It lasts as long as others go on accepting the money.</div>' +
         '<div class="box info"><strong class="t">A vehicle with no other use</strong>Silver was wanted for itself as well, so a change in the demand for silver changed what every payment in silver said. A note or an entry is wanted for nothing but what it says. No use of its own can blur the message. What moves it now is how much of it the issuers create.</div>' + table() +
         '<p>Read down the middle column. Each vehicle is what its time could manage: metal when only a thing could be trusted, paper once printing and seals could be, a banker\u2019s book once records could be, and entries in computers now. Then read down the last column. At every step the work of finding out moved further from the person at the counter, and what they rely on grew.</p>' +
         aside('Why is today\u2019s money accepted at all?', [
@@ -453,6 +463,7 @@
         '<li><strong>Keeping, splitting, travelling, being steady in supply and being alike</strong> are what made silver a good vehicle. An entry in a record does all five with no metal at all.</li>' +
         '<li><strong>A payment can be made in records alone:</strong> who is owed changes, and nothing else moves.</li>' +
         '<li><strong>A note is the issuer\u2019s promise and the holder\u2019s right,</strong> written so that it can be handed on.</li>' +
+        '<li><strong>Metal was a pledge behind the issuer\u2019s word.</strong> Without it, the issuer must take the money back, see that others take it, punish forgers and not issue too much.</li>' +
         '<li><strong>Each step saves checking and adds reliance</strong> on an issuer or a record keeper.</li>' +
         '<li><strong>The common standard outlasts every form.</strong> Amounts are still expressed in one unit.</li>' +
       '</ul>' +

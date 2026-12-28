@@ -17,10 +17,13 @@
     1. Serves the same four customers, now paying in coin, by counting only.
        The morning is set beside the one in weighed silver (using the
        student's own number of checks when this browser remembers it).
-    2. Says what the stamp changed: information found out once and carried
-       with the metal.
-    3. Meets a rumour of debased coin and says what taking coin at the count
-       relies on: the issuer.
+    2. Says what the stamp tells whoever is handed a coin: that the issuer
+       stands behind it, so the next person will take it.
+    3. Weighs six coins that count as six and finds two shaved: the mark
+       outlasted the metal it spoke for.
+    4. Meets a rumour of debased coin and says what taking coin at the count
+       relies on: the issuer. The metal is presented as the pledge behind
+       the issuer's word.
   The historical aside keeps weighed silver (old) apart from the stamp
   (Lydia's step). Progress is saved in the browser.
 -->
@@ -197,6 +200,7 @@
   .paylist li.done { background: var(--success-bg); border-color: var(--success); }
   .paylist .coins { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; }
   .paylist .tick { font-weight: 700; color: var(--success); }
+  .six { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; background: var(--sand); border: 1px solid var(--earth-light); border-radius: 12px; padding: 12px; }
   @media (max-width: 520px) { .paylist li { grid-template-columns: 1fr; } .paylist .btn { width: 100%; } }
 </style>
 </head>
@@ -247,12 +251,12 @@
   var PAYS = [
     { id: 'farmer', who: 'The farmer from the hills', n: 4 }, { id: 'stranger', who: 'A stranger off a ship', n: 6 },
     { id: 'kleon', who: 'Kleon, the neighbour', n: 5 }, { id: 'weaver', who: 'The weaver', n: 3 } ];
-  var PHASES = ['intro', 'count', 'stamp', 'trust', 'complete'];
+  var PHASES = ['intro', 'count', 'stamp', 'shaved', 'trust', 'complete'];
   var KEY = 'timeMachine.sardis.stamp.v1';
   var SOUNDKEY = 'timeMachine.sound';
 
   // ───────────────────────── State ─────────────────────────
-  function fresh() { return { phase: 'intro', started: false, finished: false, q: {}, counted: [] }; }
+  function fresh() { return { phase: 'intro', started: false, finished: false, q: {}, counted: [], weighed: false }; }
   var S = fresh();
   try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && PHASES.indexOf(saved.phase) >= 0) S = Object.assign(fresh(), saved); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -369,6 +373,10 @@
     { id: 'purer', label: 'That this silver is purer than other silver.', fb: 'The metal is no better than good silver always was.' },
     { id: 'metal', label: 'Only what it weighs and how pure it is.', fb: 'It does say that, and that is why you could count and not weigh. But think of the farmer. He has no scales and no stone. He took these pieces from someone, sure that Lyra would take them from him. What told him so?' },
     { id: 'king', label: 'That the king stands behind this piece, so the next person will take it too.', best: true } ];
+  QS.shave = [
+    { id: 'scales', label: 'The scales are out.', fb: 'They are the scales and weights you used for the lumps of silver, and they were right then.' },
+    { id: 'mint', label: 'The mint struck these two light.', fb: 'It could have, and from the counter you could not prove otherwise. But look at the edges. Four pieces are rough all the way round, as struck. Two are smooth along one side.' },
+    { id: 'shaved', label: 'Someone shaved metal from the edges after the pieces left the mint. The lion stayed. Some of the silver did not.', best: true } ];
   QS.trust = [
     { id: 'metal', label: 'The silver itself.', fb: 'The silver is the same metal as before. The difference is that you no longer check it.' },
     { id: 'payer', label: 'The customer.', fb: 'You did not have to trust the customer this morning. A stranger\u2019s coin was as good as a neighbour\u2019s.' },
@@ -417,7 +425,8 @@
       lyraSays('\u201cIt is the same metal as yesterday. And the farmer who brought it has never owned a pair of scales. Yet he took it, and I took it from him, and the tax collector will take it from me. What is that lion telling all of us?\u201d', 'think') +
       ask('stamp', 'What does the stamp tell the person a coin is handed to?') +
       (d ? '<div class="box ok" role="status" data-after="stamp"><strong class="t">Two messages in one mark.</strong>The first is about the metal: this weight, this purity, checked once at the mint. That is why you could count and not weigh. The second is about other people: the king has put his mark on this piece and takes it himself in payment of taxes, so everyone can expect the next person to take it too.</div>' +
-        '<div class="box info"><strong class="t">Which of the two makes it money?</strong>The second. Yesterday a lump of perfectly good silver still went on the scales at every counter, because it said nothing about itself. Today a piece is taken on sight by people who could not test it if they tried. What they are acting on is not a reading of the metal. It is the expectation that others will accept it, and the stamp is what carries that expectation from hand to hand.</div>' +
+        '<div class="box info"><strong class="t">What lets it pass on sight?</strong>The second message. Yesterday a lump of perfectly good silver still went on the scales at every counter, because it said nothing about itself. Today a piece is taken by people who could not test it if they tried. They are not acting on a reading of the metal. They are acting on the expectation that others will accept it, and the stamp is what carries that expectation from hand to hand.</div>' +
+        '<div class="box warn"><strong class="t">Then what is the silver for?</strong>It is the pledge behind the king\u2019s word. He can take his own coin for taxes, and punish cheats inside Lydia. He cannot make a merchant in Ephesus take it, and he will not rule for ever. The silver in the piece goes where his word does not reach. So the message is believed further than the king is obeyed.</div>' +
         '<div class="box info"><strong class="t">Counting replaces weighing</strong>Because every piece is taken as the same, a payment is a number of pieces. Prices, debts and Lyra\u2019s tablets can all be stated in that number.</div>' +
         aside('What Lydia added, and what it did not', [
           'Weighed silver had served as a standard for prices and debts for well over a thousand years before this. Lydia did not begin that.',
@@ -425,19 +434,36 @@
         aside('Did the earliest coins pass on their metal, or on the mark?', [
           'The first Lydian coins were electrum. The share of gold in electrum varies, and it cannot be judged by eye. Yet the pieces were made to exact weights and passed by count.',
           'Many historians take that as a sign that, from the start, the mark carried the issuer\u2019s backing at least as much as a report on the metal. The evidence is thin and the question is still argued.' ]) : '') +
-      '<div class="row"><button class="btn second" data-act="go" data-to="count">\u2190 Back</button><button class="btn primary" data-act="go" data-to="trust"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="count">\u2190 Back</button><button class="btn primary" data-act="go" data-to="shaved"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.shaved = function () {
+    var d = qdone('shave');
+    function edge(shaved) { return '<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true" focusable="false"><path d="' + (shaved ? 'M27 5 Q40 4 46 14 L46 40 Q40 50 27 49 Q12 50 7 38 Q2 26 8 14 Q14 4 27 5 Z' : 'M27 5 Q41 3 47 15 Q52 27 46 40 Q40 50 27 49 Q12 50 7 38 Q2 26 8 14 Q14 4 27 5 Z') + '" fill="#d7dbe2" stroke="#6b7280" stroke-width="1.5"/>' + (shaved ? '<path d="M46 14 L46 40" stroke="#f8fafc" stroke-width="2.5"/>' : '') + '<path d="M17 31 q2 -11 9 -10 q6 -4 10 1 l-3 3 q2 6 -4 7 h-10 z" fill="#8b93a1"/></svg>'; }
+    var six = '<div class="six" role="img" aria-label="Six coins. Four have rough edges all the way round. Two are smooth and straight along one side.">' + edge(false) + edge(true) + edge(false) + edge(false) + edge(true) + edge(false) + '</div>';
+    return '<div class="card narrow">' +
+      '<div class="narr"><p><em>Some weeks later a caravan master pays for a large order with six pieces. You count them. Six lions. Lyra, passing, picks one up and frowns at its edge.</em></p></div>' +
+      '<div class="body"><h2>Six lions</h2>' + six +
+      lyraSays('\u201cHumour me. Put all six on the scales together, against six pieces from our own box.\u201d', 'think') +
+      (S.weighed ? '<div class="box warn" role="status"><strong class="t">The six come up light.</strong>They weigh what five and a half sound pieces weigh.</div>' + ask('shave', 'Every one of them still shows the lion. What has happened?') : '<div class="row"><button class="btn second" data-act="weigh6">Weigh the six together</button></div>') +
+      (d ? '<div class="box ok" role="status" data-after="shave"><strong class="t">The mark outlasted the metal it spoke for.</strong>The stamp reports on the piece as it left the mint. It cannot report on what was done to it afterwards. Whoever shaved these kept the silver and passed on the lion.</div>' +
+        '<div class="box info"><strong class="t">Why shaving pays</strong>It pays only because coins pass by count. If everyone weighed, a shaved piece would simply command less, and nobody would bother. So the shaved coin is proof of how far people had come to act on the mark alone. It is also the limit of the mark: when enough pieces are light, the scales come back out.</div>' +
+        '<div class="box warn"><strong class="t">An attack on the pledge</strong>The king\u2019s word is untouched. The lion is real. What has been taken is some of the pledge behind it.</div>' : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="stamp">\u2190 Back</button><button class="btn primary" data-act="go" data-to="trust"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
 
   VIEWS.trust = function () {
     var d = qdone('trust');
     return '<div class="card narrow">' +
-      '<div class="narr"><p><em>A month later the market is uneasy. King Croesus is marching east against Persia, and armies are paid in coin. A rumour is going round the stalls: the newest pieces have less silver in them than the old.</em></p></div>' +
+      '<div class="narr"><p><em>By autumn the market is uneasy. King Croesus is marching east against Persia, and armies are paid in coin. A rumour is going round the stalls: the newest pieces have less silver in them than the old.</em></p></div>' +
       '<div class="body"><h2>A rumour</h2>' +
       lyraSays('She turns one of the new coins over in her fingers. \u201cIt has the lion. It looks the same. Last month that was enough for you.\u201d', 'worried') +
       ask('trust', 'With weighed silver you relied on your own scales and stone. Taking coin at the count, what are you relying on?') +
       (d ? '<div class="box ok" role="status" data-after="trust"><strong class="t">Both messages are the issuer\u2019s word.</strong>The rumour strikes at the first message: is the metal what the mark says? The war strikes at the second: will this king still be here to stand behind his mark? Everyone who takes the coin at the count is relying on the issuer for both.</div>' +
-        '<div class="cols"><div class="box info"><strong class="t">What the stamp says</strong>That the issuer stands behind the piece, and what its weight and purity were when it left the mint.</div><div class="box warn"><strong class="t">What it cannot record</strong>Whether the issuer kept to the standard. Or what happened since: a coin can have metal shaved from its edge and still show its lion.</div></div>' +
+        '<div class="box info"><strong class="t">What a pledge is for</strong>If the king falls, his mark may count for nothing. The silver in the piece will still be silver. A holder of his coin is not left with nothing, which is why people far from Sardis were willing to take it at all.</div>' +
+        '<div class="cols"><div class="box info"><strong class="t">What the stamp says</strong>That the issuer stands behind the piece, and what its weight and purity were when it left the mint.</div><div class="box warn"><strong class="t">What it cannot record</strong>Whether the issuer kept to the standard. Or what happened since, as the six shaved lions showed.</div></div>' +
         '<p>Lyra puts the scales back on the counter, for the new coins only. It is slower. It is what merchants do when they doubt the mark.</p>' +
         aside('What happened to Croesus?', [
           'He lost. In about 546 BCE the Persian king Cyrus took Sardis. The story that an oracle had told Croesus he would destroy a great empire, which turned out to be his own, comes from the Greek historian Herodotus.',
@@ -445,7 +471,7 @@
         aside('Shaving and plating', [
           'People have cheated with coins for as long as there have been coins. Shaving a little metal from the edges is called clipping. Wrapping a copper core in a thin skin of silver is called plating.',
           'Merchants answered with test cuts, chopped into a coin to show the metal inside. Mints, much later, answered with patterned edges, so that a shaved coin would show it.' ]) : '') +
-      '<div class="row"><button class="btn second" data-act="go" data-to="stamp">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="shaved">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
 
@@ -454,7 +480,9 @@
       '<h2>Experience complete</h2>' +
       '<ul class="keys">' +
         '<li><strong>A stamp carries two messages.</strong> One is about the metal: its weight and purity, found out once.</li>' +
-        '<li><strong>The other is about other people:</strong> the issuer stands behind this piece, so the next person will take it. That is the one that makes it money.</li>' +
+        '<li><strong>The other is about other people:</strong> the issuer stands behind this piece, so the next person will take it. That is what lets it pass on sight.</li>' +
+        '<li><strong>The metal is the pledge behind the issuer\u2019s word.</strong> It holds where his word does not reach, and if he falls.</li>' +
+        '<li><strong>The mark and the pledge can be attacked separately.</strong> Shaving takes metal and leaves the mark.</li>' +
         '<li><strong>Uniform pieces can be counted.</strong> Prices and records can then be stated in a number of pieces.</li>' +
         '<li><strong>The saving comes with a reliance on the issuer.</strong> When the mark is doubted, the scales come back out.</li>' +
         '<li><strong>The stamp was Lydia\u2019s step.</strong> Reckoning in weighed silver is far older.</li>' +
@@ -469,6 +497,7 @@
   var ACT = {
     go: function (el) { snd.click(); S.started = true; if (el.dataset.to === 'complete') S.finished = true; go(el.dataset.to); },
     ans: answer,
+    weigh6: function () { S.weighed = true; S.started = true; snd.step(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent); focusFirst('.opt'); },
     count: function (el) { var id = el.dataset.id; if (S.counted.indexOf(id) < 0) S.counted.push(id); S.started = true; snd.coin(); save(); render(false);
       var p = PAYS.filter(function (x) { return x.id === id; })[0]; say(p.n + ' counted. Taken.'); focusFirst('[data-act="count"]') || focusFirst('.row .btn.primary'); }
   };
