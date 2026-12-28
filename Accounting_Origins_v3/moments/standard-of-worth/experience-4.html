@@ -323,7 +323,7 @@
       linen: '<rect x="6" y="12" width="28" height="18" rx="9" fill="#e9e2d0" stroke="#8b7355" stroke-width="1.5"/><ellipse cx="29" cy="21" rx="5" ry="9" fill="#d4c9ad" stroke="#8b7355" stroke-width="1.5"/><path d="M29 16 a3 5 0 0 1 0 10" fill="none" stroke="#8b7355" stroke-width="1"/><path d="M10 15 h14 M9 21 h15 M10 27 h14" stroke="#b8ac8e" stroke-width="1"/>',
       sheep: '<ellipse cx="19" cy="22" rx="12" ry="8" fill="#f3efe4" stroke="#8b7355" stroke-width="1.5"/><circle cx="31" cy="17" r="5" fill="#4a3a2c"/><path d="M12 29 v6 M17 30 v6 M23 30 v6 M27 29 v6" stroke="#4a3a2c" stroke-width="2"/>',
       silver: '<path d="M6 28 l5 -9 h18 l5 9 z" fill="#c9ced6" stroke="#6b7280" stroke-width="1.5"/><path d="M11 19 l3 -6 h12 l3 6" fill="#e3e7ec" stroke="#6b7280" stroke-width="1.5"/><path d="M13 24 h14" stroke="#fff" stroke-width="1.5" opacity="0.8"/>',
-      coin: '<circle cx="20" cy="20" r="13" fill="#d7dbe2" stroke="#6b7280" stroke-width="1.5"/><circle cx="20" cy="20" r="10" fill="none" stroke="#9aa1ad" stroke-width="1"/><path d="M13 23 q2 -8 7 -7 q4 -3 7 1 l-2 2 q1 4 -3 5 h-7 z" fill="#8b93a1"/>'
+      coin: '<ellipse cx="20" cy="20" rx="14" ry="12" fill="#d7dbe2" stroke="#6b7280" stroke-width="1.5"/><circle cx="15" cy="20" r="4.5" fill="#9aa1ad"/><circle cx="25" cy="20" r="4.5" fill="#9aa1ad"/>'
     }[kind];
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true" focusable="false">' + g + '</svg>';
   }
@@ -376,7 +376,7 @@
   QS.shave = [
     { id: 'scales', label: 'The scales are out.', fb: 'They are the scales and weights you used for the lumps of silver, and they were right then.' },
     { id: 'mint', label: 'The mint struck these two light.', fb: 'It could have, and from the counter you could not prove otherwise. But look at the edges. Four pieces are rough all the way round, as struck. Two are smooth along one side.' },
-    { id: 'shaved', label: 'Someone shaved metal from the edges after the pieces left the mint. The lion stayed. Some of the silver did not.', best: true } ];
+    { id: 'shaved', label: 'Someone shaved metal from the edges after the pieces left the mint. The mark stayed. Some of the silver did not.', best: true } ];
   QS.trust = [
     { id: 'metal', label: 'The silver itself.', fb: 'The silver is the same metal as before. The difference is that you no longer check it.' },
     { id: 'payer', label: 'The customer.', fb: 'You did not have to trust the customer this morning. A stranger\u2019s coin was as good as a neighbour\u2019s.' },
@@ -388,18 +388,16 @@
       Object.keys(d.pay).forEach(function (k) { if (d.pay[k].w) n += 1; if (d.pay[k].t) n += 1; }); return n; } catch (e) { return null; }
   }
   function coinRow(n) { var h = ''; for (var i = 0; i < n; i++) h += icon('coin', 36); return '<span class="coins">' + h + '</span>'; }
-  function bigCoin() {
-    return '<svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="A coin stamped with the forepart of a lion"><ellipse cx="75" cy="78" rx="62" ry="58" fill="#aab0bb"/><ellipse cx="75" cy="74" rx="62" ry="58" fill="#d7dbe2" stroke="#6b7280" stroke-width="2"/>' +
-      '<path d="M40 92 Q38 60 62 52 Q70 40 86 46 Q104 44 108 62 L98 66 Q104 78 96 88 L84 90 L82 100 H52 Z" fill="#8b93a1" stroke="#5b6472" stroke-width="1.5"/>' +
-      '<circle cx="88" cy="60" r="3.5" fill="#3d4450"/><path d="M96 72 l8 -2 M62 52 q-8 4 -10 14 M68 50 q-6 6 -6 16 M56 62 q-6 8 -4 18" fill="none" stroke="#5b6472" stroke-width="2" stroke-linecap="round"/><path d="M94 80 q4 2 8 0" fill="none" stroke="#3d4450" stroke-width="2" stroke-linecap="round"/></svg>';
+  function coinPhoto() {
+    return '<figure class="artifact"><img src="../../assets/images/croesus-silver-stater-british-museum-archaioptix-cc-by-sa-4.jpg" alt="A small, thick, bean-shaped lump of silver. Stamped into its face are the head and forelegs of a roaring lion, facing the head and forelegs of a bull." width="320" height="320"><figcaption>Silver stater of Croesus, king of Lydia, about 550 BCE, with the foreparts of a lion and a bull. British Museum. Photo: ArchaiOptix, CC BY-SA 4.0.</figcaption></figure>';
   }
 
   // ───────────────────────── Views ─────────────────────────
   VIEWS.intro = function () {
     return '<div class="card narrow">' +
-      '<div class="narr"><p><em>The next morning the farmer is back. He does not reach for a strip of silver. He lays four small lumps on the counter, each the same size as the others, each with a lion pressed into its face.</em></p></div>' +
+      '<div class="narr"><p><em>The next morning the farmer is back. He does not reach for a strip of silver. He lays four small lumps on the counter, each the same weight as the others, each stamped with a lion facing a bull.</em></p></div>' +
       '<div class="body"><h2>Something new on the counter</h2>' +
-      '<div style="text-align:center">' + bigCoin() + '</div>' +
+      coinPhoto() +
       lyraSays('\u201cThe king\u2019s mint. They weigh the metal and test it there, then strike each piece between two dies. One weight, one purity, and his mark on it. And he takes them back himself, at the count, for taxes. Linen is two bolts to the piece today. Serve the same four customers.\u201d', 'pleased') +
       '<div class="row"><button class="btn primary" data-act="go" data-to="count">Open the counter</button></div>' +
     '</div></div>';
@@ -421,8 +419,8 @@
 
   VIEWS.stamp = function () {
     var d = qdone('stamp');
-    return '<div class="card narrow"><div class="body"><h2>What the lion says</h2>' +
-      lyraSays('\u201cIt is the same metal as yesterday. And the farmer who brought it has never owned a pair of scales. Yet he took it, and I took it from him, and the tax collector will take it from me. What is that lion telling all of us?\u201d', 'think') +
+    return '<div class="card narrow"><div class="body"><h2>What the mark says</h2>' +
+      lyraSays('\u201cIt is the same metal as yesterday. And the farmer who brought it has never owned a pair of scales. Yet he took it, and I took it from him, and the tax collector will take it from me. What is that mark telling all of us?\u201d', 'think') +
       ask('stamp', 'What does the stamp tell the person a coin is handed to?') +
       (d ? '<div class="box ok" role="status" data-after="stamp"><strong class="t">Two messages in one mark.</strong>The first is about the metal: this weight, this purity, checked once at the mint. That is why you could count and not weigh. The second is about other people: the king has put his mark on this piece and takes it himself in payment of taxes, so everyone can expect the next person to take it too.</div>' +
         '<div class="box info"><strong class="t">What lets it pass on sight?</strong>The second message. Yesterday a lump of perfectly good silver still went on the scales at every counter, because it said nothing about itself. Today a piece is taken by people who could not test it if they tried. They are not acting on a reading of the metal. They are acting on the expectation that others will accept it, and the stamp is what carries that expectation from hand to hand.</div>' +
@@ -440,16 +438,16 @@
 
   VIEWS.shaved = function () {
     var d = qdone('shave');
-    function edge(shaved) { return '<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true" focusable="false"><path d="' + (shaved ? 'M27 5 Q40 4 46 14 L46 40 Q40 50 27 49 Q12 50 7 38 Q2 26 8 14 Q14 4 27 5 Z' : 'M27 5 Q41 3 47 15 Q52 27 46 40 Q40 50 27 49 Q12 50 7 38 Q2 26 8 14 Q14 4 27 5 Z') + '" fill="#d7dbe2" stroke="#6b7280" stroke-width="1.5"/>' + (shaved ? '<path d="M46 14 L46 40" stroke="#f8fafc" stroke-width="2.5"/>' : '') + '<path d="M17 31 q2 -11 9 -10 q6 -4 10 1 l-3 3 q2 6 -4 7 h-10 z" fill="#8b93a1"/></svg>'; }
+    function edge(shaved) { return '<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true" focusable="false"><path d="' + (shaved ? 'M27 5 Q40 4 46 14 L46 40 Q40 50 27 49 Q12 50 7 38 Q2 26 8 14 Q14 4 27 5 Z' : 'M27 5 Q41 3 47 15 Q52 27 46 40 Q40 50 27 49 Q12 50 7 38 Q2 26 8 14 Q14 4 27 5 Z') + '" fill="#d7dbe2" stroke="#6b7280" stroke-width="1.5"/>' + (shaved ? '<path d="M46 14 L46 40" stroke="#f8fafc" stroke-width="2.5"/>' : '') + '<circle cx="21" cy="27" r="6" fill="#9aa1ad"/><circle cx="33" cy="27" r="6" fill="#9aa1ad"/></svg>'; }
     var six = '<div class="six" role="img" aria-label="Six coins. Four have rough edges all the way round. Two are smooth and straight along one side.">' + edge(false) + edge(true) + edge(false) + edge(false) + edge(true) + edge(false) + '</div>';
     return '<div class="card narrow">' +
-      '<div class="narr"><p><em>Some weeks later a caravan master pays for a large order with six pieces. You count them. Six lions. Lyra, passing, picks one up and frowns at its edge.</em></p></div>' +
-      '<div class="body"><h2>Six lions</h2>' + six +
+      '<div class="narr"><p><em>Some weeks later a caravan master pays for a large order with six pieces. You count them: six, each with the lion and the bull. Lyra, passing, picks one up and frowns at its edge.</em></p></div>' +
+      '<div class="body"><h2>Six marked pieces</h2>' + six +
       lyraSays('\u201cHumour me. Put all six on the scales together, against six pieces from our own box.\u201d', 'think') +
-      (S.weighed ? '<div class="box warn" role="status"><strong class="t">The six come up light.</strong>They weigh what five and a half sound pieces weigh.</div>' + ask('shave', 'Every one of them still shows the lion. What has happened?') : '<div class="row"><button class="btn second" data-act="weigh6">Weigh the six together</button></div>') +
-      (d ? '<div class="box ok" role="status" data-after="shave"><strong class="t">The mark outlasted the metal it spoke for.</strong>The stamp reports on the piece as it left the mint. It cannot report on what was done to it afterwards. Whoever shaved these kept the silver and passed on the lion.</div>' +
+      (S.weighed ? '<div class="box warn" role="status"><strong class="t">The six come up light.</strong>They weigh what five and a half sound pieces weigh.</div>' + ask('shave', 'Every one of them still shows the king\u2019s mark. What has happened?') : '<div class="row"><button class="btn second" data-act="weigh6">Weigh the six together</button></div>') +
+      (d ? '<div class="box ok" role="status" data-after="shave"><strong class="t">The mark outlasted the metal it spoke for.</strong>The stamp reports on the piece as it left the mint. It cannot report on what was done to it afterwards. Whoever shaved these kept the silver and passed on the mark.</div>' +
         '<div class="box info"><strong class="t">Why shaving pays</strong>It pays only because coins pass by count. If everyone weighed, a shaved piece would simply command less, and nobody would bother. So the shaved coin is proof of how far people had come to act on the mark alone. It is also the limit of the mark: when enough pieces are light, the scales come back out.</div>' +
-        '<div class="box warn"><strong class="t">An attack on the pledge</strong>The king\u2019s word is untouched. The lion is real. What has been taken is some of the pledge behind it.</div>' : '') +
+        '<div class="box warn"><strong class="t">An attack on the pledge</strong>The king\u2019s word is untouched. The mark is real. What has been taken is some of the pledge behind it.</div>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="stamp">\u2190 Back</button><button class="btn primary" data-act="go" data-to="trust"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
@@ -459,11 +457,11 @@
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>By autumn the market is uneasy. King Croesus is marching east against Persia, and armies are paid in coin. A rumour is going round the stalls: the newest pieces have less silver in them than the old.</em></p></div>' +
       '<div class="body"><h2>A rumour</h2>' +
-      lyraSays('She turns one of the new coins over in her fingers. \u201cIt has the lion. It looks the same. Last month that was enough for you.\u201d', 'worried') +
+      lyraSays('She turns one of the new coins over in her fingers. \u201cIt has the lion and the bull. It looks the same. Last month that was enough for you.\u201d', 'worried') +
       ask('trust', 'With weighed silver you relied on your own scales and stone. Taking coin at the count, what are you relying on?') +
       (d ? '<div class="box ok" role="status" data-after="trust"><strong class="t">Both messages are the issuer\u2019s word.</strong>The rumour strikes at the first message: is the metal what the mark says? The war strikes at the second: will this king still be here to stand behind his mark? Everyone who takes the coin at the count is relying on the issuer for both.</div>' +
         '<div class="box info"><strong class="t">What a pledge is for</strong>If the king falls, his mark may count for nothing. The silver in the piece will still be silver. A holder of his coin is not left with nothing, which is why people far from Sardis were willing to take it at all.</div>' +
-        '<div class="cols"><div class="box info"><strong class="t">What the stamp says</strong>That the issuer stands behind the piece, and what its weight and purity were when it left the mint.</div><div class="box warn"><strong class="t">What it cannot record</strong>Whether the issuer kept to the standard. Or what happened since, as the six shaved lions showed.</div></div>' +
+        '<div class="cols"><div class="box info"><strong class="t">What the stamp says</strong>That the issuer stands behind the piece, and what its weight and purity were when it left the mint.</div><div class="box warn"><strong class="t">What it cannot record</strong>Whether the issuer kept to the standard. Or what happened since, as the six shaved pieces showed.</div></div>' +
         '<p>Lyra puts the scales back on the counter, for the new coins only. It is slower. It is what merchants do when they doubt the mark.</p>' +
         aside('What happened to Croesus?', [
           'He lost. In about 546 BCE the Persian king Cyrus took Sardis. The story that an oracle had told Croesus he would destroy a great empire, which turned out to be his own, comes from the Greek historian Herodotus.',
