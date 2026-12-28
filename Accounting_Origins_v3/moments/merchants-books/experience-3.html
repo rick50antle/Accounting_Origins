@@ -257,7 +257,7 @@
   <dl class="dlg-body">
     <div><dt>Match</dt><dd>The other line in the book that moved with a change, by the same amount.</dd></div>
     <div><dt>Reason</dt><dd>What is written when a change has no match: the change in the difference, and why.</dd></div>
-    <div><dt>Factor</dt><dd>A merchant’s agent in a distant port, who buys and sells on his behalf.</dd></div>
+    <div><dt>Agent</dt><dd>Someone who buys and sells in a distant port on a merchant’s behalf. The Venetians called such a man a factor.</dd></div>
     <div><dt>Debit and credit</dt><dd>The left and the right side of a page. Nothing more.</dd></div>
     <div><dt>Double-entry</dt><dd>Writing two sides for every change, with no exceptions.</dd></div>
   </dl>
@@ -278,8 +278,8 @@
       opts: [['padua', 'What the Padua buyer owes goes down by 100.'], ['cap', 'The capital goes up by 100.'], ['none', 'Nothing else moved.']], best: 'padua',
       fb: { cap: 'The trade had a right to those 100 ducats before the messenger came. One right has been swapped for another.', none: 'This morning the book showed the buyer owing 250. Does he still?' },
       d: { coin: 100, padua: -100 }, done: 'One right became another. Coin up 100, the buyer\u2019s page down 100. Both on the left, so the left total is unchanged.' },
-    { id: 'buy', paper: 'A letter from the factor in Alexandria. He has shipped 50 sacks of pepper, for 200 ducats, to be paid at Easter.', first: 'Pepper goes up by 200.',
-      opts: [['coin', 'Coin goes down by 200.'], ['factor', 'A new line: owed to the factor in Alexandria, 200.'], ['none', 'Nothing else moved.']], best: 'factor',
+    { id: 'buy', paper: 'A letter from Signor Morosini\u2019s agent in Alexandria, who buys pepper there on his behalf. He has shipped 50 sacks of pepper, for 200 ducats, to be paid at Easter.', first: 'Pepper goes up by 200.',
+      opts: [['coin', 'Coin goes down by 200.'], ['factor', 'A new line: owed to the agent in Alexandria, 200.'], ['none', 'Nothing else moved.']], best: 'factor',
       fb: { coin: 'The strongbox has not been opened. Payment is due at Easter.', none: 'The pepper has arrived and has not been paid for. Something is owed that was not owed yesterday.' },
       d: { pepper: 200, factor: 200 }, done: 'A right and an obligation rose together. Left up 200, right up 200.' },
     { id: 'sell', paper: 'A German merchant buys 50 sacks of pepper and pays 320 ducats on the counter. The bills show those 50 sacks were bought for 200.', first: 'Coin goes up by 320. Pepper goes down by 200.',
@@ -470,7 +470,7 @@
     });
     var left = ASSETS.map(function (a) { return { label: a[1], n: bal[a[0]], cls: hi[a[0]] ? 'hi' : '' }; });
     var right = LIABS.map(function (a) { return { label: a[1], n: bal[a[0]], cls: hi[a[0]] ? 'hi' : '' }; });
-    if (bal.factor) right.push({ label: 'To the factor in Alexandria', n: bal.factor, cls: hi.factor ? 'hi' : '' });
+    if (bal.factor) right.push({ label: 'To the agent in Alexandria', n: bal.factor, cls: hi.factor ? 'hi' : '' });
     right.push({ label: 'Capital at the opening', n: 1000 });
     reasons.forEach(function (r) { right.push({ label: r.label, n: r.n, cls: r.last ? 'hi' : '' }); });
     var lt = 0, rt = 0; left.forEach(function (r) { lt += r.n; }); right.forEach(function (r) { rt += r.n; });

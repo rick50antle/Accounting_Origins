@@ -259,7 +259,7 @@
 <dialog id="glossary" aria-labelledby="glossTitle">
   <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
   <dl class="dlg-body">
-    <div><dt>Factor</dt><dd>A merchant’s agent in a distant port, who buys and sells on his behalf.</dd></div>
+    <div><dt>Agent</dt><dd>Someone who buys and sells in a distant port on a merchant’s behalf. The Venetians called such a man a factor.</dd></div>
     <div><dt>Evidence</dt><dd>A bill, deed, note or count that someone outside the house could check a figure against.</dd></div>
     <div><dt>The difference</dt><dd>What the trade has a right to, less what it owes, as the records show them.</dd></div>
   </dl>
@@ -272,7 +272,7 @@
   // ───────────────────────── Data ─────────────────────────
   // What the Florentine would like to know about. where: 'no' not in the book at all, 'fig' in the book at a figure that is not what it would command today.
   var ITEMS = [
-    { id: 'factor', label: 'The factor in Alexandria', text: 'Twenty years in the port. He knows every pepper seller and which of them waters his sacks.', where: 'no', why: 'Nobody bought him and nobody can sell him. There is no bill, no deed, and no figure anyone could point to.' },
+    { id: 'factor', label: 'The agent in Alexandria', text: 'The man who buys pepper there for the house. Twenty years in the port. He knows every pepper seller and which of them waters his sacks.', where: 'no', why: 'Nobody bought him and nobody can sell him. There is no bill, no deed, and no figure anyone could point to.' },
     { id: 'pepper', label: 'The pepper in the warehouse', text: 'In the book at 400 ducats, what was paid. The price on the Rialto has fallen since. Today it would fetch about 330.', where: 'fig', why: 'It is in the book, at what was paid. That was the house\u2019s rule, and the rule does not follow the market down.' },
     { id: 'name', label: 'The Morosini name', text: 'Suppliers ship to this house on its word alone, and at better terms than they give its neighbours.', where: 'no', why: 'It was built over forty years, not bought on a day. Nothing was ever paid for it that a bill could show.' },
     { id: 'ship', label: 'The quarter share in the galley', text: 'In the book at 300 ducats. Last week another quarter of the same galley changed hands for 450.', where: 'fig', why: 'It is in the book, at what was paid. The sale next door is good evidence of what it would command, and the house\u2019s rule does not use it.' },
@@ -437,7 +437,7 @@
 
 
   QS.pay = [
-    { id: 'exact', label: 'That the trade should change hands for 1,115 ducats.', fb: 'He would be paying nothing for the factor, the name and the weaver, and paying 400 for pepper that fetches 330.' },
+    { id: 'exact', label: 'That the trade should change hands for 1,115 ducats.', fb: 'He would be paying nothing for the agent, the name and the weaver, and paying 400 for pepper that fetches 330.' },
     { id: 'nothing', label: 'Nothing. A book that leaves so much out cannot be relied on.', fb: 'It can be relied on for what it covers. Every line in it has evidence behind it, and its pages agree. It was never a list of everything.' },
     { id: 'gap', label: 'Only this: it is the gap between two recorded lists, kept by this house\u2019s rules. What to pay turns on what he expects the trade to bring in, and much of that is not on the page.', best: true } ];
   QS.rule = [
@@ -476,9 +476,9 @@
   VIEWS.pay = function () {
     var d = qdone('pay');
     return '<div class="card narrow"><div class="body"><h2>What the 1,115 tells him</h2>' +
-      '<div class="cols"><div class="box info"><strong class="t">Not in the book at all</strong><ul><li>The factor in Alexandria</li><li>The Morosini name</li><li>The handshake with the weaver</li><li>Contarini and his books</li></ul></div><div class="box warn"><strong class="t">In the book, at another figure</strong><ul><li>Pepper: 400, would fetch 330</li><li>Galley share: 300, a like share sold for 450</li><li>The Padua buyer: 150, if he pays</li></ul></div></div>' +
+      '<div class="cols"><div class="box info"><strong class="t">Not in the book at all</strong><ul><li>The agent in Alexandria</li><li>The Morosini name</li><li>The handshake with the weaver</li><li>Contarini and his books</li></ul></div><div class="box warn"><strong class="t">In the book, at another figure</strong><ul><li>Pepper: 400, would fetch 330</li><li>Galley share: 300, a like share sold for 450</li><li>The Padua buyer: 150, if he pays</li></ul></div></div>' +
       ask('pay', 'What does the difference of 1,115 tell the Florentine?') +
-      (d ? '<div class="box ok" role="status" data-after="pay"><strong class="t">The records show. The house has.</strong>The book shows a difference of 1,115 ducats. It does not show what the house has, which includes a factor, a name and a promise from the best loom in Venice. Nor does it show what any of it would command today.</div>' +
+      (d ? '<div class="box ok" role="status" data-after="pay"><strong class="t">The records show. The house has.</strong>The book shows a difference of 1,115 ducats. It does not show what the house has, which includes an agent in Alexandria, a name and a promise from the best loom in Venice. Nor does it show what any of it would command today.</div>' +
         '<div class="box info"><strong class="t">It is still worth having</strong>The Florentine now knows what the trade has rights to and what it owes, with evidence behind each line, and why the difference moved this season. He could not have learned that by walking round the warehouse. He has to add the rest himself.</div>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="look">\u2190 Back</button><button class="btn primary" data-act="go" data-to="rule"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
@@ -487,8 +487,8 @@
   VIEWS.rule = function () {
     var d = qdone('rule');
     return '<div class="card narrow"><div class="body"><h2>Why are they left out?</h2>' +
-      contSays('\u201cHe will ask me why the factor is not in my book at five hundred ducats. What do I tell him?\u201d', 'calm') +
-      ask('rule', 'Why are the factor, the name and the weaver not in the book?') +
+      contSays('\u201cHe will ask me why our agent in Alexandria is not in my book at five hundred ducats. What do I tell him?\u201d', 'calm') +
+      ask('rule', 'Why are the agent, the name and the weaver not in the book?') +
       (d ? '<div class="box ok" role="status" data-after="rule"><strong class="t">A rule about evidence, kept on purpose.</strong>The line is drawn where someone outside the house could check the figure against a paper. That is a choice. Other houses, and other ages, have drawn it elsewhere.</div>' +
         '<div class="cols"><div class="box ok"><strong class="t">Who the rule serves</strong>Anyone reading the book from outside: a partner, a lender, an heir. They are protected from figures that rest on the owner\u2019s own opinion of himself.</div><div class="box warn"><strong class="t">What it costs</strong>Some of the most useful things the house has never reach the page, and the things that do stay at old figures. The reader must know that and allow for it.</div></div>' +
         '<div class="box info"><strong class="t">Rules have authors</strong>Signor Morosini might prefer the pepper at 520 when he is borrowing, and at 330 when the tax assessor calls. A fixed rule, written down and kept to, is what stops the book from saying whatever suits the day. Whoever sets such rules is choosing between interests, then and now.</div>' : '') +
