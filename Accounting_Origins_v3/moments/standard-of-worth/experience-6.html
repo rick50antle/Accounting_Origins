@@ -14,11 +14,13 @@
   Plain HTML, CSS and JavaScript. No build step and no outside libraries.
   Draws on the earlier moment "The Nature of Money".
 
-  What the student does: follows payment forward through three stops, asking
+  What the student does: follows payment forward through four stops, asking
   each time what changes hands and what the receiver relies on.
     1. Sichuan, about 1000 CE: a payment made with a paper note.
     2. Venice, about 1400 CE: a payment made by entries in a banker's book.
-    3. Today: entries in banks' records, and notes that promise no metal.
+    3. Yap, as recorded in 1903: stone money that changes owner without
+       moving, including a stone lost at sea.
+    4. Today: entries in banks' records, and notes that promise no metal.
   A table fills in as the student goes. The stops are in historical order.
   Progress is saved in the browser.
 -->
@@ -243,7 +245,7 @@
   'use strict';
 
   // ───────────────────────── Data ─────────────────────────
-  var PHASES = ['intro', 'sichuan', 'venice', 'today', 'complete'];
+  var PHASES = ['intro', 'sichuan', 'venice', 'yap', 'today', 'complete'];
   var KEY = 'timeMachine.sardis.leads.v1';
   var SOUNDKEY = 'timeMachine.sound';
   var ROWS = [
@@ -251,6 +253,7 @@
     { form: 'Coin', where: 'Sardis, ~550 BCE', hands: 'Metal with a stamp', relies: 'The issuer of the coin, and that others will take it' },
     { form: 'A note', where: 'Sichuan, ~1000 CE', hands: 'A written promise', relies: 'The issuer of the note, and the issuer\u2019s power', key: 'note' },
     { form: 'A banker\u2019s entry', where: 'Venice, ~1400 CE', hands: 'Nothing. Two lines in a book change', relies: 'The banker\u2019s records, and that he can pay', key: 'entry' },
+    { form: 'A stone on Yap', where: 'Recorded 1903', hands: 'Nothing. The stone stays where it lies', relies: 'What everyone on the island knows', key: 'yap' },
     { form: 'Money today', where: 'Now', hands: 'Usually an entry, sometimes a note', relies: 'The bank, and the state behind the money', key: 'today' } ];
 
   // ───────────────────────── State ─────────────────────────
@@ -379,6 +382,10 @@
     { id: 'shave', label: 'Shave a little off each note.', fb: 'There is nothing in a note to shave. A corner of the paper commands nothing.' },
     { id: 'twice', label: 'Spend the same note twice.', fb: 'Once it is handed over it is gone, like a coin.' },
     { id: 'forge', label: 'Copy the note itself: the printing and the seal.', best: true } ];
+  QS.yap = [
+    { id: 'dive', label: 'Because someone could always dive for it.', fb: 'Nobody has, and nobody means to. It has lain there for generations, and the family has gone on paying with it all that time.' },
+    { id: 'stone', label: 'Because the stone is still a fine stone, wherever it is.', fb: 'A stone nobody can see, reach or use is of no use as a stone.' },
+    { id: 'know', label: 'Because everyone on the island agrees whose it is. That shared knowledge is the money.', best: true } ];
   QS.today = [
     { id: 'metal', label: 'There is still metal behind it.', fb: 'There is not. Today\u2019s notes and balances cannot be handed in to the issuer for silver or gold.' },
     { id: 'none', label: 'Nothing. It is a different thing altogether.', fb: 'Prices, debts and accounts are still stated in one unit, as Lyra\u2019s came to be stated in shekels.' },
@@ -397,7 +404,7 @@
   // ───────────────────────── Views ─────────────────────────
   VIEWS.intro = function () {
     return '<div class="card narrow">' +
-      '<div class="narr"><p><em>You leave Lyra at her counter. The Time Machine runs forward, stopping three times.</em></p></div>' +
+      '<div class="narr"><p><em>You leave Lyra at her counter. The Time Machine runs forward, stopping four times.</em></p></div>' +
       '<div class="body"><h2>Metal, and what is known about it</h2>' +
       '<p>In the market you found that money is information about what its holder can obtain, that a payment moves that information from one holder to another, and that silver was the best thing Lyra\u2019s world had to carry it in. At her counter you saw how much work the carrying took: weighing and testing, until the stamp did that once for everyone. And you saw what the stamp really carried: the king\u2019s backing, and with it the expectation that the next person would take the piece.</p>' +
       '<p>If the information is the point and the metal is the vehicle, then better ways of carrying information should change what money looks like. They did.</p>' +
@@ -433,7 +440,23 @@
       ask('entry', 'What changed?') +
       (d ? '<div class="box ok" role="status" data-after="entry"><strong class="t">The payment was made in the records.</strong>The banker owed the merchant, and now owes the shipowner. The coin stayed where it was. What moved was who has a right to it. This is a payment with nothing else in the way: information about what a holder can obtain, moved from one holder to another.</div>' +
         '<div class="box info"><strong class="t">The record is the payment</strong>In Sichuan a piece of paper still changed hands. Here nothing does. The entry in the book is all there is, so everything rests on how that book is kept.</div>' : '') +
-      '<div class="row"><button class="btn second" data-act="go" data-to="sichuan">\u2190 Back</button><button class="btn primary" data-act="go" data-to="today"' + (d ? '' : ' disabled') + '>Last stop: today</button></div>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="sichuan">\u2190 Back</button><button class="btn primary" data-act="go" data-to="yap"' + (d ? '' : ' disabled') + '>Next stop: Yap</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.yap = function () {
+    var d = qdone('yap');
+    return '<div class="card narrow">' + scene('Yap, an island in the western Pacific, as a visitor recorded it in 1903', 'The money here is stone: great discs with a hole through the middle, quarried on other islands hundreds of miles away and brought home by canoe and raft. The largest stand taller than a person and take many men to shift. So they are not shifted. When one changes owner it stays where it stands, outside a house or along a path, and everyone knows it now belongs to someone else.') +
+      '<div class="body"><h2>The stone in the sea</h2>' +
+      '<p>One family on the island is counted among the richest. Their great stone has not been seen by anyone living. Generations ago, as it was being towed home, a storm struck and the raft was cut loose. The stone went to the bottom. The men who came back all said how large and fine it had been, and that its loss was no fault of the owner.</p>' +
+      '<p>It has lain on the seabed ever since. The family still pays with it.</p>' +
+      ask('yap', 'Nobody can see the stone, reach it or move it. Why does it still count?') +
+      (d ? '<div class="box ok" role="status" data-after="yap"><strong class="t">The record is in what everyone knows.</strong>There is no book here and no mark. The island remembers whose each stone is, and a payment changes what the island remembers. The stone on the seabed shows how little the object has to do.</div>' +
+        '<div class="box info"><strong class="t">The same thing three ways</strong>In Sichuan the information was on paper. In Venice it was in a banker\u2019s book. On Yap it is held in common memory. In all three, a payment moves information from one holder to another, and the thing it once rode on can stay where it is, or be out of sight altogether.</div>' +
+        aside('Where does this story come from?', [
+          'From William Henry Furness, an American who stayed on Yap in 1903 and published The Island of Stone Money in 1910. The stone money itself is well attested: the discs still stand on the island, and many that were lost in transit have since been found on the seabed.',
+          'The economist Milton Friedman retold the story in 1991 to make the point you have just met. He set it beside gold that central banks held for one another in the 1930s, which changed owners by being relabelled in a vault and never left the room.' ]) : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="venice">\u2190 Back</button><button class="btn primary" data-act="go" data-to="today"' + (d ? '' : ' disabled') + '>Last stop: today</button></div>' +
     '</div></div>';
   };
 
@@ -444,14 +467,14 @@
       ask('today', 'What has stayed the same since Lyra\u2019s counter?') +
       (d ? '<div class="box ok" role="status" data-after="today"><strong class="t">The information. Not the metal.</strong>The metal dropped away, and money went on working. So the metal was never the essence. It was the vehicle, and the pledge behind the message while no issuer\u2019s word reached far enough to do without one: the best that the technology and the institutions of Lyra\u2019s time allowed. What money is, then and now, is information: how much its holder can command, stated in a common standard, in a form others will accept. It puts a number on the holder\u2019s ability to obtain goods and services. That is an ability and not a guarantee. It lasts as long as others go on accepting the money.</div>' +
         '<div class="box info"><strong class="t">A vehicle with no other use</strong>Silver was wanted for itself as well, so a change in the demand for silver changed what every payment in silver said. A note or an entry is wanted for nothing but what it says. No use of its own can blur the message. What moves it now is how much of it the issuers create.</div>' + table() +
-        '<p>Read down the middle column. Each vehicle is what its time could manage: metal when only a thing could be trusted, paper once printing and seals could be, a banker\u2019s book once records could be, and entries in computers now. Then read down the last column. At every step the work of finding out moved further from the person at the counter, and what they rely on grew.</p>' +
+        '<p>Read down the middle column. Each vehicle is what its time could manage: metal when only a thing could be trusted, paper once printing and seals could be, a banker\u2019s book once records could be, shared memory on an island small enough for everyone to know, and entries in computers now. Then read down the last column. At every step the work of finding out moved further from the person at the counter, and what they rely on grew.</p>' +
         aside('Why is today\u2019s money accepted at all?', [
           'Nothing stands behind it in the way silver stood behind a coin. People take it because they expect others to take it in turn. Governments support that expectation by accepting only their own money for taxes, and by the laws around banks and central banks.',
           'That is a reliance on institutions and their records. When it weakens, people do what Lyra did with the doubtful coins: they look for something they can check for themselves.' ]) +
         aside('What about digital currencies?', [
           'They ask the same two questions and answer them differently. What changes hands is an entry in a shared record. What the receiver relies on is the rules by which that record is kept, not a bank or a state.',
           'As vehicles they keep, split and travel very well. Whether they serve as a common standard is another matter. Go back to the fourth trial: what a unit of most of them commands has swung far more widely than silver ever did.' ]) : '') +
-      '<div class="row"><button class="btn second" data-act="go" data-to="venice">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="yap">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
 
@@ -462,6 +485,7 @@
         '<li><strong>The essence of money is information.</strong> Metal, paper and entries are vehicles for it, each the best its time could manage.</li>' +
         '<li><strong>Keeping, splitting, travelling, being steady in supply and being alike</strong> are what made silver a good vehicle. An entry in a record does all five with no metal at all.</li>' +
         '<li><strong>A payment can be made in records alone:</strong> who is owed changes, and nothing else moves.</li>' +
+        '<li><strong>The record can even be common knowledge.</strong> On Yap a stone on the seabed went on serving as money.</li>' +
         '<li><strong>A note is the issuer\u2019s promise and the holder\u2019s right,</strong> written so that it can be handed on.</li>' +
         '<li><strong>Metal was a pledge behind the issuer\u2019s word.</strong> Without it, the issuer must take the money back, see that others take it, punish forgers and not issue too much.</li>' +
         '<li><strong>Each step saves checking and adds reliance</strong> on an issuer or a record keeper.</li>' +
