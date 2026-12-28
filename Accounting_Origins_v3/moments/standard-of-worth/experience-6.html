@@ -321,7 +321,7 @@
       linen: '<rect x="6" y="12" width="28" height="18" rx="9" fill="#e9e2d0" stroke="#8b7355" stroke-width="1.5"/><ellipse cx="29" cy="21" rx="5" ry="9" fill="#d4c9ad" stroke="#8b7355" stroke-width="1.5"/><path d="M29 16 a3 5 0 0 1 0 10" fill="none" stroke="#8b7355" stroke-width="1"/><path d="M10 15 h14 M9 21 h15 M10 27 h14" stroke="#b8ac8e" stroke-width="1"/>',
       sheep: '<ellipse cx="19" cy="22" rx="12" ry="8" fill="#f3efe4" stroke="#8b7355" stroke-width="1.5"/><circle cx="31" cy="17" r="5" fill="#4a3a2c"/><path d="M12 29 v6 M17 30 v6 M23 30 v6 M27 29 v6" stroke="#4a3a2c" stroke-width="2"/>',
       silver: '<path d="M6 28 l5 -9 h18 l5 9 z" fill="#c9ced6" stroke="#6b7280" stroke-width="1.5"/><path d="M11 19 l3 -6 h12 l3 6" fill="#e3e7ec" stroke="#6b7280" stroke-width="1.5"/><path d="M13 24 h14" stroke="#fff" stroke-width="1.5" opacity="0.8"/>',
-      coin: '<circle cx="20" cy="20" r="13" fill="#d7dbe2" stroke="#6b7280" stroke-width="1.5"/><circle cx="20" cy="20" r="10" fill="none" stroke="#9aa1ad" stroke-width="1"/><path d="M13 23 q2 -8 7 -7 q4 -3 7 1 l-2 2 q1 4 -3 5 h-7 z" fill="#8b93a1"/>'
+      coin: '<ellipse cx="20" cy="20" rx="14" ry="12" fill="#d7dbe2" stroke="#6b7280" stroke-width="1.5"/><circle cx="15" cy="20" r="4.5" fill="#9aa1ad"/><circle cx="25" cy="20" r="4.5" fill="#9aa1ad"/>'
     }[kind];
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true" focusable="false">' + g + '</svg>';
   }
@@ -399,7 +399,7 @@
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>You leave Lyra at her counter. The Time Machine runs forward, stopping three times.</em></p></div>' +
       '<div class="body"><h2>Metal, and what is known about it</h2>' +
-      '<p>In the market you found that a payment is information, and that silver was the best thing Lyra\u2019s world had to carry it in. At her counter you saw how much work the carrying took: weighing and testing, until the stamp did that once for everyone. And you saw what the stamp really carried: the king\u2019s backing, and with it the expectation that the next person would take the piece.</p>' +
+      '<p>In the market you found that money is information about what its holder can obtain, that a payment moves that information from one holder to another, and that silver was the best thing Lyra\u2019s world had to carry it in. At her counter you saw how much work the carrying took: weighing and testing, until the stamp did that once for everyone. And you saw what the stamp really carried: the king\u2019s backing, and with it the expectation that the next person would take the piece.</p>' +
       '<p>If the information is the point and the metal is the vehicle, then better ways of carrying information should change what money looks like. They did.</p>' +
       '<p>At each stop ahead, ask the same two questions. What changes hands? And what is the person receiving it relying on?</p>' + table() +
       '<div class="row"><button class="btn primary" data-act="go" data-to="sichuan">First stop: Sichuan</button></div>' +
@@ -431,7 +431,7 @@
       '<div class="body"><h2>A payment at the banker\u2019s bench</h2>' +
       '<p>The two of them walk to the bench together. The merchant says a few words. The banker writes in his book. The shipowner nods and goes back to his ship. Nobody touched a coin, and nobody wrote a note.</p>' +
       ask('entry', 'What changed?') +
-      (d ? '<div class="box ok" role="status" data-after="entry"><strong class="t">The payment was made in the records.</strong>The banker owed the merchant, and now owes the shipowner. The coin stayed where it was. What moved was who has a right to it.</div>' +
+      (d ? '<div class="box ok" role="status" data-after="entry"><strong class="t">The payment was made in the records.</strong>The banker owed the merchant, and now owes the shipowner. The coin stayed where it was. What moved was who has a right to it. This is a payment with nothing else in the way: information about what a holder can obtain, moved from one holder to another.</div>' +
         '<div class="box info"><strong class="t">The record is the payment</strong>In Sichuan a piece of paper still changed hands. Here nothing does. The entry in the book is all there is, so everything rests on how that book is kept.</div>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="sichuan">\u2190 Back</button><button class="btn primary" data-act="go" data-to="today"' + (d ? '' : ' disabled') + '>Last stop: today</button></div>' +
     '</div></div>';
