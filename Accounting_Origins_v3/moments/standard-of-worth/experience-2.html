@@ -14,9 +14,10 @@
   Plain HTML, CSS and JavaScript. No build step and no outside libraries.
 
   What the student does:
-    1. Puts barley, linen, sheep and silver through five trials: a year in
-       store, a small purchase, a distant debt, a drought and a harvest, and
-       three of each offered in payment.
+    1. Follows a payment to Lyra through five trials, made in barley, linen,
+       sheep or silver: held a year, split for a small purchase, sent to a
+       distant creditor, held through a drought and a harvest, and taken
+       three units at a time.
     2. Reads the results together and chooses a standard for Lyra's accounts.
   The names of the properties come only after the trials. The standard is
   described as a lens for seeing rates, not as their source.
@@ -258,15 +259,15 @@
   var CANDS = [ { id: 'barley', name: 'Barley' }, { id: 'linen', name: 'Linen' }, { id: 'sheep', name: 'Sheep' }, { id: 'silver', name: 'Silver' } ];
   // r: 'pass' holds up, 'part' partly, 'fail' fails
   var TRIALS = [
-    { id: 'keep', title: 'A year in the storeroom', setup: 'Lyra sets some of each aside and comes back to it a year later.', ask: 'What does she find?', short: 'Keeps',
+    { id: 'keep', title: 'A year in the storeroom', setup: 'Lyra is paid today, and does not spend the payment until next year.', ask: 'Paid in each of these, what does she have a year later?', short: 'Keeps',
       res: { barley: ['fail', 'Damp and mice have taken part of it. What is left smells musty.'], linen: ['part', 'Sound, where the moths were kept out. One bolt has a chewed edge.'], sheep: ['fail', 'Two have lambed, one has died, and all of them ate through the winter. It is not what she put away.'], silver: ['pass', 'Exactly as it was. A little dull. Rub it and it shines.'] } },
-    { id: 'split', title: 'A small purchase', setup: 'A potter asks a small price for one jar: about what a tenth of a bolt of linen would command.', ask: 'Can she pay him that?', short: 'Splits',
+    { id: 'split', title: 'A small purchase', setup: 'Lyra has been paid, and now pays in turn. A potter asks a small price for one jar: about what a tenth of a bolt of linen would command.', ask: 'Paid in each of these, can she pay him that?', short: 'Splits',
       res: { barley: ['pass', 'Easily. Two baskets, near enough, and a scoop more or less to make it exact.'], linen: ['fail', 'Cut a tenth off a bolt and neither piece is much use to anyone.'], sheep: ['fail', 'A small part of a sheep is not a sheep.'], silver: ['pass', 'Snip a sliver from a strip and weigh it. The sliver and the rest are both still silver.'] } },
-    { id: 'carry', title: 'A debt in Ephesus', setup: 'A debt falls due in Ephesus, three days\u2019 walk away. It comes to what 600 baskets of barley would command.', ask: 'What does it take to get it there?', short: 'Travels',
+    { id: 'carry', title: 'A debt in Ephesus', setup: 'Lyra must pass her payment on to a creditor in Ephesus, three days\u2019 walk away. The debt comes to what 600 baskets of barley would command.', ask: 'Paid in each of these, what does it take to get it there?', short: 'Travels',
       res: { barley: ['fail', 'Six hundred baskets. Thirty donkeys, their drivers, and feed for all of them.'], linen: ['part', 'Thirty bolts. Two donkeys, and a prayer for dry weather.'], sheep: ['part', 'They walk themselves, slowly. They want grazing and a herdsman, and not all of them arrive.'], silver: ['pass', 'Fifteen shekels. A pouch that closes in one hand.'] } },
-    { id: 'steady', title: 'A drought, then a fine harvest', setup: 'Two years pass: a drought, then the best harvest anyone remembers.', ask: 'Did the amount of it around swing with the seasons?', short: 'Supply steady',
+    { id: 'steady', title: 'A drought, then a fine harvest', setup: 'Lyra is paid, and holds the payment through two years: a drought, then the best harvest anyone remembers.', ask: 'Did the amount of each of these around swing with the seasons?', short: 'Supply steady',
       res: { barley: ['fail', 'Scarce after the drought, heaped in every yard after the harvest. So what a basket commands swung against everything else, and the cause was barley.'], linen: ['part', 'Flax is a crop too. A bad year for flax means less linen the year after.'], sheep: ['part', 'A hard winter thins every flock at once, and a mild one fattens them all.'], silver: ['pass', 'No field grows it. What is above ground this year is nearly what was above ground last year. What a shekel commands in barley still swung, because barley swung. But silver added almost no movement of its own.'] } },
-    { id: 'alike', title: 'Three of each', setup: 'A buyer offers Lyra three of each in payment.', ask: 'Is one as good as another?', short: 'All alike',
+    { id: 'alike', title: 'Three of each', setup: 'A buyer pays Lyra with three of the same thing.', ask: 'Paid in each of these, is one as good as another?', short: 'All alike',
       res: { barley: ['part', 'Much alike, though one basket is damp at the bottom.'], linen: ['fail', 'One tightly woven, one loose, one stained. Three bolts, three different things.'], sheep: ['fail', 'A ewe in lamb, an old ram and a yearling.'], silver: ['part', 'Three lumps of the same weight. If all three are good silver, nobody could tell them apart. If.'] } }
   ];
   var MARK = { pass: ['\u2713', 'Holds up'], part: ['~', 'Partly'], fail: ['\u2717', 'Fails'] };
@@ -411,8 +412,9 @@
   VIEWS.intro = function () {
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>The market of Sardis is loud by mid-morning. Barley in baskets, linen in bolts, sheep in pens, and at one stall a man with a small pair of scales and strips of pale metal.</em></p></div>' +
-      '<div class="body"><h2>Four candidates</h2>' +
-      lyraSays('\u201cAny of these could be the thing I reckon my storeroom in. People have used every one of them. So let us be hard on them. Five trials, and we see what is left standing.\u201d', 'calm') +
+      '<div class="body"><h2>What is a payment?</h2>' +
+      lyraSays('\u201cWhen a buyer pays me, what do I get? Something I can hand on to the next person for what I want. So what it does is say something: Lyra can get this much, if people will take it. Whatever I am paid in, I will reckon my storeroom in. Any of these four could be it. People have used every one of them.\u201d', 'calm') +
+      '<p>Follow one payment to Lyra through five trials. In each, she is paid in one of the four, and something is then asked of it.</p>' +
       '<div class="cands">' + CANDS.map(function (c) { return '<div class="cand">' + icon(c.id, 56) + '<b>' + c.name + '</b></div>'; }).join('') + '</div>' +
       '<div class="row"><button class="btn primary" data-act="go" data-to="keep">Begin the trials</button></div>' +
     '</div></div>';
@@ -426,7 +428,7 @@
         (open ? '<p' + (S.last === t.id + ':' + c.id ? ' role="status"' : '') + '>' + r[1] + '</p>' : '') + '</div>';
     }).join('');
     return '<div class="card narrow"><div class="body"><h2>Trial ' + (i + 1) + ' of ' + TRIALS.length + ': ' + t.title + '</h2>' +
-      '<p class="serif" style="font-size:1.2rem">' + t.setup + '</p><p class="q">' + t.ask + ' Try each of the four.</p>' +
+      '<p class="serif" style="font-size:1.2rem">' + t.setup + '</p><p class="q">' + t.ask + ' Try all four.</p>' +
       '<div class="trials">' + cards + '</div>' +
       (all && t.id === 'alike' ? lyraSays('\u201cIf,\u201d she repeats. \u201cRemember that word.\u201d', 'think') : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="' + prev + '">\u2190 Back</button><button class="btn primary" data-act="go" data-to="' + next + '"' + (all ? '' : ' disabled') + '>' + (next === 'choose' ? 'See all five trials together' : 'Next trial') + '</button></div>' +
@@ -438,9 +440,9 @@
     var d = qdone('pick');
     return '<div class="card narrow"><div class="body"><h2>What is left standing</h2>' + grid(TRIALS.length) +
       '<p class="note">\u2713 holds up \u00b7 ~ partly \u00b7 \u2717 fails</p>' +
-      ask('pick', 'Which would you have Lyra reckon her storeroom in?') +
+      ask('pick', 'Which would you have Lyra be paid in, and reckon her storeroom in?') +
       (d ? '<div class="box ok" role="status" data-after="pick"><strong class="t">Silver comes through best, and not perfectly.</strong>It keeps, it splits, it travels, and no harvest swells or shrinks the amount of it. Its one doubt is the last trial: a lump of silver is as good as another only if both are what they are said to be.</div>' +
-        '<div class="box info"><strong class="t">What the five trials were testing</strong>When Lyra is paid, what she receives is information: a statement, which others will accept, of how much she can command in turn. In her day the only way to carry that statement from hand to hand was to put it into a thing. The trials ask how good a vehicle the thing is for carrying that information. Does the statement survive a year? Can it be made for any amount? Can it go to Ephesus? Does the vehicle add swings of its own to what the statement means? Can it be read without inspecting every unit?</div>' +
+        '<div class="box info"><strong class="t">What the five trials were testing</strong>In every trial Lyra was paid, and then something was asked of the payment: wait a year, split it, send it to Ephesus, hold it through a harvest, take it without inspecting each piece. What she received each time was information: a statement, which others will accept, of how much she can command in turn. In her day the only way to carry that statement from hand to hand was to put it into a thing. The trials ask how good a vehicle the thing is for carrying that information. Does the statement survive a year? Can it be made for any amount? Can it go to Ephesus? Does the vehicle add swings of its own to what the statement means? Can it be read without inspecting every unit?</div>' +
         '<div class="box info"><strong class="t">These have names</strong>People who study money call a good vehicle <strong>durable</strong> (it keeps), <strong>divisible</strong> (it splits), <strong>portable</strong> (it travels), <strong>stable in supply</strong> (it adds little movement of its own) and <strong>uniform</strong> (one unit is like another). None of these is what money is. They are what made silver the best vehicle that Lyra\u2019s world had.</div>' +
         '<div class="box warn"><strong class="t">What a standard does, and does not do</strong>Silver does not decide what barley and linen trade for. Those rates come from harvests, flocks and what people want. The standard is a lens: one thing to express all the rest in, so that they can be added and compared. No standard can make those rates hold still. A standard whose own supply is steady at least adds no movement of its own to the picture.</div>' +
         aside('Why not gold?', [
