@@ -366,9 +366,9 @@
 
 
   QS.stamp = [
-    { id: 'purer', label: 'It made the silver purer.', fb: 'The metal is no better than good silver always was. What changed is that you know its weight and purity without finding out for yourself.' },
-    { id: 'more', label: 'It made each piece command more.', fb: 'A coin commands about what the silver in it commands. What it saves is the checking.' },
-    { id: 'once', label: 'The weighing and testing were done once, at the mint, and the stamp carries the result along with the metal.', best: true } ];
+    { id: 'purer', label: 'That this silver is purer than other silver.', fb: 'The metal is no better than good silver always was.' },
+    { id: 'metal', label: 'Only what it weighs and how pure it is.', fb: 'It does say that, and that is why you could count and not weigh. But think of the farmer. He has no scales and no stone. He took these pieces from someone, sure that Lyra would take them from him. What told him so?' },
+    { id: 'king', label: 'That the king stands behind this piece, so the next person will take it too.', best: true } ];
   QS.trust = [
     { id: 'metal', label: 'The silver itself.', fb: 'The silver is the same metal as before. The difference is that you no longer check it.' },
     { id: 'payer', label: 'The customer.', fb: 'You did not have to trust the customer this morning. A stranger\u2019s coin was as good as a neighbour\u2019s.' },
@@ -392,7 +392,7 @@
       '<div class="narr"><p><em>The next morning the farmer is back. He does not reach for a strip of silver. He lays four small lumps on the counter, each the same size as the others, each with a lion pressed into its face.</em></p></div>' +
       '<div class="body"><h2>Something new on the counter</h2>' +
       '<div style="text-align:center">' + bigCoin() + '</div>' +
-      lyraSays('\u201cThe king\u2019s mint. They weigh the metal and test it there, then strike each piece between two dies. One weight, one purity, and his mark on it to say so. Linen is two bolts to the piece today. Serve the same four customers.\u201d', 'pleased') +
+      lyraSays('\u201cThe king\u2019s mint. They weigh the metal and test it there, then strike each piece between two dies. One weight, one purity, and his mark on it. And he takes them back himself, at the count, for taxes. Linen is two bolts to the piece today. Serve the same four customers.\u201d', 'pleased') +
       '<div class="row"><button class="btn primary" data-act="go" data-to="count">Open the counter</button></div>' +
     '</div></div>';
   };
@@ -413,14 +413,18 @@
 
   VIEWS.stamp = function () {
     var d = qdone('stamp');
-    return '<div class="card narrow"><div class="body"><h2>What the stamp did</h2>' +
-      lyraSays('\u201cIt is the same metal as yesterday. So what changed?\u201d', 'think') +
-      ask('stamp', 'What did the stamp change?') +
-      (d ? '<div class="box ok" role="status" data-after="stamp"><strong class="t">Information, found out once and carried along.</strong>Yesterday every lump had to be weighed and tested by whoever received it. A coin has been weighed and tested already. The stamp is a record of that, pressed into the thing itself, and it goes wherever the coin goes.</div>' +
-        '<div class="box info"><strong class="t">Counting replaces weighing</strong>Because every piece is the same, a payment is a number of pieces. Prices, debts and Lyra\u2019s tablets can all be stated in that number.</div>' +
+    return '<div class="card narrow"><div class="body"><h2>What the lion says</h2>' +
+      lyraSays('\u201cIt is the same metal as yesterday. And the farmer who brought it has never owned a pair of scales. Yet he took it, and I took it from him, and the tax collector will take it from me. What is that lion telling all of us?\u201d', 'think') +
+      ask('stamp', 'What does the stamp tell the person a coin is handed to?') +
+      (d ? '<div class="box ok" role="status" data-after="stamp"><strong class="t">Two messages in one mark.</strong>The first is about the metal: this weight, this purity, checked once at the mint. That is why you could count and not weigh. The second is about other people: the king has put his mark on this piece and takes it himself in payment of taxes, so everyone can expect the next person to take it too.</div>' +
+        '<div class="box info"><strong class="t">Which of the two makes it money?</strong>The second. Yesterday a lump of perfectly good silver still went on the scales at every counter, because it said nothing about itself. Today a piece is taken on sight by people who could not test it if they tried. What they are acting on is not a reading of the metal. It is the expectation that others will accept it, and the stamp is what carries that expectation from hand to hand.</div>' +
+        '<div class="box info"><strong class="t">Counting replaces weighing</strong>Because every piece is taken as the same, a payment is a number of pieces. Prices, debts and Lyra\u2019s tablets can all be stated in that number.</div>' +
         aside('What Lydia added, and what it did not', [
           'Weighed silver had served as a standard for prices and debts for well over a thousand years before this. Lydia did not begin that.',
-          'What the kings of Lydia added, from the late seventh century BCE, was the stamp: first on lumps of electrum, a natural mix of gold and silver, and under Croesus on separate gold and silver. The idea spread through the Greek cities within a few generations.' ]) : '') +
+          'What the kings of Lydia added, from the late seventh century BCE, was the stamp: first on lumps of electrum, a natural mix of gold and silver, and under Croesus on separate gold and silver. The idea spread through the Greek cities within a few generations.' ]) +
+        aside('Did the earliest coins pass on their metal, or on the mark?', [
+          'The first Lydian coins were electrum. The share of gold in electrum varies, and it cannot be judged by eye. Yet the pieces were made to exact weights and passed by count.',
+          'Many historians take that as a sign that, from the start, the mark carried the issuer\u2019s backing at least as much as a report on the metal. The evidence is thin and the question is still argued.' ]) : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="count">\u2190 Back</button><button class="btn primary" data-act="go" data-to="trust"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
@@ -432,8 +436,8 @@
       '<div class="body"><h2>A rumour</h2>' +
       lyraSays('She turns one of the new coins over in her fingers. \u201cIt has the lion. It looks the same. Last month that was enough for you.\u201d', 'worried') +
       ask('trust', 'With weighed silver you relied on your own scales and stone. Taking coin at the count, what are you relying on?') +
-      (d ? '<div class="box ok" role="status" data-after="trust"><strong class="t">The checking moved, and so did the risk.</strong>The stamp took the work of finding out from every counter and did it once, at the mint. In exchange, everyone who takes the coin at the count is relying on the issuer.</div>' +
-        '<div class="cols"><div class="box info"><strong class="t">What the stamp records</strong>The weight and purity of the piece when it left the mint, on the issuer\u2019s word.</div><div class="box warn"><strong class="t">What it cannot record</strong>Whether the issuer kept to the standard. Or what happened since: a coin can have metal shaved from its edge and still show its lion.</div></div>' +
+      (d ? '<div class="box ok" role="status" data-after="trust"><strong class="t">Both messages are the issuer\u2019s word.</strong>The rumour strikes at the first message: is the metal what the mark says? The war strikes at the second: will this king still be here to stand behind his mark? Everyone who takes the coin at the count is relying on the issuer for both.</div>' +
+        '<div class="cols"><div class="box info"><strong class="t">What the stamp says</strong>That the issuer stands behind the piece, and what its weight and purity were when it left the mint.</div><div class="box warn"><strong class="t">What it cannot record</strong>Whether the issuer kept to the standard. Or what happened since: a coin can have metal shaved from its edge and still show its lion.</div></div>' +
         '<p>Lyra puts the scales back on the counter, for the new coins only. It is slower. It is what merchants do when they doubt the mark.</p>' +
         aside('What happened to Croesus?', [
           'He lost. In about 546 BCE the Persian king Cyrus took Sardis. The story that an oracle had told Croesus he would destroy a great empire, which turned out to be his own, comes from the Greek historian Herodotus.',
@@ -449,7 +453,8 @@
     return '<div class="card narrow"><div class="body">' +
       '<h2>Experience complete</h2>' +
       '<ul class="keys">' +
-        '<li><strong>A stamp is information that travels with the metal:</strong> its weight and purity, found out once. It made silver a better vehicle.</li>' +
+        '<li><strong>A stamp carries two messages.</strong> One is about the metal: its weight and purity, found out once.</li>' +
+        '<li><strong>The other is about other people:</strong> the issuer stands behind this piece, so the next person will take it. That is the one that makes it money.</li>' +
         '<li><strong>Uniform pieces can be counted.</strong> Prices and records can then be stated in a number of pieces.</li>' +
         '<li><strong>The saving comes with a reliance on the issuer.</strong> When the mark is doubted, the scales come back out.</li>' +
         '<li><strong>The stamp was Lydia\u2019s step.</strong> Reckoning in weighed silver is far older.</li>' +
