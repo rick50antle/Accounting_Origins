@@ -308,7 +308,8 @@
   <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
   <dl class="dlg-body">
     <div><dt>Financial Accounting Standards Board</dt><dd>The independent board that has written American accounting rules since 1973. The FASB.</dd></div>
-    <div><dt>International standards</dt><dd>Accounting rules written by an international board and used in most countries outside the United States.</dd></div>
+    <div><dt>Accounting Principles Board</dt><dd>The part-time board of practising accountants that wrote American accounting rules from 1959 to 1973. The APB.</dd></div>
+    <div><dt>IFRS</dt><dd>International Financial Reporting Standards: accounting rules written in London by the International Accounting Standards Board and used in most countries outside the United States.</dd></div>
     <div><dt>Lease</dt><dd>An agreement to use something, such as a shop or an aircraft, for a period in return for regular payments.</dd></div>
   </dl>
 </dialog>
@@ -319,8 +320,8 @@
 
   // ───────────────────────── Data ─────────────────────────
   var CLAIMS = [
-    { id: 'one', label: 'There is now one rule book for the whole world.', t: false, why: 'There are two main ones. American companies follow rules written in the United States. Most other countries use international standards written in London. They agree on a great deal and differ on some things, as you saw with development spending.' },
-    { id: 'gov', label: 'In the United States the rules are written by a government department.', t: false, why: 'Since 1973 they have been written by an independent board of seven, the Financial Accounting Standards Board. The Commission still holds the power to overrule it, as it has since 1938.' },
+    { id: 'one', label: 'There is now one rule book for the whole world.', t: false, why: 'There are two main ones. American companies follow the rules of the Financial Accounting Standards Board. Well over a hundred other countries use International Financial Reporting Standards, IFRS, written in London. They agree on a great deal and differ on some things, as you saw with development spending.' },
+    { id: 'gov', label: 'In the United States the rules are written by a government department.', t: false, why: 'Since 1973 they have been written by an independent board of seven, the Financial Accounting Standards Board. The Commission still holds the power to overrule it, as it has since 1938. The board it replaced, the Accounting Principles Board, was made up of part-time members from the accounting firms.' },
     { id: 'judge', label: 'With rules in place, accounts no longer rest on judgement.', t: false, why: 'Rules narrow the choices. Applying them still takes judgement: how long this machine will last, how much of that debt will be collected. The engines of 1849 have not gone away.' },
     { id: 'change', label: 'The rules change.', t: true, why: 'Constantly. In 2019, for example, a new rule brought most leased shops, aircraft and offices onto companies\u2019 balance sheets, where before they had appeared only in the notes.' },
     { id: 'lobby', label: 'Companies and others press the rule-makers for rules that suit them.', t: true, why: 'Openly and often. In the 1990s the American board proposed that pay given to employees in share options be counted as an expense. Companies and members of Congress objected so fiercely that the proposal was withdrawn. It became a rule ten years later.' },
@@ -520,9 +521,10 @@
       '<div class="narr"><p><em>The Time Machine runs forward for the last time. The committee above Wall Street has been replaced twice. The table is longer, the papers are thicker, and the arguments are the same.</em></p></div>' +
       '<div class="body"><h2>Who has held the pen since</h2>' +
       '<div class="steps"><div><span class="n">1</span><p><strong>1939 to 1959.</strong> The accountants\u2019 Committee on Accounting Procedure issues statements on one question after another.</p></div>' +
-      '<div><span class="n">2</span><p><strong>1959 to 1973.</strong> It is replaced by a larger board, still made up of practising accountants serving part-time.</p></div>' +
-      '<div><span class="n">3</span><p><strong>1973 onward.</strong> A full-time, independent board takes over in the United States. The same year, accountants from several countries begin writing international standards.</p></div>' +
-      '<div><span class="n">4</span><p><strong>Throughout.</strong> The Commission keeps the power it was given in 1934, and uses it rarely.</p></div></div>' +
+      '<div><span class="n">2</span><p><strong>1959 to 1973.</strong> It is replaced by the <strong>Accounting Principles Board</strong>: larger, but still made up of practising accountants serving part-time.</p></div>' +
+      '<div><span class="n">3</span><p><strong>1973 onward.</strong> The <strong>Financial Accounting Standards Board</strong> takes over in the United States: full-time, and independent of the accounting firms. It writes the rules to this day.</p></div>' +
+      '<div><span class="n">4</span><p><strong>1973, in London.</strong> The same year, accountants from several countries begin writing international standards. Since 2001 that work has belonged to the International Accounting Standards Board, and its rules are called <strong>International Financial Reporting Standards</strong>, or IFRS.</p></div>' +
+      '<div><span class="n">5</span><p><strong>Throughout, in Washington.</strong> The Commission keeps the power it was given in 1934, and uses it rarely.</p></div></div>' +
       '<div class="row"><button class="btn primary" data-act="go" data-to="today">See how matters stand today</button></div>' +
     '</div></div>';
   };
