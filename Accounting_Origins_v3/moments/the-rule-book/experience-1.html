@@ -243,6 +243,10 @@
   .person.on { border-color: var(--primary); background: var(--info-bg); }
   .person.done { border-color: var(--success); background: var(--success-bg); }
   .person h3 { font-size: 1rem; color: var(--earth-dark); }
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; margin-right: 4px; }
+  .tag.clear { background: #e5e7eb; color: #374151; }
+  .tag.hard { background: #7a4a05; color: #fff; }
+  .iout p { margin-top: 6px; }
   .person .ask { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.35; }
 
   .cmp { width: 100%; border-collapse: collapse; }
@@ -305,7 +309,7 @@
     { id: 'sales', label: 'Sales for the year', a: 'Not stated', b: '$10.0 million', note: 'Atlas does not say how much it sold. Nothing obliged it to.' },
     { id: 'plant', label: 'Wear on machinery', a: '\u201cAdequate provision has been made\u201d', b: 'One-tenth of what was paid, each year', note: 'Beacon says how it reckons wear. Atlas says only that it has.' },
     { id: 'stock', label: 'Unsold radios in the warehouse', a: 'At what was paid for them', b: 'At what was paid, or what they would now fetch if that is less', note: 'Radio prices fell in 1928. The two treat the same fall differently.' },
-    { id: 'advert', label: 'The year\u2019s advertising campaign', a: 'Spread over five years', b: 'Charged in full this year', note: 'Each has decided for itself whether advertising is used up or lasts.' },
+    { id: 'advert', label: 'The year\u2019s advertising campaign', a: 'Spread over five years', b: 'Recorded in full as a cost of this year', note: 'Each has decided for itself whether advertising is used up or lasts.' },
     { id: 'audit', label: 'Auditor\u2019s certificate', a: '\u201cIn accordance with the books of the company\u201d', b: '\u201cIn accordance with the books of the company\u201d', note: 'Both were examined. Each auditor certifies that the report agrees with that company\u2019s own books, kept its own way.' }
   ];
   var PHASES = ['intro', 'compare', 'which', 'complete'];

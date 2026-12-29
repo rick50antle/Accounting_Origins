@@ -245,6 +245,10 @@
   .person.on { border-color: var(--primary); background: var(--info-bg); }
   .person.done { border-color: var(--success); background: var(--success-bg); }
   .person h3 { font-size: 1rem; color: var(--earth-dark); }
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; margin-right: 4px; }
+  .tag.clear { background: #e5e7eb; color: #374151; }
+  .tag.hard { background: #7a4a05; color: #fff; }
+  .iout p { margin-top: 6px; }
   .person .ask { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.35; }
 
   .cmp { width: 100%; border-collapse: collapse; }
@@ -309,7 +313,7 @@
   var CO = [ { id: 'atlas', name: 'Atlas Radio', is: 'Long established', before: 3.0, dev: 0.5 }, { id: 'comet', name: 'Comet Television', is: 'Three years old, building a new product', before: 1.0, dev: 2.0 }, { id: 'dorn', name: 'Dorn Radio', is: 'Makes last year\u2019s sets, develops nothing', before: 2.0, dev: 0 } ];
   var RULES = [
     { id: 'now', title: 'Rule A: used up when spent', text: 'Whatever is spent on developing a new product is charged in full in the year it is spent.' },
-    { id: 'spread', title: 'Rule B: spread over five years', text: 'Spending on development is treated as something lasting, and charged over the five years after it is spent.' },
+    { id: 'spread', title: 'Rule B: spread over five years', text: 'Spending on development is treated as something lasting, and counted as a cost a part at a time, over the five years after it is spent.' },
     { id: 'free', title: 'Rule C: each company chooses, and must say which', text: 'A company may use either method, provided its report states plainly which one.' } ];
   var REACT = {
     now: [['The banker', 'ok', '\u201cGood. Nothing stands on the page that may turn out to be nothing. Half these projects come to nothing.\u201d'], ['Comet\u2019s president', 'bad', '\u201cYou make us show a loss in the very years we are building what will carry us. No bank will lend to a company in the red.\u201d'], ['An investor comparing the three', 'ok', '\u201cI can set them side by side. Though Comet looks worse than I think it is.\u201d']],
@@ -520,7 +524,7 @@
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>New York, 1939. A long table in a room above Wall Street. Some twenty accountants, most of them senior partners, and you, lent by the Commission because you have read more company accounts than any of them.</em></p></div>' +
       '<div class="body"><h2>One question on the agenda</h2>' +
-      voice('The chairman', '\u201cGentlemen. Companies spend money developing products they hope to sell in years to come. A new radio set. A television receiver. Some charge that spending the year it is made. Some spread it over years. We are asked to say which is right. Three drafts are before us.\u201d') +
+      voice('The chairman', '\u201cGentlemen. Companies spend money developing products they hope to sell in years to come. A new radio set. A television receiver. Some record that spending as a cost of the year it is made. Some spread it over years. We are asked to say which is right. Three drafts are before us.\u201d') +
       '<p>You met the question in London, as coke and viaducts: is it used up, or does it last? Then there was a bill to look at. Here the spending is on something that may or may not ever work.</p>' +
       '<div class="row"><button class="btn primary" data-act="go" data-to="try">Try each draft</button></div>' +
     '</div></div>';
@@ -551,7 +555,7 @@
   VIEWS.outcome = function () {
     return '<div class="card narrow"><div class="body"><h2>The vote</h2>' +
       '<p class="q" id="vq">How do you vote?</p><div class="pillrow col" role="group" aria-labelledby="vq">' + RULES.map(function (r) { return '<button type="button" class="pill" data-act="vote" data-id="' + r.id + '" aria-pressed="' + (S.vote === r.id) + '">' + r.title + '</button>'; }).join('') + '</div>' +
-      (S.vote ? '<div class="box info" role="status"><strong class="t">What rule-makers have actually done</strong>For decades the answer was close to Rule C: companies did as they thought fit. In 1974 the body that by then wrote American rules chose Rule A, for exactly the banker\u2019s reason: nobody can tell in advance which projects will succeed. The body that writes rules used in most other countries chose differently: research is charged when spent, but the later costs of developing a product are spread, once the company can show the product is likely to work.</div>' +
+      (S.vote ? '<div class="box info" role="status"><strong class="t">What rule-makers have actually done</strong>For decades the answer was close to Rule C: companies did as they thought fit. In 1974 the body that by then wrote American rules chose Rule A, for exactly the banker\u2019s reason: nobody can tell in advance which projects will succeed. The body that writes rules used in most other countries chose differently: research is recorded as a cost when spent, but the later costs of developing a product are spread, once the company can show the product is likely to work.</div>' +
         '<div class="box ok"><strong class="t">' + (S.vote === 'now' ? 'You voted as the American rule-makers did.' : S.vote === 'spread' ? 'You voted nearer to the international rule.' : 'You voted for what practice was before any rule was written.') + '</strong>Two bodies of careful people, looking at the same question, wrote two different rules. Both are in force today. A company reporting under one would show a different profit under the other.</div>' +
         aside('Was this really on the table in 1939?', [
           'The committee is real: the American accountants\u2019 institute enlarged its Committee on Accounting Procedure in 1939, and it issued statements on particular questions for the next twenty years. This meeting, and your seat at it, are invented.',
