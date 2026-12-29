@@ -518,7 +518,7 @@
   // ───────────────────────── Views ─────────────────────────
   VIEWS.intro = function () {
     return '<div class="card narrow">' +
-      '<div class="narr"><p><em>New York, 1939. A long table in a room above Wall Street. Twenty-one accountants, most of them senior partners, and you, lent by the Commission because you have read more company accounts than any of them.</em></p></div>' +
+      '<div class="narr"><p><em>New York, 1939. A long table in a room above Wall Street. Some twenty accountants, most of them senior partners, and you, lent by the Commission because you have read more company accounts than any of them.</em></p></div>' +
       '<div class="body"><h2>One question on the agenda</h2>' +
       voice('The chairman', '\u201cGentlemen. Companies spend money developing products they hope to sell in years to come. A new radio set. A television receiver. Some charge that spending the year it is made. Some spread it over years. We are asked to say which is right. Three drafts are before us.\u201d') +
       '<p>You met the question in London, as coke and viaducts: is it used up, or does it last? Then there was a bill to look at. Here the spending is on something that may or may not ever work.</p>' +
@@ -554,7 +554,7 @@
       (S.vote ? '<div class="box info" role="status"><strong class="t">What rule-makers have actually done</strong>For decades the answer was close to Rule C: companies did as they thought fit. In 1974 the body that by then wrote American rules chose Rule A, for exactly the banker\u2019s reason: nobody can tell in advance which projects will succeed. The body that writes rules used in most other countries chose differently: research is charged when spent, but the later costs of developing a product are spread, once the company can show the product is likely to work.</div>' +
         '<div class="box ok"><strong class="t">' + (S.vote === 'now' ? 'You voted as the American rule-makers did.' : S.vote === 'spread' ? 'You voted nearer to the international rule.' : 'You voted for what practice was before any rule was written.') + '</strong>Two bodies of careful people, looking at the same question, wrote two different rules. Both are in force today. A company reporting under one would show a different profit under the other.</div>' +
         aside('Was this really on the table in 1939?', [
-          'The committee and its twenty-one members are real: the American accountants\u2019 institute enlarged its Committee on Accounting Procedure in 1939, and it issued statements on particular questions for the next twenty years. This meeting, and your seat at it, are invented.',
+          'The committee is real: the American accountants\u2019 institute enlarged its Committee on Accounting Procedure in 1939, and it issued statements on particular questions for the next twenty years. This meeting, and your seat at it, are invented.',
           'The question of development spending was settled in the United States much later, in 1974, by the committee\u2019s successor. It is used here because it is easy to grasp and is still answered differently in different places.' ]) : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="true">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete"' + (S.vote ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
