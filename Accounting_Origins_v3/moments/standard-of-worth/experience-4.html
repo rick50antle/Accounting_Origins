@@ -338,15 +338,17 @@
     var st = qstate(key);
     return '<p class="q" id="q_' + key + '">' + text + '</p><div class="choices" role="group" aria-labelledby="q_' + key + '">' + QS[key].map(function (o) {
       var seen = st.seen.indexOf(o.id) >= 0;
-      return '<div><button type="button" class="opt' + (st.done && o.best ? ' best' : '') + '" data-act="ans" data-key="' + key + '" data-id="' + o.id + '"' + (st.done ? ' disabled' : '') + ' aria-pressed="' + (st.done && !!o.best) + '"><b>' + o.label + '</b></button>' +
-        (seen && !o.best && o.fb ? '<div class="box warn" role="alert" style="margin-top:8px">' + o.fb + '</div>' : '') + '</div>';
+      return '<div><button type="button" class="opt' + (st.done && (st.pick ? st.pick === o.id : o.best) ? ' best' : '') + '" data-act="ans" data-key="' + key + '" data-id="' + o.id + '"' + (st.done ? ' disabled' : '') + ' aria-pressed="' + (st.done && (st.pick ? st.pick === o.id : !!o.best)) + '"><b>' + o.label + '</b></button>' +
+        (seen && !o.best && !o.alt && o.fb ? '<div class="box warn" role="alert" style="margin-top:8px">' + o.fb + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   }
   function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
   function answer(el) {
     var key = el.dataset.key, st = qstate(key), o = QS[key].filter(function (v) { return v.id === el.dataset.id; })[0];
     if (st.seen.indexOf(o.id) < 0) st.seen.push(o.id);
-    var wrong = st.seen.filter(function (id) { return !QS[key].filter(function (v) { return v.id === id; })[0].best; }).length;
+    var wrong = st.seen.filter(function (id) { var q = QS[key].filter(function (v) { return v.id === id; })[0]; return !q.best && !q.alt; }).length;
+    if (o.alt) { st.done = true; st.pick = o.id; snd.step(); S.started = true; save(); render(false); var okh = $('[data-after="' + key + '"]', app); if (okh) say(okh.textContent); focusFirst('.row .btn.primary:not(:disabled)'); return; }
+    if (o.best) st.pick = o.id;
     if (o.best || wrong >= 3 || wrong >= QS[key].length - 1) st.done = true;
     if (o.best) snd.good(); else snd.bad();
     S.started = true; save(); render(false);
@@ -371,7 +373,7 @@
 
   QS.stamp = [
     { id: 'purer', label: 'That this silver is purer than other silver.', fb: 'The metal is no better than good silver always was.' },
-    { id: 'metal', label: 'Only what it weighs and how pure it is.', fb: 'It does say that, and that is why you could count and not weigh. But think of the farmer. He has no scales and no stone. He took these pieces from someone, sure that Lyra would take them from him. What told him so?' },
+    { id: 'metal', label: 'Only what it weighs and how pure it is.', alt: true },
     { id: 'king', label: 'That the king stands behind this piece, so the next person will take it too.', best: true } ];
   QS.shave = [
     { id: 'scales', label: 'The scales are out.', fb: 'They are the scales and weights you used for the lumps of silver, and they were right then.' },
@@ -422,7 +424,8 @@
     return '<div class="card narrow"><div class="body"><h2>What the mark says</h2>' +
       lyraSays('\u201cIt is the same metal as yesterday. And the farmer who brought it has never owned a pair of scales. Yet he took it, and I took it from him, and the tax collector will take it from me. What is that mark telling all of us?\u201d', 'think') +
       ask('stamp', 'What does the stamp tell the person a coin is handed to?') +
-      (d ? '<div class="box ok" role="status" data-after="stamp"><strong class="t">Two messages in one mark.</strong>The first is about the metal: this weight, this purity, checked once at the mint. That is why you could count and not weigh. The second is about other people: the king has put his mark on this piece and takes it himself in payment of taxes, so everyone can expect the next person to take it too.</div>' +
+      (d ? '<div class="box info" role="status" data-after="stamp"><span style="display:inline-block;font-size:0.72rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;border-radius:999px;padding:2px 10px;margin-right:4px;background:#7a4a05;color:#fff">A hard case</span> <b>You said: ' + (qstate('stamp').pick === 'metal' ? 'only what it weighs and how pure it is' : 'the king stands behind it') + '. Either can be argued.</b><p style="margin-top:6px"><b>For the metal.</b> This is the older account. The mark certifies a weight and a purity, and the piece passes because of the silver in it. It explains why shaving a coin pays, why merchants abroad would take it, and why the scales come back out when purity is doubted.</p><p style="margin-top:6px"><b>For the king\u2019s backing.</b> The farmer has no scales and no stone. He took these pieces sure that Lyra would take them from him. People who could not test the metal are acting on something else.</p><p style="margin-top:6px">Historians still argue it. This page follows the second view, and treats the silver as the pledge behind the king\u2019s word. Read on and judge.</p></div>' +
+        '<div class="box ok"><strong class="t">Two messages in one mark.</strong>The first is about the metal: this weight, this purity, checked once at the mint. That is why you could count and not weigh. The second is about other people: the king has put his mark on this piece and takes it himself in payment of taxes, so everyone can expect the next person to take it too.</div>' +
         '<div class="box info"><strong class="t">What lets it pass on sight?</strong>The second message. Yesterday a lump of perfectly good silver still went on the scales at every counter, because it said nothing about itself. Today a piece is taken by people who could not test it if they tried. They are not acting on a reading of the metal. They are acting on the expectation that others will accept it, and the stamp is what carries that expectation from hand to hand.</div>' +
         '<div class="box warn"><strong class="t">Then what is the silver for?</strong>It is the pledge behind the king\u2019s word. He can take his own coin for taxes, and punish cheats inside Lydia. He cannot make a merchant in Ephesus take it, and he will not rule for ever. The silver in the piece goes where his word does not reach. So the message is believed further than the king is obeyed.</div>' +
         '<div class="box info"><strong class="t">Counting replaces weighing</strong>Because every piece is taken as the same, a payment is a number of pieces. Prices, debts and Lyra\u2019s tablets can all be stated in that number.</div>' +

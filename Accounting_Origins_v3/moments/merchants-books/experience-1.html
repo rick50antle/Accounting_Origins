@@ -270,7 +270,7 @@
   // Everything is Morosini's. Only some of it is part of the trade.
   var ITEMS = [
     { id: 'coin', label: 'Coin in the counting-house strongbox', where: 'Counting house', inb: true, why: 'It is there to buy goods and pay suppliers.' },
-    { id: 'house', label: 'The family house on the canal', where: 'San Polo', inb: false, why: 'The counting house is on its ground floor, but the house is where the family lives. It is not held for the trade.' },
+    { id: 'house', label: 'The family house on the canal', where: 'San Polo', inb: false, edge: true, why: '<p style="margin-top:6px"><b>For in the books.</b> The trade is carried on from its ground floor. The desk, scales and strongbox in that room go in the books because they are used in the trade, and the room they stand in is used in just the same way.</p><p style="margin-top:6px"><b>For leaving it out.</b> It is where the family lives, and it would be there if the trade ended tomorrow. It was not got for the trade and is not held for it.</p><p style="margin-top:6px">Contarini leaves it out, and this page follows him. A third course would be to put in only the part the trade uses. The argument turns on whether \u201cused in the trade\u201d or \u201cheld for the trade\u201d is the test.</p>' },
     { id: 'pepper', label: 'One hundred sacks of pepper', where: 'Warehouse', inb: true, why: 'Bought to be sold.' },
     { id: 'jewels', label: 'His wife\u2019s pearls', where: 'Counting-house strongbox', inb: false, why: 'They are kept in the strongbox for safety. Sitting beside the trade\u2019s coin does not make them part of the trade.' },
     { id: 'ship', label: 'A quarter share in a merchant galley', where: 'At sea', inb: true, why: 'The share is how his goods reach Alexandria and come back.' },
@@ -368,15 +368,17 @@
     var st = qstate(key);
     return '<p class="q" id="q_' + key + '">' + text + '</p><div class="choices" role="group" aria-labelledby="q_' + key + '">' + QS[key].map(function (o) {
       var seen = st.seen.indexOf(o.id) >= 0;
-      return '<div><button type="button" class="opt' + (st.done && o.best ? ' best' : '') + '" data-act="ans" data-key="' + key + '" data-id="' + o.id + '"' + (st.done ? ' disabled' : '') + ' aria-pressed="' + (st.done && !!o.best) + '"><b>' + o.label + '</b></button>' +
-        (seen && !o.best && o.fb ? '<div class="box warn" role="alert" style="margin-top:8px">' + o.fb + '</div>' : '') + '</div>';
+      return '<div><button type="button" class="opt' + (st.done && (st.pick ? st.pick === o.id : o.best) ? ' best' : '') + '" data-act="ans" data-key="' + key + '" data-id="' + o.id + '"' + (st.done ? ' disabled' : '') + ' aria-pressed="' + (st.done && (st.pick ? st.pick === o.id : !!o.best)) + '"><b>' + o.label + '</b></button>' +
+        (seen && !o.best && !o.alt && o.fb ? '<div class="box warn" role="alert" style="margin-top:8px">' + o.fb + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   }
   function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
   function answer(el) {
     var key = el.dataset.key, st = qstate(key), o = QS[key].filter(function (v) { return v.id === el.dataset.id; })[0];
     if (st.seen.indexOf(o.id) < 0) st.seen.push(o.id);
-    var wrong = st.seen.filter(function (id) { return !QS[key].filter(function (v) { return v.id === id; })[0].best; }).length;
+    var wrong = st.seen.filter(function (id) { var q = QS[key].filter(function (v) { return v.id === id; })[0]; return !q.best && !q.alt; }).length;
+    if (o.alt) { st.done = true; st.pick = o.id; snd.step(); S.started = true; save(); render(false); var okh = $('[data-after="' + key + '"]', app); if (okh) say(okh.textContent); focusFirst('.row .btn.primary:not(:disabled)'); return; }
+    if (o.best) st.pick = o.id;
     if (o.best || wrong >= 3 || wrong >= QS[key].length - 1) st.done = true;
     if (o.best) snd.good(); else snd.bad();
     S.started = true; save(); render(false);
@@ -460,6 +462,7 @@
     var cards = ITEMS.map(function (it) {
       var p = S.put[it.id], miss = S.miss[it.id] || 0;
       var inner = '<div class="itxt"><strong>' + esc(it.label) + '</strong><small>' + esc(it.where) + '</small></div>';
+      if (p && it.edge) return '<li class="item out">' + inner + '<div class="iout"' + (S.last === it.id ? ' role="status"' : '') + '><span style="display:inline-block;font-size:0.72rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;border-radius:999px;padding:2px 10px;margin-right:4px;background:#7a4a05;color:#fff">A hard case</span> <b>You said: ' + ((S.said || {})[it.id] === 'in' ? 'in the books' : 'leave it out') + '. Either can be argued.</b>' + it.why + '</div></li>';
       if (p) return '<li class="item ' + (it.inb ? 'in' : 'out') + '">' + inner + '<div class="iout"' + (S.last === it.id ? ' role="status"' : '') + '><b>' + (it.inb ? 'In the books of the trade.' : 'Left out.') + '</b> ' + it.why + '</div></li>';
       return '<li class="item">' + inner + '<div class="ibtns"><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="in">In the books</button><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="out">Leave it out</button></div>' +
         (miss ? '<div class="box warn" role="alert">' + (miss >= 2 ? it.why : 'Ask what it is for. Would the trade go on just the same without it?') + '</div>' : '') + '</li>';
@@ -517,6 +520,7 @@
     ans: answer,
     put: function (el) {
       var it = ITEMS.filter(function (i) { return i.id === el.dataset.id; })[0], want = it.inb ? 'in' : 'out'; S.started = true;
+      if (it.edge) { S.said = S.said || {}; S.said[it.id] = el.dataset.v; S.put[it.id] = want; S.last = it.id; snd.step(); save(); render(false); say('A hard case. Either can be argued. Contarini leaves it out, and this page follows him.'); focusFirst('.item:not(.in):not(.out) .btn') || focusFirst('.row .btn.primary'); return; }
       if (el.dataset.v === want) { S.put[it.id] = want; S.last = it.id; snd.good(); save(); render(false); say((it.inb ? 'In the books of the trade. ' : 'Left out. ') + it.why); focusFirst('.item:not(.in):not(.out) .btn') || focusFirst('.row .btn.primary'); return; }
       S.miss[it.id] = (S.miss[it.id] || 0) + 1; if (S.miss[it.id] >= 3) { S.put[it.id] = want; S.last = it.id; }
       snd.bad(); save(); render(false); var b = $('.item .box[role]', app); if (b) say(b.textContent);

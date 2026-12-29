@@ -388,15 +388,17 @@
     var st = qstate(key);
     return '<p class="q" id="q_' + key + '">' + text + '</p><div class="choices" role="group" aria-labelledby="q_' + key + '">' + QS[key].map(function (o) {
       var seen = st.seen.indexOf(o.id) >= 0;
-      return '<div><button type="button" class="opt' + (st.done && o.best ? ' best' : '') + '" data-act="ans" data-key="' + key + '" data-id="' + o.id + '"' + (st.done ? ' disabled' : '') + ' aria-pressed="' + (st.done && !!o.best) + '"><b>' + o.label + '</b></button>' +
-        (seen && !o.best && o.fb ? '<div class="box warn" role="alert" style="margin-top:8px">' + o.fb + '</div>' : '') + '</div>';
+      return '<div><button type="button" class="opt' + (st.done && (st.pick ? st.pick === o.id : o.best) ? ' best' : '') + '" data-act="ans" data-key="' + key + '" data-id="' + o.id + '"' + (st.done ? ' disabled' : '') + ' aria-pressed="' + (st.done && (st.pick ? st.pick === o.id : !!o.best)) + '"><b>' + o.label + '</b></button>' +
+        (seen && !o.best && !o.alt && o.fb ? '<div class="box warn" role="alert" style="margin-top:8px">' + o.fb + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   }
   function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
   function answer(el) {
     var key = el.dataset.key, st = qstate(key), o = QS[key].filter(function (v) { return v.id === el.dataset.id; })[0];
     if (st.seen.indexOf(o.id) < 0) st.seen.push(o.id);
-    var wrong = st.seen.filter(function (id) { return !QS[key].filter(function (v) { return v.id === id; })[0].best; }).length;
+    var wrong = st.seen.filter(function (id) { var q = QS[key].filter(function (v) { return v.id === id; })[0]; return !q.best && !q.alt; }).length;
+    if (o.alt) { st.done = true; st.pick = o.id; snd.step(); S.started = true; save(); render(false); var okh = $('[data-after="' + key + '"]', app); if (okh) say(okh.textContent); focusFirst('.row .btn.primary:not(:disabled)'); return; }
+    if (o.best) st.pick = o.id;
     if (o.best || wrong >= 3 || wrong >= QS[key].length - 1) st.done = true;
     if (o.best) snd.good(); else snd.bad();
     S.started = true; save(); render(false);
@@ -499,7 +501,7 @@
     { id: 'company', label: 'The company, out of its funds, because no one else practicably can.', best: true } ];
   QS.limit = [
     { id: 'bill', label: 'The bills will tell him.', fb: 'There is a bill for buying each engine, eight years ago. There is no bill for wearing it out.' },
-    { id: 'none', label: 'Nothing, until an engine is scrapped.', fb: 'Then every half-year until that day looks better than it was, and the half-year of the scrapping looks ruinous.' },
+    { id: 'none', label: 'Nothing, until an engine is scrapped.', alt: true },
     { id: 'judge', label: 'No paper answers it. It is a judgement about how long engines last, and the checker can only say whether the directors\u2019 judgement is reasonable.', best: true } ];
 
   // ───────────────────────── Views ─────────────────────────
@@ -530,9 +532,10 @@
     var d = qdone('limit');
     return '<div class="card narrow"><div class="body"><h2>Where the check runs out</h2>' +
       '<p>Suppose your checker exists. He goes through every bill and puts the coke, the clothing and the rails back where they belong. Then he comes to the locomotives.</p>' +
-      '<div class="box info">Forty engines, bought eight years ago for 80 thousand pounds. They stand in the books at 80 thousand still. Every half-year they haul trains, and every half-year they are a little more worn. The company has charged nothing for that.</div>' +
+      '<div class="box info">Forty engines, bought eight years ago for 80 thousand pounds. They stand in the books at 80 thousand still. Every half-year they haul trains, and every half-year they are a little more worn. The company has recorded nothing for that.</div>' +
       ask('limit', 'How much of the engines was used up this half-year?') +
-      (d ? '<div class="box ok" role="status" data-after="limit"><strong class="t">The warehouse again.</strong>In Amsterdam the year\u2019s answer turned on how long a warehouse would serve. Here it turns on how long an engine lasts. A checker can test a bill against a book. He cannot test a judgement against anything but his own experience.</div>' +
+      (d ? '<div class="box info" role="status" data-after="limit"><span style="display:inline-block;font-size:0.72rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;border-radius:999px;padding:2px 10px;margin-right:4px;background:#7a4a05;color:#fff">A hard case</span> <b>You said: ' + (qstate('limit').pick === 'none' ? 'nothing, until an engine is scrapped' : 'it is a judgement') + '. Either can be argued.</b><p style="margin-top:6px"><b>For nothing until an engine is scrapped.</b> It is the view Mr Harding took of the worn rails. What the company has is a working fleet. Repaired as it goes and replaced an engine at a time, the fleet is what it was, and the cost of keeping it so already falls on each half-year as it is paid. To record wear as well would count the same cost twice.</p><p style="margin-top:6px"><b>For a judgement each half-year.</b> Each engine does wear. If nothing is recorded until engines are replaced, and several come due together, the half-years before look better than they were and that one looks ruinous.</p><p style="margin-top:6px">No bill and no book settles which view is right. The choice between them is itself a judgement, and that is where this scene is going.</p></div>' +
+        '<div class="box ok"><strong class="t">The warehouse again.</strong>In Amsterdam the year\u2019s answer turned on how long a warehouse would serve. Here it turns on how long an engine lasts. A checker can test a bill against a book. He cannot test a judgement against anything but his own experience.</div>' +
         '<div class="cols"><div class="box ok"><strong class="t">What a check can establish</strong>That the figures agree with the books, and the books with the bills. That each payment is rightly recorded as lasting or as used up. That the company has followed its own stated rules.</div><div class="box warn"><strong class="t">What it cannot</strong>That every judgement is right. That nothing was kept from the checker. That the next half-year will be like this one.</div></div>' +
         '<p>A checked account is worth more to its readers than an unchecked one. It is not a certified truth, and Mr Harding would be the first to say so.</p>' +
         aside('How did railways treat their engines?', [

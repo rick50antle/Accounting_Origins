@@ -300,7 +300,7 @@
     { id: 'viaduct', label: 'Contractor: viaduct on the new branch', n: 40, ok: true, why: 'The company has a viaduct it did not have. Rightly recorded as lasting.' },
     { id: 'coke', label: 'Coke merchant: fuel for the locomotives, July to December', n: 15, ok: false, why: 'Burned in running this half-year\u2019s trains. Nothing else moved. It is used up, and belongs in working expenses.' },
     { id: 'land', label: 'Solicitor: land for the extension to the coast', n: 25, ok: true, why: 'The company has land it did not have before. Rightly recorded as lasting.' },
-    { id: 'cloth', label: 'Clothier: coats and caps for guards and porters', n: 3, ok: false, why: 'Worn out in a year or two of running the trains. It belongs in working expenses.' },
+    { id: 'cloth', label: 'Clothier: coats and caps for guards and porters', n: 3, ok: false, edge: true, why: 'Either can be argued. <b>For lasting:</b> this account covers a half-year, and coats that serve a year or two outlast it, so the company has something it lacked before. <b>For used up:</b> uniforms are a small cost that comes round again as surely as wages, and are no part of the line. Mr Harding\u2019s report treats them as used up, and this page follows him. The argument turns on how long \u201clasting\u201d has to be.' },
     { id: 'rails', label: 'Ironmaster: relaying worn rails on the main line, like for like', n: 12, ok: false, edge: true, why: 'You met this one before, and it can be argued either way. Mr Harding\u2019s report treats it as used up: the company has the working line it had when new, and no more. A director could argue the other side in good faith, which he could not do for coke.' },
     { id: 'engine', label: 'Engine builder: two locomotives for the new branch', n: 10, ok: true, why: 'Two engines stand in the shed. Rightly recorded as lasting.' }
   ];
@@ -391,15 +391,17 @@
     var st = qstate(key);
     return '<p class="q" id="q_' + key + '">' + text + '</p><div class="choices" role="group" aria-labelledby="q_' + key + '">' + QS[key].map(function (o) {
       var seen = st.seen.indexOf(o.id) >= 0;
-      return '<div><button type="button" class="opt' + (st.done && o.best ? ' best' : '') + '" data-act="ans" data-key="' + key + '" data-id="' + o.id + '"' + (st.done ? ' disabled' : '') + ' aria-pressed="' + (st.done && !!o.best) + '"><b>' + o.label + '</b></button>' +
-        (seen && !o.best && o.fb ? '<div class="box warn" role="alert" style="margin-top:8px">' + o.fb + '</div>' : '') + '</div>';
+      return '<div><button type="button" class="opt' + (st.done && (st.pick ? st.pick === o.id : o.best) ? ' best' : '') + '" data-act="ans" data-key="' + key + '" data-id="' + o.id + '"' + (st.done ? ' disabled' : '') + ' aria-pressed="' + (st.done && (st.pick ? st.pick === o.id : !!o.best)) + '"><b>' + o.label + '</b></button>' +
+        (seen && !o.best && !o.alt && o.fb ? '<div class="box warn" role="alert" style="margin-top:8px">' + o.fb + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   }
   function focusFirst(sel) { var e = $(sel, app); if (e) e.focus({ preventScroll: true }); return e; }
   function answer(el) {
     var key = el.dataset.key, st = qstate(key), o = QS[key].filter(function (v) { return v.id === el.dataset.id; })[0];
     if (st.seen.indexOf(o.id) < 0) st.seen.push(o.id);
-    var wrong = st.seen.filter(function (id) { return !QS[key].filter(function (v) { return v.id === id; })[0].best; }).length;
+    var wrong = st.seen.filter(function (id) { var q = QS[key].filter(function (v) { return v.id === id; })[0]; return !q.best && !q.alt; }).length;
+    if (o.alt) { st.done = true; st.pick = o.id; snd.step(); S.started = true; save(); render(false); var okh = $('[data-after="' + key + '"]', app); if (okh) say(okh.textContent); focusFirst('.row .btn.primary:not(:disabled)'); return; }
+    if (o.best) st.pick = o.id;
     if (o.best || wrong >= 3 || wrong >= QS[key].length - 1) st.done = true;
     if (o.best) snd.good(); else snd.bad();
     S.started = true; save(); render(false);
@@ -524,7 +526,7 @@
     }).join('');
     return '<div class="card"><div class="body"><h2>Six bills</h2>' +
       '<p class="q">Was each one rightly recorded as something lasting? Examined: ' + placed() + ' of ' + V.length + '.</p><ul class="items">' + cards + '</ul>' + corrected() +
-      (done ? '<div class="box bad" role="status"><strong class="t">Thirty thousand pounds of reasons, written as matches.</strong>Coke 15, clothing 3, rails 12. Recorded as used up, working expenses are 140, not 110, and what was made for the shareholders is 30, not 60. And \u201cline and works\u201d stands in the books at 30 thousand more than is there. Of that 30, the coke and the clothing, 18, are beyond argument. The rails, 12, are Mr Harding\u2019s judgement.</div>' : '') +
+      (done ? '<div class="box bad" role="status"><strong class="t">Thirty thousand pounds of reasons, written as matches.</strong>Coke 15, clothing 3, rails 12. Recorded as used up, working expenses are 140, not 110, and what was made for the shareholders is 30, not 60. And \u201cline and works\u201d stands in the books at 30 thousand more than is there. Of that 30, the coke, 15, is beyond argument. The rails, 12, and the clothing, 3, are Mr Harding\u2019s judgement.</div>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="intro">\u2190 Back</button><button class="btn primary" data-act="go" data-to="gap"' + (done ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
