@@ -22,7 +22,9 @@
        match: another asset up, the difference unchanged) or used up (a
        reason: the difference falls).
     2. Records one payment, the coke, as lasting, and watches recorded assets
-       and what appears to have been made rise by the same amount.
+       and what appears to have been made rise by the same amount. Says
+       why two pages moved: the statements articulate, because the two
+       sides of an entry can fall on different pages.
     3. Says why what is taken out as dividend is held to what was made.
     4. Meets the period's way of talking ("charged to capital", "paid out of
        capital") and today's ("paid out of reserves"), and says what a
@@ -293,6 +295,7 @@
     <div><dt>Reason</dt><dd>Nothing else moved, so the difference changed, and why is written down.</dd></div>
     <div><dt>The difference</dt><dd>Recorded assets less recorded liabilities. Not a store of money.</dd></div>
     <div><dt>Charged to capital</dt><dd>A phrase of the time: recorded as something lasting.</dd></div>
+    <div><dt>Articulate</dt><dd>Said of financial statements: tied to one another, because the two sides of an entry can fall on different statements.</dd></div>
     <div><dt>Coke</dt><dd>The fuel burned in early locomotives.</dd></div>
   </dl>
 </dialog>
@@ -501,6 +504,10 @@
     { id: 'law', label: 'Only because Parliament says so.', fb: 'Parliament does say so. The question is what the rule is protecting.' },
     { id: 'thrift', label: 'Because a company ought to be thrifty.', fb: 'This is not about how much is paid. It is about what a payment tells the person who receives it.' },
     { id: 'tells', label: 'Because a dividend is read as news that the line is earning. If more is taken out than was made, shareholders are being handed back part of what they put in and told it is a gain.', best: true } ];
+  QS.two = [
+    { id: 'twice', label: 'The clerk must have made two separate changes.', fb: 'He changed one word on one bill: \u201cused up\u201d became \u201clasting\u201d.' },
+    { id: 'chance', label: 'It is a coincidence that they moved by the same amount.', fb: 'Try it with any payment you like. The two will always move together, and by the same amount.' },
+    { id: 'sides', label: 'Every change has two sides. One side of this one sits among what the company has, and the other among the reasons. Move one and the other must follow.', best: true } ];
   QS.talk = [
     { id: 'reserve', label: 'With the reserves, a store of money kept for the purpose.', fb: 'There is no such store. Look for it among what the company has: you will find cash, track, engines and debts owed to it. Nothing labelled \u201creserves\u201d.' },
     { id: 'profit', label: 'With this year\u2019s profit.', fb: 'Profit is not a thing that can be handed over. It is a reason the difference rose.' },
@@ -546,8 +553,13 @@
       voice('Mr Harding', '\u201cNow watch what the answer to \u2018what else moved?\u2019 does to the account. Here is the half-year as published. The coke, fifteen thousand, is among the working expenses, where you put it: used up.\u201d') +
       rev(S.moved) +
       '<div class="cols"><div class="box info"><strong class="t">Line, works and engines, in the books at</strong>' + (S.moved ? '<span style="text-decoration:line-through;color:var(--muted)">3,120</span> <strong>3,135</strong>' : '<strong>3,120</strong>') + ' thousand</div><div class="box info"><strong class="t">Made for the shareholders</strong>' + (S.moved ? '<span style="text-decoration:line-through;color:var(--muted)">60</span> <strong>75</strong>' : '<strong>60</strong>') + ' thousand</div></div>' +
-      (S.moved ? '<div class="box warn" role="status"><strong class="t">Two figures rose together, by fifteen each.</strong>The clerk wrote the coke as a match: cash down, \u201cline and works\u201d up. So the books show fifteen thousand of asset that went up the chimney months ago, and fifteen thousand more made than was made. Not one more passenger was carried.</div>' : '<div class="row"><button class="btn second" data-act="moveit">Record the coke as something lasting</button></div>') +
-      '<div class="row"><button class="btn second" data-act="go" data-to="sort">\u2190 Back</button><button class="btn primary" data-act="go" data-to="rule"' + (S.moved ? '' : ' disabled') + '>Continue</button></div>' +
+      (S.moved ? '<div class="box warn" role="status"><strong class="t">Two figures rose together, by fifteen each.</strong>The clerk wrote the coke as a match: cash down, \u201cline and works\u201d up. So the books show fifteen thousand of asset that went up the chimney months ago, and fifteen thousand more made than was made. Not one more passenger was carried.</div>' +
+        ask('two', 'One word was changed on one bill. Why did two figures move, on two different pages of the account?') +
+        (qdone('two') ? '<div class="box ok" role="status" data-after="two"><strong class="t">Two pages, one set of entries.</strong>The page that lists what the company has and owes, and the page that says what running the line made, are not two separate reports. They are two views of the same entries. Each entry has two sides, and when the sides fall on different pages, the pages are tied together. Nothing can be added to what was made without something being added to what the company has, or taken from what it owes.</div>' +
+          '<div class="box info"><strong class="t">This has a name</strong>Accountants say the statements <strong>articulate</strong>: they are jointed, like the bones of an arm. It follows from double-entry and cannot be switched off.</div>' +
+          '<div class="box warn"><strong class="t">Why Mr Harding cares</strong>It means that an account which overstates what was made must be carrying something false on the other page as well. If you cannot find the trouble among the earnings, look for an asset that is not there.</div>' : '')
+        : '<div class="row"><button class="btn second" data-act="moveit">Record the coke as something lasting</button></div>') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="sort">\u2190 Back</button><button class="btn primary" data-act="go" data-to="rule"' + (S.moved && qdone('two') ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
 
@@ -583,7 +595,7 @@
         '<li><strong>Every payment takes cash down. Ask what else moved.</strong></li>' +
         '<li><strong>Something lasting is a match:</strong> one asset becomes another and the difference is unchanged.</li>' +
         '<li><strong>Used up is a reason:</strong> the difference falls, by the cost of running.</li>' +
-        '<li><strong>Recording a reason as a match raises recorded assets and what appears to have been made, by the same amount.</strong></li>' +
+        '<li><strong>Recording a reason as a match raises recorded assets and what appears to have been made, by the same amount.</strong> The statements are tied together by the two sides of every entry.</li>' +
         '<li><strong>The difference and its parts are not stores of money,</strong> however people speak of them.</li>' +
       '</ul>' +
       '<h3>Next: Experience 3, The Papers Behind the Account</h3>' +
