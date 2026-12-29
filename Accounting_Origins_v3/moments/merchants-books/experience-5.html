@@ -19,6 +19,8 @@
        (Deep Background's contributed, withdrawn and generated).
     2. Answers the merchant: the trade added 25, not the 465 by which the
        coin rose.
+       Then says why the reasons add up to exactly the change in the
+       difference between the two dates: the statements articulate.
     3. Opens the trade's pile out into what came in and what was used up or
        lost. Income statement, revenue, expenses and net income are named
        only then.
@@ -265,6 +267,7 @@
     <div><dt>Revenue</dt><dd>What came in from customers.</dd></div>
     <div><dt>Expenses</dt><dd>What was used up in carrying on the trade.</dd></div>
     <div><dt>Net income</dt><dd>Revenue and other gains, less expenses and losses.</dd></div>
+    <div><dt>Articulate</dt><dd>Said of financial statements: tied to one another, so that the reasons for a period explain the change between two dates.</dd></div>
   </dl>
 </dialog>
 
@@ -447,6 +450,10 @@
     { id: '465', label: '465 ducats.', fb: 'That is how much the coin rose. Coin is one line on the left page. The question is about the difference.' },
     { id: '115', label: '115 ducats.', fb: 'That is how much the difference rose in all. Part of that is what the master put in and took out. Look only at the third pile.' },
     { id: '25', label: '25 ducats.', best: true } ];
+  QS.tie = [
+    { id: 'luck', label: 'It is a happy accident of this season\u2019s figures.', fb: 'Change any event you like and it will still come out. Something is forcing it.' },
+    { id: 'made', label: 'Contarini adjusted the reasons at the end so that they would add up.', fb: 'He adjusted nothing. Each reason was written on the day, when its event happened.' },
+    { id: 'must', label: 'It has to. Every change in the difference was written down with its reason when it happened, so the reasons add up to exactly the change between the two dates.', best: true } ];
   QS.behind = [
     { id: 'price', label: 'The pepper rose in price by 120 while it lay in the warehouse.', fb: 'Nothing was written while it lay there. The line was made on the day it was sold.' },
     { id: 'two', label: 'Two things: 320 ducats came in from the buyer, and pepper bought for 200 went out.', best: true },
@@ -501,8 +508,12 @@
       ask('made', 'What did carrying on the trade add to the difference this season?') +
       (d ? '<div class="box ok" role="status" data-after="made"><strong class="t">Twenty-five ducats.</strong>Not 465, and not 115. The trade itself, with a fine pepper sale and a barge at the bottom of the lagoon, came out 25 ahead.</div>' +
         '<table class="sum"><tbody><tr><th scope="row">The difference at the opening</th><td>1,000</td></tr><tr><th scope="row">Put in by the master</th><td>+150</td></tr><tr><th scope="row">Taken out by the master</th><td>\u221260</td></tr><tr><th scope="row">From carrying on the trade</th><td>+25</td></tr><tr class="tot"><td>The difference today</td><td>1,115</td></tr></tbody></table>' +
+        ask('tie', 'The pages for the two dates say the difference went from 1,000 to 1,115: up 115. The nine reasons, added up, come to +115. Why do they agree?') +
+        (qdone('tie') ? '<div class="box ok" role="status" data-after="tie"><strong class="t">Two kinds of page, tied to each other.</strong>One kind stands at a date: what the trade has a right to, what it owes, and the difference. The other kind covers a stretch of time: the reasons the difference moved. The second explains how the first got from one date to the next, ducat for ducat. Neither can change without the other.</div>' +
+          '<div class="box info"><strong class="t">This has a name</strong>Accountants say that the statements <strong>articulate</strong>: they are jointed together. It is not a rule anyone imposed. It follows from giving every change two sides.</div>' +
+          '<div class="box warn"><strong class="t">Keep hold of this</strong>It is one of the most useful things to know when reading a modern set of financial statements. A figure on the page at a date did not arrive from nowhere. Every change in it passed through a page of reasons, and can be looked for there.</div>' : '') +
         '<div class="box info"><strong class="t">Where the difference came from</strong>The left page says what the trade has a right to. The right page, below what is owed, says where the difference came from: so much put in from outside, so much taken out, so much made by the trade. That is information the left page cannot give, however carefully it is added up.</div>' : '') +
-      '<div class="row"><button class="btn second" data-act="go" data-to="sort">\u2190 Back</button><button class="btn primary" data-act="go" data-to="behind"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
+      '<div class="row"><button class="btn second" data-act="go" data-to="sort">\u2190 Back</button><button class="btn primary" data-act="go" data-to="behind"' + (d && qdone('tie') ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
 
@@ -545,6 +556,7 @@
       '<h2>Experience complete</h2>' +
       '<ul class="keys">' +
         '<li><strong>The reasons are a record of why the difference changed.</strong> Added together, they account for all of it.</li>' +
+        '<li><strong>The page at a date and the page of reasons are tied together.</strong> The statements articulate.</li>' +
         '<li><strong>They are of three kinds:</strong> put in from outside, taken out, and made by carrying on the trade.</li>' +
         '<li><strong>The trade\u2019s own reasons, opened out, are an income statement:</strong> what came in, and what was used up or lost.</li>' +
         '<li><strong>Coin is one line.</strong> It can rise while the trade gains little, and fall while it gains much.</li>' +
