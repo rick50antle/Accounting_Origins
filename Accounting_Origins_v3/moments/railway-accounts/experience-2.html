@@ -250,6 +250,10 @@
   .person.on { border-color: var(--primary); background: var(--info-bg); }
   .person.done { border-color: var(--success); background: var(--success-bg); }
   .person h3 { font-size: 1rem; color: var(--earth-dark); }
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; margin-right: 4px; }
+  .tag.clear { background: #e5e7eb; color: #374151; }
+  .tag.hard { background: #7a4a05; color: #fff; }
+  .iout p { margin-top: 6px; }
   .person .ask { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.35; }
 </style>
 </head>
@@ -304,7 +308,10 @@
     { id: 'coke', label: 'Coke burned in the locomotives this half-year', n: 15, k: 'r', why: 'Cash went down by 15 and the coke is smoke. Nothing else moved. The difference fell, and the reason is the cost of running the trains.' },
     { id: 'land', label: 'Land bought for the extension to the coast', n: 25, k: 'c', why: 'Cash went down by 25 and the company has land it did not have. A match.' },
     { id: 'wages', label: 'Wages of drivers, guards and porters', n: 30, k: 'r', why: 'Their half-year\u2019s work is done and gone. Nothing the company has went up. A reason: the cost of running the trains.' },
-    { id: 'rails', label: 'Replacing worn rails on the main line, like for like', n: 12, k: 'r', why: 'New iron went down, but the line is only as good as it was when new. The company has nothing more than before. The wear came from running trains, and so does this.' },
+    { id: 'rails', label: 'Replacing worn rails on the main line, like for like', n: 12, k: 'r', edge: true,
+      forC: 'New rails are in the ground and will carry trains for years. Without them the line would soon be unusable. That looks like something lasting.',
+      forR: 'What the company has is not iron. It is the use of a working line. After the relaying it has exactly the working line it had when the line was new, and no more. The wear came from running trains, so making it good is a cost of running.',
+      why: 'Mr Harding takes the second view, as most railways of his day did, and this page follows him: used up. Notice what the argument turned on. It was not the rails. It was what you take the asset to be.' },
     { id: 'engine', label: 'Two new locomotives for the new branch', n: 10, k: 'c', why: 'Cash went down by 10 and two engines stand in the shed. A match.' }
   ];
   var PHASES = ['intro', 'sort', 'move', 'rule', 'talk', 'complete'];
@@ -521,13 +528,15 @@
     var cards = PAYS.map(function (it) {
       var p = S.put[it.id], miss = S.miss[it.id] || 0;
       var head = '<div class="itxt"><strong>' + esc(it.label) + '</strong><span>' + k(it.n) + '</span></div>';
-      if (p) return '<li class="item ' + (it.k === 'c' ? 'b' : 'a') + '">' + head + '<div class="iout"' + (S.last === it.id ? ' role="status"' : '') + '><b>' + (it.k === 'c' ? 'Something lasting: a match.' : 'Used up: a reason.') + '</b> ' + it.why + '</div></li>';
+      if (p && it.edge) return '<li class="item c">' + head + '<div class="iout"' + (S.last === it.id ? ' role="status"' : '') + '><span class="tag hard">A hard case</span> <b>You said: ' + (p === 'c' ? 'something lasting' : 'used up') + '. Either can be argued.</b><p><b>For lasting.</b> ' + it.forC + '</p><p><b>For used up.</b> ' + it.forR + '</p><p>' + it.why + '</p></div></li>';
+      if (p) return '<li class="item ' + (it.k === 'c' ? 'b' : 'a') + '">' + head + '<div class="iout"' + (S.last === it.id ? ' role="status"' : '') + '><span class="tag clear">A clear case</span> <b>' + (it.k === 'c' ? 'Something lasting: a match.' : 'Used up: a reason.') + '</b> ' + it.why + '</div></li>';
       return '<li class="item">' + head + '<div class="ibtns" style="grid-template-columns:1fr 1fr"><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="c">Something lasting</button><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="r">Used up</button></div>' +
         (miss ? '<div class="box warn" role="alert">' + (miss >= 2 ? it.why : 'Cash went down. What else moved? Has the company something lasting that it lacked before, or nothing to show?') + '</div>' : '') + '</li>';
     }).join('');
     return '<div class="card"><div class="body"><h2>Six payments</h2>' +
       '<p class="q">Each one took cash down. For each, say what else moved. Decided: ' + placed() + ' of ' + PAYS.length + '.</p><ul class="items">' + cards + '</ul>' +
-      (done ? '<div class="box ok" role="status"><strong class="t">Three matches and three reasons.</strong>Seventy-five thousand became viaduct, land and engines: the difference did not move. Fifty-seven thousand was used up in running: the difference fell by that much. The worn rails are the hard one.</div>' : '') +
+      (done ? '<div class="box ok" role="status"><strong class="t">Five clear cases and one hard one.</strong>Viaduct, land and engines are plainly matches: 75 thousand, and the difference did not move. Coke and wages are plainly reasons: 45 thousand used up. The rails, 12 thousand, can be argued either way. Following Mr Harding, the page counts them as used up, which makes 57.</div>' +
+        '<div class="box info"><strong class="t">Why mark the hard case?</strong>Most payments sort themselves. A few do not, and they are where the judgement in an account lives. Nothing on the printed page will tell a reader which way such a case was decided.</div>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="intro">\u2190 Back</button><button class="btn primary" data-act="go" data-to="move"' + (done ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
@@ -590,7 +599,8 @@
     moveit: function () { S.moved = true; S.started = true; snd.press(); save(); render(false); var b = $('.box[role]', app); if (b) say(b.textContent); focusFirst('.row .btn.primary'); },
     put: function (el) {
       var it = PAYS.filter(function (i) { return i.id === el.dataset.id; })[0]; S.started = true;
-      if (el.dataset.v === it.k) { S.put[it.id] = it.k; S.last = it.id; snd.good(); save(); render(false); say(it.why); focusFirst('.item:not(.a):not(.b) .btn') || focusFirst('.row .btn.primary'); return; }
+      if (it.edge) { S.put[it.id] = el.dataset.v; S.last = it.id; snd.step(); save(); render(false); say('A hard case. Either can be argued. ' + it.why); focusFirst('.item:not(.a):not(.b):not(.c) .btn') || focusFirst('.row .btn.primary'); return; }
+      if (el.dataset.v === it.k) { S.put[it.id] = it.k; S.last = it.id; snd.good(); save(); render(false); say(it.why); focusFirst('.item:not(.a):not(.b):not(.c) .btn') || focusFirst('.row .btn.primary'); return; }
       S.miss[it.id] = (S.miss[it.id] || 0) + 1; if (S.miss[it.id] >= 3) { S.put[it.id] = it.k; S.last = it.id; }
       snd.bad(); save(); render(false); var b = $('.item .box[role]', app); if (b) say(b.textContent);
     }
