@@ -14,11 +14,12 @@
   Plain HTML, CSS and JavaScript. No build step and no outside libraries.
 
   What the student does:
-    1. Examines six paid bills, each charged by the company to building the
-       line, and judges whether each was rightly so charged. Three were not.
+    1. Examines six paid bills, each recorded by the company as something
+       lasting, and judges whether each was rightly so recorded. Three were not.
     2. Watches the running account correct itself: 30 left for shareholders,
        not 60, against a dividend of 60.
-    3. Says where the other 30 came from (what was put in), and why the
+    3. Says how 60 could be taken out when 30 was made (the difference fell
+       below what shareholders had put in), and why the
        published page did not show it (it shows totals, not choices).
   The railway is invented; the aside gives the Eastern Counties case of 1849.
   Progress is saved in the browser.
@@ -280,7 +281,7 @@
   <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
   <dl class="dlg-body">
     <div><dt>Voucher</dt><dd>A bill or receipt kept as evidence of a payment.</dd></div>
-    <div><dt>Charged to capital</dt><dd>Written down as part of building the line, and so paid from money put in.</dd></div>
+    <div><dt>Charged to capital</dt><dd>A phrase of the time: recorded as something lasting, so that the difference is unchanged.</dd></div>
     <div><dt>Committee of investigation</dt><dd>Shareholders chosen by a company meeting to examine how the directors have run it.</dd></div>
   </dl>
 </dialog>
@@ -292,12 +293,12 @@
   // ───────────────────────── Data ─────────────────────────
   // Bills paid this half-year, every one charged by the company to "building the line". ok: rightly so. Thousands of pounds.
   var V = [
-    { id: 'viaduct', label: 'Contractor: viaduct on the new branch', n: 40, ok: true, why: 'New work that adds to the line. Rightly charged to building.' },
-    { id: 'coke', label: 'Coke merchant: fuel for the locomotives, July to December', n: 15, ok: false, why: 'Burned in running this half-year\u2019s trains. It belongs in working expenses.' },
-    { id: 'land', label: 'Solicitor: land for the extension to the coast', n: 25, ok: true, why: 'The company has land it did not have before. Rightly charged to building.' },
+    { id: 'viaduct', label: 'Contractor: viaduct on the new branch', n: 40, ok: true, why: 'The company has a viaduct it did not have. Rightly recorded as lasting.' },
+    { id: 'coke', label: 'Coke merchant: fuel for the locomotives, July to December', n: 15, ok: false, why: 'Burned in running this half-year\u2019s trains. Nothing else moved. It is used up, and belongs in working expenses.' },
+    { id: 'land', label: 'Solicitor: land for the extension to the coast', n: 25, ok: true, why: 'The company has land it did not have before. Rightly recorded as lasting.' },
     { id: 'cloth', label: 'Clothier: coats and caps for guards and porters', n: 3, ok: false, why: 'Worn out in a year or two of running the trains. It belongs in working expenses.' },
     { id: 'rails', label: 'Ironmaster: relaying worn rails on the main line, like for like', n: 12, ok: false, why: 'This keeps the line as it was. The wear came from running trains, and so does the cost of making it good.' },
-    { id: 'engine', label: 'Engine builder: two locomotives for the new branch', n: 10, ok: true, why: 'They add to what the company has. Rightly charged to building.' }
+    { id: 'engine', label: 'Engine builder: two locomotives for the new branch', n: 10, ok: true, why: 'Two engines stand in the shed. Rightly recorded as lasting.' }
   ];
   var PHASES = ['intro', 'vouchers', 'gap', 'how', 'complete'];
   var KEY = 'timeMachine.london.vouchers.v1';
@@ -484,18 +485,18 @@
 
   QS.gap = [
     { id: 'next', label: 'Out of next half-year\u2019s takings, paid in advance.', fb: 'Nobody has taken those fares yet. The dividend was paid in coin that the company already held.' },
-    { id: 'board', label: 'Out of the directors\u2019 own pockets.', fb: 'No director paid in a penny. Look instead at which purse the six bills were paid from, and what that purse is filled with.' },
-    { id: 'capital', label: 'Out of what was put in: money that shareholders and lenders subscribed to build the line.', best: true } ];
+    { id: 'board', label: 'Out of the directors\u2019 own pockets.', fb: 'No director paid in a penny. All of it was paid in cash from the company\u2019s own chest. Ask instead how much the line had made, and how much was taken out.' },
+    { id: 'capital', label: 'From the same cash as the rest. But only 30 had been made, so taking out 60 pushed the difference below what the shareholders had put in.', best: true } ];
   QS.how = [
     { id: 'sums', label: 'The sums on the published page were added up wrongly.', fb: 'Every total on the page is correct. Add them yourself.' },
     { id: 'hidden', label: 'The three bills were hidden or destroyed.', fb: 'They were in the strongroom, properly filed, each with the clerk\u2019s mark on it.' },
-    { id: 'purse', label: 'Each bill was really paid, and written down in full. Only the choice of purse was wrong, and the printed page shows totals, not choices.', best: true } ];
+    { id: 'purse', label: 'Each bill was really paid, and written down in full. Only the answer to \u201cwhat else moved?\u201d was wrong: used up was written as lasting. The printed page shows totals, not choices.', best: true } ];
 
   function placed() { return V.filter(function (i) { return S.put[i.id]; }).length; }
   function moved() { var t = 0; V.forEach(function (v) { if (S.put[v.id] && !v.ok) t += v.n; }); return t; }
   function corrected() {
     var m = moved();
-    return acct('Running the line: as published, and as corrected so far', [['Received for carrying passengers and goods', 200], ['Working expenses', 110 + m, m ? 'hi' : '', 110], ['Left after working expenses', 90 - m, 'tot', 90], ['Interest paid to lenders', 30], ['Left for the shareholders', 60 - m, 'tot' + (m ? ' hi' : ''), 60], ['Dividend paid', 60, 60 - m < 60 ? 'bad' : '']]);
+    return acct('Running the line: as published, and as corrected so far', [['Received for carrying passengers and goods', 200], ['Working expenses', 110 + m, m ? 'hi' : '', 110], ['Left after working expenses', 90 - m, 'tot', 90], ['Interest paid to lenders', 30], ['Made for the shareholders', 60 - m, 'tot' + (m ? ' hi' : ''), 60], ['Dividend paid', 60, 60 - m < 60 ? 'bad' : '']]);
   }
 
   // ───────────────────────── Views ─────────────────────────
@@ -503,7 +504,7 @@
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>The Great Fen\u2019s dividend has been six per cent a year for three years running, the envy of every other line. This winter the shareholders\u2019 meeting voted, against the chairman, to appoint a committee of investigation. The committee has hired Mr Harding, and Mr Harding has brought you.</em></p></div>' +
       '<div class="body"><h2>In the strongroom</h2>' +
-      voice('Mr Harding', '\u201cThe printed account tells us what the directors say. These tell us what happened.\u201d He sets down a bundle of bills. \u201cEvery one was paid, and every one is marked in the clerk\u2019s hand: <em>charged to capital</em>. Building the line. Go through them and tell me whether you agree.\u201d') +
+      voice('Mr Harding', '\u201cThe printed account tells us what the directors say. These tell us what happened.\u201d He sets down a bundle of bills. \u201cEvery one was paid, and every one is marked in the clerk\u2019s hand: <em>capital</em>. That is his word for something lasting: cash down, line and works up. Go through them and ask of each what else really moved.\u201d') +
       '<div class="row"><button class="btn primary" data-act="go" data-to="vouchers">Untie the bundle</button></div>' +
     '</div></div>';
   };
@@ -512,14 +513,14 @@
     var done = placed() === V.length;
     var cards = V.map(function (it) {
       var p = S.put[it.id], miss = S.miss[it.id] || 0;
-      var head = '<div class="itxt"><strong>' + esc(it.label) + '</strong><span>' + k(it.n) + ' \u00b7 marked \u201ccharged to capital\u201d</span></div>';
+      var head = '<div class="itxt"><strong>' + esc(it.label) + '</strong><span>' + k(it.n) + ' \u00b7 marked \u201ccapital\u201d: recorded as something lasting</span></div>';
       if (p) return '<li class="item ' + (it.ok ? 'a' : 'c') + '">' + head + '<div class="iout"' + (S.last === it.id ? ' role="status"' : '') + '><b>' + (it.ok ? 'Rightly charged.' : 'Wrongly charged.') + '</b> ' + it.why + '</div></li>';
-      return '<li class="item">' + head + '<div class="ibtns" style="grid-template-columns:1fr 1fr"><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="ok">Rightly: building</button><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="no">Wrongly: it is running</button></div>' +
-        (miss ? '<div class="box warn" role="alert">' + (miss >= 2 ? it.why : 'Has the company something lasting it lacked before, or was this used up in running the trains?') + '</div>' : '') + '</li>';
+      return '<li class="item">' + head + '<div class="ibtns" style="grid-template-columns:1fr 1fr"><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="ok">Rightly: lasting</button><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="no">Wrongly: used up</button></div>' +
+        (miss ? '<div class="box warn" role="alert">' + (miss >= 2 ? it.why : 'Cash went down. What else moved? Has the company something lasting it lacked before, or was this used up in running the trains?') + '</div>' : '') + '</li>';
     }).join('');
     return '<div class="card"><div class="body"><h2>Six bills</h2>' +
-      '<p class="q">Was each one rightly charged to building the line? Examined: ' + placed() + ' of ' + V.length + '.</p><ul class="items">' + cards + '</ul>' + corrected() +
-      (done ? '<div class="box bad" role="status"><strong class="t">Thirty thousand pounds in the wrong purse.</strong>Coke 15, clothing 3, rails 12. Put back where they belong, working expenses are 140, not 110, and what was left for the shareholders is 30, not 60.</div>' : '') +
+      '<p class="q">Was each one rightly recorded as something lasting? Examined: ' + placed() + ' of ' + V.length + '.</p><ul class="items">' + cards + '</ul>' + corrected() +
+      (done ? '<div class="box bad" role="status"><strong class="t">Thirty thousand pounds of reasons, written as matches.</strong>Coke 15, clothing 3, rails 12. Recorded as used up, working expenses are 140, not 110, and what was made for the shareholders is 30, not 60. And \u201cline and works\u201d stands in the books at 30 thousand more than is there.</div>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="intro">\u2190 Back</button><button class="btn primary" data-act="go" data-to="gap"' + (done ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
@@ -527,9 +528,9 @@
   VIEWS.gap = function () {
     var d = qdone('gap');
     return '<div class="card narrow"><div class="body"><h2>Sixty paid, thirty made</h2>' +
-      '<div class="cols"><div class="box ok"><strong class="t">Left for the shareholders, corrected</strong>' + k(30) + '</div><div class="box bad"><strong class="t">Dividend actually paid</strong>' + k(60) + '</div></div>' +
-      ask('gap', 'The shareholders were paid 60. Only 30 had been made. Where did the other 30 come from?') +
-      (d ? '<div class="box ok" role="status" data-after="gap"><strong class="t">They were paid with their own money, and the lenders\u2019.</strong>Thirty thousand pounds subscribed to build a railway was handed back as a dividend, and called earnings. Mrs Ashby thanked the chairman for it.</div>' +
+      '<div class="cols"><div class="box ok"><strong class="t">Made for the shareholders, corrected</strong>' + k(30) + '</div><div class="box bad"><strong class="t">Dividend actually paid</strong>' + k(60) + '</div></div>' +
+      ask('gap', 'The shareholders took out 60. Only 30 had been made. How was the other 30 paid?') +
+      (d ? '<div class="box ok" role="status" data-after="gap"><strong class="t">They were handed back part of what they had put in.</strong>The cash in the chest that day had come from fares, from shareholders and from Mr Gurney\u2019s bank alike. Cash carries no label. What can be said is this: 30 was made, 60 was taken out, and so the difference fell by 30 below what the shareholders had put in. Mrs Ashby thanked the chairman for it.</div>' +
         '<div class="box warn"><strong class="t">Nobody carried off a bag of coin</strong>Not a pound is missing. Every bill was genuine and every dividend reached a shareholder. What was false was the story the account told: that this line earns six per cent.</div>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="vouchers">\u2190 Back</button><button class="btn primary" data-act="go" data-to="how"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
@@ -555,7 +556,7 @@
       '<ul class="keys">' +
         '<li><strong>A published account shows totals.</strong> The choices behind them are in the papers, which readers do not see.</li>' +
         '<li><strong>Running costs charged to building make more appear to have been made.</strong></li>' +
-        '<li><strong>A dividend can then be paid out of what was put in,</strong> and read by everyone as earnings.</li>' +
+        '<li><strong>More can then be taken out than was made,</strong> and read by everyone as earnings.</li>' +
         '<li><strong>No coin need go missing</strong> for an account to mislead. The books still balance.</li>' +
       '</ul>' +
       '<h3>Next: Experience 4, The Same Finding, Four Readers</h3>' +

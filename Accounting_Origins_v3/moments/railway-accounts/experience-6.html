@@ -482,7 +482,7 @@
 
   QS.again = [
     { id: 'cash', label: 'It hid money that had been stolen.', fb: 'No money was taken. Every payment was real and was written down.' },
-    { id: 'purse', label: 'Ordinary running costs were written down as building something lasting, so that more appeared to have been made.', best: true },
+    { id: 'purse', label: 'Ordinary running costs were recorded as something lasting, so that recorded assets and what appeared to have been made both rose.', best: true },
     { id: 'sales', label: 'It invented customers who did not exist.', fb: 'The takings were real. It was the costs that were put in the wrong place.' } ];
 
   function placed() { return CLAIMS.filter(function (c) { return S.put[c.id]; }).length; }
@@ -494,7 +494,7 @@
       '<div class="body"><h2>What 1849 set going</h2>' +
       '<div class="steps"><div><span class="n">1</span><p><strong>Shareholders began to engage accountants.</strong> Through the 1840s and 1850s, railway auditors were allowed, and then expected, to bring in men whose trade was accounts.</p></div>' +
       '<div><span class="n">2</span><p><strong>The accountants organised.</strong> Societies of accountants were formed in Scotland in the 1850s and in England in the 1870s, with examinations and rules of conduct.</p></div>' +
-      '<div><span class="n">3</span><p><strong>Parliament fixed the form of railway accounts.</strong> From 1868 every railway had to publish its accounts in one prescribed layout, with capital and revenue kept apart.</p></div>' +
+      '<div><span class="n">3</span><p><strong>Parliament fixed the form of railway accounts.</strong> From 1868 every railway had to publish its accounts in one prescribed layout, with what was recorded as lasting kept apart from the running of the line.</p></div>' +
       '<div><span class="n">4</span><p><strong>Audit became general.</strong> In time every company with outside shareholders was required to have its accounts examined by a qualified, independent auditor.</p></div></div>' +
       '<div class="row"><button class="btn primary" data-act="go" data-to="trade">See what an audit says today</button></div>' +
     '</div></div>';
@@ -521,7 +521,7 @@
       '<div class="body"><h2>A hundred and fifty years later</h2>' +
       ask('again', 'From what you found in the Great Fen\u2019s strongroom, what do you suppose WorldCom had done with those payments?') +
       (d ? '<div class="box ok" role="status" data-after="again"><strong class="t">The coke, again.</strong>Payments for using other companies\u2019 lines were recorded as though they had bought something lasting. Running costs became building costs, and billions of dollars appeared to have been made that had not. An internal checker found it by going behind the totals to the entries.</div>' +
-        '<div class="box warn"><strong class="t">The line between the two purses is still a judgement</strong>Every company still has to decide which payments are used up in the period and which buy something lasting. Most of those decisions are honest and many are hard. The choice still does not show on the face of the account.</div>' : '') +
+        '<div class="box warn"><strong class="t">Lasting or used up is still a judgement</strong>Every company still has to decide which payments are used up in the period and which buy something lasting. Most of those decisions are honest and many are hard. The choice still does not show on the face of the account.</div>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="trade">\u2190 Back</button><button class="btn primary" data-act="go" data-to="insight"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };

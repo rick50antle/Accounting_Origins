@@ -3,25 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Experience 2: Put In, or Made? | The Accounting Time Machine</title>
+<title>Experience 2: Lasting, or Used Up? | The Accounting Time Machine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <!--
-  Experience 2: Put In, or Made?
+  Experience 2: Lasting, or Used Up?
   The Railway Accounts (London, 1849). The Accounting Time Machine, version 3
 
   Plain HTML, CSS and JavaScript. No build step and no outside libraries.
 
+  The footing (set by the author): the difference is recorded assets less
+  recorded liabilities. It is not a store of money, and neither are its
+  parts. So this page does NOT speak of two kinds of money or two purses.
+
   What the student does:
-    1. Sorts six payments into building the line (paid from money put in) and
-       running the line (paid from what the line takes).
-    2. Moves one payment, the coke, from running to building and watches the
-       amount left for shareholders rise by the same sum.
-    3. Says why a dividend should come only out of what was made: a dividend
-       is read as news that the business is earning.
-  Capital account and revenue account are named afterwards, and tied to
-  Venice's put in, taken out and made. Progress is saved in the browser.
+    1. Sorts six payments by asking "what else moved?": something lasting (a
+       match: another asset up, the difference unchanged) or used up (a
+       reason: the difference falls).
+    2. Records one payment, the coke, as lasting, and watches recorded assets
+       and what appears to have been made rise by the same amount.
+    3. Says why what is taken out as dividend is held to what was made.
+    4. Meets the period's way of talking ("charged to capital", "paid out of
+       capital") and today's ("paid out of reserves"), and says what a
+       dividend is actually paid with: cash.
+  Progress is saved in the browser.
 -->
 <style>
   :root {
@@ -254,8 +260,8 @@
   <div class="top-inner">
     <div class="top-row">
       <div>
-        <h1>Experience 2: Put In, or Made?</h1>
-        <p class="sub">Two purses</p>
+        <h1>Experience 2: Lasting, or Used Up?</h1>
+        <p class="sub">What else moved?</p>
       </div>
       <div class="top-btns">
         <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
@@ -279,10 +285,11 @@
 <dialog id="glossary" aria-labelledby="glossTitle">
   <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
   <dl class="dlg-body">
-    <div><dt>Capital account</dt><dd>The record of money put in by shareholders and lenders, and what was built with it.</dd></div>
-    <div><dt>Revenue account</dt><dd>The record of what the line took by running and what it cost to run.</dd></div>
+    <div><dt>Match</dt><dd>Another line in the books moved by the same amount. The difference is unchanged.</dd></div>
+    <div><dt>Reason</dt><dd>Nothing else moved, so the difference changed, and why is written down.</dd></div>
+    <div><dt>The difference</dt><dd>Recorded assets less recorded liabilities. Not a store of money.</dd></div>
+    <div><dt>Charged to capital</dt><dd>A phrase of the time: recorded as something lasting.</dd></div>
     <div><dt>Coke</dt><dd>The fuel burned in early locomotives.</dd></div>
-    <div><dt>Dividend</dt><dd>What a company hands over to its shareholders.</dd></div>
   </dl>
 </dialog>
 
@@ -291,16 +298,16 @@
   'use strict';
 
   // ───────────────────────── Data ─────────────────────────
-  // k: 'c' building the line (paid from money put in), 'r' running the line (paid from what the line takes). Thousands of pounds.
+  // k: 'c' the company has something lasting (a match), 'r' used up in running the line (a reason). Thousands of pounds.
   var PAYS = [
-    { id: 'viaduct', label: 'A contractor\u2019s bill for the viaduct on the new branch', n: 40, k: 'c', why: 'The viaduct did not exist before. It adds to the line and will carry trains for a century.' },
-    { id: 'coke', label: 'Coke burned in the locomotives this half-year', n: 15, k: 'r', why: 'It is burned and gone. It was used up in running this half-year\u2019s trains.' },
-    { id: 'land', label: 'Land bought for the extension to the coast', n: 25, k: 'c', why: 'The company has something it did not have before, and will have it for good.' },
-    { id: 'wages', label: 'Wages of drivers, guards and porters', n: 30, k: 'r', why: 'Their half-year\u2019s work is done. It was the cost of running the trains.' },
-    { id: 'rails', label: 'Replacing worn rails on the main line, like for like', n: 12, k: 'r', why: 'The line is no better than it was when new. This only keeps it as it was, and the wear came from running trains.' },
-    { id: 'engine', label: 'Two new locomotives for the new branch', n: 10, k: 'c', why: 'They add to what the company has, and will work for many years.' }
+    { id: 'viaduct', label: 'A contractor\u2019s bill for the viaduct on the new branch', n: 40, k: 'c', why: 'Cash went down by 40 and a viaduct came into being. One asset became another. The difference is where it was.' },
+    { id: 'coke', label: 'Coke burned in the locomotives this half-year', n: 15, k: 'r', why: 'Cash went down by 15 and the coke is smoke. Nothing else moved. The difference fell, and the reason is the cost of running the trains.' },
+    { id: 'land', label: 'Land bought for the extension to the coast', n: 25, k: 'c', why: 'Cash went down by 25 and the company has land it did not have. A match.' },
+    { id: 'wages', label: 'Wages of drivers, guards and porters', n: 30, k: 'r', why: 'Their half-year\u2019s work is done and gone. Nothing the company has went up. A reason: the cost of running the trains.' },
+    { id: 'rails', label: 'Replacing worn rails on the main line, like for like', n: 12, k: 'r', why: 'New iron went down, but the line is only as good as it was when new. The company has nothing more than before. The wear came from running trains, and so does this.' },
+    { id: 'engine', label: 'Two new locomotives for the new branch', n: 10, k: 'c', why: 'Cash went down by 10 and two engines stand in the shed. A match.' }
   ];
-  var PHASES = ['intro', 'sort', 'move', 'rule', 'complete'];
+  var PHASES = ['intro', 'sort', 'move', 'rule', 'talk', 'complete'];
   var KEY = 'timeMachine.london.purses.v1';
   var SOUNDKEY = 'timeMachine.sound';
 
@@ -486,21 +493,25 @@
   QS.rule = [
     { id: 'law', label: 'Only because Parliament says so.', fb: 'Parliament does say so. The question is what the rule is protecting.' },
     { id: 'thrift', label: 'Because a company ought to be thrifty.', fb: 'This is not about how much is paid. It is about what a payment tells the person who receives it.' },
-    { id: 'tells', label: 'Because money handed back out of what was put in is not a gain. Paid as a dividend, it tells owners and lenders the line is earning when it is not.', best: true } ];
+    { id: 'tells', label: 'Because a dividend is read as news that the line is earning. If more is taken out than was made, shareholders are being handed back part of what they put in and told it is a gain.', best: true } ];
+  QS.talk = [
+    { id: 'reserve', label: 'With the reserves, a store of money kept for the purpose.', fb: 'There is no such store. Look for it among what the company has: you will find cash, track, engines and debts owed to it. Nothing labelled \u201creserves\u201d.' },
+    { id: 'profit', label: 'With this year\u2019s profit.', fb: 'Profit is not a thing that can be handed over. It is a reason the difference rose.' },
+    { id: 'cash', label: 'With cash, which is an asset. \u201cReserves\u201d names a part of the difference: a record of what was made and not taken out.', best: true } ];
 
   function placed() { return PAYS.filter(function (i) { return S.put[i.id]; }).length; }
   function rev(moved) {
     var w = moved ? 95 : 110;
-    return acct('Running the line: this half-year', [['Received for carrying passengers and goods', 200], ['Working expenses', w, moved ? 'hi' : '', 110], ['Left after working expenses', 200 - w, 'tot'], ['Interest paid to lenders', 30], ['Left for the shareholders', 170 - w, 'tot' + (moved ? ' hi' : ''), 60]]);
+    return acct('What running the line made, this half-year', [['Received for carrying passengers and goods', 200], ['Working expenses', w, moved ? 'hi' : '', 110], ['Left after working expenses', 200 - w, 'tot'], ['Interest paid to lenders', 30], ['Made for the shareholders', 170 - w, 'tot' + (moved ? ' hi' : ''), 60]]);
   }
 
   // ───────────────────────── Views ─────────────────────────
   VIEWS.intro = function () {
     return '<div class="card narrow">' +
-      '<div class="narr"><p><em>Mr Harding has been engaged by a committee of Great Fen shareholders who think something is wrong with the company\u2019s accounts. He will not say what he suspects. First he draws two purses on a sheet of paper.</em></p></div>' +
-      '<div class="body"><h2>Two purses</h2>' +
-      voice('Mr Harding, accountant', '\u201cA railway has two kinds of money, and the whole art of reading its accounts is keeping them apart. One purse holds what people have <em>put in</em>: shareholders and lenders, to build the line. The other holds what the line <em>takes</em>, from passengers and goods, once it is running.\u201d') +
-      '<div class="cols"><div class="box info"><strong class="t">Building the line</strong>Paid out of what was put in. Spent once, to make something that lasts.</div><div class="box ok"><strong class="t">Running the line</strong>Paid out of what the line takes. Spent every half-year, and used up.</div></div>' +
+      '<div class="narr"><p><em>Mr Harding has been engaged by a committee of Great Fen shareholders who think something is wrong with the company\u2019s accounts. He will not say what he suspects. First he asks you a question you last heard in Venice.</em></p></div>' +
+      '<div class="body"><h2>What else moved?</h2>' +
+      voice('Mr Harding, accountant', '\u201cA railway pays out a great deal of money. Every payment takes cash down, and that is the least interesting thing about it. Ask what <em>else</em> moved. Either the company now has something lasting that it did not have before, or it has nothing to show, because the thing is used up.\u201d') +
+      '<div class="cols"><div class="box info"><strong class="t">Something lasting: a match</strong>Cash down, and another asset up by the same amount. A viaduct, say. The difference between what the company has and what it owes is unchanged.</div><div class="box ok"><strong class="t">Used up: a reason</strong>Cash down, and nothing else up. The difference falls, and the reason is written beside it: the cost of running the line.</div></div>' +
       '<div class="row"><button class="btn primary" data-act="go" data-to="sort">Sort six payments</button></div>' +
     '</div></div>';
   };
@@ -510,22 +521,23 @@
     var cards = PAYS.map(function (it) {
       var p = S.put[it.id], miss = S.miss[it.id] || 0;
       var head = '<div class="itxt"><strong>' + esc(it.label) + '</strong><span>' + k(it.n) + '</span></div>';
-      if (p) return '<li class="item ' + (it.k === 'c' ? 'b' : 'a') + '">' + head + '<div class="iout"' + (S.last === it.id ? ' role="status"' : '') + '><b>' + (it.k === 'c' ? 'Building the line.' : 'Running the line.') + '</b> ' + it.why + '</div></li>';
-      return '<li class="item">' + head + '<div class="ibtns" style="grid-template-columns:1fr 1fr"><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="c">Building the line</button><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="r">Running the line</button></div>' +
-        (miss ? '<div class="box warn" role="alert">' + (miss >= 2 ? it.why : 'Ask whether the company has something lasting that it lacked before, or whether the money was used up in this half-year\u2019s running.') + '</div>' : '') + '</li>';
+      if (p) return '<li class="item ' + (it.k === 'c' ? 'b' : 'a') + '">' + head + '<div class="iout"' + (S.last === it.id ? ' role="status"' : '') + '><b>' + (it.k === 'c' ? 'Something lasting: a match.' : 'Used up: a reason.') + '</b> ' + it.why + '</div></li>';
+      return '<li class="item">' + head + '<div class="ibtns" style="grid-template-columns:1fr 1fr"><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="c">Something lasting</button><button type="button" class="btn second" data-act="put" data-id="' + it.id + '" data-v="r">Used up</button></div>' +
+        (miss ? '<div class="box warn" role="alert">' + (miss >= 2 ? it.why : 'Cash went down. What else moved? Has the company something lasting that it lacked before, or nothing to show?') + '</div>' : '') + '</li>';
     }).join('');
-    return '<div class="card"><div class="body"><h2>Which purse?</h2>' +
-      '<p class="q">For each payment, say whether it is building the line or running it. Decided: ' + placed() + ' of ' + PAYS.length + '.</p><ul class="items">' + cards + '</ul>' +
-      (done ? '<div class="box ok" role="status"><strong class="t">Three of each.</strong>Building: 75. Running: 57. The worn rails are the hard one. New iron went down, but the line is only as good as it was.</div>' : '') +
+    return '<div class="card"><div class="body"><h2>Six payments</h2>' +
+      '<p class="q">Each one took cash down. For each, say what else moved. Decided: ' + placed() + ' of ' + PAYS.length + '.</p><ul class="items">' + cards + '</ul>' +
+      (done ? '<div class="box ok" role="status"><strong class="t">Three matches and three reasons.</strong>Seventy-five thousand became viaduct, land and engines: the difference did not move. Fifty-seven thousand was used up in running: the difference fell by that much. The worn rails are the hard one.</div>' : '') +
       '<div class="row"><button class="btn second" data-act="go" data-to="intro">\u2190 Back</button><button class="btn primary" data-act="go" data-to="move"' + (done ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
 
   VIEWS.move = function () {
-    return '<div class="card narrow"><div class="body"><h2>One payment, moved</h2>' +
-      voice('Mr Harding', '\u201cNow watch what the choice of purse does. Here is the half-year\u2019s running account as published. The coke, fifteen thousand, is in the working expenses, where you put it.\u201d') +
+    return '<div class="card narrow"><div class="body"><h2>One payment, written the other way</h2>' +
+      voice('Mr Harding', '\u201cNow watch what the answer to \u2018what else moved?\u2019 does to the account. Here is the half-year as published. The coke, fifteen thousand, is among the working expenses, where you put it: used up.\u201d') +
       rev(S.moved) +
-      (S.moved ? '<div class="box warn" role="status"><strong class="t">75 left for the shareholders, where there were 60.</strong>Not one more passenger was carried and not one shovel less of coke was burned. A clerk wrote the coke in the other book, and fifteen thousand pounds appeared at the bottom of the page.</div>' : '<div class="row"><button class="btn second" data-act="moveit">Move the coke to \u201cbuilding the line\u201d</button></div>') +
+      '<div class="cols"><div class="box info"><strong class="t">Line, works and engines, in the books at</strong>' + (S.moved ? '<span style="text-decoration:line-through;color:var(--muted)">3,120</span> <strong>3,135</strong>' : '<strong>3,120</strong>') + ' thousand</div><div class="box info"><strong class="t">Made for the shareholders</strong>' + (S.moved ? '<span style="text-decoration:line-through;color:var(--muted)">60</span> <strong>75</strong>' : '<strong>60</strong>') + ' thousand</div></div>' +
+      (S.moved ? '<div class="box warn" role="status"><strong class="t">Two figures rose together, by fifteen each.</strong>The clerk wrote the coke as a match: cash down, \u201cline and works\u201d up. So the books show fifteen thousand of asset that went up the chimney months ago, and fifteen thousand more made than was made. Not one more passenger was carried.</div>' : '<div class="row"><button class="btn second" data-act="moveit">Record the coke as something lasting</button></div>') +
       '<div class="row"><button class="btn second" data-act="go" data-to="sort">\u2190 Back</button><button class="btn primary" data-act="go" data-to="rule"' + (S.moved ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
@@ -533,12 +545,25 @@
   VIEWS.rule = function () {
     var d = qdone('rule');
     return '<div class="card narrow"><div class="body"><h2>The rule about dividends</h2>' +
-      voice('Mr Harding', '\u201cEvery railway\u2019s Act of Parliament says the same thing. A dividend may be paid only out of what the line has made. Never out of what was put in.\u201d') +
-      ask('rule', 'Why does it matter which purse a dividend comes from?') +
-      (d ? '<div class="box ok" role="status" data-after="rule"><strong class="t">A dividend is read as news.</strong>Mrs Ashby takes her dividend to mean the line is earning. If it was paid out of money she and Mr Gurney put in, she has been handed some of her own capital and told it was a gain.</div>' +
-        '<div class="box info"><strong class="t">You have sorted these before</strong>In Venice the reasons were of three kinds: put in by the master, taken out by him, and made by carrying on the trade. A railway keeps the same distinction in two separate accounts. In 1849 they were called the <strong>capital account</strong> and the <strong>revenue account</strong>.</div>' +
-        '<div class="box warn"><strong class="t">And the line between them is a judgement</strong>The viaduct and the coke are easy. The rails are not. Whoever decides the doubtful cases decides how much appears to have been made.</div>' : '') +
-      '<div class="row"><button class="btn second" data-act="go" data-to="move">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
+      voice('Mr Harding', '\u201cA dividend is the shareholders taking something out. Every railway\u2019s Act of Parliament sets a limit on it: no more may be taken out than the line has made.\u201d') +
+      ask('rule', 'Why should what is taken out be held to what was made?') +
+      (d ? '<div class="box ok" role="status" data-after="rule"><strong class="t">A dividend is read as news.</strong>Mrs Ashby takes her dividend to mean the line is earning. That is why the figure for what was made matters so much, and why a clerk\u2019s answer to \u201cwhat else moved?\u201d can be worth a fortune to someone.</div>' +
+        '<div class="box info"><strong class="t">The three kinds of reason, again</strong>In Venice the difference changed for three kinds of reason: put in by the master, taken out by him, and made by carrying on the trade. A railway is no different. Shareholders put in. Running the line makes, or loses. Dividends take out. If more is taken out than was made, the difference falls below what was put in.</div>' +
+        '<div class="box warn"><strong class="t">Lenders are another matter</strong>What Mr Gurney\u2019s bank lent is owed back to it. It is a liability, and no part of the difference. What a lender looks to is the assets standing behind the loan, and what is made before his interest is paid.</div>' : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="move">\u2190 Back</button><button class="btn primary" data-act="go" data-to="talk"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
+    '</div></div>';
+  };
+
+  VIEWS.talk = function () {
+    var d = qdone('talk');
+    return '<div class="card narrow"><div class="body"><h2>How people talk about it</h2>' +
+      voice('Mr Harding', '\u201cI must warn you about my own trade\u2019s language. We say a thing is \u2018charged to capital\u2019 or \u2018charged to revenue\u2019. We say a dividend was \u2018paid out of capital\u2019. You would think the company kept two chests, one of capital and one of revenue. It keeps one. Cash carries no label saying where it came from.\u201d') +
+      '<p>Railwaymen of 1849 really did speak of two accounts as though they were two funds of money. The habit has outlived the railways. A newspaper today may report that a company \u201cpaid its dividend out of reserves\u201d or is \u201csitting on a billion of retained earnings\u201d.</p>' +
+      ask('talk', 'A company is said to have paid a dividend \u201cout of its reserves\u201d. What was the dividend actually paid with?') +
+      (d ? '<div class="box ok" role="status" data-after="talk"><strong class="t">The difference is not a store of money, and neither are its parts.</strong>Recorded assets less recorded liabilities is the difference. \u201cPut in\u201d, \u201cmade\u201d, \u201ccapital\u201d, \u201creserves\u201d and \u201cretained earnings\u201d are names for where the difference came from. None of them can be spent. Only assets can be spent.</div>' +
+        '<div class="box info"><strong class="t">Translating the old phrases</strong><ul style="margin-left:18px"><li><strong>\u201cCharged to capital\u201d</strong>: recorded as something lasting. A match.</li><li><strong>\u201cCharged to revenue\u201d</strong>: recorded as used up. A reason.</li><li><strong>\u201cPaid out of capital\u201d</strong>: more was taken out than had been made, so the difference fell below what was put in.</li></ul></div>' +
+        '<div class="box warn"><strong class="t">Why the loose way of speaking persists</strong>It is shorter, and it makes a picture: purses, pots, cushions. The picture misleads. People hear that a company has large reserves and suppose it has money put by, when it may have very little cash at all.</div>' : '') +
+      '<div class="row"><button class="btn second" data-act="go" data-to="rule">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete"' + (d ? '' : ' disabled') + '>Continue</button></div>' +
     '</div></div>';
   };
 
@@ -546,13 +571,14 @@
     return '<div class="card narrow"><div class="body">' +
       '<h2>Experience complete</h2>' +
       '<ul class="keys">' +
-        '<li><strong>Money put in to build is kept apart from money the business takes by running.</strong></li>' +
-        '<li><strong>A payment charged to building does not reduce what appears to have been made.</strong></li>' +
-        '<li><strong>A dividend is read as news that the business is earning,</strong> so it should come only out of what was made.</li>' +
-        '<li><strong>Some payments could be argued either way,</strong> and someone inside the company decides.</li>' +
+        '<li><strong>Every payment takes cash down. Ask what else moved.</strong></li>' +
+        '<li><strong>Something lasting is a match:</strong> one asset becomes another and the difference is unchanged.</li>' +
+        '<li><strong>Used up is a reason:</strong> the difference falls, by the cost of running.</li>' +
+        '<li><strong>Recording a reason as a match raises recorded assets and what appears to have been made, by the same amount.</strong></li>' +
+        '<li><strong>The difference and its parts are not stores of money,</strong> however people speak of them.</li>' +
       '</ul>' +
       '<h3>Next: Experience 3, The Papers Behind the Account</h3>' +
-      '<p>The committee has forced the directors to open the strongroom. On the table are the bills the company paid this half-year, each marked with the account it was charged to.</p>' +
+      '<p>The committee has forced the directors to open the strongroom. On the table are the bills the company paid this half-year, each marked with how it was recorded.</p>' +
       '<div class="row"><a class="btn primary" href="experience-3.html" style="text-decoration:none;text-align:center">Continue to Experience 3 \u2192</a></div>' +
     '</div></div>';
   };

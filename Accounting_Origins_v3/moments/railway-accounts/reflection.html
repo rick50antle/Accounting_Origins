@@ -292,8 +292,8 @@
 <dialog id="glossary" aria-labelledby="glossTitle">
   <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
   <dl class="dlg-body">
-    <div><dt>Capital account</dt><dd>The record of money put in by shareholders and lenders, and what was built with it.</dd></div>
-    <div><dt>Revenue account</dt><dd>The record of what the business took by running and what it cost to run.</dd></div>
+    <div><dt>The difference</dt><dd>Recorded assets less recorded liabilities. Not a store of money.</dd></div>
+    <div><dt>Charged to capital</dt><dd>A phrase of the time: recorded as something lasting.</dd></div>
     <div><dt>Audit</dt><dd>An examination of a company’s statements by accountants from outside it.</dd></div>
   </dl>
 </dialog>
@@ -305,8 +305,8 @@
   // ───────────────────────── Data ─────────────────────────
   var STEPS = [
     { n: 1, key: 'readers', title: 'One Account, Three Readers', text: 'A widow, a banker and a traffic manager read the same printed page and each went to a different line.', point: 'An account has readers, not a reader. Who matters most depends on the situation.' },
-    { n: 2, key: 'purses', title: 'Put In, or Made?', text: 'You sorted payments into building the line and running it, then moved the coke and watched 15 thousand pounds appear.', point: 'Which purse a payment is charged to decides how much appears to have been made.' },
-    { n: 3, key: 'vouchers', title: 'The Papers Behind the Account', text: 'Six bills, all charged to building. Three belonged to running. Thirty was made and sixty was paid.', point: 'A published account shows totals. The choices behind them are in papers the readers never see.' },
+    { n: 2, key: 'purses', title: 'Lasting, or Used Up?', text: 'You asked of each payment what else moved, then recorded the coke as lasting and watched two figures rise by 15 thousand.', point: 'Recording a reason as a match raises recorded assets and what appears to have been made. The difference is not a store of money.' },
+    { n: 3, key: 'vouchers', title: 'The Papers Behind the Account', text: 'Six bills, all recorded as something lasting. Three had been used up. Thirty was made and sixty was taken out.', point: 'A published account shows totals. The choices behind them are in papers the readers never see.' },
     { n: 4, key: 'again', title: 'The Same Finding, Four Readers', text: 'The correction cost one reader her income, another his security, a third his judgement, and nearly cost a fourth his savings.', point: 'A misleading account moves money from those who rely on it to those on the other side.' },
     { n: 5, key: 'checks', title: 'Who Checks?', text: 'A corn merchant and a clergyman had signed for three years. You designed a better check, and then met the engines.', point: 'A check worth relying on is independent, skilled and sees everything. It cannot make a judgement certain.' },
     { n: 6, key: 'came', title: 'What Came of It', text: 'A profession, a prescribed form of accounts, and an audit that gives an opinion. Then the same device again in 2002.', point: 'An audit is an opinion on an account others prepared. It is not a guarantee.' }
@@ -534,8 +534,8 @@
     return '<div class="card narrow"><div class="body"><h2>What London taught you</h2>' +
       idea(1, 'An account has many readers', 'A shareholder, a lender, a manager and a would-be buyer each took something different from one page.',
         'Financial statements are used by owners, lenders, suppliers, employees, managers, tax authorities and rivals. Which use matters most depends on the situation.') +
-      idea(2, 'Put in and made are kept apart', 'Coke charged to building the line turned money put in into an apparent gain.',
-        'Statements still separate what owners and lenders have put in from what the business has made, and still separate spending that is used up from spending on things that last.') +
+      idea(2, 'Lasting or used up', 'Coke recorded as something lasting raised recorded assets and what appeared to have been made, by the same amount.',
+        'Every payment is still recorded one way or the other. And statements still show where the difference came from: what owners put in, what the business made, what was taken out. None of those is a store of money.') +
       idea(3, 'The choices do not show in the totals', 'The printed page was arithmetically perfect. The truth was in the bills.',
         'Every published figure rests on classifications and judgements made inside the company. Notes to the statements describe some of them. The rest is behind the page.') +
       idea(4, 'A check is information about information', 'Two amateurs signed for three years. A skilled outsider with the bills found it in a week.',
@@ -552,7 +552,7 @@
       '<h2>Reflection complete</h2>' +
       '<ul class="keys">' +
         '<li>An account is read by many people for many purposes, and who matters most depends on the situation.</li>' +
-        '<li>What was put in and what was made are kept apart, and the line between them is partly judgement.</li>' +
+        '<li>Recording a payment as lasting or as used up changes what appears to have been made, and the call is partly judgement.</li>' +
         '<li>A published account shows totals, not the choices behind them.</li>' +
         '<li>An independent, skilled check makes an account better information. It does not make it certain.</li>' +
       '</ul>' +

@@ -290,12 +290,12 @@
   // ───────────────────────── Data ─────────────────────────
   var R = [
     { id: 'owner', name: 'Mrs Ashby', is: 'Shareholder, Norwich', opts: [
-        ['none', 'Nothing has changed for her. She has had her dividends.', 'She has had them. But half of each was her own capital coming back to her, and she spent it as income.'],
-        ['best', 'Half of what she took for income was her own capital. The line earns three per cent, not six, and her shares will fetch far less.'],
+        ['none', 'Nothing has changed for her. She has had her dividends.', 'She has had them. But half of each was part of what the shareholders had put in, coming back to her, and she spent it as income.'],
+        ['best', 'Half of what she took for income was not made by the line at all. It earns three per cent, not six, and her shares will fetch far less.'],
         ['coin', 'The company must now pay her the missing thirty thousand.', 'Nothing is missing. The thirty thousand was paid, to her and the other shareholders. That is the trouble.'] ],
       does: 'She must live on half the income, or sell shares for far less than she believed they would fetch.' },
     { id: 'lender', name: 'Mr Gurney', is: 'Lender, Lombard Street', opts: [
-        ['best', 'Money lent to build a railway was handed to shareholders. There is less railway behind his loan than he was told, and what is left to cover his interest is 60, not 90.'],
+        ['best', 'The assets standing behind his loan are in the books at 30 thousand more than is there: coke, coats and worn rails recorded as lasting. And what is left to cover his interest is 60, not 90.'],
         ['none', 'Nothing. His interest was paid in full.', 'It was. He lends on what stands behind the loan and on how much is earned above his interest, and both are less than the page said.'],
         ['share', 'His dividend will be smaller.', 'He is a lender and receives interest, not dividends.'] ],
       does: 'He will lend no more, and will ask a higher rate when the present loan falls due.' },
@@ -307,7 +307,7 @@
     { id: 'buyer', name: 'Mr Dale', is: 'A draper in Leeds, about to buy shares', opts: [
         ['best', 'He was about to pay a price that only a six per cent line could justify.'],
         ['none', 'Nothing. He holds no shares.', 'Not yet. But he had made up his mind from the same printed page.'],
-        ['good', 'Good news: the line has thirty thousand more than it showed.', 'It has thirty thousand less of what was put in, and earns half what it claimed.'] ],
+        ['good', 'Good news: the line has thirty thousand more than it showed.', 'Its recorded assets were thirty thousand too high, and it earns half what it claimed.'] ],
       does: 'He keeps his money, or offers half the price.' }
   ];
   var PHASES = ['intro', 'four', 'gain', 'complete'];
@@ -507,7 +507,7 @@
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>Mr Harding\u2019s report runs to forty pages. Its finding fits in one line, and by Saturday that line is in every newspaper in England.</em></p></div>' +
       '<div class="body"><h2>The correction</h2>' +
-      acct('The Great Fen Railway: half-year to 31 December 1848', [['Received for carrying passengers and goods', 200], ['Working expenses', 140, 'hi', 110], ['Left after working expenses', 60, 'tot', 90], ['Interest paid to lenders', 30], ['Left for the shareholders', 30, 'tot hi', 60], ['Dividend paid', 60, 'bad']]) +
+      acct('The Great Fen Railway: half-year to 31 December 1848', [['Received for carrying passengers and goods', 200], ['Working expenses', 140, 'hi', 110], ['Left after working expenses', 60, 'tot', 90], ['Interest paid to lenders', 30], ['Made for the shareholders', 30, 'tot hi', 60], ['Dividend paid', 60, 'bad']]) +
       '<p>The same people who read the printed page in February now read this one.</p>' +
       '<div class="row"><button class="btn primary" data-act="go" data-to="four">See what it means to each</button></div>' +
     '</div></div>';
