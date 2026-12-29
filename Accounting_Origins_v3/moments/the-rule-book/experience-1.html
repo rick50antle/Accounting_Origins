@@ -16,7 +16,7 @@
   What the student does:
     1. Lays the 1928 reports of two invented radio makers side by side and
        reads six lines of each.
-    2. Tries to say which made more, and finds the two figures were reckoned
+    2. Tries to say which had the better year, and finds the two figures were reckoned
        in different ways.
     3. Says how two audited reports can still be impossible to compare: no
        common rule book, and an audit checks a company against itself.
@@ -267,7 +267,7 @@
     <div class="top-row">
       <div>
         <h1>Experience 1: Two Annual Reports</h1>
-        <p class="sub">Which company made more?</p>
+        <p class="sub">Which company had the better year?</p>
       </div>
       <div class="top-btns">
         <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
@@ -292,7 +292,7 @@
   <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
   <dl class="dlg-body">
     <div><dt>Annual report</dt><dd>The account a company publishes each year.</dd></div>
-    <div><dt>Net profit</dt><dd>What a company reports it made in the year, after everything it counts as used up.</dd></div>
+    <div><dt>Net profit</dt><dd>The figure a company reports for the year: what it counts as earned, less what it counts as used up. It is not a count of money.</dd></div>
     <div><dt>Auditor’s certificate</dt><dd>The auditor’s signed statement of what was examined and found.</dd></div>
     <div><dt>Brokerage</dt><dd>A firm that buys and sells shares for customers.</dd></div>
   </dl>
@@ -499,7 +499,7 @@
 
   QS.which = [
     { id: 'atlas', label: 'Atlas. $2.6 million is more than $1.2 million.', fb: 'It is the larger figure. But the two figures were not arrived at in the same way, and you cannot tell how much of the gap is the business and how much is the reckoning.' },
-    { id: 'beacon', label: 'Beacon. It is the more careful of the two.', fb: 'It may be more careful. That does not tell you which made more. Careful reckoning and a good year are different things.' },
+    { id: 'beacon', label: 'Beacon. It is the more careful of the two.', fb: 'It may be more careful. That does not tell you which had the better year. Careful reckoning and a good year are different things.' },
     { id: 'cannot', label: 'The reports do not let me say. Each company reckoned in its own way.', best: true } ];
   QS.audit = [
     { id: 'fail', label: 'The auditors failed in their duty.', fb: 'Each did what he was engaged to do: confirm that the report agrees with the company\u2019s books. Neither was asked whether the two companies reckon alike.' },
@@ -511,7 +511,7 @@
     return '<div class="card narrow">' +
       '<div class="narr"><p><em>New York, early 1929. You are a junior clerk at a brokerage on Broad Street. The market has risen for six years and half the city seems to own shares. A customer, a dentist from Brooklyn, has a simple question.</em></p></div>' +
       '<div class="body"><h2>A customer\u2019s question</h2>' +
-      voice('Dr Weiss', '\u201cRadio is the coming thing. I have four thousand dollars and two names: Atlas Radio and Beacon Radio. Both publish a report, and both reports are signed by auditors. Just tell me which one made more money last year.\u201d') +
+      voice('Dr Weiss', '\u201cRadio is the coming thing. I have four thousand dollars and two names: Atlas Radio and Beacon Radio. Both publish a report, and both reports are signed by auditors. Just tell me which one had the better year.\u201d') +
       '<div class="row"><button class="btn primary" data-act="go" data-to="compare">Lay the two reports side by side</button></div>' +
     '</div></div>';
   };
@@ -531,9 +531,10 @@
 
   VIEWS.which = function () {
     var a = qdone('which'), b = qdone('audit');
-    return '<div class="card narrow"><div class="body"><h2>Which made more?</h2>' +
-      ask('which', 'Dr Weiss is waiting. Which company made more money in 1928?') +
+    return '<div class="card narrow"><div class="body"><h2>Which had the better year?</h2>' +
+      ask('which', 'Dr Weiss is waiting. Which company had the better year in 1928?') +
       (a ? '<div class="box ok" role="status" data-after="which"><strong class="t">Two figures that cannot be set side by side.</strong>In Sardis, barley and linen could not be added until they were expressed in one standard. Here both figures are in dollars, and they still cannot be compared, because the two companies did not agree on what goes into the figure.</div>' +
+        '<div class="box info"><strong class="t">What the figure is, and is not</strong>Net profit is not a count of money that came in. It is how much running the business changed the difference between what the company\u2019s books show it has and what they show it owes, over the year, as the company reckoned it. Atlas could report $2.6 million and have less cash than it started with.</div>' +
         ask('audit', 'Both reports were audited. How can that be?') : '') +
       (b ? '<div class="box ok" role="status" data-after="audit"><strong class="t">Checked, and still not comparable.</strong>London showed what an independent check can do for one account. It does nothing for a reader who has to choose between two, if each was drawn up by its own lights.</div>' +
         voice('Dr Weiss', '\u201cYou people make everything complicated. Two point six is more than one point two.\u201d He buys Atlas.') : '') +

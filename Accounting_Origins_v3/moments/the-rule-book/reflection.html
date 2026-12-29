@@ -239,6 +239,10 @@
   .person.on { border-color: var(--primary); background: var(--info-bg); }
   .person.done { border-color: var(--success); background: var(--success-bg); }
   .person h3 { font-size: 1rem; color: var(--earth-dark); }
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; margin-right: 4px; }
+  .tag.clear { background: #e5e7eb; color: #374151; }
+  .tag.hard { background: #7a4a05; color: #fff; }
+  .iout p { margin-top: 6px; }
   .person .ask { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.35; }
 
   .cmp { width: 100%; border-collapse: collapse; }
@@ -313,11 +317,11 @@
 
   // ───────────────────────── Data ─────────────────────────
   var STEPS = [
-    { n: 1, key: 'reports', title: 'Two Annual Reports', text: 'Atlas reported $2.6 million and Beacon $1.2 million. Both were audited. You could not say which made more.', point: 'Accounts that can each be relied on may still be impossible to compare.' },
+    { n: 1, key: 'reports', title: 'Two Annual Reports', text: 'Atlas reported $2.6 million and Beacon $1.2 million. Both were audited. You could not say which had the better year.', point: 'Accounts that can each be relied on may still be impossible to compare.' },
     { n: 2, key: 'choices', title: 'One Year, Many Answers', text: 'You remade three choices and turned Beacon\u2019s $1.2 million into Atlas\u2019s $2.6 million.', point: 'Without common rules, a figure reports the choices of method as much as the business.' },
     { n: 3, key: 'crash', title: 'After the Crash', text: 'Leave buyers to it, decide for them, or make companies tell. Congress chose telling.', point: 'A legal duty to publish an audited account does not settle the rules it is drawn up by.' },
     { n: 4, key: 'pen', title: 'Who Holds the Pen?', text: 'The Commission, the profession, or each company. In 1938 the profession was left to write, with the Commission behind it.', point: 'Who writes the rules is itself a choice, made by particular people.' },
-    { n: 5, key: 'rule', title: 'Writing One Rule', text: 'Under one draft Comet lost a million dollars. Under another it made six hundred thousand.', point: 'A rule is a decision about what the account should show. Each suits some better than others.' },
+    { n: 5, key: 'rule', title: 'Writing One Rule', text: 'Under one draft Comet lost a million dollars. Under another it reported a profit of six hundred thousand.', point: 'A rule is a decision about what the account should show. Each suits some better than others.' },
     { n: 6, key: 'came', title: 'What Came of It', text: 'Two rule books, written by boards, revised constantly, pressed from every side.', point: 'Rules make companies comparable. They narrow judgement and do not remove it.' }
   ];
   var PHASES = ['look', 'ask', 'ideas', 'summary'];
@@ -506,7 +510,7 @@
 
 
   QS.buys = [
-    { id: 'truth', label: 'The true figure for each company\u2019s profit.', fb: 'Under one rule Comet lost a million dollars and under another it made six hundred thousand. A rule picks one. It does not make it the truth.' },
+    { id: 'truth', label: 'The true figure for each company\u2019s profit.', fb: 'Under one rule Comet lost a million dollars and under another it reported a profit of six hundred thousand. A rule picks one. It does not make it the truth.' },
     { id: 'nojudge', label: 'Accounts free of judgement.', fb: 'Someone still has to say how long each machine will last. The rule says how to treat the answer, not what the answer is.' },
     { id: 'compare', label: 'Comparability. The same year gives the same figure whoever reports it, so that a difference between two companies is a difference in the businesses.', best: true } ];
   QS.read = [
@@ -543,7 +547,7 @@
 
   VIEWS.ideas = function () {
     return '<div class="card narrow"><div class="body"><h2>What New York taught you</h2>' +
-      idea(1, 'Reliable is not the same as comparable', 'Two audited reports, and no way to say which company made more.',
+      idea(1, 'Reliable is not the same as comparable', 'Two audited reports, and no way to say which company had the better year.',
         'Companies in one country follow one rule book, so their statements can be set side by side. Across the two main rule books, some adjustment is still called for.') +
       idea(2, 'Method moves the figure', 'Three choices took the same year from $1.2 million to $2.6 million.',
         'Rules have removed many such choices and left others. Companies must describe the methods they use in the notes to their statements.') +

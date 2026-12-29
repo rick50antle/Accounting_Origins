@@ -260,6 +260,10 @@
   .person.on { border-color: var(--primary); background: var(--info-bg); }
   .person.done { border-color: var(--success); background: var(--success-bg); }
   .person h3 { font-size: 1rem; color: var(--earth-dark); }
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; margin-right: 4px; }
+  .tag.clear { background: #e5e7eb; color: #374151; }
+  .tag.hard { background: #7a4a05; color: #fff; }
+  .iout p { margin-top: 6px; }
   .person .ask { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.35; }
 
   .cmp { width: 100%; border-collapse: collapse; }
@@ -292,7 +296,7 @@
   <section class="card"><div class="body">
     <h2>What You’ll Experience</h2>
     <p>This moment contains six experiences. Together they take a little under an hour, and you can stop after any of them.</p>
-    <ul class="explist"><li><a href="experience-1.html" data-key="reports"><span class="n">1</span><span><strong>Two Annual Reports</strong><small>Which company made more? · ~7 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-2.html" data-key="choices"><span class="n">2</span><span><strong>One Year, Many Answers</strong><small>The same facts under different choices · ~8 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-3.html" data-key="crash"><span class="n">3</span><span><strong>After the Crash</strong><small>Three ways to protect a buyer · ~8 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-4.html" data-key="pen"><span class="n">4</span><span><strong>Who Holds the Pen?</strong><small>Government, profession or company · ~8 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-5.html" data-key="rule"><span class="n">5</span><span><strong>Writing One Rule</strong><small>Every rule has winners and losers · ~10 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-6.html" data-key="came"><span class="n">6</span><span><strong>What Came of It</strong><small>The rule book today · ~7 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a class="minor" href="reflection.html" data-key="reflection"><span class="n" aria-hidden="true">R</span><span><strong>Reflection</strong><small>Gather what New York taught you</small></span><span class="chip" data-chip>Not started</span></a></li></ul>
+    <ul class="explist"><li><a href="experience-1.html" data-key="reports"><span class="n">1</span><span><strong>Two Annual Reports</strong><small>Which company had the better year? · ~7 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-2.html" data-key="choices"><span class="n">2</span><span><strong>One Year, Many Answers</strong><small>The same facts under different choices · ~8 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-3.html" data-key="crash"><span class="n">3</span><span><strong>After the Crash</strong><small>Three ways to protect a buyer · ~8 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-4.html" data-key="pen"><span class="n">4</span><span><strong>Who Holds the Pen?</strong><small>Government, profession or company · ~8 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-5.html" data-key="rule"><span class="n">5</span><span><strong>Writing One Rule</strong><small>Every rule has winners and losers · ~10 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a href="experience-6.html" data-key="came"><span class="n">6</span><span><strong>What Came of It</strong><small>The rule book today · ~7 min</small></span><span class="chip" data-chip>Not started</span></a></li><li><a class="minor" href="reflection.html" data-key="reflection"><span class="n" aria-hidden="true">R</span><span><strong>Reflection</strong><small>Gather what New York taught you</small></span><span class="chip" data-chip>Not started</span></a></li></ul>
     <p class="note">You can pause and return anytime. Your progress is kept in this browser.</p>
   </div></section>
 
@@ -320,7 +324,7 @@
 
 <dialog id="glossary" aria-labelledby="glossTitle">
   <div class="dlg-head"><h2 id="glossTitle" style="font-size:1.3rem">Glossary</h2><button class="btn second" type="button" id="glossClose" style="min-height:40px;padding:6px 12px">Close</button></div>
-  <dl class="dlg-body"><div><dt>Annual report</dt><dd>The account a company publishes each year.</dd></div><div><dt>Net profit</dt><dd>What a company reports it made in the year.</dd></div><div><dt>Securities and Exchange Commission</dt><dd>The United States agency created in 1934 to oversee the markets in shares and bonds. The SEC.</dd></div><div><dt>Rule</dt><dd>An agreed treatment that every company must follow, so that their accounts can be compared.</dd></div></dl>
+  <dl class="dlg-body"><div><dt>Annual report</dt><dd>The account a company publishes each year.</dd></div><div><dt>Net profit</dt><dd>The figure a company reports for the year: what it counts as earned, less what it counts as used up. It is not a count of money.</dd></div><div><dt>Securities and Exchange Commission</dt><dd>The United States agency created in 1934 to oversee the markets in shares and bonds. The SEC.</dd></div><div><dt>Rule</dt><dd>An agreed treatment that every company must follow, so that their accounts can be compared.</dd></div></dl>
 </dialog>
 <script>
 (function () {
