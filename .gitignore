@@ -45,3 +45,5 @@ build/
 # OS-specific
 .AppleDouble
 .LSOverride
+# The new website lives in its own private repository
+/time-machine-site/
