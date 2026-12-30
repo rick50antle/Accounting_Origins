@@ -251,6 +251,11 @@
   .fig .pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .fig figcaption { margin-top: 8px; font-size: 0.82rem; line-height: 1.4; color: #5a5245; }
   @media (max-width: 700px) { .stopbody { grid-template-columns: 1fr; } .fig { order: 0; } .fig .pic { aspect-ratio: 16 / 9; } }
+  .hero .lede { max-width: 620px; margin: 12px auto 0; font-size: 1.05rem; opacity: 0.95; }
+  .aboutbtn { margin-top: 16px; min-height: 44px; padding: 8px 20px; border-radius: 999px; border: 2px solid #fff; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .aboutbtn:hover, .aboutbtn:focus-visible { background: #fff; color: var(--primary); }
+  dialog#about { max-width: 620px; margin: auto; }
+  .about h3 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.25rem; color: var(--earth-dark); margin-top: 4px; }
   .when2 { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: #6b5a2e; font-weight: 600; }
   .stopbody h3 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.6rem; line-height: 1.15; }
   .meta { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -265,7 +270,25 @@
 <header class="hero home">
   <h1>The Accounting Time Machine</h1>
   <p class="place">Seven moments in how accounting came to be</p>
+  <p class="lede">An interactive introduction to why modern accounting practices are the way they are.</p>
+  <p><button type="button" class="aboutbtn" id="aboutOpen" aria-haspopup="dialog">What is this site?</button></p>
 </header>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="dlg-head"><h2 id="aboutTitle" class="serif" style="font-size:1.5rem;color:var(--primary)">What is this site?</h2><button type="button" class="btn second" id="aboutClose" style="min-height:44px">Close</button></div>
+  <div class="dlg-body about">
+    <p><strong>It is a place to learn.</strong> The Accounting Time Machine helps people understand modern accounting practices by going back to seven moments when the problems behind those practices first came up.</p>
+    <h3>Who it is for</h3>
+    <p>Anyone starting out: students before a first accounting course, and people who read financial statements and wonder why they look as they do. It assumes no earlier knowledge of accounting.</p>
+    <h3>How it works</h3>
+    <p>Each moment puts you in a scene with a problem to deal with: a farmer with barley to trade, a scribe whose count does not match, a shareholder who cannot see inside a company. You make choices and the page responds. A term is named only after you have met the idea behind it.</p>
+    <p>A moment has five to seven experiences of about ten minutes each. You can stop after any of them. Your progress is kept in this browser, so you can come back to where you left off.</p>
+    <h3>The idea behind it</h3>
+    <p>Accounting systems produce information used in economic activity. The practices in use today make more sense once you have seen the problems of information they grew out of, and what each one leaves out.</p>
+    <h3>What it is not</h3>
+    <p>It is not a history course, and it is not a bookkeeping manual. The scenes are imagined, though the problems in them are real. Each moment’s opening page says what is known and what is made up.</p>
+  </div>
+</dialog>
 
 <main class="page" id="main">
   <section class="card"><div class="body">
@@ -407,6 +430,11 @@
       if (!firstOpen) firstOpen = { m: m, li: li, href: started ? 'moments/' + m.dir + '/experience-' + next + '.html' : 'moments/' + m.dir + '/arrival.html', started: started, next: next };
     }
   });
+  var dlg = document.getElementById('about'), ob = document.getElementById('aboutOpen');
+  ob.addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  document.getElementById('aboutClose').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); ob.focus(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg && dlg.close) dlg.close(); });
+  dlg.addEventListener('close', function () { ob.focus(); });
   var t = document.getElementById('resumeText'), b = document.getElementById('resumeBtn');
   if (allDone) { t.innerHTML = '<strong>You have finished all seven moments.</strong> Visit any of them again.'; b.hidden = true; }
   else if (anyStarted && firstOpen) {
