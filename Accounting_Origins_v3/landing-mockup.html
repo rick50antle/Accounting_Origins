@@ -243,6 +243,12 @@
   .stopbody { background: #fff; border: 1px solid #e4dccb; border-radius: 14px; padding: 18px 20px; margin: 0 0 18px 8px; }
   .stop.cur .stopbody { border-color: #00356b; box-shadow: 0 0 0 2px rgba(0,53,107,0.12); }
   .stopbody > * + * { margin-top: 8px; }
+  .stopbody { display: grid; grid-template-columns: 1fr 190px; gap: 18px; align-items: start; }
+  .stopbody > * + * { margin-top: 0; }
+  .stopbody .txt > * + * { margin-top: 8px; }
+  .stopbody .pic { order: 2; border-radius: 10px; overflow: hidden; border: 1px solid #e4dccb; aspect-ratio: 4 / 3; background: #efe6d2; }
+  .stopbody .pic img, .stopbody .pic svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 640px) { .stopbody { grid-template-columns: 1fr; } .stopbody .pic { order: 0; aspect-ratio: 16 / 7; } }
   .when2 { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: #6b5a2e; font-weight: 600; }
   .stopbody h3 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.6rem; line-height: 1.15; }
   .meta { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -275,80 +281,80 @@
   <ol class="path">
     <li class="stop" data-stop="btm">
       <div class="rail"><span class="dot">1</span></div>
-      <div class="stopbody">
+      <div class="stopbody"><div class="pic"><svg viewBox="0 0 200 150" role="img" aria-label="An ear of barley and a ball of wool, with arrows passing between them" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="#efe6d2"/><path d="M60 135 V30" stroke="#8b6b3d" stroke-width="4" stroke-linecap="round"/><ellipse cx="51" cy="38" rx="6" ry="11" fill="#c9a24b" transform="rotate(-28 51 38)"/><ellipse cx="69" cy="38" rx="6" ry="11" fill="#c9a24b" transform="rotate(28 69 38)"/><ellipse cx="51" cy="54" rx="6" ry="11" fill="#c9a24b" transform="rotate(-28 51 54)"/><ellipse cx="69" cy="54" rx="6" ry="11" fill="#c9a24b" transform="rotate(28 69 54)"/><ellipse cx="51" cy="70" rx="6" ry="11" fill="#c9a24b" transform="rotate(-28 51 70)"/><ellipse cx="69" cy="70" rx="6" ry="11" fill="#c9a24b" transform="rotate(28 69 70)"/><ellipse cx="51" cy="86" rx="6" ry="11" fill="#c9a24b" transform="rotate(-28 51 86)"/><ellipse cx="69" cy="86" rx="6" ry="11" fill="#c9a24b" transform="rotate(28 69 86)"/><ellipse cx="60" cy="24" rx="6" ry="11" fill="#c9a24b"/><g fill="#fff" stroke="#8b6b3d" stroke-width="3"><circle cx="138" cy="92" r="30"/><path d="M112 84 q26 -22 52 0 M110 98 q28 20 56 0 M124 66 q-6 28 10 54 M150 64 q10 26 -4 56" fill="none"/></g><path d="M88 78 h18 M98 70 l8 8 -8 8" stroke="#00356b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 104 h-18 M96 96 l-8 8 8 8" stroke="#00356b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="txt">
         <p class="when2">~3500 BCE · A river valley</p>
         <h3>Before the Markets</h3>
         <p class="prob"><b>The problem.</b> You have barley and want wool. There is no marketplace, no money and no posted rate.</p>
         <p class="adds"><b>What this moment adds.</b> With no records at all, finding a partner and agreeing a rate are already problems of information.</p>
         <p class="meta"><span class="chip">Imagined scenario</span><span class="chip">5 experiences · about 50 minutes</span><span class="chip going" data-prog hidden></span></p>
         <p><a class="btn second go" href="moments/before-the-markets/arrival.html" data-go>Begin</a></p>
-      </div>
+      </div></div>
     </li>
     <li class="stop" data-stop="bab">
       <div class="rail"><span class="dot">2</span></div>
-      <div class="stopbody">
+      <div class="stopbody"><div class="pic"><img src="assets/images/tablet-barley-emmer-distribution-met-dp297601.jpg" alt="A clay tablet recording the distribution of barley and emmer" loading="lazy"></div><div class="txt">
         <p class="when2">~1800 BCE · Babylon</p>
         <h3>Scribes of Babylon</h3>
         <p class="prob"><b>The problem.</b> The king’s grain passes through many hands, and the count in the granary does not match the tablets.</p>
         <p class="adds"><b>What this moment adds.</b> Information that can be checked: one event marked on two records, and a reason written down when a count disagrees.</p>
         <p class="meta"><span class="chip">Rich archaeological record</span><span class="chip">7 experiences · about 66 minutes</span><span class="chip going" data-prog hidden></span></p>
         <p><a class="btn second go" href="moments/scribes-of-babylon/arrival.html" data-go>Begin</a></p>
-      </div>
+      </div></div>
     </li>
     <li class="stop" data-stop="sar">
       <div class="rail"><span class="dot">3</span></div>
-      <div class="stopbody">
+      <div class="stopbody"><div class="pic"><img src="assets/images/croesus-silver-stater-british-museum-archaioptix-cc-by-sa-4.jpg" alt="A silver coin of Croesus showing a lion and a bull" loading="lazy"></div><div class="txt">
         <p class="when2">~550 BCE · Sardis</p>
         <h3>A Standard of Worth</h3>
         <p class="prob"><b>The problem.</b> A merchant’s counts are exact, and they cannot say whether her goods command more than last year.</p>
         <p class="adds"><b>What this moment adds.</b> Information about unlike things, stated in one common standard, and money as information about what its holder can obtain.</p>
         <p class="meta"><span class="chip">Documented period</span><span class="chip">6 experiences · about 50 minutes</span><span class="chip going" data-prog hidden></span></p>
         <p><a class="btn second go" href="moments/standard-of-worth/arrival.html" data-go>Begin</a></p>
-      </div>
+      </div></div>
     </li>
     <li class="stop" data-stop="ven">
       <div class="rail"><span class="dot">4</span></div>
-      <div class="stopbody">
+      <div class="stopbody"><div class="pic"><svg viewBox="0 0 200 150" role="img" aria-label="An open account book with two facing pages of entries" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="#efe6d2"/><path d="M100 36 C84 28 52 28 30 34 V118 C52 112 84 112 100 120 C116 112 148 112 170 118 V34 C148 28 116 28 100 36 Z" fill="#fff" stroke="#00356b" stroke-width="3" stroke-linejoin="round"/><path d="M100 36 V120" stroke="#00356b" stroke-width="3"/><path d="M38 52 h36" stroke="#8b6b3d" stroke-width="2"/><path d="M80 52 h12" stroke="#8b6b3d" stroke-width="2"/><path d="M108 52 h36" stroke="#8b6b3d" stroke-width="2"/><path d="M150 52 h12" stroke="#8b6b3d" stroke-width="2"/><path d="M38 64 h36" stroke="#8b6b3d" stroke-width="2"/><path d="M80 64 h12" stroke="#8b6b3d" stroke-width="2"/><path d="M108 64 h36" stroke="#8b6b3d" stroke-width="2"/><path d="M150 64 h12" stroke="#8b6b3d" stroke-width="2"/><path d="M38 76 h36" stroke="#8b6b3d" stroke-width="2"/><path d="M80 76 h12" stroke="#8b6b3d" stroke-width="2"/><path d="M108 76 h36" stroke="#8b6b3d" stroke-width="2"/><path d="M150 76 h12" stroke="#8b6b3d" stroke-width="2"/><path d="M38 88 h36" stroke="#8b6b3d" stroke-width="2"/><path d="M80 88 h12" stroke="#8b6b3d" stroke-width="2"/><path d="M108 88 h36" stroke="#8b6b3d" stroke-width="2"/><path d="M150 88 h12" stroke="#8b6b3d" stroke-width="2"/><path d="M38 100 h36" stroke="#8b6b3d" stroke-width="2"/><path d="M80 100 h12" stroke="#8b6b3d" stroke-width="2"/><path d="M108 100 h36" stroke="#8b6b3d" stroke-width="2"/><path d="M150 100 h12" stroke="#8b6b3d" stroke-width="2"/><path d="M34 112 h60 M106 112 h60" stroke="#00356b" stroke-width="3"/></svg></div><div class="txt">
         <p class="when2">~1494 CE · Venice</p>
         <h3>The Merchant’s Books</h3>
         <p class="prob"><b>The problem.</b> A trading house and a family share one strongbox, and nobody can say what the trade has added.</p>
         <p class="adds"><b>What this moment adds.</b> Information about one entity that holds together: a line drawn around the trade, a line for the difference, and a place for every change.</p>
         <p class="meta"><span class="chip">Documented period</span><span class="chip">6 experiences · about 56 minutes</span><span class="chip going" data-prog hidden></span></p>
         <p><a class="btn second go" href="moments/merchants-books/arrival.html" data-go>Begin</a></p>
-      </div>
+      </div></div>
     </li>
     <li class="stop" data-stop="ams">
       <div class="rail"><span class="dot">5</span></div>
-      <div class="stopbody">
+      <div class="stopbody"><div class="pic"><svg viewBox="0 0 200 150" role="img" aria-label="A sailing ship at sea" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="#efe6d2"/><path d="M0 118 q25 -10 50 0 t50 0 t50 0 t50 0 V150 H0 Z" fill="#00356b" opacity="0.25"/><path d="M46 104 H156 L142 124 H62 Z" fill="#8b6b3d"/><path d="M80 104 V26 M118 104 V34" stroke="#8b6b3d" stroke-width="4" stroke-linecap="round"/><path d="M84 34 q28 14 0 34 Z M84 72 q32 12 0 28 Z M122 42 q24 12 0 28 Z M122 74 q26 10 0 26 Z" fill="#fff" stroke="#00356b" stroke-width="3" stroke-linejoin="round"/><path d="M80 26 l16 5 -16 5 Z" fill="#b3261e"/></svg></div><div class="txt">
         <p class="when2">~1622 CE · Amsterdam</p>
         <h3>The Company That Did Not End</h3>
         <p class="prob"><b>The problem.</b> A voyage ends and can be counted. The Company never ends, and its owners cannot see inside it.</p>
         <p class="adds"><b>What this moment adds.</b> Information for people who were not there: a business that goes on, reported a period at a time.</p>
         <p class="meta"><span class="chip">Documented period</span><span class="chip">6 experiences · about 49 minutes</span><span class="chip going" data-prog hidden></span></p>
         <p><a class="btn second go" href="moments/company-without-end/arrival.html" data-go>Begin</a></p>
-      </div>
+      </div></div>
     </li>
     <li class="stop" data-stop="lon">
       <div class="rail"><span class="dot">6</span></div>
-      <div class="stopbody">
+      <div class="stopbody"><div class="pic"><svg viewBox="0 0 200 150" role="img" aria-label="A steam locomotive on a track" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="#efe6d2"/><path d="M10 122 H190" stroke="#8b6b3d" stroke-width="4"/><path d="M20 122 v8" stroke="#8b6b3d" stroke-width="3"/><path d="M38 122 v8" stroke="#8b6b3d" stroke-width="3"/><path d="M56 122 v8" stroke="#8b6b3d" stroke-width="3"/><path d="M74 122 v8" stroke="#8b6b3d" stroke-width="3"/><path d="M92 122 v8" stroke="#8b6b3d" stroke-width="3"/><path d="M110 122 v8" stroke="#8b6b3d" stroke-width="3"/><path d="M128 122 v8" stroke="#8b6b3d" stroke-width="3"/><path d="M146 122 v8" stroke="#8b6b3d" stroke-width="3"/><path d="M164 122 v8" stroke="#8b6b3d" stroke-width="3"/><path d="M182 122 v8" stroke="#8b6b3d" stroke-width="3"/><rect x="48" y="66" width="86" height="34" rx="6" fill="#00356b"/><rect x="126" y="44" width="38" height="56" rx="4" fill="#00356b"/><rect x="134" y="52" width="20" height="18" fill="#fff"/><rect x="58" y="38" width="14" height="30" fill="#00356b"/><path d="M52 38 h26" stroke="#00356b" stroke-width="5" stroke-linecap="round"/><rect x="92" y="54" width="14" height="14" rx="4" fill="#00356b"/><g fill="#fff" stroke="#8b6b3d" stroke-width="4"><circle cx="70" cy="106" r="15"/><circle cx="110" cy="106" r="15"/><circle cx="148" cy="108" r="11"/></g><path d="M70 106 H110" stroke="#8b6b3d" stroke-width="4"/><g fill="#fff" opacity="0.9"><circle cx="72" cy="24" r="8"/><circle cx="88" cy="16" r="10"/><circle cx="108" cy="12" r="8"/></g><path d="M30 100 l18 0 -18 14 Z" fill="#8b6b3d"/></svg></div><div class="txt">
         <p class="when2">1849 CE · London</p>
         <h3>The Railway Accounts</h3>
         <p class="prob"><b>The problem.</b> A railway prints one account and thousands act on it. Some of what it says is not so.</p>
         <p class="adds"><b>What this moment adds.</b> Information that many readers rely on, and what it takes for a check of it to be worth relying on.</p>
         <p class="meta"><span class="chip">Documented period</span><span class="chip">6 experiences · about 51 minutes</span><span class="chip going" data-prog hidden></span></p>
         <p><a class="btn second go" href="moments/railway-accounts/arrival.html" data-go>Begin</a></p>
-      </div>
+      </div></div>
     </li>
     <li class="stop" data-stop="ny">
       <div class="rail"><span class="dot">7</span></div>
-      <div class="stopbody">
+      <div class="stopbody"><div class="pic"><svg viewBox="0 0 200 150" role="img" aria-label="Two printed reports side by side that do not match" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="#efe6d2"/><rect x="24" y="28" width="68" height="94" rx="3" fill="#fff" stroke="#00356b" stroke-width="3"/><path d="M36 42 h44 M36 52 h30" stroke="#8b6b3d" stroke-width="3" stroke-linecap="round"/><rect x="36" y="66" width="46" height="9" fill="#00356b"/><rect x="36" y="81" width="30" height="9" fill="#c9a24b"/><rect x="36" y="96" width="40" height="9" fill="#00356b"/><rect x="108" y="28" width="68" height="94" rx="3" fill="#fff" stroke="#00356b" stroke-width="3"/><path d="M120 42 h44 M120 52 h30" stroke="#8b6b3d" stroke-width="3" stroke-linecap="round"/><rect x="120" y="66" width="24" height="9" fill="#00356b"/><rect x="120" y="81" width="44" height="9" fill="#c9a24b"/><rect x="120" y="96" width="18" height="9" fill="#00356b"/><text x="100" y="82" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#b3261e">?</text></svg></div><div class="txt">
         <p class="when2">1930s CE · New York and Washington</p>
         <h3>The Rule Book</h3>
         <p class="prob"><b>The problem.</b> Two radio makers, two audited reports, and no way to say which had the better year.</p>
         <p class="adds"><b>What this moment adds.</b> Information that can be compared from one company to another, under rules that people write, argue over and revise.</p>
         <p class="meta"><span class="chip">Documented period</span><span class="chip">6 experiences · about 48 minutes</span><span class="chip going" data-prog hidden></span></p>
         <p><a class="btn second go" href="moments/the-rule-book/arrival.html" data-go>Begin</a></p>
-      </div>
+      </div></div>
     </li>
   </ol>
 
@@ -372,6 +378,7 @@
   <section class="card note-card"><div class="body">
     <h2>A note on history and fiction</h2>
     <p>These are imagined scenes, not documentaries. The characters and conversations are invented. The problems they face are real. Each moment’s arrival page says what is known and what is constructed.</p>
+    <p class="note">Photographs: clay tablet, The Metropolitan Museum of Art (public domain, CC0); silver coin of Croesus in the British Museum, photo by ArchaiOptix (CC BY-SA 4.0). The drawings were made for this site.</p>
   </div></section>
 </main>
 
