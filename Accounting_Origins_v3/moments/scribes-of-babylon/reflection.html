@@ -270,7 +270,7 @@
   var RECAP = [
     { n: 1, key: 'craft', title: 'The Scribe\u2019s Craft', text: 'You pressed a day of grain reports onto one tablet: received on the left, distributed on the right. You tallied each side and worked out what should remain.', point: 'A single tablet tracks flows. It does not check itself.' },
     { n: 2, key: 'reports', title: 'The Morning Reports', text: 'Four officials reported, and the numbers did not agree. You searched three halls to find one sum added up wrongly.', point: 'A record can look sound alone and still disagree with another. Errors hide at handovers.' },
-    { n: 3, key: 'voice', title: 'Tablets That Speak with One Voice', text: 'You recorded each shipment as two marks, made together: on the right of the tablet it left, on the left of the tablet it reached.', point: 'One event, two records that must agree. This is where double-entry begins.' },
+    { n: 3, key: 'voice', title: 'Tablets That Speak with One Voice', text: 'You recorded each shipment as two marks, made together: on the right of the tablet it left, on the left of the tablet it reached.', point: 'One event, two records that must agree. This resembles one part of what later became double entry.' },
     { n: 4, key: 'count', title: 'The Count', text: 'The tablets agreed with each other, but not with the grain. You chose between smoothing the number away and finding out what happened. You found rats, and only then made a Losses tablet.', point: 'Refuse unexplained adjustments. Find the reason, then record it.' },
     { n: 5, key: 'losses', title: 'What Losses Teach', text: 'A year of Losses tablets showed one granary, in one season, far out of line. The pattern led you to a cracked foundation.', point: 'Recorded losses become patterns, and patterns point to causes.' },
     { n: 6, key: 'promises', title: 'Tablets That See the Future', text: 'The King asked what he would have, and no tablet could say. You made new tablets for the palace\u2019s rights and the palace\u2019s promises.', point: 'The same two sides can record commitments, not only grain.' },
@@ -287,10 +287,10 @@
   ];
   var Q = { q: 'Which statement best describes the system you built?', opts: [
       { id: 'self', label: 'Each tablet verifies itself, so comparing tablets adds nothing', fb: 'Think of the mark on the wrong side in your first lesson, or the Tax Collector\u2019s summary. Each looked perfectly sound to anyone who saw only that tablet.' },
-      { id: 'begin', label: 'It matches each event on two tablets. That is the beginning of double-entry, though nothing yet ties all the tablets together as a whole', best: true },
+      { id: 'begin', label: 'It matches each event on two tablets. That resembles one part of double entry, but nothing ties all the tablets together as a whole', best: true },
       { id: 'full', label: 'It is complete double-entry bookkeeping, just as used today', fb: 'It matches each event on two tablets. But nothing ties all the tablets together. You worked out for the King what the palace has, plus what it is owed, less what it owes. No tablet holds that figure, or says why it changed. That step comes centuries later.' },
-      { id: 'not', label: 'It has nothing to do with double-entry, which was invented in Italy', fb: 'Italian merchants worked the system out fully and gave it its names. But the core idea, one event recorded in two places that must agree, is exactly what you did in clay.' } ],
-    answer: 'The system records each event from two perspectives, and the two must agree. That is where double-entry begins. It is not yet complete. Nothing ties all the tablets together. You worked out for the King what the palace has, plus what it is owed, less what it owes, but no tablet holds that figure or says why it changed. That step takes centuries.' };
+      { id: 'not', label: 'It has nothing to do with double-entry, which was invented in Italy', fb: 'Italian merchants worked the system out fully and gave it its names. But one part of it, one event recorded in two places that must agree, resembles what you did in clay.' } ],
+    answer: 'The system records each event from two perspectives, and the two must agree. That resembles one part of what later became double entry. It is only a part. Nothing ties all the tablets together. You worked out for the King what the palace has, plus what it is owed, less what it owes, but no tablet holds that figure or says why it changed. That step takes centuries.' };
 
   var PHASES = ['recap', 'sort', 'begin', 'ideas', 'summary'];
   var KEY = 'timeMachine.babylon.reflection.v1';
@@ -470,7 +470,7 @@
       idea(1, 'No record verifies itself', 'A single tablet tracks what came in and what went out. Verification only happens when you combine records, or set a record beside a count.',
         'A ledger account records activity, but assurance comes from comparing it with something else: a bank statement, a subledger, a confirmation from the other party, a physical count.') +
       idea(2, 'One event, two records', 'When grain moved, you marked both tablets at once. What left one arrived at the other. Later you did the same when a promise was kept.',
-        'This is where double-entry bookkeeping begins. In the modern system every transaction has a debit and a credit, always equal.') +
+        'This resembles one part of double-entry bookkeeping. In the modern system every transaction has a debit and a credit, always equal.') +
       idea(3, 'Record the gap, don\u2019t erase it', 'When reality disagreed with the records, you recorded the difference as a flow to a named destination, and patterns emerged from what would have been smoothed away.',
         'Shrinkage, write-offs and impairment charges are all descendants of the Losses tablet: named accounts for things that left through no one\u2019s door.') +
       idea(4, 'Records can hold rights and promises', 'Tablets of grain showed only what had moved. Two new tablets showed what was owed, in both directions, and let the King see ahead.',

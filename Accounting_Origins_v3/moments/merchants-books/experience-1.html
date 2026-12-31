@@ -257,7 +257,7 @@
   <dl class="dlg-body">
     <div><dt>Counting house</dt><dd>The room where a merchant keeps his books, his coin and his correspondence.</dd></div>
     <div><dt>Ducat</dt><dd>The gold coin of Venice, in which the merchant reckons.</dd></div>
-    <div><dt>Galley</dt><dd>A large trading ship. Merchants commonly held shares in a ship, not the whole of it.</dd></div>
+    <div><dt>Ship</dt><dd>A trading vessel. Merchants commonly held shares in a ship, not the whole of it.</dd></div>
     <div><dt>Entity</dt><dd>What a set of records is about: the activity inside a line drawn for a purpose.</dd></div>
   </dl>
 </dialog>
@@ -273,7 +273,7 @@
     { id: 'house', label: 'The family house on the canal', where: 'San Polo', inb: false, edge: true, why: '<p style="margin-top:6px"><b>For in the books.</b> The trade is carried on from its ground floor. The desk, scales and strongbox in that room go in the books because they are used in the trade, and the room they stand in is used in just the same way.</p><p style="margin-top:6px"><b>For leaving it out.</b> It is where the family lives, and it would be there if the trade ended tomorrow. It was not got for the trade and is not held for it.</p><p style="margin-top:6px">Contarini leaves it out, and this page follows him. A third course would be to put in only the part the trade uses. The argument turns on whether \u201cused in the trade\u201d or \u201cheld for the trade\u201d is the test.</p>' },
     { id: 'pepper', label: 'One hundred sacks of pepper', where: 'Warehouse', inb: true, why: 'Bought to be sold.' },
     { id: 'jewels', label: 'His wife\u2019s pearls', where: 'Counting-house strongbox', inb: false, why: 'They are kept in the strongbox for safety. Sitting beside the trade\u2019s coin does not make them part of the trade.' },
-    { id: 'ship', label: 'A quarter share in a merchant galley', where: 'At sea', inb: true, why: 'The share is how his goods reach Alexandria and come back.' },
+    { id: 'ship', label: 'A quarter share in a ship', where: 'At sea', inb: true, why: 'The share is how his goods reach Alexandria and come back.' },
     { id: 'padua', label: 'What a spice buyer in Padua still owes for pepper', where: 'Padua', inb: true, why: 'It arose from a sale of the trade\u2019s goods.' },
     { id: 'tailor', label: 'What is owed to the family\u2019s tailor', where: 'A bill on the desk', inb: false, why: 'The bill lies on the counting-house desk, but it is for the family\u2019s clothes.' },
     { id: 'lombard', label: 'What is owed to the Lombard cloth supplier', where: 'A bill on the desk', inb: true, why: 'It is owed for cloth bought to sell.' },
@@ -441,7 +441,7 @@
 
   QS.line = [
     { id: 'where', label: 'Where the thing is kept.', fb: 'The pearls and the coin are in the same strongbox. The wine and the pepper are in the same warehouse. You put them on different sides.' },
-    { id: 'owner', label: 'Who owns it.', fb: 'Signor Morosini owns all of it: the house, the pearls, the pepper and the galley share. Ownership would put everything on one side.' },
+    { id: 'owner', label: 'Who owns it.', fb: 'Signor Morosini owns all of it: the house, the pearls, the pepper and the share in the ship. Ownership would put everything on one side.' },
     { id: 'trade', label: 'Whether it is part of carrying on the trade.', best: true } ];
 
   function placed() { return ITEMS.filter(function (i) { return S.put[i.id]; }).length; }
@@ -491,7 +491,7 @@
       contSays('\u201cNow his question can be asked properly. Not \u2018what has become of Morosini\u2019s money\u2019, but \u2018what has happened inside this line\u2019. The tailor and the feast are on the other side of it.\u201d', 'pleased') +
       '<div class="box info"><strong class="t">Nobody handed you the line</strong>Nothing in the law of Venice separates the trade from the man. If the trade cannot pay, the supplier can still come for the house. The line exists because someone would like information about the trade by itself, and drew it for that purpose.</div>' +
       '<div class="box info"><strong class="t">It has a name</strong>What lies inside the line is what the books will be about. Accountants today call it the <strong>entity</strong>. It is a point of view chosen for a purpose. A different purpose would draw a different line: the whole Morosini family, say, or a single voyage.</div>' +
-      '<div class="box warn"><strong class="t">Every later number depends on it</strong>Had you left the galley share out, or let the pearls in, every total the books ever show would be different, and no arithmetic could reveal the choice.</div>' +
+      '<div class="box warn"><strong class="t">Every later number depends on it</strong>Had you left the share in the ship out, or let the pearls in, every total the books ever show would be different, and no arithmetic could reveal the choice.</div>' +
       aside('Did Venetian merchants really draw such a line?', [
         'Often, and not always tidily. Many Venetian businesses were family partnerships in which brothers held their trade and much of their property in common. Others were set up for a single voyage and wound up when the ship came home.',
         'In 1494 the friar Luca Pacioli printed the first full description of the Venetian way of keeping books. He has the merchant begin by listing everything he has, household goods included. Keeping the trade\u2019s books apart from the household\u2019s was something merchants did by degrees, as partners and lenders asked harder questions.' ]) +

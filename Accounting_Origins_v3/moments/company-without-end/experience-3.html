@@ -15,7 +15,7 @@
 
   What the student does:
     1. For three years, reads the only three things a shareholder is told (the
-       dividend, talk on the bridge, the share price) and judges whether the
+       dividend, talk at the Exchange, the share price) and judges whether the
        Company's trade went well or badly.
     2. Sees what the books would have shown. In each year the signals point
        the wrong way.
@@ -489,7 +489,7 @@
   function yearView(i) {
     var y = YEARS[i], g = S.guess[y.id], op = S.open[y.id], next = i < YEARS.length - 1 ? 'y' + (i + 1) : 'ctrl', prev = i ? 'y' + (i - 1) : 'intro';
     return '<div class="card narrow"><div class="body"><h2>' + y.title + '</h2>' +
-      '<div class="signals"><div class="sig"><strong>The dividend</strong><p>' + y.div + '</p></div><div class="sig"><strong>Talk on the bridge</strong><p>' + y.talk + '</p></div><div class="sig"><strong>The price of a share</strong><p>' + y.price + '</p></div></div>' +
+      '<div class="signals"><div class="sig"><strong>The dividend</strong><p>' + y.div + '</p></div><div class="sig"><strong>Talk at the Exchange</strong><p>' + y.talk + '</p></div><div class="sig"><strong>The price of a share</strong><p>' + y.price + '</p></div></div>' +
       '<p class="q" id="gq">That is everything you are told. How did the Company\u2019s trade go this year?</p>' +
       '<div class="pillrow" role="group" aria-labelledby="gq"><button type="button" class="pill" data-act="guess" data-y="' + y.id + '" data-g="good" aria-pressed="' + (g === 'good') + '"' + (op ? ' disabled' : '') + '>A good year</button><button type="button" class="pill" data-act="guess" data-y="' + y.id + '" data-g="poor" aria-pressed="' + (g === 'poor') + '"' + (op ? ' disabled' : '') + '>A poor year</button></div>' +
       (g && !op ? '<div class="row"><button class="btn second" data-act="open" data-y="' + y.id + '">See what the books in East India House would have shown</button></div>' : '') +
@@ -501,9 +501,9 @@
   // ───────────────────────── Views ─────────────────────────
   VIEWS.intro = function () {
     return '<div class="card narrow">' +
-      '<div class="narr"><p><em>The Company keeps books. Its bookkeepers in East India House know to the guilder what came in and what was used up. The charter of 1602 promised a general account after ten years, open to all who had put money in. The ten years passed. No account was shown.</em></p></div>' +
+      '<div class="narr"><p><em>The Company keeps books, but not in one consistent way across its chambers. Neither the books nor their gaps are open to its owners. The charter of 1602 promised a general account after ten years, open to all who had put money in. The ten years passed. No account was shown.</em></p></div>' +
       '<div class="body"><h2>What reaches a baker</h2>' +
-      grietSays('\u201cYou want to know how they are doing. So do two thousand others. Here is what any of us ever gets: what they choose to pay out, what is said on the bridge, and what a share fetches. Three years I remember well. See what you make of them.\u201d', 'calm') +
+      grietSays('\u201cYou want to know how they are doing. So do two thousand others. Here is what any of us ever gets: what they choose to pay out, what is said at the Exchange, and what a share fetches. Three years I remember well. See what you make of them.\u201d', 'calm') +
       '<div class="row"><button class="btn primary" data-act="go" data-to="y0">The first year</button></div>' +
     '</div></div>';
   };
@@ -518,7 +518,7 @@
         ask('sum', 'And all three signals together?') : '') +
       (b ? '<div class="box ok" role="status" data-after="sum"><strong class="t">Information, but not an account.</strong>The dividend is chosen by the people being judged. Talk costs nothing to start. And the price is what other people will pay, people who have the same three scraps that you have.</div>' +
         '<div class="box info"><strong class="t">The price deserves a second look</strong>It gathers the guesses of everyone who buys and sells, and that is worth something. But it can only gather what those people know. When none of them has seen an account, the price is a crowd guessing in the dark.</div>' +
-        '<div class="box warn"><strong class="t">Two parties, unequally informed</strong>The directors have the books. The shareholders have the bridge. One side knows a great deal about the Company and the other almost nothing, and it is the side that knows which decides what the other is told.</div>' +
+        '<div class="box warn"><strong class="t">Two parties, unequally informed</strong>The directors have the books. The shareholders have the Exchange. One side knows a great deal about the Company and the other almost nothing, and it is the side that knows which decides what the other is told.</div>' +
         aside('How much of this is history?', [
           'The three years are invented. The setting is not. The Company\u2019s charter of 1602 did provide for a general account after ten years, and shareholders complained for years afterwards that none had been rendered.',
           'Early dividends really were paid partly in spice, at times when the Company held large stocks and was short of coin. And shares were traded daily in Amsterdam on rumour, including rumours started on purpose. In 1609 a former director, Isaac le Maire, organised a scheme to drive the price down and profit from the fall.' ]) : '') +

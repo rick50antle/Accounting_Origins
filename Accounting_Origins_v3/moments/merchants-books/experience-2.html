@@ -265,12 +265,12 @@
     { label: 'Coin in the strongbox', n: 300, ev: 'Counted this morning' },
     { label: 'Pepper, 100 sacks', n: 400, ev: 'Bill from Alexandria' },
     { label: 'Lombard cloth, 40 bolts', n: 200, ev: 'Supplier\u2019s bill' },
-    { label: 'Quarter share in a galley', n: 300, ev: 'Deed of purchase' },
+    { label: 'Quarter share in a ship', n: 300, ev: 'Deed of purchase' },
     { label: 'Owed by the spice buyer in Padua', n: 250, ev: 'His signed note' },
     { label: 'Desk, scales and strongbox', n: 50, ev: 'Joiner\u2019s and smith\u2019s bills' } ];
   var OWES = [
     { label: 'To the Lombard cloth supplier', n: 150, ev: 'Supplier\u2019s bill, part paid' },
-    { label: 'To the banker Pisani', n: 350, ev: 'Loan contract, taken to buy the galley share' } ];
+    { label: 'To the banker Pisani', n: 350, ev: 'Loan contract, taken to buy the share in the ship' } ];
   var PHASES = ['intro', 'ducats', 'lists', 'gap', 'page', 'insight', 'complete'];
   var KEY = 'timeMachine.venice.opening.v1';
   var SOUNDKEY = 'timeMachine.sound';
@@ -510,7 +510,7 @@
     return '<div class="card narrow"><div class="body"><h2>What the opening made</h2>' +
       '<div class="box info"><strong class="t">An identity</strong>What the trade has a right to, less what it owes, is the capital. That is not a discovery about the trade. It is how the capital was defined, so it holds whatever the figures are. Accountants call it the <strong>accounting identity</strong>.</div>' +
       '<div class="box info"><strong class="t">Today\u2019s names</strong>The left page lists what are now called <strong>assets</strong>: present rights to something useful. The right page begins with <strong>liabilities</strong>: present obligations. A page that sets them out with the difference, as at one date, is a <strong>balance sheet</strong>.</div>' +
-      '<div class="box info"><strong class="t">The difference has had many names</strong>The Venetians wrote <em>cavedal</em>. Later ages wrote proprietorship, and later still other words again, different for a company and for a charity. Assets and liabilities have kept their names for five hundred years. The difference has not, because it is not a thing of its own.</div>' +
+      '<div class="box info"><strong class="t">The difference has had many names</strong>The Venetians wrote <em>cavedal</em>. Later ages wrote proprietorship, and later still other words again, different for a company and for a charity. The two lists have stayed, under one name or another. The difference has been renamed again and again, because it is not a thing of its own.</div>' +
       contSays('\u201cToday the whole thousand is what Signor Morosini has put into the trade. From tomorrow it will move, and I shall want to know why each time. But that is tomorrow.\u201d', 'pleased') +
       '<div class="box warn"><strong class="t">What Babylon lacked</strong>The scribes matched each shipment on two tablets, and nothing tied all the tablets together. This one line does. With it, the book holds everything inside the line you drew, and the two sides must agree.</div>' +
       '<div class="row"><button class="btn second" data-act="go" data-to="page">\u2190 Back</button><button class="btn primary" data-act="go" data-to="complete">Continue</button></div>' +
